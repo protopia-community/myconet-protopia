@@ -1,0 +1,26 @@
+// Protopia's MyCoNet settings. TODO: appUrl (needs the account's workers.dev subdomain) and the Supabase url + anonKey.
+// The build reads it and generates web/wrangler.jsonc and the public env vars.
+// No secrets here: the Supabase anon key is public by design; the service-role key,
+// AI keys and chat tokens are Cloudflare secrets (`npx wrangler secret put …`).
+{
+  // Short id, lowercase letters/numbers/dashes (used in names and logs)
+  "id": "protopia",
+  // Shown where the portal names the community until the Blueprint has a name
+  "displayName": "Protopia",
+
+  // Where the portal will live (no trailing slash)
+  "appUrl": "https://myconet-my-community.<your-subdomain>.workers.dev",
+
+  "cloudflare": {
+    // Worker name: lowercase letters, numbers, dashes. Becomes <workerName>.<subdomain>.workers.dev
+    "workerName": "myconet-protopia",
+    // Your Cloudflare account ID (dashboard → Workers & Pages → right sidebar)
+    "accountId": "3d516fa5304f30e0c215250e38ca7a70"
+  },
+
+  "supabase": {
+    // Supabase dashboard → Project Settings → API
+    "url": "https://<project-ref>.supabase.co",
+    "anonKey": ""
+  }
+}

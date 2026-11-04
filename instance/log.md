@@ -8,3 +8,10 @@
 - The account ID is `aba025e2b9cc6194fbdf064331b20bbf` (the `3d516fa5…` ID in the Bitwarden link was another account).
 - The account had no workers.dev subdomain yet; one has to be chosen in the dashboard before the first deploy.
 - workers.dev subdomain claimed: `protopiaregenhood` (`protopia` was taken). Portal address: https://myconet-protopia.protopiaregenhood.workers.dev
+
+## 2026-11-04 — Database set up and first deploy
+- Supabase CLI logged in to the Protopia account (via Terminal; `supabase login` needs a real TTY). Existing empty project `shekagkenahesvjdktqc` used.
+- `supabase db push`: all 5 core migrations applied cleanly — the baseline's first run on a fresh database. Schema fingerprint (tables, columns, constraints, functions, indexes, triggers, policies, column/policy hashes) identical to RTRN's.
+- `instance/config.jsonc`: Supabase URL + anon key filled in.
+- Deployed: https://myconet-protopia.protopiaregenhood.workers.dev. All pages 200; shows "Protopia" and the neutral purpose text; uses Protopia's Supabase.
+- Still to do: Supabase auth URL configuration (Site URL + redirect URLs), MINIMAX_API_KEY secret, first admin.

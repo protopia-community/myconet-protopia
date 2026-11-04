@@ -16,3 +16,6 @@
 - Deployed: https://myconet-protopia.protopiaregenhood.workers.dev. All pages 200; shows "Protopia" and the neutral purpose text; uses Protopia's Supabase.
 - Still to do: Supabase auth URL configuration (Site URL + redirect URLs), MINIMAX_API_KEY secret, first admin.
 - First admin: protopiaregenhood@gmail.com (username `protopiaadmin`), via `supabase/setup/first-admin.sql`. Signup and email confirmation worked, so the auth URLs are set.
+
+## 2026-11-04 — Core v4.1.0 (deployed, 2e6cbc0d)
+- Join questions and community values are set in Blueprint › Step 1.4 (none yet; the Join page says so and links there).

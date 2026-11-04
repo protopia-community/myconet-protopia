@@ -15,3 +15,4 @@
 - `instance/config.jsonc`: Supabase URL + anon key filled in.
 - Deployed: https://myconet-protopia.protopiaregenhood.workers.dev. All pages 200; shows "Protopia" and the neutral purpose text; uses Protopia's Supabase.
 - Still to do: Supabase auth URL configuration (Site URL + redirect URLs), MINIMAX_API_KEY secret, first admin.
+- First admin: protopiaregenhood@gmail.com (username `protopiaadmin`), via `supabase/setup/first-admin.sql`. Signup and email confirmation worked, so the auth URLs are set.

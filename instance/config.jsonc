@@ -15,7 +15,7 @@
     // Worker name: lowercase letters, numbers, dashes. Becomes <workerName>.<subdomain>.workers.dev
     "workerName": "myconet-protopia",
     // Your Cloudflare account ID (dashboard → Workers & Pages → right sidebar)
-    "accountId": "3d516fa5304f30e0c215250e38ca7a70"
+    "accountId": "aba025e2b9cc6194fbdf064331b20bbf"
   },
 
   "supabase": {

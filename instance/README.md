@@ -5,7 +5,7 @@ Everything here is Protopia's own; the rest of the repo is MyCoNet core
 (core is the `upstream` remote). Setup checklist: `instance.example/README.md`.
 
 - **Repo:** https://github.com/protopia-community/myconet-protopia (branch `main`), from core v4.0.0
-- **Accounts:** Cloudflare and Supabase under protopiaregenhood@gmail.com (Cloudflare account `3d516fa5304f30e0c215250e38ca7a70`)
+- **Accounts:** Cloudflare and Supabase under protopiaregenhood@gmail.com (Cloudflare account `aba025e2b9cc6194fbdf064331b20bbf`)
 - **Live:** not deployed yet
 - **Database:** not set up yet
 

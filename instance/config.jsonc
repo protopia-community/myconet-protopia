@@ -1,4 +1,4 @@
-// Protopia's MyCoNet settings. TODO: the Supabase url + anonKey.
+// Protopia's MyCoNet settings.
 // The build reads it and generates web/wrangler.jsonc and the public env vars.
 // No secrets here: the Supabase anon key is public by design; the service-role key,
 // AI keys and chat tokens are Cloudflare secrets (`npx wrangler secret put …`).
@@ -20,7 +20,7 @@
 
   "supabase": {
     // Supabase dashboard → Project Settings → API
-    "url": "https://<project-ref>.supabase.co",
-    "anonKey": ""
+    "url": "https://shekagkenahesvjdktqc.supabase.co",
+    "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoZWthZ2tlbmFoZXN2amRrdHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzgyODIsImV4cCI6MjEwOTE1NDI4Mn0.L1DzCFO0YnJ4C5bTjyna-AgehXSYmCyfIsD6RAypsvM"
   }
 }

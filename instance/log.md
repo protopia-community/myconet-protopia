@@ -28,3 +28,6 @@
 
 ## 2026-11-05 — Core v4.2.1 (deployed, 6b4f9f76)
 - `20261104000600_function_hardening` via `supabase db push`; advisors show only the intentional is_admin / promote_to_member_if_eligible.
+
+## 2026-11-05 — Core v4.3.1 (deployed, 50d02f52)
+- Blueprint import now suggests a logo and banner from a PDF's images. Core-update workflow fixed (merged by hand this once).

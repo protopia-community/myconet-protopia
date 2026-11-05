@@ -25,3 +25,6 @@
 - "MyCoNet · Protopia" in the top bar; name in title, sign-in, landing, Home, footer. Logo + banner: Blueprint › 🎨 Look & feel.
 - Migration `20261104000500_community_branding` applied with `supabase db push`.
 - Core update / drift workflows installed; they need core to be public (or a CORE_REPO_TOKEN secret) and Actions allowed to open PRs.
+
+## 2026-11-05 — Core v4.2.1 (deployed, 6b4f9f76)
+- `20261104000600_function_hardening` via `supabase db push`; advisors show only the intentional is_admin / promote_to_member_if_eligible.

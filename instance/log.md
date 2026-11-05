@@ -34,3 +34,8 @@
 
 ## 2026-11-05 — Core v4.5.0 via update PR #1 (deployed, be2851d8)
 - New Blueprint import. Dry run on Protopia-Handbook-v3.pdf: 70 pages in 2 min 16 s, 96 answers, all 8 circles, 0 failures. Ready for the real import in the portal.
+
+## 2026-11-05 — Core v4.7.0 via PR #2 (deployed, 9300839e)
+- Portal assistant live: tested as a visitor (answers cite the Blueprint; 3rd question asks to sign in); test counts cleared afterwards.
+- Link preview: headless-Chrome screenshot of the home page (1200×630) uploaded to `branding` and set as `share_image_url`; og:/twitter: tags and logo favicon verified live.
+- v4.8.0 (working top bar search) is in PR #3, waiting to be merged.

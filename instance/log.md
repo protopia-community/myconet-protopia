@@ -19,3 +19,4 @@
 
 ## 2026-11-04 — Core v4.1.0 (deployed, 2e6cbc0d)
 - Join questions and community values are set in Blueprint › Step 1.4 (none yet; the Join page says so and links there).
+- `MINIMAX_API_KEY` set as a Worker secret from Bitwarden item "mini max api key" (on the user's MiniMax account); key checked against MiniMax (200, reply ok). The Blueprint AI document scan is now available.

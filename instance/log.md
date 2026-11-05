@@ -40,3 +40,6 @@
 - Link preview: headless-Chrome screenshot of the home page (1200×630) uploaded to `branding` and set as `share_image_url`; og:/twitter: tags and logo favicon verified live.
 - v4.8.0 (working top bar search) is in PR #3, waiting to be merged.
 - v4.8.0 (working top bar search) merged via PR #3 and deployed (9e35749f).
+
+## 2026-11-05 — Core v4.9.0 via PR #4 (deployed, 360a9f92)
+- Admin › Questions: assistant question log, unanswered flagged. Migration applied with `db push`. Live test: a visitor question was logged as answered=false with no marker leaking; test row and count removed.

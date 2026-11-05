@@ -31,3 +31,6 @@
 
 ## 2026-11-05 — Core v4.3.1 (deployed, 50d02f52)
 - Blueprint import now suggests a logo and banner from a PDF's images. Core-update workflow fixed (merged by hand this once).
+
+## 2026-11-05 — Core v4.5.0 via update PR #1 (deployed, be2851d8)
+- New Blueprint import. Dry run on Protopia-Handbook-v3.pdf: 70 pages in 2 min 16 s, 96 answers, all 8 circles, 0 failures. Ready for the real import in the portal.

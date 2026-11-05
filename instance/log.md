@@ -39,3 +39,4 @@
 - Portal assistant live: tested as a visitor (answers cite the Blueprint; 3rd question asks to sign in); test counts cleared afterwards.
 - Link preview: headless-Chrome screenshot of the home page (1200×630) uploaded to `branding` and set as `share_image_url`; og:/twitter: tags and logo favicon verified live.
 - v4.8.0 (working top bar search) is in PR #3, waiting to be merged.
+- v4.8.0 (working top bar search) merged via PR #3 and deployed (9e35749f).

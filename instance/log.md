@@ -43,3 +43,6 @@
 
 ## 2026-11-05 — Core v4.9.0 via PR #4 (deployed, 360a9f92)
 - Admin › Questions: assistant question log, unanswered flagged. Migration applied with `db push`. Live test: a visitor question was logged as answered=false with no marker leaking; test row and count removed.
+
+## 2026-11-05 — Core v4.10.0 via PR #5 (deployed, 9c387bf2)
+- Home pages: every module at a glance + Ask section; demos show "Protopia" and Protopia's own values.

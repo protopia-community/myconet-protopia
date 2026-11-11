@@ -46,3 +46,7 @@
 
 ## 2026-11-05 — Core v4.10.0 via PR #5 (deployed, 9c387bf2)
 - Home pages: every module at a glance + Ask section; demos show "Protopia" and Protopia's own values.
+
+### 2026-11-11 — contributors
+- Max (`maxsivry`) and Sonia (`wensonia`) given **Write** on this repo. Guide: `instance/CONTRIBUTING.md` (branch + PR, never push to `main`; free private repo has no branch protection).
+- Auth email now via Gmail SMTP (protopiaregenhood@gmail.com), 60/hour; site_url fixed.

@@ -6,23 +6,18 @@ export default async function GovernancePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Visitors cannot select role. The board still needs it to score open proposals,
-  // so their roles come from open_proposal_voter_roles() instead of an embed.
-  const voteColumns = user
-    ? 'votes:proposal_votes(vote, user_id, layer, voter:user_profiles!proposal_votes_user_id_fkey(role))'
-    : 'votes:proposal_votes(vote, user_id, layer)'
   const [proposalsRes, memberCountRes, voterRolesRes] = await Promise.all([
     supabase
       .from('proposals')
       .select(`
         id, title, description, decision_mode, status, closes_at, created_at,
         proposer:user_profiles!proposals_proposer_id_fkey(username, first_name, last_name),
-        ${voteColumns}
+        votes:proposal_votes(vote, user_id, layer)
       `)
       .eq('status', 'open')
       .order('closes_at', { ascending: true, nullsFirst: false }),
     supabase.rpc('eligible_voter_count'),
-    user ? Promise.resolve({ data: null }) : supabase.rpc('open_proposal_voter_roles'),
+    supabase.rpc('open_proposal_voter_roles'),
   ])
 
   const voterRole = new Map(
@@ -31,10 +26,8 @@ export default async function GovernancePage() {
   )
   const proposals = ((proposalsRes.data ?? []) as any[]).map(proposal => ({
     ...proposal,
-    votes: (proposal.votes ?? []).map((vote: { user_id: string; voter?: { role: string } | null }) => (
-      vote.voter?.role
-        ? vote
-        : { ...vote, voter: { role: voterRole.get(`${proposal.id}:${vote.user_id}`) ?? null } }
+    votes: (proposal.votes ?? []).map((vote: { user_id: string }) => (
+      { ...vote, voter: { role: voterRole.get(`${proposal.id}:${vote.user_id}`) ?? null } }
     )),
   }))
 

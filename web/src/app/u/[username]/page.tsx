@@ -10,7 +10,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Profile being viewed + viewer's own data (for sidebar/right panel) fetched in parallel.
+  // Profile being viewed + viewer's own data (for sidebar/right panel) fetched in parallel
   // Visitors may read the directory columns only. select('*') asks for role and fails.
   const profileQuery = user
     ? supabase.from('user_profiles').select('*').eq('username', username).maybeSingle()

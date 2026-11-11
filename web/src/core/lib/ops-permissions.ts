@@ -101,8 +101,6 @@ export function circleChangeBlock(
 }
 
 export async function fetchCircleDirectory(supabase: SupabaseClient): Promise<CircleDirectory> {
-  // public_circle_directory() returns only admins and circle leads. A direct
-  // select of role fails for logged-out visitors.
   const [{ data }, circles] = await Promise.all([
     supabase.rpc('public_circle_directory'),
     loadCircles(supabase),

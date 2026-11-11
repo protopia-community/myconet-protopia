@@ -56,3 +56,6 @@
 
 ### 2026-11-11 — core v4.11.0 deployed
 - Linked calendars. Migration applied, CALENDAR_SYNC_SECRET set (hash in private.calendar_sync_key). Actopia Program linked (Core events, members only): 627 events synced.
+
+### 2026-11-12 — core v4.12.0 deployed
+- Daily events, categories, linked-calendar sorting rules. Actopia rules: Food (breakfast, lunch, dinner, brunch), Movement (movement, meditation), Focus hours (focus); rest Core. Core 208, Food 244, Movement 84, Focus 91.

@@ -53,3 +53,6 @@
 
 ### 2026-11-11 — core v4.10.1 deployed
 - Working rules for contributors and AI agents (README, CLAUDE.md, AGENTS.md). PR #6 merged by Oz.
+
+### 2026-11-11 — Cloudflare account ID, one source of truth
+- Canonical account ID is `aba025e2b9cc6194fbdf064331b20bbf`; `3d516fa5…` (early config mistake, fixed in `f375125`) is retired and documented as such in `instance/README.md`. What account `3d516fa5…` belonged to was not determined.

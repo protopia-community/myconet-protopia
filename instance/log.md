@@ -53,3 +53,6 @@
 
 ### 2026-11-11 — core v4.10.1 deployed
 - Working rules for contributors and AI agents (README, CLAUDE.md, AGENTS.md). PR #6 merged by Oz.
+
+### 2026-11-11 — core v4.11.0 deployed
+- Linked calendars. Migration applied, CALENDAR_SYNC_SECRET set (hash in private.calendar_sync_key). Actopia Program linked (Core events, members only): 627 events synced.

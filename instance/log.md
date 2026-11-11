@@ -50,3 +50,6 @@
 ### 2026-11-11 — contributors
 - Max (`maxsivry`) and Sonia (`wensonia`) given **Write** on this repo. Guide: `instance/CONTRIBUTING.md` (branch + PR, never push to `main`; free private repo has no branch protection).
 - Auth email now via Gmail SMTP (protopiaregenhood@gmail.com), 60/hour; site_url fixed.
+
+### 2026-11-11 — core v4.10.1 deployed
+- Working rules for contributors and AI agents (README, CLAUDE.md, AGENTS.md). PR #6 merged by Oz.

@@ -14,7 +14,9 @@ export default async function DiscoverPage() {
 
   const [profilesRes, biosRes, myBioRes] = await Promise.all([
     profilesQuery,
-    supabase.from('user_bio').select('*'),
+    user
+      ? supabase.from('user_bio').select('*')
+      : Promise.resolve({ data: [] }),
     user
       ? supabase.from('user_bio').select('*').eq('user_id', user.id).maybeSingle()
       : Promise.resolve({ data: null }),

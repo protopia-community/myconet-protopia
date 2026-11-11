@@ -10,9 +10,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Profile being viewed + viewer's own data (for sidebar/right panel) fetched in parallel
+  // Profile being viewed + viewer's own data (for sidebar/right panel) fetched in parallel.
+  // Visitors may read the directory columns only. select('*') asks for role and fails.
+  const profileQuery = user
+    ? supabase.from('user_profiles').select('*').eq('username', username).maybeSingle()
+    : supabase.from('user_profiles').select('id, username, first_name, last_name, headline, city, country, avatar_url, user_types').eq('username', username).maybeSingle()
   const [profileRes, viewerProfileRes, viewerBioRes] = await Promise.all([
-    supabase.from('user_profiles').select('*').eq('username', username).maybeSingle(),
+    profileQuery,
     user ? supabase.from('user_profiles').select('username, avatar_url, first_name, headline, city, country').eq('id', user.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from('user_bio').select('values_principles, skills, interests, goals, places_traveling, personality_details').eq('user_id', user.id).maybeSingle() : Promise.resolve({ data: null }),
   ])
@@ -21,7 +25,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   if (!profile) notFound()
 
   const [bioRes, offersRes, requestsRes] = await Promise.all([
-    supabase.from('user_bio').select('*').eq('user_id', profile.id).maybeSingle(),
+    user
+      ? supabase.from('user_bio').select('*').eq('user_id', profile.id).maybeSingle()
+      : Promise.resolve({ data: null }),
     supabase.from('user_offers').select('*').eq('user_id', profile.id).eq('is_active', true),
     supabase.from('user_requests').select('*').eq('user_id', profile.id).eq('is_active', true),
   ])

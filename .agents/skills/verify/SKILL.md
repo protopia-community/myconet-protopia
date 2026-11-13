@@ -3,9 +3,11 @@ name: verify
 description: >-
   Checks a MyCoNet change before it is opened as a pull request. Runs the app
   lint and type check, confirms generated skill copies match skills-src, and
-  requires database policy changes to be proven on a local database. Use when
-  asked to verify, before opening a pull request, or after editing migrations,
-  row-level security, grants, security-definer functions, or skills.
+  requires database policy changes to be proven on a local database, and for
+  a visible change captures the local app and adds those screenshots to the
+  pull request description. Use when asked to verify, before opening a pull
+  request, or after editing migrations, row-level security, grants,
+  security-definer functions, or skills.
 ---
 
 # Verify a MyCoNet change
@@ -46,3 +48,24 @@ the new denial holds, and an allowed action still succeeds.
 - This repo does not yet have a local boundary harness. Until one exists, say
   in the pull request that the boundary check was not run. Do not query
   production and call that a pass.
+
+## Screenshots
+
+When the change is visible on a screen, capture that screen from the local app
+and put the images in the pull request description.
+
+```sh
+cd web && npm run dev
+```
+
+Open `http://localhost:3000` and the route that changed. Do not capture the
+live community site.
+
+Take one image for each state the change affects. For a decision button, that
+is the screen with the button and the screen without it.
+
+Add the images to the pull request description. Do not claim an image that was
+not captured. Do not include a member's name, application, bio, or photo. If
+the local app is pointed at the live database and the screen shows any of
+those, leave the image out and say which capture is missing. If the app is
+signed out and the changed screen is behind login, say that too.

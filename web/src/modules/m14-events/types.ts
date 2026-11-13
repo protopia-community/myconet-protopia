@@ -1,4 +1,4 @@
-export type EventKind = 'core' | 'community' | 'task'
+export type EventKind = 'daily' | 'core' | 'community' | 'task'
 export type RsvpStatus = 'going' | 'maybe'
 
 export interface PersonLite {
@@ -18,12 +18,43 @@ export interface CalendarEvent {
   kind: EventKind
   is_public: boolean
   circle: string | null
+  /** e.g. "Food", "Movement": groups events within a calendar */
+  category: string | null
   project_id: string | null
   proposal_id: string | null
   created_by: string
+  /** Set when the event comes from a linked calendar (edit it there, not here) */
+  feed_id: string | null
+  /** Members' own description of a linked event (calendar syncs leave it alone) */
+  notes: string | null
+  notes_at: string | null
+  notes_author: PersonLite | null
   creator: PersonLite | null
   project: { id: string; title: string } | null
   proposal: { id: string; title: string } | null
+}
+
+/** A linked calendar's sorting rule: titles containing any of `words` go to `kind`, in `category` */
+export interface FeedRule {
+  words: string
+  kind: EventKind
+  category: string | null
+}
+
+/** A linked iCal calendar (admins only) */
+export interface CalendarFeed {
+  id: string
+  name: string
+  url: string
+  kind: EventKind
+  is_public: boolean
+  match_circles: boolean
+  /** Sort events by title; see FeedRule */
+  rules: FeedRule[]
+  enabled: boolean
+  last_synced_at: string | null
+  last_count: number | null
+  last_error: string | null
 }
 
 export interface EventRsvp {
@@ -41,3 +72,13 @@ export interface LinkOption {
 }
 
 export type EventsView = 'month' | 'week' | 'list'
+
+/** A comment under an event */
+export interface EventComment {
+  id: string
+  event_id: string
+  user_id: string
+  body: string
+  created_at: string
+  author: PersonLite | null
+}

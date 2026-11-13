@@ -3,6 +3,80 @@ import Link from 'next/link'
 // MyCoNet core release notes. A community's own history before v4.0.0 is in its instance/log.md.
 const ENTRIES = [
   {
+    version: 'v4.14.1',
+    date: '2026-11-13',
+    title: 'You choose who sees your fears and healing journey',
+    items: [
+      'Profile › Edit › Goals & Growth now asks who can see your fears and healing journey: only you, full members, joining members and up, everyone signed up, or anyone. It starts at full members.',
+      'Calendar events named like a circle find it even when the name is a little different, for example "Clean Circle" goes in the Cleaning circle.',
+    ],
+  },
+  {
+    version: 'v4.14.0',
+    date: '2026-11-13',
+    title: 'Public profiles and admin rights',
+    items: [
+      'Profiles have an “About you” bio and website, Instagram, LinkedIn and X links. Anyone can see your name, photo, headline, bio and links.',
+      'Everything else on a profile (location, values, skills, personality, offers, requests, travel) is now only for people who have signed up. Visitors see those sections shaded, with an invitation to sign up.',
+      'Only admins can edit other people’s profiles. Circle and project leads could before; project leads also no longer see every join application. Thanks to Max for finding and fixing both.',
+    ],
+  },
+  {
+    version: 'v4.13.2',
+    date: '2026-11-12',
+    title: 'A colour for each calendar',
+    items: [
+      'Daily events are green, Core events indigo, Community hosted pink and Tasks orange, on the calendar, the checkboxes and the legend. Categories like Food and Movement show as a small dot on each event.',
+    ],
+  },
+  {
+    version: 'v4.13.1',
+    date: '2026-11-12',
+    title: 'Event descriptions and comments',
+    items: [
+      'Every event has a comment thread. Everyone signed in can read it; full members can comment and delete their own comments, and admins can delete any.',
+      'Full members can add a description to events from a linked Google calendar (+ Add a description in the event). Updates from Google never overwrite it.',
+    ],
+  },
+  {
+    version: 'v4.12.2',
+    date: '2026-11-12',
+    title: 'Passwords',
+    items: [
+      'Change your password any time from the menu › Change password, without an email.',
+      'Password reset links work whichever way they were sent, and an expired link explains what to do next.',
+      'If a reset email doesn\'t arrive, admins can now see why: every request is recorded for 30 days, including addresses typed slightly differently from the account (like a Gmail address without its dot).',
+    ],
+  },
+  {
+    version: 'v4.12.1',
+    date: '2026-11-12',
+    title: 'Show several calendars at once',
+    items: [
+      'The calendar\'s Daily events, Core events, Community hosted and Tasks are now checkboxes, so you can see any mix of them together. Categories like Food and Movement are checkboxes too.',
+    ],
+  },
+  {
+    version: 'v4.12.0',
+    date: '2026-11-12',
+    title: 'Daily events and categories',
+    items: [
+      'A new "Daily events" calendar for the community\'s rhythm, such as meals, movement and focus hours, alongside Core events, Community hosted and Tasks.',
+      'Events can have a category ("Food", "Movement"…), with filter buttons and a colour for each.',
+      'Linked calendars can sort their events: for example, everything titled Breakfast, Lunch or Dinner goes to Daily events › Food.',
+    ],
+  },
+  {
+    version: 'v4.11.0',
+    date: '2026-11-11',
+    title: 'Linked calendars',
+    items: [
+      'Admins can link the community\'s Google Calendar (or any calendar with an iCal link) from the Calendar page. Its events appear on the community calendar for the next three months and stay up to date: repeating events, changes and cancellations follow the original calendar.',
+      'Events named after a circle, like "Farming Circle", are placed in that circle automatically.',
+      'Linked events are marked as such and are edited in the original calendar.',
+    ],
+  },
+  {
     version: 'v4.10.1',
     date: '2026-11-11',
     title: 'Working rules for contributors',

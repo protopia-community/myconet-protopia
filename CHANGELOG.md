@@ -5,6 +5,102 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.14.1 — 2026-11-13
+
+**Database:** `20261115000200_growth_privacy.sql` (new `user_growth`; `user_bio.fears` and `traumas`
+moved there and dropped).
+
+- **Growth & Healing privacy**: `user_growth.visibility` is `only_me`, `full_members` (default; existing
+  answers get it), `joining`, `explorers` or `anyone` (visitors too), enforced by RLS. Profile › Edit step 5
+  has the choice; the profile shows the card only to those people, and tells the owner who it's shared with.
+- **Circle matching** for linked calendars: a title's first word may start the circle's first word or the
+  reverse (4+ letters), so "Clean Circle" → Cleaning.
+- v4.14.0 was not deployed on its own; communities get both in this update.
+
+## v4.14.0 — 2026-11-13
+
+**Database:** `20261115000000_is_admin_means_admin.sql`, `20261115000100_public_profiles.sql`.
+Based on Max Sivry's community PRs (myconet-protopia #7, #8), brought into core.
+
+- **`is_admin()` means admin**: it also matched circle and project leads, so leads could edit any profile
+  (not roles: `guard_profile_privileges` already blocked those) and project leads read every join
+  application. Circle leads keep application reads through `"circle admins read applications"`.
+- **Public profiles**: new `user_profiles.public_bio`, `website_url` (http/https only), `instagram`,
+  `linkedin`, `twitter` (Profile › Edit, step 1). Visitors (`anon`) get column grants for the public card
+  only (`PUBLIC_PROFILE_COLUMNS` in `core/lib/public-profile.ts`); `user_bio`, `user_offers` and
+  `user_requests` are readable by signed-in people only. Public pages ask for `profileColumns(signedIn, …)`.
+  `/u/[username]` shows the bio and links to everyone and shaded sections with Sign up for visitors.
+  Leads, voter counts and vote roles come from `public_circle_directory()`, `eligible_voter_count()` and
+  `open_proposal_voter_roles()`.
+- `/auth/login?mode=register` opens the sign-up form.
+
+## v4.13.2 — 2026-11-12
+
+- **A colour per calendar** (`KIND_META[kind].color`): Daily `#059669`, Core `#4f46e5`, Community
+  `#db2777`, Tasks `#ea580c`, on chips, week/list cards, checkboxes, the pop-up badge and the legend.
+  Categories become a dot on the chip (palette chosen not to clash: Food amber, Movement sky, Focus violet).
+  Circles no longer colour events; they still show as a badge in the pop-up and in list view.
+
+## v4.13.1 — 2026-11-12
+
+- Comments and linked-event descriptions are for **full members** (member and above) only; v4.13.0 let
+  joining members write them. v4.13.0 was never deployed, so its migration is corrected in place.
+
+## v4.13.0 — 2026-11-12
+
+**Database:** `20261114000000_event_notes_comments.sql` (`events.notes/notes_by/notes_at`,
+`event_set_notes()`, new `event_comments` table with RLS).
+
+- **Comments** on every event: signed-in people who can see the event read them; joining members and
+  above write; authors and admins delete.
+- **Descriptions on linked events**: `events.notes`, set through `event_set_notes()` by anyone who could
+  post that kind of event (joining+ for community, full members+ for core/daily). Feed syncs never touch it.
+  Events created here keep using their own description field.
+
+## v4.12.2 — 2026-11-12
+
+**Database:** `20261113000000_auth_email_log.sql` (new `auth_email_log`, admin-read; written by the
+portal's server with `CALENDAR_SYNC_SECRET`; without that secret resets still work, unlogged).
+
+- **Change password** (`/account/password`, in the user menu) while signed in; asks for an emailed code
+  only when Supabase requires a fresh sign-in.
+- **Reset page** accepts `?code=` (PKCE, from the site) and `#access_token=` links (admin or dashboard
+  resets), and explains expired or used links (once, one hour, same browser).
+- **"Forgot password?"** goes through `/api/auth/forgot`, which records each request: what was typed,
+  exact account match, a Gmail-spelling near-match (dots, +tags, googlemail), and any error.
+
+## v4.12.1 — 2026-11-12
+
+- **Calendar filters are checkboxes**: tick any mix of Daily events, Core events, Community hosted and
+  Tasks, and untick categories ("Food"…) to hide them. Everything is ticked by default. The URL is now
+  `?show=daily,core`; old `?tab=core` links still work.
+
+## v4.12.0 — 2026-11-12
+
+**Database:** `20261112000000_event_categories.sql` (kind `daily`, `events.category`, `calendar_feeds.rules`;
+`calendar_feeds_claim` recreated, `calendar_feed_apply` replaced).
+
+- **Daily events**: a new calendar tab, first in the list, for the community's rhythm (meals, movement,
+  focus hours). Posted by the same people as core events.
+- **Categories** ("Food", "Movement", "Focus hours"…) on any event: filter chips in each tab, a colour per
+  category, a badge on the event, and a field on the form for daily events.
+- **Sorting rules** for linked calendars: "titles containing breakfast, lunch, dinner → Daily events, Food".
+  The first matching rule wins; everything else uses the feed's own calendar.
+
+## v4.11.0 — 2026-11-11
+
+**Database:** `20261111000000_calendar_feeds.sql` (new `calendar_feeds` table; `events.feed_id`,
+`events.external_uid`; sync functions). **Setup:** optional `CALENDAR_SYNC_SECRET` Worker secret and
+`supabase/setup/calendar-sync-key.sql` for hourly refresh; without it, admins sync with "Sync now".
+
+- **Linked calendars** (Calendar › 🔗 Linked calendars, admins): link a Google Calendar or any iCal
+  feed and its events show on the community calendar for the next 90 days. Repeating events,
+  time zones, one-off changes and cancellations follow the source; events named like a circle
+  ("Farming Circle") go in that circle. Choose which calendar tab they show in and whether
+  visitors can see them. Refreshes about hourly when someone opens the calendar, or on "Sync now".
+  Linked events can't be edited in MyCoNet; change them in the source calendar.
+- Setup checklist: set up custom SMTP, since Supabase's built-in mailer sends only ~2 emails an hour.
+
 ## v4.10.1 — 2026-11-11
 
 No database changes.

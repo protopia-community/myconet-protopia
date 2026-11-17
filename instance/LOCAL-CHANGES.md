@@ -17,7 +17,7 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
   app uploads, after review + Send for direct Fireflies recordings.
 - Why only here (for now): Sonia wants it in use at Protopia first; it's written for core (off unless
   `meetings.notesEmail` is set) and goes upstream with Oscar's approval.
-- Files (core): `supabase/migrations/20261122000000_meeting_actions_and_notes_email.sql`,
+- Files (core): `supabase/migrations/20261123000000_meeting_actions_and_notes_email.sql`,
   `web/scripts/instance.mjs`, `web/src/modules/m18-meetings/**`, `web/src/app/meetings/[id]/page.tsx`,
   `web/src/app/api/meetings/**`, `web/src/app/api/fireflies-webhook/route.ts`,
   `web/src/app/api/fireflies-ingest/route.ts`. Instance: `instance/config.jsonc` (`meetings.notesEmail`).

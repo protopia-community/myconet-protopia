@@ -69,6 +69,6 @@ historical), `SUPABASE_SERVICE_ROLE_KEY` (the webhooks write with it: `core/lib/
 Migration `supabase/migrations/20261121000000_meetings.sql`: `meeting_transcripts` (read: joining members
 and above; writes through the server routes) and the private `meeting-audio` bucket (each person's own folder).
 
-Migration `supabase/migrations/20261122000000_meeting_actions_and_notes_email.sql`: `meeting_action_links`
+Migration `supabase/migrations/20261123000000_meeting_actions_and_notes_email.sql`: `meeting_action_links`
 (item → task), `meeting_attendee_emails` (server only), and `notes_emailed_at` / `notes_email_count` /
 `notes_email_error` on `meeting_transcripts`.

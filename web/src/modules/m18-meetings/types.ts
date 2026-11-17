@@ -5,6 +5,8 @@ export interface ActionItem {
   speaker?: string | null
 }
 
+export type MeetingSource = 'app_upload' | 'fireflies_direct'
+
 export interface MeetingTranscript {
   id: string
   title: string
@@ -15,11 +17,14 @@ export interface MeetingTranscript {
   action_items: ActionItem[]
   transcript: string | null
   error: string | null
+  source: MeetingSource
+  needs_review: boolean
+  circle: string | null
   created_by: string | null
   created_at: string
 }
 
 export type MeetingListItem = Pick<
   MeetingTranscript,
-  'id' | 'title' | 'meeting_date' | 'attendees' | 'status' | 'created_at'
+  'id' | 'title' | 'meeting_date' | 'attendees' | 'status' | 'source' | 'needs_review' | 'created_at'
 >

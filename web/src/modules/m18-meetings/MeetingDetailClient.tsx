@@ -27,6 +27,12 @@ export default function MeetingDetailClient({ meeting }: { meeting: MeetingTrans
         {meeting.attendees.length > 0 && ` · ${meeting.attendees.join(', ')}`}
       </div>
 
+      {meeting.needs_review && (
+        <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 10, background: 'color-mix(in srgb, var(--m18) 10%, var(--surface))', color: 'var(--m18)', fontSize: 13.5, lineHeight: 1.5 }}>
+          Auto-captured from a direct recording — set the circle and edit the details as needed.
+        </div>
+      )}
+
       {meeting.status === 'processing' && (
         <div style={{ marginTop: 28, padding: '18px 20px', borderRadius: 12, background: 'color-mix(in srgb, #b45309 10%, var(--surface))', color: '#92400e', fontSize: 14 }}>
           Transcribing this recording — check back in a few minutes.

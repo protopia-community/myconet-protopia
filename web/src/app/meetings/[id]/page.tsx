@@ -17,7 +17,7 @@ export default async function MeetingDetailPage({ params }: { params: Promise<{ 
 
   const { data } = await supabase
     .from('meeting_transcripts')
-    .select('id, title, meeting_date, attendees, status, summary, action_items, transcript, error, created_by, created_at')
+    .select('id, title, meeting_date, attendees, status, summary, action_items, transcript, error, source, needs_review, circle, created_by, created_at')
     .eq('id', id)
     .maybeSingle()
   if (!data) notFound()

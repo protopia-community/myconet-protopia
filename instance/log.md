@@ -119,3 +119,9 @@
   `/api/fireflies-ingest`, i.e. **Sonia's filter** in front of her Fireflies account (which also records non-Protopia calls).
   Tested live: unknown meeting → `skipped`; kitchen still refreshes. No migration.
 - Six meetings came in via the filter at 17:10–17:14 UTC (cleaning circle, morning sync, Inference.Coop talk, three untitled), all processed.
+
+## 2026-11-17 — Core v4.23.0 (meeting names, full second-brain notes, the sweep)
+- Migration `20261126000000_meeting_names_and_sweep.sql` applied (dry run first): `original_title`, `notes_version`,
+  `sweep_attempts`; pg_net + pg_cron on; cron job `myconet-meetings-sweep` every 10 min.
+- `knowledge.meetingsFolder` = `community coordination operations/meetings` (the folder Oscar's vault renamed from `operations/`).
+- New secrets (names only): Worker `MEETINGS_SWEEP_SECRET`; Supabase Vault `myconet_url`, `meetings_sweep_secret`.

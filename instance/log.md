@@ -113,3 +113,9 @@
 ## 2026-11-17 — Core v4.22.0 (deployed, 7e00f2fa)
 - Meeting documents in tabs. Migration `20261125000000_meeting_fireflies_notes.sql` applied (`supabase db push`, dry run first: only that one).
 - Kitchen meeting re-sent: Fireflies gave notes, shorthand_bullet, bullet_gist, keywords (no outline or topics for this upload).
+
+## 2026-11-17 — Core v4.22.1 (deployed, 012c9b1a) — privacy fix
+- `/api/fireflies-events` no longer adds meetings: it only updates uploads and meetings that came in through
+  `/api/fireflies-ingest`, i.e. **Sonia's filter** in front of her Fireflies account (which also records non-Protopia calls).
+  Tested live: unknown meeting → `skipped`; kitchen still refreshes. No migration.
+- Six meetings came in via the filter at 17:10–17:14 UTC (cleaning circle, morning sync, Inference.Coop talk, three untitled), all processed.

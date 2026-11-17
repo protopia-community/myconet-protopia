@@ -104,3 +104,8 @@
 
 ## 2026-11-17 — core v4.21.1 deployed (review fixes)
 - Merged update PR #56, deployed (live v4.21.0 → v4.21.1, Worker `f10aab69`). No migration.
+
+## 2026-11-17 — Core v4.21.2 (deployed, feac8aec)
+- Fireflies Webhooks V2: new `/api/fireflies-events` gets the summary + action items when Fireflies has them (they come minutes after the transcript). New secret **FIREFLIES_SIGNING_SECRET** (name only).
+- Tested with a signed `meeting.summarized` for the kitchen meeting: summary + 13 action items came in, the agent re-read it (7 new draft tasks, 15 in all), second-brain note updated. No email (no `MEETINGS_SMTP_PASSWORD` yet).
+- Still to do in Fireflies: app.fireflies.ai/integrations/api/webhook → URL `…/api/fireflies-events`, events meeting.transcribed + meeting.summarized, the same signing secret.

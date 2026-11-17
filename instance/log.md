@@ -89,3 +89,11 @@
 - New secret (name only): `SECOND_BRAIN_GITHUB_TOKEN`, a fine-grained GitHub token (resource owner protopia-community,
   only `protopia-second-brain`, Contents read/write; expires 2027-11-18). From Bitwarden "GitHub token – Protopia second
   brain (MyCoNet)". For the meeting pipeline: meeting notes committed to the second brain's `operations/meetings/`.
+
+## 2026-11-17 — core v4.21.0: the meeting pipeline
+- Merged update PR #55. Settings turned on in `instance/config.jsonc`: `timeZone` America/Costa_Rica, `knowledge`
+  (protopia-community/protopia-second-brain, main), `meetings.notesEmail` (from protopiaregenhood@gmail.com via
+  smtp.gmail.com:465, `alwaysTo` empty: only the leads of the circles involved). The email stays off until the
+  `MEETINGS_SMTP_PASSWORD` secret is set.
+- Replaces Sonia's PR #53 (closed): Fireflies meetings are read by the agent, which picks the circle(s), drafts tasks
+  on the board, saves the note to the second brain and emails the leads.

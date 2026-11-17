@@ -135,3 +135,5 @@
 - v4.24.0 circle tasks (Chores) are cards on the main board; v4.24.1 meeting tasks always go there (never a project's
   subtask); v4.24.2 "(for Unassigned)" / "(for X Circle)" aren't people. **73 task titles cleaned** in the database.
 - Left as they are (Oscar said "in the future"): 10 meeting tasks from 15.11 inside "Build operations portal = MyCoNet".
+- v4.24.3 (deployed, 6896b46c): meeting tasks go into an open project of their circle only when the agent is very sure
+  (with a `project_reason` in `agent_actions`); otherwise the main board. Oscar: each circle will have defined projects.

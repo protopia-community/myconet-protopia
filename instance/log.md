@@ -137,3 +137,7 @@
 - Left as they are (Oscar said "in the future"): 10 meeting tasks from 15.11 inside "Build operations portal = MyCoNet".
 - v4.24.3 (deployed, 6896b46c): meeting tasks go into an open project of their circle only when the agent is very sure
   (with a `project_reason` in `agent_actions`); otherwise the main board. Oscar: each circle will have defined projects.
+
+## 2026-11-17 — Core v4.25.0: the project manager
+- Migration `20261128000000_board_review.sql` applied (dry run first): `agent_suggestions`, `board_reviews`, cron `myconet-board-review`.
+- `knowledge.boardFolder` = `community coordination operations/board` (one board-status note per circle).

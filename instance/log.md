@@ -145,3 +145,8 @@
   1 task filed into "Build operations portal" (community management), ~18 suggestions (mostly new projects).
   An "assign to Protopia admin" suggestion was withdrawn (v4.25.1 excludes shared admin accounts); misnamed
   `board/Vision   Strategy.md` removed. 11 board notes in `community coordination operations/board/`.
+
+## 2026-11-17 — Core v4.26.0: Ask / Do (deployed, 39f2f098)
+- Oscar asked to merge the 4 elements and 5 senses projects: done by hand first (3 tasks moved, logged as pm_move,
+  project renamed "UltraViolet 5 senses 4 elements experience", "Elemental Community Ceremony" paused).
+- Ask / Do in the assistant for signed-in members: plan → confirm card → do with own rights → undo. No migration.

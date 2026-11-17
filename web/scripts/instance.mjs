@@ -48,6 +48,8 @@ export function loadInstance() {
   if (ne) {
     if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(ne.from ?? '')) problems.push('meetings.notesEmail.from: a plain address, e.g. noreply@example.org')
     if (!Array.isArray(ne.alwaysTo) || ne.alwaysTo.some(u => !/^[A-Za-z0-9_.-]+$/.test(u))) problems.push('meetings.notesEmail.alwaysTo: a list of portal usernames')
+    if (!/^[a-z0-9.-]+$/i.test(ne.smtpHost ?? '')) problems.push('meetings.notesEmail.smtpHost: e.g. smtp.gmail.com')
+    if (ne.smtpPort !== undefined && ![465, 587].includes(ne.smtpPort)) problems.push('meetings.notesEmail.smtpPort: 465 or 587')
   }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
@@ -87,6 +89,8 @@ function publicEnv(cfg) {
     ...(cfg.meetings?.notesEmail ? {
       MEETINGS_EMAIL_FROM: cfg.meetings.notesEmail.from,
       MEETINGS_EMAIL_ALWAYS_TO: (cfg.meetings.notesEmail.alwaysTo ?? []).join(','),
+      MEETINGS_SMTP_HOST: cfg.meetings.notesEmail.smtpHost,
+      MEETINGS_SMTP_PORT: String(cfg.meetings.notesEmail.smtpPort ?? 465),
     } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),

@@ -1,19 +1,22 @@
 /**
  * The meeting notes email — server only. On when the community sets meetings.notesEmail in
- * instance/config.jsonc (→ MEETINGS_EMAIL_FROM, MEETINGS_EMAIL_ALWAYS_TO) and the RESEND_API_KEY
- * secret exists. Goes to: the fixed list (portal usernames), the leads of the meeting's circle,
- * and, for online meetings, everyone who joined (emails from Fireflies). One email per person,
- * so nobody sees anyone else's address.
+ * instance/config.jsonc (→ MEETINGS_EMAIL_FROM, MEETINGS_EMAIL_ALWAYS_TO, MEETINGS_SMTP_HOST,
+ * MEETINGS_SMTP_PORT) and the MEETINGS_SMTP_PASSWORD secret exists. Sent over SMTP from the
+ * Worker (lib/smtp.ts; e.g. a Gmail account with an app password, logging in as `from`).
+ * Goes to: the fixed list (portal usernames), the leads of the meeting's circle, and, for online
+ * meetings, everyone who joined (emails from Fireflies). One email per person, so nobody sees
+ * anyone else's address.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isCircleLead } from '@/core/lib/roles'
 import { formatDeadline } from '@/core/lib/format'
 import type { ActionItem } from '../types'
+import { smtpSendAll } from './smtp'
 
 const MAX_RECIPIENTS = 50
 
 export function notesEmailOn(): boolean {
-  return Boolean(process.env.MEETINGS_EMAIL_FROM && process.env.RESEND_API_KEY)
+  return Boolean(process.env.MEETINGS_EMAIL_FROM && process.env.MEETINGS_SMTP_HOST && process.env.MEETINGS_SMTP_PASSWORD)
 }
 
 const alwaysToUsernames = () =>
@@ -89,26 +92,16 @@ ${groups.map(([person, items]) => `<div style="font-weight:600;margin-top:10px">
   return { subject, html, text }
 }
 
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+type Mail = { subject: string; html: string; text: string }
 
-async function resendOne(to: string, mail: { subject: string; html: string; text: string }, idempotencyKey: string): Promise<string | null> {
-  const name = (process.env.NEXT_PUBLIC_COMMUNITY_NAME || 'MyCoNet').replace(/["<>]/g, '')
-  const body = JSON.stringify({ from: `${name} <${process.env.MEETINGS_EMAIL_FROM}>`, to: [to], ...mail })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': idempotencyKey.slice(0, 256),
-      },
-      body,
-    })
-    if (res.ok) return null
-    if (res.status === 429) { await sleep(1000 * (attempt + 1)); continue }
-    return `${res.status} ${(await res.text()).slice(0, 200)}`
-  }
-  return 'rate limited'
+/** One email per recipient over a single SMTP connection; an error (or null) per recipient */
+function smtpSend(recipients: string[], mail: Mail): Promise<(string | null)[]> {
+  const from = process.env.MEETINGS_EMAIL_FROM!
+  const name = process.env.NEXT_PUBLIC_COMMUNITY_NAME || 'MyCoNet'
+  return smtpSendAll({
+    host: process.env.MEETINGS_SMTP_HOST!, port: Number(process.env.MEETINGS_SMTP_PORT || 465),
+    username: from, password: process.env.MEETINGS_SMTP_PASSWORD!, from, fromName: `${name} meetings`,
+  }, recipients.map(to => ({ to, ...mail })))
 }
 
 /**
@@ -133,14 +126,9 @@ export async function sendMeetingNotes(
   const recipients = await notesRecipients(admin, m)
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || ''
   const mail = buildNotesEmail(m as NotesMeeting, appUrl)
-  const run = opts.auto ? 'auto' : sentAt
-  let sent = 0
-  const errors: string[] = []
-  for (const to of recipients) {
-    const err = await resendOne(to, mail, `meeting-notes/${meetingId}/${run}/${to}`)
-    if (err) errors.push(err); else sent++
-    await sleep(550) // Resend's default limit is 2 requests a second
-  }
+  const results = recipients.length ? await smtpSend(recipients, mail) : []
+  const sent = results.filter(r => r === null).length
+  const errors = results.filter((r): r is string => r !== null)
   const error = recipients.length === 0 ? 'No recipients found' : errors.length ? `${errors.length} failed: ${errors[0]}` : null
   await admin.from('meeting_transcripts').update({
     // A failed auto send frees the claim; a failed manual send keeps the last good date

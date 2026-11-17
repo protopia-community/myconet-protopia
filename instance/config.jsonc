@@ -29,10 +29,13 @@
 
   "meetings": {
     // Email each meeting's notes (summary, action items, link) when they're ready.
-    // Needs the RESEND_API_KEY secret and a `from` on a domain verified in that Resend account.
+    // Sent from Protopia's Gmail over SMTP; the password is the MEETINGS_SMTP_PASSWORD secret
+    // (a Gmail app password for that account). No own domain needed.
     // Also sent to: leads of the meeting's circle, and (online meetings) everyone who joined.
     "notesEmail": {
-      "from": "noreply@tribesplatform.app",
+      "from": "protopiaregenhood@gmail.com",
+      "smtpHost": "smtp.gmail.com",
+      "smtpPort": 465,
       // Portal usernames who always get the notes (Oscar, Sonia, Alban); emails are looked up at send time
       "alwaysTo": ["oscar", "sonia", "albangeci"]
     }

@@ -31,9 +31,12 @@ Circle leads, project leads and admins (`canManageMeetingActions` = `isOpsAdmin`
 
 ## Notes email
 
-Off unless the community sets `meetings.notesEmail` in `instance/config.jsonc` (`from` + `alwaysTo`
-portal usernames) **and** the `RESEND_API_KEY` secret exists. One email per person (summary, action
-items, link to the meeting page) via Resend, to:
+Off unless the community sets `meetings.notesEmail` in `instance/config.jsonc` (`from`, `smtpHost`,
+`smtpPort` 465/587, `alwaysTo` portal usernames) **and** the `MEETINGS_SMTP_PASSWORD` secret exists.
+Sent over SMTP from the Worker (`lib/smtp.ts`, on `cloudflare:sockets`; the login is the `from`
+address), so a Gmail account with an app password works with no own domain. It only runs on
+Cloudflare: under `next dev` sending reports an error; try it with `npm run preview:cf`. One email per person
+(summary, action items, link to the meeting page), to:
 
 - the `alwaysTo` usernames (emails looked up at send time, none kept in the repo);
 - the circle leads of the meeting's circle (`user_profiles.lead_circles`, role circle lead);
@@ -48,7 +51,7 @@ someone sets the circle and clicks Send, so a meeting that isn't this community'
 
 `FIREFLIES_API_KEY`, `FIREFLIES_WEBHOOK_SECRET`, `PROTOPIA_INGEST_SECRET` (the ingest key; the name is
 historical), `SUPABASE_SERVICE_ROLE_KEY` (the webhooks write with it: `core/lib/supabase/service.ts`),
-`RESEND_API_KEY` (notes email; optional).
+`MEETINGS_SMTP_PASSWORD` (notes email, e.g. a Gmail app password; optional).
 
 ## Files
 
@@ -57,7 +60,7 @@ historical), `SUPABASE_SERVICE_ROLE_KEY` (the webhooks write with it: `core/lib/
 | `MeetingsList.tsx`, `MeetingDetail.tsx`, `UploadForm.tsx` | The three pages' UI |
 | `lib/fireflies.ts` | Fireflies GraphQL: `uploadAudio`, `fetchTranscript`, transcript text, action-item parsing |
 | `ActionItemsBoard.tsx`, `MeetingReviewBar.tsx` | Action items → board; circle + send controls |
-| `lib/notes-email.ts` | Recipients, email body, Resend |
+| `lib/notes-email.ts`, `lib/smtp.ts` | Recipients, email body; a small SMTP client for the Worker |
 | `lib/access.ts` | Pages: module on + joining or above; who manages meeting actions |
 | `app/meetings/**`, `app/api/meetings/upload`, `app/api/meetings/[id]/**`, `app/api/fireflies-webhook`, `app/api/fireflies-ingest` | Routes |
 

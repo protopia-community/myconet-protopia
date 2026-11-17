@@ -125,3 +125,13 @@
   `sweep_attempts`; pg_net + pg_cron on; cron job `myconet-meetings-sweep` every 10 min.
 - `knowledge.meetingsFolder` = `community coordination operations/meetings` (the folder Oscar's vault renamed from `operations/`).
 - New secrets (names only): Worker `MEETINGS_SWEEP_SECRET`; Supabase Vault `myconet_url`, `meetings_sweep_secret`.
+- Sweep run by hand (one meeting per call): all 8 meetings renamed "DD.MM.YYYY <name>", notes v2 + transcripts in
+  `community coordination operations/meetings/` (+ `transcripts/`), the old `operations/meetings/` copies removed by the agent.
+- First run hit Cloudflare's 50-subrequest limit → **v4.23.1** (batched writes, one meeting per request; migration
+  `20261127000000_meetings_sweep_per_meeting.sql`). That limit is also why the six divider meetings had no notes.
+- Vault secrets `myconet_url` + `meetings_sweep_secret` stored: the 10-minute schedule is live (tested: DB → sweep → 200).
+
+## 2026-11-17 — Core v4.24.0 – v4.24.2 (deployed, e5ec1168)
+- v4.24.0 circle tasks (Chores) are cards on the main board; v4.24.1 meeting tasks always go there (never a project's
+  subtask); v4.24.2 "(for Unassigned)" / "(for X Circle)" aren't people. **73 task titles cleaned** in the database.
+- Left as they are (Oscar said "in the future"): 10 meeting tasks from 15.11 inside "Build operations portal = MyCoNet".

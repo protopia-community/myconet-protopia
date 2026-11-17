@@ -1,16 +1,27 @@
 import Link from 'next/link'
 import { fmtDate } from '@/core/lib/format'
-import type { Meeting } from './types'
+import ActionItemsBoard from './ActionItemsBoard'
+import MeetingReviewBar from './MeetingReviewBar'
+import type { ActionLink, BoardProject, Meeting, MemberOption } from './types'
 
 const sectionStyle: React.CSSProperties = {
   fontSize: 13, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase',
   color: 'color-mix(in srgb, var(--ink) 55%, transparent)', margin: '28px 0 12px',
 }
 
-export default function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
-  // Action items grouped by who they're for
-  const byPerson: Record<string, string[]> = {}
-  for (const item of m.action_items ?? []) (byPerson[item.speaker || 'Action items'] ??= []).push(item.text)
+const emptyStyle: React.CSSProperties = { fontSize: 14, color: 'color-mix(in srgb, var(--ink) 50%, transparent)' }
+
+interface Props {
+  meeting: Meeting
+  links: ActionLink[]
+  /** Circle leads, project leads, admins: add items to the board, set the circle, send the notes */
+  canManage: boolean
+  projects: BoardProject[]
+  members: MemberOption[]
+  emailOn: boolean
+}
+
+export default function MeetingDetail({ meeting: m, links, canManage, projects, members, emailOn }: Props) {
 
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '48px 20px 80px' }}>
@@ -21,8 +32,12 @@ export default function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
       </div>
       {m.needs_review && (
         <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 10, background: 'color-mix(in srgb, var(--m18) 10%, var(--surface))', color: 'var(--m18)', fontSize: 13.5, lineHeight: 1.5 }}>
-          Auto-captured from a direct recording — set the circle and edit the details as needed.
+          Auto-captured from a direct recording — set the circle{emailOn ? ', then email the notes' : ''}.
         </div>
+      )}
+      {canManage && (
+        <MeetingReviewBar meetingId={m.id} circle={m.circle} ready={m.status === 'done'} emailOn={emailOn}
+          emailedAt={m.notes_emailed_at} emailCount={m.notes_email_count} emailError={m.notes_email_error} />
       )}
       {m.status === 'processing' && (
         <div style={{ marginTop: 28, padding: '18px 20px', borderRadius: 12, background: 'color-mix(in srgb, #b45309 10%, var(--surface))', color: '#92400e', fontSize: 14 }}>
@@ -36,25 +51,15 @@ export default function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
       )}
       {m.status === 'done' && (
         <>
-          {m.summary && (
-            <>
-              <div style={sectionStyle}>Summary</div>
-              <div style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--ink)', whiteSpace: 'pre-wrap' }}>{m.summary}</div>
-            </>
-          )}
-          {Object.keys(byPerson).length > 0 && (
-            <>
-              <div style={sectionStyle}>Action items</div>
-              {Object.entries(byPerson).map(([person, items]) => (
-                <div key={person} style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>{person}</div>
-                  <ul style={{ margin: 0, paddingLeft: 20 }}>
-                    {items.map((t, i) => <li key={i} style={{ fontSize: 14, lineHeight: 1.6, color: 'color-mix(in srgb, var(--ink) 85%, transparent)' }}>{t}</li>)}
-                  </ul>
-                </div>
-              ))}
-            </>
-          )}
+          <div style={sectionStyle}>Summary</div>
+          {m.summary
+            ? <div style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--ink)', whiteSpace: 'pre-wrap' }}>{m.summary}</div>
+            : <div style={emptyStyle}>Fireflies didn’t give a summary for this meeting.</div>}
+          <div style={sectionStyle}>Action items</div>
+          {(m.action_items ?? []).length > 0
+            ? <ActionItemsBoard meetingId={m.id} meetingCircle={m.circle} items={m.action_items} links={links}
+                canManage={canManage} projects={projects} members={members} />
+            : <div style={emptyStyle}>No action items.</div>}
           {m.transcript && (
             <>
               <div style={sectionStyle}>Transcript</div>

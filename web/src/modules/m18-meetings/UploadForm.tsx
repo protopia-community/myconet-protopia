@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/core/lib/supabase/client'
+import { useCircles } from '@/core/components/CirclesProvider'
 
 const MAX_BYTES = 200 * 1024 * 1024
 
@@ -13,6 +14,8 @@ export default function UploadForm({ userId }: { userId: string }) {
   const router = useRouter()
   const [title, setTitle] = useState('')
   const [attendees, setAttendees] = useState('')
+  const circles = useCircles()
+  const [circle, setCircle] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -32,7 +35,7 @@ export default function UploadForm({ userId }: { userId: string }) {
       const res = await fetch('/api/meetings/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audio_path: path, title: title.trim(), attendees: attendees.split(',').map(a => a.trim()).filter(Boolean) }),
+        body: JSON.stringify({ audio_path: path, title: title.trim(), attendees: attendees.split(',').map(a => a.trim()).filter(Boolean), circle: circle || null }),
       })
       const body = await res.json().catch(() => ({})) as { error?: string }
       if (!res.ok) throw new Error(body.error || 'Upload failed')
@@ -66,6 +69,13 @@ export default function UploadForm({ userId }: { userId: string }) {
         <div>
           <label style={label} htmlFor="mt-att">Who was there <span style={{ fontWeight: 400, color: 'color-mix(in srgb, var(--ink) 50%, transparent)' }}>(optional, comma-separated)</span></label>
           <input id="mt-att" style={input} value={attendees} onChange={e => setAttendees(e.target.value)} placeholder="Sonia, Oscar, …" />
+        </div>
+        <div>
+          <label style={label} htmlFor="mt-circle">Circle <span style={{ fontWeight: 400, color: 'color-mix(in srgb, var(--ink) 50%, transparent)' }}>(its leads get the notes by email)</span></label>
+          <select id="mt-circle" style={input} value={circle} onChange={e => setCircle(e.target.value)}>
+            <option value="">No circle</option>
+            {circles.list.map(c => <option key={c.slug} value={c.slug}>{circles.label(c.slug)}</option>)}
+          </select>
         </div>
         <div>
           <label style={label} htmlFor="mt-file">Audio file</label>

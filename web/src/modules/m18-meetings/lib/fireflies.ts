@@ -38,6 +38,8 @@ export async function uploadAudio(input: {
 export interface Transcript {
   id: string; title: string | null; date: number | null; duration: number | null
   speakers: { name: string }[] | null
+  /** Calendar / video meetings only: who joined, with emails. Empty for in-person recordings and uploads. */
+  meeting_attendees: { displayName: string | null; email: string | null; name: string | null }[] | null
   sentences: { speaker_name: string; text: string; start_time: number }[]
   summary: { action_items: string | null; overview: string | null; short_summary: string | null } | null
 }
@@ -46,6 +48,7 @@ export async function fetchTranscript(id: string): Promise<Transcript> {
   const data = await graphql<{ transcript: Transcript | null }>(`query($id: String!) { transcript(id: $id) {
       id title date duration
       speakers { name }
+      meeting_attendees { displayName email name }
       sentences { speaker_name text start_time }
       summary { action_items overview short_summary }
     } }`, { id })
@@ -73,4 +76,14 @@ export function parseActionItems(text: string | null | undefined): { text: strin
     if (item) out.push({ text: item, speaker })
   }
   return out
+}
+
+/** Lower-cased, de-duplicated attendee emails (online meetings only) */
+export function attendeeEmails(attendees: Transcript['meeting_attendees']): string[] {
+  const out = new Set<string>()
+  for (const a of attendees ?? []) {
+    const e = a.email?.trim().toLowerCase()
+    if (e && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)) out.add(e)
+  }
+  return [...out]
 }

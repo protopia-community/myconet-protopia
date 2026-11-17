@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { moduleOn } from '@/core/lib/modules'
-import { buildTranscriptText, fetchTranscript, parseActionItems } from '@/modules/m18-meetings/lib/fireflies'
+import { attendeeEmails, buildTranscriptText, fetchTranscript, parseActionItems } from '@/modules/m18-meetings/lib/fireflies'
 
 // Meetings recorded straight in Fireflies (not uploaded here): Fireflies' own webhook calls this
 // (?key=PROTOPIA_INGEST_SECRET … the community's ingest secret) and the notes are added for review.
@@ -31,6 +31,10 @@ export async function POST(req: NextRequest) {
       source: 'fireflies_direct', needs_review: true, circle: null, created_by: null,
     }).select('id').single()
     if (error) throw new Error(error.message)
+    // Online meetings: keep who joined, for the notes email. Nothing is sent until someone sets the
+    // circle and clicks Send on the meeting page (the recording may not be this community's).
+    const emails = attendeeEmails(t.meeting_attendees)
+    if (emails.length) await admin.from('meeting_attendee_emails').upsert({ meeting_id: data.id, emails })
     return NextResponse.json({ received: true, id: data.id })
   } catch (e) {
     return NextResponse.json({ received: true, error: e instanceof Error ? e.message : 'error' })

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { moduleOn } from '@/core/lib/modules'
-import { buildTranscriptText, fetchTranscript, parseActionItems } from '@/modules/m18-meetings/lib/fireflies'
+import { attendeeEmails, buildTranscriptText, fetchTranscript, parseActionItems } from '@/modules/m18-meetings/lib/fireflies'
+import { sendMeetingNotes } from '@/modules/m18-meetings/lib/notes-email'
 
 // Fireflies calls this when a recording sent by /api/meetings/upload is transcribed
 // (?key=FIREFLIES_WEBHOOK_SECRET). clientReferenceId is our meeting_transcripts id.
@@ -27,10 +28,15 @@ export async function POST(req: NextRequest) {
       ...(t.date ? { meeting_date: new Date(t.date).toISOString() } : {}),
       error: null,
     }).eq('id', ref)
+    const emails = attendeeEmails(t.meeting_attendees)
+    if (emails.length) await admin.from('meeting_attendee_emails').upsert({ meeting_id: ref, emails })
   } catch (e) {
     const message = e instanceof Error ? e.message : 'Transcript fetch failed'
     await admin.from('meeting_transcripts').update({ status: 'error', error: message }).eq('id', ref)
     return NextResponse.json({ received: true, error: message })
   }
-  return NextResponse.json({ received: true })
+  // Uploaded here, so it's this community's meeting: email the notes now (once; off unless set up)
+  let email: Awaited<ReturnType<typeof sendMeetingNotes>> | { error: string }
+  try { email = await sendMeetingNotes(admin, ref, { auto: true }) } catch (e) { email = { error: e instanceof Error ? e.message : 'email failed' } }
+  return NextResponse.json({ received: true, email })
 }

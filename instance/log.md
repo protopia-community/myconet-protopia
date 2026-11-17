@@ -109,3 +109,7 @@
 - Fireflies Webhooks V2: new `/api/fireflies-events` gets the summary + action items when Fireflies has them (they come minutes after the transcript). New secret **FIREFLIES_SIGNING_SECRET** (name only).
 - Tested with a signed `meeting.summarized` for the kitchen meeting: summary + 13 action items came in, the agent re-read it (7 new draft tasks, 15 in all), second-brain note updated. No email (no `MEETINGS_SMTP_PASSWORD` yet).
 - Still to do in Fireflies: app.fireflies.ai/integrations/api/webhook → URL `…/api/fireflies-events`, events meeting.transcribed + meeting.summarized, the same signing secret.
+
+## 2026-11-17 — Core v4.22.0 (deployed, 7e00f2fa)
+- Meeting documents in tabs. Migration `20261125000000_meeting_fireflies_notes.sql` applied (`supabase db push`, dry run first: only that one).
+- Kitchen meeting re-sent: Fireflies gave notes, shorthand_bullet, bullet_gist, keywords (no outline or topics for this upload).

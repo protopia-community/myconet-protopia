@@ -79,3 +79,10 @@
   with migration `20261121000000_meetings.sql` (safe over her table). Turned on here: `"modules": ["meetings"]`.
 - To stop this happening again, v4.19.0 adds `npm run start-work` (pulls the newest code, shows others' work)
   and a deploy check that refuses to deploy stale, unpushed or older-than-live code.
+
+## 2026-11-17 — core v4.20.0 deployed (task data)
+- Merged update PR #54. Migration `20261122000000_task_data.sql` applied with `supabase db push` (only pending one):
+  tasks get time, circle, source, needs-review; `chores_project()`; the 2 existing tasks got their circle
+  (community-management) from their project. Deployed with `npm run deploy` (check passed: live v4.19.0 → v4.20.0),
+  Worker version `9b16fee4`. `/api/version` reports v4.20.0 at `5baa8e2`.
+- Heads-up for Sonia's PR #53: its migration also used `20261122000000`, so it's renumbered to `20261123000000`.

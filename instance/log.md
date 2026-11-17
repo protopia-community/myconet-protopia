@@ -101,3 +101,6 @@
   `meeting_action_links`, `agent_actions`, `in_circle` / `ensure_chores_project` / `chores_project_for_server`).
   Deployed with `npm run deploy` (live v4.20.0 → v4.21.0), Worker version `6c2aea06`; `/api/version` = v4.21.0 at
   `394fc45`. Fireflies endpoints answer 401 without their key.
+
+## 2026-11-17 — core v4.21.1 deployed (review fixes)
+- Merged update PR #56, deployed (live v4.21.0 → v4.21.1, Worker `f10aab69`). No migration.

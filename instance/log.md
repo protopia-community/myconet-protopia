@@ -97,3 +97,7 @@
   `MEETINGS_SMTP_PASSWORD` secret is set.
 - Replaces Sonia's PR #53 (closed): Fireflies meetings are read by the agent, which picks the circle(s), drafts tasks
   on the board, saves the note to the second brain and emails the leads.
+- Migration `20261124000000_meeting_pipeline.sql` applied (`supabase db push`; checked: new meeting columns,
+  `meeting_action_links`, `agent_actions`, `in_circle` / `ensure_chores_project` / `chores_project_for_server`).
+  Deployed with `npm run deploy` (live v4.20.0 → v4.21.0), Worker version `6c2aea06`; `/api/version` = v4.21.0 at
+  `394fc45`. Fireflies endpoints answer 401 without their key.

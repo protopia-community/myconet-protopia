@@ -150,3 +150,7 @@
 - Oscar asked to merge the 4 elements and 5 senses projects: done by hand first (3 tasks moved, logged as pm_move,
   project renamed "UltraViolet 5 senses 4 elements experience", "Elemental Community Ceremony" paused).
 - Ask / Do in the assistant for signed-in members: plan → confirm card → do with own rights → undo. No migration.
+
+## 2026-11-17 — Core v4.27.0 (deployed, c7f36cc9): + Add circle on the circle pages
+- Admins add circles from Operations › Circles and /org (name, purpose, emoji). For the Incubator circle. No migration.
+- Docs: work log discipline in instance/CONTRIBUTING.md and core CLAUDE.md/AGENTS.md (core #23, not deployed: docs only).

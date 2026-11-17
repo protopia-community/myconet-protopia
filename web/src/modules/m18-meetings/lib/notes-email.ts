@@ -1,9 +1,11 @@
 /**
  * The meeting notes email — server only. On when the community sets meetings.notesEmail in
- * instance/config.jsonc (→ MEETINGS_EMAIL_FROM, MEETINGS_EMAIL_ALWAYS_TO) and the RESEND_API_KEY
- * secret exists. Goes to: the fixed list (portal usernames), the leads of the meeting's circle,
- * and, for online meetings, everyone who joined (emails from Fireflies). One email per person,
- * so nobody sees anyone else's address.
+ * instance/config.jsonc (→ MEETINGS_EMAIL_FROM, MEETINGS_EMAIL_ALWAYS_TO, MEETINGS_SMTP_HOST,
+ * MEETINGS_SMTP_PORT) and the MEETINGS_SMTP_PASSWORD secret exists. Sent over SMTP (e.g. a Gmail
+ * account with an app password) from the Worker with worker-mailer (cloudflare:sockets); the SMTP
+ * login is the `from` address. Goes to: the fixed list (portal usernames), the leads of the
+ * meeting's circle, and, for online meetings, everyone who joined (emails from Fireflies).
+ * One email per person, so nobody sees anyone else's address.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isCircleLead } from '@/core/lib/roles'
@@ -13,7 +15,7 @@ import type { ActionItem } from '../types'
 const MAX_RECIPIENTS = 50
 
 export function notesEmailOn(): boolean {
-  return Boolean(process.env.MEETINGS_EMAIL_FROM && process.env.RESEND_API_KEY)
+  return Boolean(process.env.MEETINGS_EMAIL_FROM && process.env.MEETINGS_SMTP_HOST && process.env.MEETINGS_SMTP_PASSWORD)
 }
 
 const alwaysToUsernames = () =>
@@ -89,26 +91,41 @@ ${groups.map(([person, items]) => `<div style="font-weight:600;margin-top:10px">
   return { subject, html, text }
 }
 
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+type Mail = { subject: string; html: string; text: string }
 
-async function resendOne(to: string, mail: { subject: string; html: string; text: string }, idempotencyKey: string): Promise<string | null> {
+/**
+ * Sends one email per recipient over a single SMTP connection. Returns one error (or null) per
+ * recipient. worker-mailer imports cloudflare:sockets, so it's loaded only here, at send time
+ * (next.config.ts keeps it out of Next's bundle; it only runs on Cloudflare).
+ */
+async function smtpSend(recipients: string[], mail: Mail): Promise<(string | null)[]> {
+  const { WorkerMailer } = await import('worker-mailer')
+  const from = process.env.MEETINGS_EMAIL_FROM!
+  const port = Number(process.env.MEETINGS_SMTP_PORT || 465)
   const name = (process.env.NEXT_PUBLIC_COMMUNITY_NAME || 'MyCoNet').replace(/["<>]/g, '')
-  const body = JSON.stringify({ from: `${name} <${process.env.MEETINGS_EMAIL_FROM}>`, to: [to], ...mail })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': idempotencyKey.slice(0, 256),
-      },
-      body,
+  let mailer: Awaited<ReturnType<typeof WorkerMailer.connect>>
+  try {
+    mailer = await WorkerMailer.connect({
+      host: process.env.MEETINGS_SMTP_HOST!, port,
+      secure: port === 465, startTls: port !== 465,
+      credentials: { username: from, password: process.env.MEETINGS_SMTP_PASSWORD! },
+      authType: ['plain', 'login'],
     })
-    if (res.ok) return null
-    if (res.status === 429) { await sleep(1000 * (attempt + 1)); continue }
-    return `${res.status} ${(await res.text()).slice(0, 200)}`
+  } catch (e) {
+    const message = `SMTP connect failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300)
+    return recipients.map(() => message)
   }
-  return 'rate limited'
+  const results: (string | null)[] = []
+  for (const to of recipients) {
+    try {
+      await mailer.send({ from: { name: `${name} meetings`, email: from }, to, ...mail })
+      results.push(null)
+    } catch (e) {
+      results.push((e instanceof Error ? e.message : String(e)).slice(0, 300))
+    }
+  }
+  await mailer.close().catch(() => {})
+  return results
 }
 
 /**
@@ -133,14 +150,9 @@ export async function sendMeetingNotes(
   const recipients = await notesRecipients(admin, m)
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || ''
   const mail = buildNotesEmail(m as NotesMeeting, appUrl)
-  const run = opts.auto ? 'auto' : sentAt
-  let sent = 0
-  const errors: string[] = []
-  for (const to of recipients) {
-    const err = await resendOne(to, mail, `meeting-notes/${meetingId}/${run}/${to}`)
-    if (err) errors.push(err); else sent++
-    await sleep(550) // Resend's default limit is 2 requests a second
-  }
+  const results = recipients.length ? await smtpSend(recipients, mail) : []
+  const sent = results.filter(r => r === null).length
+  const errors = results.filter((r): r is string => r !== null)
   const error = recipients.length === 0 ? 'No recipients found' : errors.length ? `${errors.length} failed: ${errors[0]}` : null
   await admin.from('meeting_transcripts').update({
     // A failed auto send frees the claim; a failed manual send keeps the last good date

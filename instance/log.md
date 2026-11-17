@@ -141,3 +141,7 @@
 ## 2026-11-17 — Core v4.25.0: the project manager
 - Migration `20261128000000_board_review.sql` applied (dry run first): `agent_suggestions`, `board_reviews`, cron `myconet-board-review`.
 - `knowledge.boardFolder` = `community coordination operations/board` (one board-status note per circle).
+- Deployed v4.25.0 (d4b21a04) + v4.25.1 (0e78f72c). First review of all 11 circles: 1 duplicate merged (kitchen),
+  1 task filed into "Build operations portal" (community management), ~18 suggestions (mostly new projects).
+  An "assign to Protopia admin" suggestion was withdrawn (v4.25.1 excludes shared admin accounts); misnamed
+  `board/Vision   Strategy.md` removed. 11 board notes in `community coordination operations/board/`.

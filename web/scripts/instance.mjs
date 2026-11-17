@@ -44,6 +44,11 @@ export function loadInstance() {
   if (!cfg.supabase?.anonKey) problems.push('supabase.anonKey is required')
   const known = ['meetings']
   for (const m of cfg.modules ?? []) if (!known.includes(m)) problems.push(`modules: unknown module "${m}" (known: ${known.join(', ')})`)
+  const ne = cfg.meetings?.notesEmail
+  if (ne) {
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(ne.from ?? '')) problems.push('meetings.notesEmail.from: a plain address, e.g. noreply@example.org')
+    if (!Array.isArray(ne.alwaysTo) || ne.alwaysTo.some(u => !/^[A-Za-z0-9_.-]+$/.test(u))) problems.push('meetings.notesEmail.alwaysTo: a list of portal usernames')
+  }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
 }
@@ -78,6 +83,11 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_COMMUNITY_NAME: cfg.displayName,
     // Optional modules that are on, e.g. "meetings" (core/lib/modules.ts)
     NEXT_PUBLIC_MODULES: (cfg.modules ?? []).join(','),
+    // Meeting notes email (server only; off when missing): m18-meetings/lib/notes-email.ts
+    ...(cfg.meetings?.notesEmail ? {
+      MEETINGS_EMAIL_FROM: cfg.meetings.notesEmail.from,
+      MEETINGS_EMAIL_ALWAYS_TO: (cfg.meetings.notesEmail.alwaysTo ?? []).join(','),
+    } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
   }

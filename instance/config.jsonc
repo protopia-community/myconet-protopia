@@ -25,5 +25,16 @@
   },
 
   // Optional modules: "meetings" = Sonia's meeting notes via Fireflies (M18, core v4.19.0)
-  "modules": ["meetings"]
+  "modules": ["meetings"],
+
+  "meetings": {
+    // Email each meeting's notes (summary, action items, link) when they're ready.
+    // Needs the RESEND_API_KEY secret and a `from` on a domain verified in that Resend account.
+    // Also sent to: leads of the meeting's circle, and (online meetings) everyone who joined.
+    "notesEmail": {
+      "from": "noreply@tribesplatform.app",
+      // Portal usernames who always get the notes (Oscar, Sonia, Alban); emails are looked up at send time
+      "alwaysTo": ["oscar", "sonia", "albangeci"]
+    }
+  }
 }

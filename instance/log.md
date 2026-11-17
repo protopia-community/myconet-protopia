@@ -69,3 +69,13 @@
 
 ## 2026-11-16 — Core v4.18.2 (not deployed; docs only)
 - Working rules in `CLAUDE.md`, `AGENTS.md`, `README.md`: check what changed first, ask core-or-community, log local changes; maintainers push directly. Merged from the v4.18.2 tag. The app's version badge updates on the next deploy.
+
+## 2026-11-17 — Rolled back by an old-checkout deploy; Meetings turned on (Oscar, with Claude)
+- Nov 16 19:51 and Nov 17 00:04 UTC: Protopia was deployed from an old checkout (v4.10.0) with Sonia's new
+  Meetings / Fireflies feature, which rolled the live site back from v4.18.1 and dropped everything since v4.11.
+  New secrets added then (names only): `FIREFLIES_API_KEY`, `FIREFLIES_WEBHOOK_SECRET`, `PROTOPIA_INGEST_SECRET`.
+  Her `meeting_transcripts` table and `meeting-audio` bucket were made by hand (2 meetings in it).
+- Her feature was recovered from the deployed build into core v4.19.0 as the optional Meetings module (M18),
+  with migration `20261121000000_meetings.sql` (safe over her table). Turned on here: `"modules": ["meetings"]`.
+- To stop this happening again, v4.19.0 adds `npm run start-work` (pulls the newest code, shows others' work)
+  and a deploy check that refuses to deploy stale, unpushed or older-than-live code.

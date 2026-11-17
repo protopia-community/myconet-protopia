@@ -22,5 +22,8 @@
     // Supabase dashboard → Project Settings → API
     "url": "https://shekagkenahesvjdktqc.supabase.co",
     "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoZWthZ2tlbmFoZXN2amRrdHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzgyODIsImV4cCI6MjEwOTE1NDI4Mn0.L1DzCFO0YnJ4C5bTjyna-AgehXSYmCyfIsD6RAypsvM"
-  }
+  },
+
+  // Optional modules: "meetings" = Sonia's meeting notes via Fireflies (M18, core v4.19.0)
+  "modules": ["meetings"]
 }

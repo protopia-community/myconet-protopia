@@ -86,3 +86,6 @@
   (community-management) from their project. Deployed with `npm run deploy` (check passed: live v4.19.0 → v4.20.0),
   Worker version `9b16fee4`. `/api/version` reports v4.20.0 at `5baa8e2`.
 - Heads-up for Sonia's PR #53: its migration also used `20261122000000`, so it's renumbered to `20261123000000`.
+- New secret (name only): `SECOND_BRAIN_GITHUB_TOKEN`, a fine-grained GitHub token (resource owner protopia-community,
+  only `protopia-second-brain`, Contents read/write; expires 2027-11-18). From Bitwarden "GitHub token – Protopia second
+  brain (MyCoNet)". For the meeting pipeline: meeting notes committed to the second brain's `operations/meetings/`.

@@ -157,3 +157,12 @@
 - v4.28.0 (deployed, 71a545b3): Ask / Do can create a circle (admins and circle leads; undo retires it). No migration.
 - v4.29.0 (deployed, c0791207): Ask / Do general changes (roles + circle leadership, circles, org chart members,
   projects, tasks) made with the person's own session. No migration. RTRN update PR #46 open (waiting on Oscar's "merge").
+
+## 2026-11-18 — Core v4.30.0 (deployed, b001c6fb): every circle has its space in the second brain
+- Migration `20261129000000_circle_folders.sql` applied (dry run first).
+- `circles.brain_folder` set for all 12 circles before the first run (data, this community): vision-circle→strategy,
+  farming→farm, infrastructure→construction, kitchen, hospitality, space-holding→community-experience,
+  marketing-and-communications→marketing, financial-circle→finance, community-management→community coordination operations,
+  cleaning, art, incubator (new folders). Change one with Ask / Do ("set Community Hosting's folder to …").
+- First review of all 12: every folder has README.md (agent part between myconet:circle markers; people's text kept) and
+  board.md; old `community coordination operations/board/` copies removed; incubator, cleaning, art added to the README map.

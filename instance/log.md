@@ -203,3 +203,6 @@
 ## 2026-11-18 — Core v4.33.1 (deployed, c54a8ca1)
 - Oscar: "ship to both". Update PR #78 merged; no migration. The project manager panel on the board starts collapsed
   (opens at `#pm`, from a circle page's Project manager button).
+
+## 2026-11-18 — Core v4.33.2 (deployed, 692e9f2c)
+- Oscar: "send it". Update PR #79 merged; no migration. The meeting page's tasks get the Draft pill slide (leads).

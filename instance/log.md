@@ -217,3 +217,20 @@
 ## 2026-11-18 — Core v4.33.5 (deployed, 6c7b4b41)
 - Oscar: no local test needed, push it. Update PR #82 merged; no migration. Closing a loose task goes back to where it
   was opened (the board), not the chores page; a chores page on its own redirects to the board.
+
+## 2026-11-18 — Meetings sweep checked on a real meeting; Fireflies Configuration 3 off (Sonia, via her agent)
+- Checked live after the v4.33.0 deploy above: migrations `20261202000000_meetings_sweep_every_2_min` and
+  `20261203000000_declined_drafts_stay_declined` are applied; cron `myconet-meetings-sweep` runs `*/2 * * * *`.
+- Live test of the new path: meeting `01M7QYMWZ9` ("Nov 18, 12:28 PM": apprentice and digital-nomad applications, bookings)
+  had gone to Sponic by the divider's default. Sent to `/api/fireflies-ingest` by hand at 20:03:28 UTC (saved, queued);
+  the sweep picked it up at 20:04:01 and finished at 20:04:14: Hospitality, 9 draft tasks, second-brain note v2.
+- Ingest refresh of an upload it already has, checked: the 18 Nov marketing upload was updated in place, no duplicate row.
+- Fireflies **Configuration 3** (`/api/fireflies-events`) **switched off, not deleted**: the divider is now the only Fireflies
+  webhook. If summaries ever stop reaching uploads, switch it back on in Fireflies › Integrations › Webhooks.
+- Divider fix for that misroute, wensonia/fireflies-divider#7, **live since 21:48 UTC** (merged by Sonia's go-ahead,
+  deployed by CI): clearer org descriptions, and **no default destination any more**. A meeting goes to a project only
+  on a sure rule, or when the model says the same project twice at 0.85 or more; anything else is **held** (sent nowhere,
+  recorded with the model's guess) and the 6-hourly missed-meetings check emails the list. A held meeting is given its
+  home with a signed POST to the divider (its README, "Held meetings"). Dry run on 18 meetings: all 14 Protopia meetings
+  to Protopia, both Sponic check-ins to Sponic, a friend's snack-business call and a short Polish fragment held.
+- Open: the Sponic copy of `01M7QYMWZ9` (waiting on Sonia: remove it like the other misfiled meetings or not).

@@ -192,3 +192,10 @@
   has, so the divider can be the only Fireflies webhook. Migration `20261202000000_meetings_sweep_every_2_min.sql`.
   Waiting on: a maintainer to merge and tag v4.32.1, then the core-update PR, `supabase db push` and `npm run deploy`.
 
+
+## 2026-11-18 — Core v4.32.1 + v4.33.0 (deployed, 031f2a61)
+- Sonia's #75 (handoff done, divider log), core #30 (v4.32.1: the agent reads meetings only in the sweep, every 2 min,
+  150 s; retries) and core #29 (sign-up: "already has an account", resend link) merged after review; thanked her on each.
+- v4.33.0: slide a task's Draft pill right to approve, left to decline (Undo 5 s); declined/deleted tasks don't return.
+- Update PR #76 merged; `supabase db push` applied `20261202000000_meetings_sweep_every_2_min.sql` and
+  `20261203000000_declined_drafts_stay_declined.sql`; checked (sweep `*/2 * * * *`, link FK on delete set null).

@@ -227,6 +227,10 @@
 - Ingest refresh of an upload it already has, checked: the 18 Nov marketing upload was updated in place, no duplicate row.
 - Fireflies **Configuration 3** (`/api/fireflies-events`) **switched off, not deleted**: the divider is now the only Fireflies
   webhook. If summaries ever stop reaching uploads, switch it back on in Fireflies › Integrations › Webhooks.
-- Divider fix for that misroute (clearer org descriptions; dry run on 18 meetings: no other changes):
-  wensonia/fireflies-divider#7, **open, waiting on Sonia to merge** (merging deploys it).
+- Divider fix for that misroute, wensonia/fireflies-divider#7, **live since 21:48 UTC** (merged by Sonia's go-ahead,
+  deployed by CI): clearer org descriptions, and **no default destination any more**. A meeting goes to a project only
+  on a sure rule, or when the model says the same project twice at 0.85 or more; anything else is **held** (sent nowhere,
+  recorded with the model's guess) and the 6-hourly missed-meetings check emails the list. A held meeting is given its
+  home with a signed POST to the divider (its README, "Held meetings"). Dry run on 18 meetings: all 14 Protopia meetings
+  to Protopia, both Sponic check-ins to Sponic, a friend's snack-business call and a short Polish fragment held.
 - Open: the Sponic copy of `01M7QYMWZ9` (waiting on Sonia: remove it like the other misfiled meetings or not).

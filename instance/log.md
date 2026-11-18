@@ -172,3 +172,10 @@
 ## 2026-11-18 — Core v4.31.0: the task pop-up gets Status, Assigned to and Notes
 - Update PR #73 merged; migration `20261130000000_task_notes.sql` applied and checked (deliverables.notes + update_my_task)
   before the deploy. Assignees can now change their own task's status and notes.
+- Deployed 66d18fa4.
+
+## 2026-11-18 — Core v4.32.0: task priority, names without an account (deployed, 9e3e9309)
+- Update PR #74 merged; migration `20261201000000_task_name_tag_priority.sql` applied with `supabase db push` and checked:
+  33 tasks now carry a name tag (assignee_name) instead of "(for …)" in the title, none left with the suffix, trigger in place.
+- Sonia's PR #51 merged (instance/onboarding/welcome-materials.md, with the Handbook-status fix). Her `npm run upstream`
+  patch fix is in core v4.32.0.

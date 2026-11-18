@@ -199,3 +199,7 @@
 - v4.33.0: slide a task's Draft pill right to approve, left to decline (Undo 5 s); declined/deleted tasks don't return.
 - Update PR #76 merged; `supabase db push` applied `20261202000000_meetings_sweep_every_2_min.sql` and
   `20261203000000_declined_drafts_stay_declined.sql`; checked (sweep `*/2 * * * *`, link FK on delete set null).
+
+## 2026-11-18 — Core v4.33.1 (deployed, c54a8ca1)
+- Oscar: "ship to both". Update PR #78 merged; no migration. The project manager panel on the board starts collapsed
+  (opens at `#pm`, from a circle page's Project manager button).

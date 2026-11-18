@@ -209,3 +209,7 @@
 
 ## 2026-11-18 — Core v4.33.3 (deployed, 22a541c8)
 - Oscar: "ok good send it" (previewed locally first). Update PR #80 merged; no migration. A meeting's summary shows as topic cards.
+
+## 2026-11-18 — Core v4.33.4 (deployed, 92645160)
+- Oscar: "send it" (previewed locally first). Update PR #81 merged; no migration. The task pop-up fits the screen
+  (middle scrolls, header and buttons stay), lighter blurred backdrop; minimal, Apple-like is now design principle 0.

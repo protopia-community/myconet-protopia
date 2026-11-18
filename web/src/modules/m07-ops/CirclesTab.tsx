@@ -125,8 +125,8 @@ export function CirclesTab({
         })}
       </div>
 
-      <Link href="/org" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--m17)', textDecoration: 'none' }}>
-        See the Circles org chart, with teams inside each circle →
+      <Link href="/circles" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--m17)', textDecoration: 'none' }}>
+        See all circles, with the teams inside each one →
       </Link>
 
       {directory.admins.length > 0 && (

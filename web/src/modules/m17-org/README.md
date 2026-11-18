@@ -1,8 +1,8 @@
 # M17 — Circles (org chart)
 
-Shown as **Circles** in the UI (sidebar, menus, dashboard); route `/org`, with `/circles` redirecting.
+Shown as **Circles** in the UI (sidebar, menus, dashboard); route `/circles`, with `/circles` redirecting.
 
-Who does what: the community stewards (admins), the community's circles, the teams (departments) inside each circle, and who leads each one. Route: `/org`. Public — logged-out visitors can see it too.
+Who does what: the community stewards (admins), the community's circles, the teams (departments) inside each circle, and who leads each one. Route: `/circles`. Public — logged-out visitors can see it too.
 
 ## Who can edit
 
@@ -21,7 +21,7 @@ Each circle has two kinds of lead. The **lead name** (`circles.leads_to_assign`)
 | `OrgChartClient.tsx` | Stewards node, one column per circle with leads, members and teams; save/delete |
 | `UnitEditModal.tsx` | Edit a circle (purpose + members) or a team (name, description, leads/members, titles) |
 | `lib/org.ts` | `canLeadCircle`, `canEditUnit` (mirror the DB), `MEMBER_SELECT`, normalizers |
-| `app/org/page.tsx` | Loads units, members, the circle directory, and (for editors) everyone for the picker |
+| `app/circles/page.tsx` | Loads units, members, the circle directory, and (for editors) everyone for the picker |
 
 ## Database
 

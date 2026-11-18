@@ -455,7 +455,7 @@ export default function ProjectDetailClient({
     <div className="ops-detail-root" style={{ maxWidth: 920, margin: '0 auto', padding: '48px 20px 80px' }}>
 
       {/* Back */}
-      <Link href="/ops" style={{ fontSize: 13, color: 'var(--ink-4)', fontWeight: 500, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, marginBottom: 28 }}>
+      <Link href="/operations" style={{ fontSize: 13, color: 'var(--ink-4)', fontWeight: 500, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, marginBottom: 28 }}>
         ← Operations
       </Link>
 
@@ -661,7 +661,7 @@ export default function ProjectDetailClient({
           <div>
             <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: 14, display: 'flex', justifyContent: 'space-between' }}>
               <span>
-                Subtasks · {deliverables.length}
+                Tasks · {deliverables.length}
                 {canManage && pendingProposals.length > 0 && ` · ${pendingProposals.length} idea${pendingProposals.length === 1 ? '' : 's'}`}
               </span>
             </div>
@@ -674,7 +674,7 @@ export default function ProjectDetailClient({
                     value={newTaskTitle}
                     onChange={e => setNewTaskTitle(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && addSubtask()}
-                    placeholder="New subtask title…"
+                    placeholder="New task…"
                     style={{ ...inputStyle, flex: '1 1 200px', padding: '8px 12px', fontSize: 13 }}
                   />
                   <div style={{ flexShrink: 0 }}>
@@ -886,7 +886,7 @@ export default function ProjectDetailClient({
           {/* ── Events (M14) ─────────────────────────────────────────────────── */}
           <LinkedEventsList
             events={projectEvents}
-            addHref={isJoiningOrAbove(userRole) ? `/events?new=1&project=${project.id}` : null}
+            addHref={isJoiningOrAbove(userRole) ? `/calendar?new=1&project=${project.id}` : null}
             hideWhenEmpty
           />
 
@@ -959,7 +959,7 @@ export default function ProjectDetailClient({
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>Status</label>
                 <select value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ ...inputStyle, padding: '8px 12px', fontSize: 13 }}>
                   <option value="pending">Idea</option>
-                  <option value="backlog">Backlog</option>
+                  <option value="backlog">To do</option>
                   <option value="in_progress">In progress</option>
                   <option value="review">Review</option>
                   <option value="done">Done</option>
@@ -1050,7 +1050,7 @@ export default function ProjectDetailClient({
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
               <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-4)' }}>
-                Subtask
+                Task
               </div>
               <button
                 onClick={() => setEditModal(null)}
@@ -1087,13 +1087,13 @@ export default function ProjectDetailClient({
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }} htmlFor="task-status">Status</label>
                   {canManage || editModal.assignee_id === userId ? (
                     <select id="task-status" value={editModalStatus} onChange={e => setEditModalStatus(e.target.value)} style={{ ...inputStyle, padding: '8px 10px', fontSize: 13 }}>
-                      <option value="backlog">Backlog</option>
+                      <option value="backlog">To do</option>
                       <option value="in_progress">In progress</option>
                       <option value="review">Review</option>
                       <option value="done">Done</option>
                     </select>
                   ) : (
-                    <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>{({ backlog: 'Backlog', in_progress: 'In progress', review: 'Review', done: 'Done' } as Record<string, string>)[editModal.status] ?? editModal.status}</div>
+                    <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>{({ backlog: 'To do', in_progress: 'In progress', review: 'Review', done: 'Done' } as Record<string, string>)[editModal.status] ?? editModal.status}</div>
                   )}
                 </div>
                 <div>
@@ -1192,7 +1192,7 @@ export default function ProjectDetailClient({
 
               {editModal.needs_review && (
                 <div style={{ fontSize: 12, color: '#92400e', background: '#fef3c7', borderRadius: 8, padding: '8px 12px', marginBottom: 16 }}>
-                  {editModal.source === 'meeting' ? 'Drafted by the agent from a meeting.' : 'A draft.'} Check it{canManage ? ' and save to confirm' : ''}.
+                  {editModal.source === 'meeting' ? 'Drafted by the assistant from a meeting.' : 'A draft.'} Check it{canManage ? ' and save to confirm' : ''}.
                 </div>
               )}
               {editModal.source_meeting_id && (
@@ -1267,7 +1267,7 @@ export default function ProjectDetailClient({
                   onClick={deleteDeliverableFromModal}
                   style={{ background: 'none', border: '1px solid #fecaca', color: '#dc2626', fontSize: 12, fontWeight: 600, padding: '7px 14px', borderRadius: 8, cursor: 'pointer' }}
                 >
-                  Delete subtask
+                  Delete task
                 </button>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button

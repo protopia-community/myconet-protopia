@@ -9,11 +9,11 @@ import { fetchCircleDirectory } from '@/core/lib/ops-permissions'
 import type { SubscriberProfile } from '@/modules/m07-ops/types'
 import { loadProjectManager } from '@/modules/m07-ops/lib/pm-data'
 
-const OPS_TABS = ['board', 'deliverables', 'updates', 'circles'] as const
+const OPS_TABS = ['board', 'tasks', 'updates', 'circles'] as const
 
 export default async function OpsPage({ searchParams }: { searchParams: Promise<{ tab?: string; circle?: string }> }) {
   const { tab, circle } = await searchParams
-  const initialTab = OPS_TABS.find(t => t === tab) ?? 'board'
+  const initialTab = OPS_TABS.find(t => t === (tab === 'deliverables' ? 'tasks' : tab)) ?? 'board' // old links said ?tab=deliverables
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

@@ -10,9 +10,9 @@ Ideas  →  Backlog  →  In progress  →  Review  →  Done
 
 | Route | File |
 |-------|------|
-| `/ops` | `app/ops/page.tsx` → `OpsClient` (Project Kanban) |
-| `/ops/new` | `app/ops/new/page.tsx` → `NewProjectClient` (admin direct-create) |
-| `/ops/[id]` | `app/ops/[id]/page.tsx` → `ProjectDetailClient` (per-project Kanban) |
+| `/operations` | `app/operations/page.tsx` → `OpsClient` (Project Kanban) |
+| `/operations/new` | `app/operations/new/page.tsx` → `NewProjectClient` (admin direct-create) |
+| `/operations/[id]` | `app/operations/[id]/page.tsx` → `ProjectDetailClient` (per-project Kanban) |
 
 ## Files
 
@@ -47,7 +47,7 @@ them. A review replaces the circle's open suggestions; dismissed ones (60 days) 
 suggestions with **Accept** / **Dismiss** and the agent's changes of the last two weeks with **Undo**, for
 admins and that circle's leads (`lib/pm-access.ts`; routes `/api/ops/suggestions/[id]`,
 `/api/ops/agent-actions/[id]`); everyone else sees them read-only. **On the circles** (Operations › Circles and
-`/org`): a **🧭 Project manager (N)** button for its leads opens `/ops?circle=<slug>#pm`.
+`/circles`): a **🧭 Project manager (N)** button for its leads opens `/operations?circle=<slug>#pm`.
 
 ## The unified Kanban model
 
@@ -71,7 +71,7 @@ pending  →  backlog  →  in_progress  →  review  →  done
    └── (paused — off-board)
 ```
 
-- A project starts in `pending` when proposed via M06's "Propose a new project" modal or when an admin creates it via `/ops/new`.
+- A project starts in `pending` when proposed via M06's "Propose a new project" modal or when an admin creates it via `/operations/new`.
 - Dragging a project from **Ideas → Backlog** on the main board accepts it (or the agreement flow handles activation).
 - From there, anyone with permission to move it drags it rightward as it advances.
 
@@ -118,9 +118,9 @@ Admins set lead-circle assignments at `/admin/users`.
 
 ## Server-side data fetching
 
-`app/ops/page.tsx` fetches projects (with `circle`, `created_by`, `lead_user_id`), all deliverables (for the Deliverables tab and the per-card subtask progress counter), recent updates, the current user's role, and their `lead_circles`. Counts (active, deliverables, done, at-risk) are derived server-side.
+`app/operations/page.tsx` fetches projects (with `circle`, `created_by`, `lead_user_id`), all deliverables (for the Deliverables tab and the per-card subtask progress counter), recent updates, the current user's role, and their `lead_circles`. Counts (active, deliverables, done, at-risk) are derived server-side.
 
-`app/ops/[id]/page.tsx` fetches the single project, its updates, its pending proposals (only used by admin / project creator), its deliverables joined to the assignee's `user_profiles`, and the current user's own proposal (if any) for the inline propose-collaboration form.
+`app/operations/[id]/page.tsx` fetches the single project, its updates, its pending proposals (only used by admin / project creator), its deliverables joined to the assignee's `user_profiles`, and the current user's own proposal (if any) for the inline propose-collaboration form.
 
 ## How to work on this module
 

@@ -198,7 +198,7 @@ Every page (except `/` and `/auth/*`) is wrapped in `AppShell.tsx`:
 
 ## M07 Operations — the unified Kanban
 
-This is the largest module. Both the main `/ops` board and each `/ops/[id]` project page render the same five-column model from `@/core/lib/project-status`:
+This is the largest module. Both the main `/operations` board and each `/operations/[id]` project page render the same five-column model from `@/core/lib/project-status`:
 
 ```
 Ideas → Backlog → In progress → Review → Done

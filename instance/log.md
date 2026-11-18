@@ -234,3 +234,8 @@
   home with a signed POST to the divider (its README, "Held meetings"). Dry run on 18 meetings: all 14 Protopia meetings
   to Protopia, both Sponic check-ins to Sponic, a friend's snack-business call and a short Polish fragment held.
 - Open: the Sponic copy of `01M7QYMWZ9` (waiting on Sonia: remove it like the other misfiled meetings or not).
+
+## 2026-11-18 — Merged the duplicate portal project (data only)
+- Oscar: "yes merge them". "build operations portal tool for Protopia" (2 tasks) merged into "Build operations portal =
+  MyCoNet" (now 29 tasks): tasks, events, updates, proposals and subscribers moved; the old one paused and renamed
+  "(merged into …)", as with the UltraViolet merge. Community management queued for a project-manager review.

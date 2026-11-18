@@ -247,3 +247,8 @@
 - Oscar: "Ship to both". Update PR #84 merged; migration `20261204000000_tasks_without_projects.sql` applied and checked
   before the deploy (chores projects 0, tasks with no project all have a circle, team_id added, chores functions gone;
   150 tasks moved onto the board). Tasks need no project; one task pop-up with Project and Team.
+
+## 2026-11-18 — Core v4.35.0 (deployed, 3ed21be5)
+- Oscar: "ship it". Update PR #85 merged; migration `20261205000000_circle_join_requests.sql` applied and checked before
+  the deploy (table, decide_circle_join, trigger). Circle members: + Add member on the Circles page and Ops › Circles,
+  Member of in Admin › Users, ask to join from your profile (leads approve on the Circles page).

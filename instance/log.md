@@ -154,3 +154,4 @@
 ## 2026-11-17 — Core v4.27.0 (deployed, c7f36cc9): + Add circle on the circle pages
 - Admins add circles from Operations › Circles and /org (name, purpose, emoji). For the Incubator circle. No migration.
 - Docs: work log discipline in instance/CONTRIBUTING.md and core CLAUDE.md/AGENTS.md (core #23, not deployed: docs only).
+- v4.28.0 (deployed, 71a545b3): Ask / Do can create a circle (admins and circle leads; undo retires it). No migration.

@@ -166,3 +166,7 @@
   cleaning, art, incubator (new folders). Change one with Ask / Do ("set Community Hosting's folder to …").
 - First review of all 12: every folder has README.md (agent part between myconet:circle markers; people's text kept) and
   board.md; old `community coordination operations/board/` copies removed; incubator, cleaning, art added to the README map.
+
+## 2026-11-18 — Core v4.31.0: the task pop-up gets Status, Assigned to and Notes
+- Update PR #73 merged; migration `20261130000000_task_notes.sql` applied and checked (deliverables.notes + update_my_task)
+  before the deploy. Assignees can now change their own task's status and notes.

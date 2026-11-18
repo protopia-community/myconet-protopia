@@ -155,3 +155,5 @@
 - Admins add circles from Operations › Circles and /org (name, purpose, emoji). For the Incubator circle. No migration.
 - Docs: work log discipline in instance/CONTRIBUTING.md and core CLAUDE.md/AGENTS.md (core #23, not deployed: docs only).
 - v4.28.0 (deployed, 71a545b3): Ask / Do can create a circle (admins and circle leads; undo retires it). No migration.
+- v4.29.0 (deployed, c0791207): Ask / Do general changes (roles + circle leadership, circles, org chart members,
+  projects, tasks) made with the person's own session. No migration. RTRN update PR #46 open (waiting on Oscar's "merge").

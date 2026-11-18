@@ -206,3 +206,6 @@
 
 ## 2026-11-18 — Core v4.33.2 (deployed, 692e9f2c)
 - Oscar: "send it". Update PR #79 merged; no migration. The meeting page's tasks get the Draft pill slide (leads).
+
+## 2026-11-18 — Core v4.33.3 (deployed, 22a541c8)
+- Oscar: "ok good send it" (previewed locally first). Update PR #80 merged; no migration. A meeting's summary shows as topic cards.

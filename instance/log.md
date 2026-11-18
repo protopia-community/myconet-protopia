@@ -179,3 +179,16 @@
   33 tasks now carry a name tag (assignee_name) instead of "(for …)" in the title, none left with the suffix, trigger in place.
 - Sonia's PR #51 merged (instance/onboarding/welcome-materials.md, with the Handbook-status fix). Her `npm run upstream`
   patch fix is in core v4.32.0.
+
+## 2026-11-18 — Fireflies divider live; meeting agent fix sent to core (Sonia, via her agent)
+- Handoff note from osk & quinn passed on to Sonia word for word; moved to `instance/handoff/done/`.
+- Sonia's divider (Cloudflare Worker `fireflies-divider`, repo wensonia/fireflies-divider) is now the Fireflies account
+  webhook. It sends Protopia meetings to `/api/fireflies-ingest`, has an hourly backfill, and a GitHub check every 6 h
+  emails when a meeting was missed. All 5 meetings from 17–18 Nov arrived and were processed.
+- The 17 Nov farming-circle meeting (40 min) stopped at the 22 s AI budget and waited as needs-review; the sweep doesn't
+  retry processed meetings. Re-run from the meeting page (60 s): Farming, 13 tasks.
+- Fix sent to core as regen-Tribe/myconet#30 (**v4.32.1**, not merged or released yet): the agent runs only in the sweep
+  (every 2 min, 150 s for the AI), AI failures are retried up to 3 times, and the ingest refreshes meetings it already
+  has, so the divider can be the only Fireflies webhook. Migration `20261202000000_meetings_sweep_every_2_min.sql`.
+  Waiting on: a maintainer to merge and tag v4.32.1, then the core-update PR, `supabase db push` and `npm run deploy`.
+

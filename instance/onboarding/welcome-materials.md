@@ -141,5 +141,5 @@ welcome guide is pointing at a dead link (see Gaps).
 - Google items owned by the Protopia ops account (`protopiacr@gmail.com`).
 - _Unlisted link_ items (welcome letter, orientation, key facts sheet, photos
   folder) are shared "anyone with the link" — treat URLs as semi-private.
-- _Restricted_ items (Handbook, Privacy Notice) are not link-open to us.
+- _Restricted_ item (Privacy Notice) is not link-open to us. The Handbook's link is dead (the file is in the owner's trash; see Gaps).
 - Tally forms, the Notion guide, and the ACTopia website are publicly reachable.

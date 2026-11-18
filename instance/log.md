@@ -213,3 +213,7 @@
 ## 2026-11-18 — Core v4.33.4 (deployed, 92645160)
 - Oscar: "send it" (previewed locally first). Update PR #81 merged; no migration. The task pop-up fits the screen
   (middle scrolls, header and buttons stay), lighter blurred backdrop; minimal, Apple-like is now design principle 0.
+
+## 2026-11-18 — Core v4.33.5 (deployed, 6c7b4b41)
+- Oscar: no local test needed, push it. Update PR #82 merged; no migration. Closing a loose task goes back to where it
+  was opened (the board), not the chores page; a chores page on its own redirects to the board.

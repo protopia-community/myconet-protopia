@@ -239,3 +239,6 @@
 - Oscar: "yes merge them". "build operations portal tool for Protopia" (2 tasks) merged into "Build operations portal =
   MyCoNet" (now 29 tasks): tasks, events, updates, proposals and subscribers moved; the old one paused and renamed
   "(merged into …)", as with the UltraViolet merge. Community management queued for a project-manager review.
+
+## 2026-11-18 — Core v4.33.6 (deployed, b64ebf45)
+- Oscar: "show the paused column". Update PR #83 merged; no migration. The main board has a Paused column (projects only).

@@ -281,3 +281,8 @@
 ## 2026-11-19 — Onboarding flow plan merged (Sonia)
 - `instance/onboarding/onboarding-flow.md` (written 16 Nov, companion to the Miro board "Protopia Member Onboarding Flow") had stayed on a local branch; now in main. Docs only, no deploy needed.
 - Checked every unmerged branch by content: Max's four security fixes, the meeting-notes email over Gmail and the avatar-crop fix are all in main under renumbered migrations. Still not merged: the lexicon branch (`claude/sad-blackwell-8bb273`, core: LEXICON.md and new module addresses), which goes upstream with the redesign.
+
+## 2026-11-19 — Redesign: release 1 sent to core (Sonia)
+- Core PR [regen-Tribe/myconet#48](https://github.com/regen-Tribe/myconet/pull/48), v4.39.0: a switchable new look ("v4"), off by default. **Waiting on Oscar's OK.** Once it's merged and released, Protopia turns it on with `"design": "v4"` in `instance/config.jsonc` and deploys.
+- Also waiting: the lexicon branch (`claude/sad-blackwell-8bb273`) is being brought up to date for its own core PR (new module addresses), which the redesigned menu needs.
+- A separate session is reviewing first-time orientation (proposal in `design/orientation-review.md` on its own branch).

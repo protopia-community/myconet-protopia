@@ -256,3 +256,8 @@
 ## 2026-11-19 — Core v4.36.0 (deployed, 7a9f0964)
 - Oscar: "ship it". Update PR #86 merged; migration `20261206000000_suggestion_notes.sql` applied and checked before the
   deploy (agent_suggestions.decided_note). The agent is a floating dot that sees the page; Tell the agent on suggestions.
+
+## 2026-11-19 — Core v4.36.1 + v4.37.0 (deployed, ef0f353d)
+- Oscar: "ship it". Update PR #87 merged; migration `20261207000000_project_teams.sql` applied and checked before the
+  deploy (projects.team_id, both triggers). Accepted suggestions stay until reload; projects belong to a team or the
+  whole circle; Ops › Circles opens each circle's projects.

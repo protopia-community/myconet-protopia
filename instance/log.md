@@ -286,3 +286,9 @@
 - Core PR [regen-Tribe/myconet#48](https://github.com/regen-Tribe/myconet/pull/48), v4.39.0: a switchable new look ("v4"), off by default. **Waiting on Oscar's OK.** Once it's merged and released, Protopia turns it on with `"design": "v4"` in `instance/config.jsonc` and deploys.
 - Also waiting: the lexicon branch (`claude/sad-blackwell-8bb273`) is being brought up to date for its own core PR (new module addresses), which the redesigned menu needs.
 - A separate session is reviewing first-time orientation (proposal in `design/orientation-review.md` on its own branch).
+
+## 2026-11-19 — Lexicon merged into core (#49), not released
+- regen-Tribe/myconet#49 merged (squash `7209857`) on top of v4.39.0: `LEXICON.md`, new module addresses with 308
+  redirects, task wording, a points log behind a `points` switch (off). Core `CHANGELOG.md` › Unreleased.
+- Reaches Protopia with the next core release and its core-update PR. Migration `20261209000000_points_log.sql`
+  not applied yet; its policy check still needs a local database (see `instance/handoff/open/2026-11-19-for-oscar.md`).

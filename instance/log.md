@@ -264,3 +264,7 @@
 
 ## 2026-11-19 — Core v4.38.0 (deployed, 236545d5)
 - Oscar: "ship it". Update PR #88 merged; no migration. The board has Projects | All tasks views.
+
+## 2026-11-19 — Core v4.38.1 (deployed, 8891550c)
+- Oscar: "ship it". Update PR #89 merged; migration `20261208000000_leads_are_members.sql` applied and checked before
+  the deploy (trigger in place; 41 lead memberships). A circle's leads are its members.

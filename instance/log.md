@@ -274,3 +274,6 @@
 
 ## 2026-11-19 — Core v4.38.3 (deployed, 197a1673)
 - Oscar: "ship it". Update PR #91 merged; no migration. "Put it in…" on project-manager suggestions.
+
+## 2026-11-19 — Core v4.38.4 (deployed, 948d3d82)
+- Oscar: "ship it". Update PR #92 merged; no migration. Project-manager suggestions in plain words.

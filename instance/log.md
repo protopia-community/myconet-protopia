@@ -271,3 +271,6 @@
 
 ## 2026-11-19 — Core v4.38.2 (deployed, ede43c58)
 - Oscar: "ship it". Update PR #90 merged; no migration. Clicking the module you're in reloads it.
+
+## 2026-11-19 — Core v4.38.3 (deployed, 197a1673)
+- Oscar: "ship it". Update PR #91 merged; no migration. "Put it in…" on project-manager suggestions.

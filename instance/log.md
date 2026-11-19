@@ -268,3 +268,6 @@
 ## 2026-11-19 — Core v4.38.1 (deployed, 8891550c)
 - Oscar: "ship it". Update PR #89 merged; migration `20261208000000_leads_are_members.sql` applied and checked before
   the deploy (trigger in place; 41 lead memberships). A circle's leads are its members.
+
+## 2026-11-19 — Core v4.38.2 (deployed, ede43c58)
+- Oscar: "ship it". Update PR #90 merged; no migration. Clicking the module you're in reloads it.

@@ -277,3 +277,7 @@
 
 ## 2026-11-19 — Core v4.38.4 (deployed, 948d3d82)
 - Oscar: "ship it". Update PR #92 merged; no migration. Project-manager suggestions in plain words.
+
+## 2026-11-19 — Onboarding flow plan merged (Sonia)
+- `instance/onboarding/onboarding-flow.md` (written 16 Nov, companion to the Miro board "Protopia Member Onboarding Flow") had stayed on a local branch; now in main. Docs only, no deploy needed.
+- Checked every unmerged branch by content: Max's four security fixes, the meeting-notes email over Gmail and the avatar-crop fix are all in main under renumbered migrations. Still not merged: the lexicon branch (`claude/sad-blackwell-8bb273`, core: LEXICON.md and new module addresses), which goes upstream with the redesign.

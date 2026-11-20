@@ -22,7 +22,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 ## 2026-11-20 — the spiral beside "Protopia on MyCoNet" in the menu (Sonia)
 - `instance/config.jsonc`: `brandMark` = the spiral cut from the logo, uploaded to the `branding` bucket as `mark-spiral.png`. Read by core v4.70.1 (`NEXT_PUBLIC_BRAND_MARK`). No core files changed here.
 
-## 2026-11-20 — Places and accommodation from the second brain (Sonia, draft)
+## 2026-11-20 — Places and accommodation from the second brain (Sonia, applied)
 - What: `instance/migrations/20261212000000_protopia_places_from_brain.sql` (place descriptions/photos by slug, bookable rooms, cabins and dorm beds), photos in `instance/places-photos/`, upload script `instance/scripts/upload-place-photos.sh`.
 - Why only here: Protopia's own land, rooms and photos.
 - Files: `instance/migrations/20261212000000_protopia_places_from_brain.sql`, `instance/places-photos/*.jpg`, `instance/scripts/upload-place-photos.sh`

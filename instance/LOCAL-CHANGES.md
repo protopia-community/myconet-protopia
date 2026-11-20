@@ -18,3 +18,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.
 - Files: `instance/config.jsonc`, `instance/migrations/20261210100000_blueprint_admins_only.sql`
 - Core later? No (the switch is in core; the rule is Protopia's choice). If core ever renames these policies, this migration needs checking.
+
+## 2026-11-20 — Places and accommodation from the second brain (Sonia, draft)
+- What: `instance/migrations/20261212000000_protopia_places_from_brain.sql` (place descriptions/photos by slug, bookable rooms, cabins and dorm beds), photos in `instance/places-photos/`, upload script `instance/scripts/upload-place-photos.sh`.
+- Why only here: Protopia's own land, rooms and photos.
+- Files: `instance/migrations/20261212000000_protopia_places_from_brain.sql`, `instance/places-photos/*.jpg`, `instance/scripts/upload-place-photos.sh`
+- Core later? No.

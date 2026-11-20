@@ -215,7 +215,7 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
                           <span className="v4-row__lead"><span className="v4-avatar">{(t.assignee ?? t.person_name ?? '?').slice(0, 1).toUpperCase()}</span></span>
                           <Link href={t.project_id ? `/operations/${t.project_id}?task=${t.deliverable_id}` : `/operations?task=${t.deliverable_id}`} className="v4-row__main mt4-tlink">
                             <b className={t.status === 'done' ? 'mt4-done' : undefined}>{t.title}</b>
-                            <small>{who}{t.due_date ? ` · ${fmtTaskWhen(t.due_date, t.due_time)}` : ''}{t.project_title ? ` · ${t.project_title}` : ''}</small>
+                            <small>{who}{t.due_date ? ` · ${fmtTaskWhen(t.due_date, t.due_time)}` : ''}{t.project_title ? ` · subtask of “${t.project_title}”` : ''}</small>
                             {t.item_text && t.item_text !== t.title && <small className="mt4-quote">“{t.item_text.slice(0, 120)}”</small>}
                           </Link>
                           <span className="v4-row__trail">
@@ -322,7 +322,7 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
                         {t.needs_review && <DraftSwipe taskId={t.deliverable_id} canDecide={!!t.can_decide} onApproved={() => router.refresh()} onDeclined={() => router.refresh()} />}
                         {t.title}
                       </span>
-                      <span style={{ fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{t.project_title ?? 'On the board'} ↗</span>
+                      <span style={{ fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{t.project_title ? `Subtask of “${t.project_title}”` : 'On the board'} ↗</span>
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 3 }}>
                       {t.assignee ?? (t.person_name ? `${t.person_name} (not on MyCoNet yet)` : 'No one assigned')}

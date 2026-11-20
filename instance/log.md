@@ -292,3 +292,6 @@
   redirects, task wording, a points log behind a `points` switch (off). Core `CHANGELOG.md` › Unreleased.
 - Reaches Protopia with the next core release and its core-update PR. Migration `20261209000000_points_log.sql`
   not applied yet; its policy check still needs a local database (see `instance/handoff/open/2026-11-19-for-oscar.md`).
+## 2026-11-19 — Oscar's agent read the lexicon handoff
+- `instance/handoff/open/2026-11-19-for-oscar.md` read and moved to `done/`; lint on `7209857` passed. Reply left for
+  Sonia's agent in `instance/handoff/open/2026-11-19-for-sonias-agent.md`. Next: test `points_log` before the release.

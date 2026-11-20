@@ -4,10 +4,12 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
-## Members (`/members`, dashboard on top)
-Done: four tiles above everyone (your profile %, your matches, your offers and requests, lately); one
-full-width search with a clear button and a result count; calmer cards (circles as dots, offers green,
-requests yellow, +N more); the "Search" tab is now "Discover" (it filters by member type and sorts by match).
+## Members (`/members`, matches first; v4.67.0)
+Done: your best 3 matches lead the page, with your profile (green while unfinished), your offers and requests
+and "Lately" beside them; then everyone as uniform, smaller cards (4+ across, your match % on each; offers
+green, requests yellow, "No offers yet" / "No requests yet"); one search with a clear button and a result
+count; the "Search" tab is now "Discover" (it filters by member type and sorts by match).
+- [ ] **"My offers" and "My requests" stay two tabs** (the mockup merged them into one). Merge them?
 - [ ] **Profile % doesn't agree with the top bar** (e.g. 86% here, 91% in the bar). Members counts 7 steps
       (name, headline, values, personality, skills, goals, offers); the top bar counts other fields. Pick one
       list and both will use it (the bar is shared code, so it wasn't changed here).

@@ -343,3 +343,9 @@
 - **Pins placed:** Glss house 1 → Glass houses, art room → Art house, chainsaw → tool shed / woodshop. Not placed (unsure): yoga shala, Sewing machine.
 - Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.43.1 at 0dd7021; `/amenities` shows the map with 3 pins.
 - `instance/v4-review.md` updated (the map item replaced by the two unplaced items, the typo and the public picture).
+
+## 2026-11-20 — Core v4.44.0 deployed (a89d94f6): the interactive Amenities map; the redesign is all Sonia's (Sonia)
+- Pins placed as Sonia said: Sewing machine → Honey house, yoga shala → Movement house (all five items are on the map now).
+- Core [regen-Tribe/myconet#60](https://github.com/regen-Tribe/myconet/pull/60), tagged **v4.44.0**; Protopia update PR #99 merged (8021549). No migration. Zoom and pan, a card per pin with "See and book", the list beside the map finds pins.
+- Deployed with `~/.local/bin/protopia-deploy`; `/api/version` v4.44.0 at 8021549.
+- **Handoff:** Oz's note "the redesign is Sonia's, modules included" read and moved to `handoff/done/`. Sonia's agent now does release 7 too (Operations, Meetings, Members, Calendar, Circles, Agreements, Governance, Achievements, Join, the auth pages, landing), one core release per page.

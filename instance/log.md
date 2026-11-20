@@ -329,3 +329,9 @@
 - Deployed by Sonia's agent with `~/.local/bin/protopia-deploy` (the Protopia token from Bitwarden). Live check: `/api/version` v4.42.0 at 1e90f0b; `/about`, `/amenities`, `/design` 200; `/blueprint` → `/about`.
 - **For Sonia to review, not blocking:** `instance/v4-review.md` (map of amenities needs a small database change; facts on About are sentences; the booking pop-up's inside is still the old style; and the older open questions).
 - Oz's agent has the rest of the pages (release 7). The booking pop-up and item form (`m15-bookings/ItemModal`, `ItemFormModal`) stay with Sonia's agent.
+
+## 2026-11-20 — Core v4.42.1 deployed (1fe0375e): the booking pop-up and item form in the v4 look (Sonia)
+- Core: [regen-Tribe/myconet#57](https://github.com/regen-Tribe/myconet/pull/57), tagged **v4.42.1** (a28d608). Protopia update PR #96 merged (572b320). No migration, no new secret.
+- With v4: the booking pop-up and the add/edit item form use the shared building blocks; same fields, rules and saves. Shared v4 form styles added (`.v4-form`, `.v4-field`, `.v4-input`…) for other pop-ups to use.
+- Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.42.1 at 572b320.
+- Removed from `instance/v4-review.md`: the old-style pop-up item.

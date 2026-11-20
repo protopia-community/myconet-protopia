@@ -35,8 +35,6 @@ Tick it or tell the agent what to change. Newest at the top.
 - [ ] **No map yet.** Items only have a "location" written as text, so there's nowhere to put pins. A map
       needs a site plan image and a pin position per item: a small database change (two columns). Say yes
       and it gets added; until then the location shows on each card.
-- [ ] **The item pop-up and the "Add item" form** still have the older inside (emoji, old buttons); the frame
-      is v4. Restyling them is next in line.
 - [ ] **The calendar is in Admin › Bookings only** (admins and circle leads), as you asked. Joining members
       can already see the whole schedule by the database rules; say if they should get the calendar too.
 - [ ] **Tools as a tab:** Tools is one of the category filters (All / Accommodation / Tools / Spaces), not a

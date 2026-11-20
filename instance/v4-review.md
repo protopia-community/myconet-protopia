@@ -8,13 +8,15 @@ Tick it or tell the agent what to change. Newest at the top.
 Done: 73 Blueprint answers held an older version and a later, longer one (Handbook v3) as separate paragraphs. Each is
 now one answer with every fact kept once (a third shorter). Live; undo with
 `instance/scripts/20261213000000_blueprint_dedupe.revert.sql`. Where the two versions disagreed:
-- [ ] **Dorm beds:** Homes says "two dorms with four bunk beds each"; People says "2 dormitories with 10 beds each
+- [x] **Dorm beds:** Homes says "two dorms with four bunk beds each"; People says "2 dormitories with 10 beds each
       (Alban's confirmed counts)". The About strip shows "2 dorms with 4 bunk beds each". Which is right?
-- [ ] **Farm manager:** Marcos (Who does what, Culture carriers) or Jean Carlos Salas "Jianca" (Local partners, "locally
+- [x] **Farm manager:** Marcos (Who does what, Culture carriers) or Jean Carlos Salas "Jianca" (Local partners, "locally
       grown farm manager")? Both kept as written.
-- [ ] **The movement space:** the answers call it the open octagonal platform, the 150 m² open-air Play House and the
+- [x] **The movement space:** the answers call it the open octagonal platform, the 150 m² open-air Play House and the
       Movement House. I wrote "the Play House, an octagonal platform" in Amenities and kept "Movement House" in Commons.
       One name?
+  Sonia (20 Nov): 10 beds each; Marcos is the farm manager (Jianca still leads us in the gardens, without the title);
+  the Play House everywhere, the Map's place renamed too. Applied: `20261213000100_blueprint_contradictions.sql`.
 - [ ] **Leftovers removed:** a stray "adding words" at the end of Who does what. Phrases like "the handbook does not
       yet confirm…" stay where they carry an open question (meeting times, permits, filter instructions).
 

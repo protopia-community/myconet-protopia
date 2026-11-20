@@ -488,3 +488,8 @@
 - **Migration applied:** `instance/migrations/20261213000000_blueprint_dedupe.sql` through the Management API (Protopia's PAT from Bitwarden), recorded in `supabase_migrations.schema_migrations`. It changes an answer only while it still equals the old text, so it never overwrites an edit. Dry run first (73 changed, all 110 keys kept), applied, rerun changes 0. Undo: `instance/scripts/20261213000000_blueprint_dedupe.revert.sql` (dry run: restores 73).
 - Two merged answers (Climate, What we are) were then given back their original first phrase so the About strip still reads "Warm" and "Regenerative farm and co-living laboratory"; the migration file holds the final text. Live About checked signed out.
 - Not done: the second brain has no Blueprint note yet (only meetings are written), so nothing there to update.
+
+## 2026-11-20 — Blueprint contradictions settled (Sonia)
+- Sonia's answers: dorms have 10 beds each (Alban's count); Marcos is the farm manager (Jean Carlos Salas "Jianca" still leads us in the gardens, without the title); the movement space is the Play House everywhere.
+- **Migration applied:** `instance/migrations/20261213000100_blueprint_contradictions.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Each change replaces one exact phrase (5 answers: planned_homes, local_partnerships, commons, amenities, events_external), and the Map place "Movement house (Play House)" is renamed "Play House". Dry run first, applied, rerun changes 0. The About strip now reads "2 dorms with 10 beds each" (checked live, signed out).
+

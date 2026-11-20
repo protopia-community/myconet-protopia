@@ -314,3 +314,4 @@
 - Update PR #94 merged here.
 - **Not deployed yet:** `XDG_CONFIG_HOME=~/.config-protopia npm run deploy` built fine but Cloudflare refused the upload (Authentication error 10000): the saved wrangler login on Sonia's Mac has expired. Needs `XDG_CONFIG_HOME=~/.config-protopia npx wrangler login` as protopiaregenhood@gmail.com, then the deploy again. Live stays v4.40.0 until then.
 - Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.
+- 2026-11-19: v4.41.0 deployed from Oscar's Mac (Sonia's login had expired): deploy 30a43742. Note for Sonia in `instance/handoff/open/2026-11-19-for-sonia-we-believe.md` (the v4 split).

@@ -4,6 +4,18 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## Members sub-pages (v4.69.0)
+Done: Matches, My offers, My requests, Discover and Edit profile in the v4 look; My profile now opens your own
+profile page (`/u/<you>`). Checked locally with sample data on a computer and a phone, not yet signed in live.
+- [ ] **Matches opens on "All"** (best first), with chips for Top 70%+, Good 50–69% and Potential. The old page opened
+      on Top only, which is often empty. OK?
+- [ ] **My profile tab = your public profile page.** The old My profile page had a photo button; the photo is now
+      changed in Edit profile (Basic info). OK, or a photo button on the profile page too?
+- [ ] **Deleting an offer or request still happens at once, with no "are you sure?"** (as before). Add a check?
+- [ ] **Words kept as they were:** offer categories and "Compensation", request "Urgency" (shown as "Urgent" /
+      "Soon"; "Low" shows nothing), Discover's member types ("Vision Holder", "Resource Holder – Land"…).
+- [ ] **Edit profile's step names** are the old ones ("Basic Info", "Values & Purpose", "Archetypes"…). Rename?
+
 ## Members (`/members`, matches first; v4.67.0, compact top v4.68.1)
 Done: your best 3 matches lead the page, with your profile (green while unfinished), your offers and requests
 and "Lately" beside them; then everyone as uniform, smaller cards (4+ across, your match % on each; offers

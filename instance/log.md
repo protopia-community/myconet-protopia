@@ -445,3 +445,8 @@
 
 ## 2026-11-20 — v4.68.2 deployed (the Protopia logo in the menu)
 - Core PR regen-Tribe/myconet#90, update PR #126, live sha 835fbea. The v4 menu now shows the logo saved in the Blueprint (`community_settings.logo_url`) instead of a "P". Checked on the local preview (phone menu and slim desktop rail), not yet signed in on the live site. (Sonia)
+
+## 2026-11-20 — Core v4.69.0 deployed (7443fc2c): every Members screen in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#92](https://github.com/regen-Tribe/myconet/pull/92) (replaces #91, which conflicted with v4.68.2), tagged **v4.69.0**; update PR #127 merged (1cfa1ed); `/api/version` shows v4.69.0.
+- Matches, My offers, My requests, Discover and Edit profile in the v4 look; My profile opens your own `/u/<you>`. Same data, forms and saving; visitors still see only the public card. No database change, no new secret.
+- Checked locally with sample data (computer and phone), not yet signed in live. Open items for Sonia in `instance/v4-review.md` › Members sub-pages.

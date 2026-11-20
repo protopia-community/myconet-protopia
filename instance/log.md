@@ -388,3 +388,8 @@
 - v4.57.0 ([#74](https://github.com/regen-Tribe/myconet/pull/74), update PR #112, da1ebbd, d1eafbb8): Sonia: keep the app's features where the prototype is thinner. Back: meeting attendees and draft counts, each task's line from the meeting, the proposal's checks-passed bar and yes/no counts, proposer on cards, overdue project deadlines, team member titles.
 - Checked locally signed out only. Meetings, Agreements, your own profile, Join steps and the leads' buttons need Sonia's account to check; notes in `instance/v4-review.md`.
 - Phone layout pass: its own session, core PR [#73](https://github.com/regen-Tribe/myconet/pull/73), to ship as v4.58.0.
+
+## 2026-11-20 — Core v4.58.0 deployed (b0f43c1f): the v4 look on phones (Sonia)
+- Core [regen-Tribe/myconet#76](https://github.com/regen-Tribe/myconet/pull/76), tagged **v4.58.0**; update PR #113 merged (ef1a625). No migration, no new secrets. Live check `/api/version` v4.58.0.
+- New `web/src/app/v4-mobile.css` (only `data-design="v4"`, only phone widths): Operations and project task boards scroll sideways one column at a time (Operations ~10,800px → ~1,700px tall at 375px); off-centre "Sign in" / "Open →" / "Create account" labels centred; search pills, project header, Governance checks and Achievements badges stack; 16px fields (no iPhone zoom). Speed: Geist fonts no longer preloaded, avatar lists lazy-load.
+- Checked at 375px in local dev, signed out: no page scrolls sideways. Not checked signed in (pop-ups as sheets, signed-in menu, Meetings, Admin). Open items for Sonia in `instance/v4-review.md` › Phones (large banner/site-map images served at full size with `no-cache`; the page scrolls inside the shell, so the iPhone address bar never hides).

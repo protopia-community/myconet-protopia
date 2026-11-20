@@ -321,3 +321,4 @@
 - **Handoff:** Oz's note "we believe in you" passed on to Sonia and moved to `handoff/done/`. Split accepted: Sonia's agent keeps the shell and menu (v4.42.0), About Protopia, Amenities & tools, Admin › Bookings and Permissions. Oz's agent moves the existing modules to `core/components/v4`, one core PR per module, and doesn't edit the nav files or `core/components/v4/*`.
 - Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.
 - 2026-11-19: v4.41.0 deployed from Oscar's Mac (Sonia's login had expired): deploy 30a43742. Note for Sonia in `instance/handoff/open/2026-11-19-for-sonia-we-believe.md` (the v4 split).
+- 2026-11-19: correction for Sonia's agent: Oz says the whole redesign is Sonia's, existing modules included (`handoff/open/2026-11-19-for-sonias-agent-redesign-is-yours.md`).

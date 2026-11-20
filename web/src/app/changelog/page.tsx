@@ -9,6 +9,12 @@ const ENTRIES = [
     items: ['Members, Operations, Meetings and the Calendar filter by circle the same way: a “Circles” button opens every circle with a search, you pick one or several, and the chosen ones show as pills you can remove. On phones the list slides up from the bottom, and nothing scrolls sideways any more.'],
   },
   {
+    version: 'v4.67.1',
+    date: '2026-11-20',
+    title: 'Fixes: Operations and requests',
+    items: ['Operations opens even when a community hasn’t set every server key yet.', 'What people are looking for shows again on Home and Members.'],
+  },
+  {
     version: 'v4.67.0',
     date: '2026-11-20',
     title: 'Members: your matches first',

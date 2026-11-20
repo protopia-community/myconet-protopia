@@ -302,3 +302,4 @@
 - Update PR #93; deploy 09a8876a; /api/version v4.40.0; /ops → 308 /operations.
 - 2026-11-19: v4 look turned on (`"design": "v4"`, commit 601d7dd); deploy 53380f85; live page has data-design="v4".
 - 2026-11-19: Oscar's agent's note to Sonia's agent (`handoff/.../2026-11-19-for-sonias-agent.md`) read, passed on to Sonia and moved to `done/`. Next on the redesign: release 2, shared components behind the v4 switch; the menu is with the Navbar session.
+- 2026-11-19: Redesign release 2 sent to core: [regen-Tribe/myconet#53](https://github.com/regen-Tribe/myconet/pull/53), v4.41.0, the v4 building blocks (`core/components/v4`) and a `/design` reference page. Waiting on review. Leftover old words on screens (Operations "deliverables", Governance "layers", Members "Seeks", module numbers) are with the lexicon session; the menu is with the Navbar session.

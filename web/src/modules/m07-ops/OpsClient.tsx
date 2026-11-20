@@ -29,6 +29,7 @@ import { PriorityBadge } from './Priority'
 import { modLabel } from '@/core/lib/module-label'
 import { DESIGN } from '@/core/lib/instance'
 import { Button, Chip, ChipRow, PageHeader } from '@/core/components/v4'
+import './ops-v4.css'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -280,6 +281,115 @@ function TaskKanbanCard({ task, canMove, onOpen, projectTitle, onDragStart, onDr
   )
 }
 
+// ─── v4 cards (Task board, v4.60.0) ──────────────────────────────────────────
+// On screen a project is a "task" and its deliverables are its "subtasks" (LEXICON, 20 Nov); a deliverable with no
+// project is a task of its own. Same drag rules as the cards above.
+
+type Person = { id?: string | null; name: string }
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/)
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?'
+}
+
+function Avatars({ people, max = 3 }: { people: Person[]; max?: number }) {
+  if (!people.length) return null
+  return (
+    <span className="ops4-avs" title={people.map(p => p.name).join(', ')}>
+      {people.slice(0, max).map((p, i) => <span key={(p.id ?? p.name) + i} className="ops4-av">{initials(p.name)}</span>)}
+      {people.length > max && <span className="ops4-av ops4-av--more">+{people.length - max}</span>}
+    </span>
+  )
+}
+
+function dragProps(id: string, canMove: boolean, onDragStart?: (id: string) => void, onDragEnd?: () => void, onBlockedDrag?: () => void) {
+  return {
+    draggable: canMove || !!onBlockedDrag,
+    onDragStart: (e: React.DragEvent) => {
+      if (!canMove) { e.preventDefault(); onBlockedDrag?.(); return }
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', id)
+      onDragStart?.(id)
+    },
+    onDragEnd: canMove ? () => onDragEnd?.() : undefined,
+    title: canMove ? undefined : "You can't move this card. Drag it to see why",
+  }
+}
+
+function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watchers, teamName, onDragStart, onDragEnd, onBlockedDrag, isDragging }: {
+  project: Project; subtaskCount: number; doneCount: number; canMove: boolean
+  /** The lead first, then whoever has a subtask */
+  people: Person[]
+  watchers: SubscriberProfile[]
+  teamName?: string | null
+  onDragStart?: (id: string) => void; onDragEnd?: () => void; onBlockedDrag?: () => void; isDragging?: boolean
+}) {
+  const circles = useCircles()
+  const meta = project.circle && circles.has(project.circle) ? circles.meta(project.circle) : null
+  const deadline = project.deadline ? new Date(project.deadline + 'T00:00:00') : null
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const late = !!deadline && deadline < today && project.status !== 'done'
+  const pct = subtaskCount ? Math.round((doneCount / subtaskCount) * 100) : 0
+  const isIdea = project.status === 'pending'
+  const watchNames = watchers.map(s => s.first_name ?? s.username ?? 'Member')
+  return (
+    <Link href={`/operations/${project.id}`} className="ops4-link">
+      <div className={`ops-card ops4-card${isDragging ? ' is-dragging' : ''}${canMove ? ' can-move' : ''}`} {...dragProps(project.id, canMove, onDragStart, onDragEnd, onBlockedDrag)}>
+        <b className="ops4-title">{project.title}</b>
+        {(meta || teamName) && (
+          <div className="ops4-circ">
+            {meta && <span className="v4-dot" style={{ background: meta.color }} />}
+            {meta?.label}{teamName ? `${meta ? ' · ' : ''}${teamName}` : ''}
+          </div>
+        )}
+        {!isIdea && subtaskCount > 0 && (
+          <div className="ops4-prog" role="img" aria-label={`${doneCount} of ${subtaskCount} subtasks done`}><i style={{ width: `${pct}%` }} /></div>
+        )}
+        <div className="ops4-foot">
+          <small>
+            {subtaskCount === 0 ? (isIdea ? 'Task idea' : 'No subtasks yet') : `${doneCount}/${subtaskCount} subtasks`}
+            {deadline && <span className={late ? 'ops4-late' : undefined}> · {late ? 'late · ' : ''}{deadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
+            {watchNames.length > 0 && <span className="ops4-watch" title={`Watching: ${watchNames.join(', ')}`}> · {watchNames.length} watching</span>}
+          </small>
+          <Avatars people={people} />
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+function V4TaskCard({ task, canMove, onOpen, projectTitle, onDragStart, onDragEnd, onBlockedDrag, isDragging, onApproved, onDeclined }: {
+  task: Deliverable; canMove: boolean; onOpen: () => void
+  /** In the Subtasks view: the task it belongs to */
+  projectTitle?: string | null
+  onApproved?: () => void; onDeclined?: () => void
+  onDragStart?: (id: string) => void; onDragEnd?: () => void; onBlockedDrag?: () => void; isDragging?: boolean
+}) {
+  const circles = useCircles()
+  const meta = task.circle && circles.has(task.circle) ? circles.meta(task.circle) : null
+  const late = isTaskOverdue(task.due_date, task.due_time, task.status)
+  const who = task.user_profiles?.first_name ?? task.assignee_username ?? (!task.assignee_id ? task.assignee_name : null) ?? null
+  return (
+    <div role="button" tabIndex={0} aria-label={task.title} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen() }} className="ops4-link">
+      <div className={`ops-card ops4-card ops4-card--task${isDragging ? ' is-dragging' : ''}${canMove ? ' can-move' : ''}`} style={{ ['--c' as string]: meta?.color ?? 'var(--ink-4)' }}
+        {...dragProps(`task:${task.id}`, canMove, onDragStart, onDragEnd, onBlockedDrag)}>
+        <span className="ops4-kind">{projectTitle ? `Subtask · ${projectTitle}` : 'Task of its own'}</span>
+        <b className="ops4-title">
+          {task.needs_review && <DraftSwipe taskId={task.id} canDecide={canMove} onApproved={onApproved} onDeclined={onDeclined} />}{task.title}
+        </b>
+        <div className="ops4-foot">
+          <small>
+            <PriorityBadge priority={task.priority} />
+            {meta && !projectTitle ? <>{meta.label}</> : null}
+            {task.due_date && <span className={late ? 'ops4-late' : undefined}>{meta && !projectTitle ? ' · ' : ''}{late ? 'late · ' : ''}{fmtTaskWhen(task.due_date, task.due_time)}</span>}
+          </small>
+          {who && <Avatars people={[{ id: task.assignee_id, name: who }]} />}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export default function OpsClient({
@@ -453,12 +563,12 @@ export default function OpsClient({
     <div className={DESIGN === 'v4' ? 'v4-page v4-page--wide v4-ops' : undefined} style={DESIGN === 'v4' ? undefined : { padding: '26px 32px 60px' }}>
 
 {DESIGN === 'v4' ? (
-        <PageHeader eyebrow="Working together" title={sprintLabel}
-          subtitle={<><b>{activeCount} active</b> · {deliverableCount} task{deliverableCount !== 1 ? 's' : ''} · {doneCount} done</>}
+        <PageHeader eyebrow={sprintName ? `Working together · ${sprintName}` : 'Working together'} title="Task board"
+          subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
-            {canPropose && !isAdmin && <Button variant="secondary" href="/operations/new" icon="plus">Suggest a project</Button>}
-            {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task</Button>}
-            {isAdmin && <Button href="/operations/new" icon="plus">Project</Button>}
+            {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
+            {isAdmin && <Button variant="next" href="/operations/new">New task</Button>}
+            {canPropose && !isAdmin && <Button variant="next" href="/operations/new">Suggest a task</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -511,8 +621,8 @@ export default function OpsClient({
       </div>
 </>)}
 
-      {/* ── Stat Cards ────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 18 }}>
+      {/* ── Stat Cards (v4: the summary line in the header, Late and Drafts as chips) ── */}
+      {DESIGN !== 'v4' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 18 }}>
         <StatCard label="Active" value={activeCount} delta={`+${activeCount} this sprint`} />
         <StatCard label="Tasks" value={deliverableCount} delta={`${doneCount} done · ${deliverableCount - doneCount} to go`} />
         <StatCard label="On track" value={onTrackCount} valueColor="var(--m5)" delta="across active projects" />
@@ -531,13 +641,19 @@ export default function OpsClient({
             onClick={() => { setDraftsOnly(true); setActiveTab('tasks') }}
           />
         )}
-      </div>
+      </div>}
 
 {DESIGN === 'v4' ? (
         <ChipRow>
-          {(['board', 'tasks', 'updates', 'circles'] as const).map(t => (
-            <Chip key={t} on={activeTab === t} onClick={() => setActiveTab(t)}>{({ board: 'Board', tasks: 'Tasks', updates: 'Updates', circles: 'Circles' } as const)[t]}</Chip>
-          ))}
+          {/* One row for what the page shows: the board of tasks, the board of every subtask, the list, … */}
+          <Chip on={activeTab === 'board' && view === 'projects'} onClick={() => { setActiveTab('board'); pickView('projects') }}>Tasks</Chip>
+          <Chip on={activeTab === 'board' && view === 'tasks'} onClick={() => { setActiveTab('board'); pickView('tasks') }}>All subtasks</Chip>
+          <Chip on={activeTab === 'tasks'} onClick={() => setActiveTab('tasks')}>List</Chip>
+          <Chip on={activeTab === 'updates'} onClick={() => setActiveTab('updates')}>Updates</Chip>
+          <Chip on={activeTab === 'circles'} onClick={() => setActiveTab('circles')}>Circles</Chip>
+          {draftCount > 0 && (
+            <Chip on={activeTab === 'tasks' && draftsOnly} count={draftCount} onClick={() => { setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm</Chip>
+          )}
         </ChipRow>
 ) : (<>
       {/* ── Tab Row ───────────────────────────────────────────────────── */}
@@ -553,7 +669,7 @@ export default function OpsClient({
       {activeTab === 'board' && (
         <>
           {/* Overdue filter banner */}
-          {overdueOnly && (
+          {overdueOnly && DESIGN !== 'v4' && (
             <div style={{
               display: 'flex', alignItems: 'center', gap: 10,
               background: 'color-mix(in srgb, #f59e0b 10%, var(--surface))',
@@ -570,23 +686,17 @@ export default function OpsClient({
             </div>
           )}
 {DESIGN === 'v4' ? (
-          <div className="v4-opsfilters">
-            <span className="v4-seg" role="tablist" aria-label="Board view">
-              {([['projects', 'Projects'], ['tasks', 'All tasks']] as const).map(([v, label]) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => pickView(v)}>{label}</button>
-              ))}
-            </span>
-            <div className="v4-chiprow" role="group" aria-label="Circle">
-              {[null, ...circles.slugs].map(circle => {
-                const meta = circle ? circles.meta(circle) : null
-                const on = selectedCircle === circle
-                return (
-                  <button key={circle ?? 'all'} type="button" aria-pressed={on} className={`v4-chip${on ? ' v4-chip--on' : ''}`} onClick={() => setSelectedCircle(circle)}>
-                    {meta && <span className="v4-dot" style={{ background: meta.color, width: 8, height: 8 }} />}{meta ? meta.label : 'All circles'}
-                  </button>
-                )
-              })}
-            </div>
+          <div className="v4-opsfilters ops4-filters">
+            <select className="v4-select" aria-label="Circle" value={selectedCircle ?? ''} onChange={e => setSelectedCircle(e.target.value || null)}>
+              <option value="">All circles</option>
+              {circles.slugs.map(c => <option key={c} value={c}>{circles.meta(c).label}</option>)}
+            </select>
+            {atRiskCount > 0 && (
+              <button type="button" aria-pressed={overdueOnly} className={`v4-chip ops4-latechip${overdueOnly ? ' v4-chip--on' : ''}`} onClick={() => setOverdueOnly(v => !v)}>
+                {atRiskCount} late{overdueOnly ? ' ✕' : ''}
+              </button>
+            )}
+            <span className="ops4-spacer" />
             {userId && (
               <span className="v4-seg" role="group" aria-label="My role">
                 {(['all', 'lead', 'member', 'subscriber'] as const).map(r => (

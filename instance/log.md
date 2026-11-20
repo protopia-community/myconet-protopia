@@ -493,3 +493,9 @@
 - Sonia's answers: dorms have 10 beds each (Alban's count); Marcos is the farm manager (Jean Carlos Salas "Jianca" still leads us in the gardens, without the title); the movement space is the Play House everywhere.
 - **Migration applied:** `instance/migrations/20261213000100_blueprint_contradictions.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Each change replaces one exact phrase (5 answers: planned_homes, local_partnerships, commons, amenities, events_external), and the Map place "Movement house (Play House)" is renamed "Play House". Dry run first, applied, rerun changes 0. The About strip now reads "2 dorms with 10 beds each" (checked live, signed out).
 
+
+## 2026-11-20 — v4.73.0 deployed: community-wide meetings show in My circles (Sonia)
+- Core regen-Tribe/myconet#94, update PR #132, live sha aa2af1b (version id cd261254). No migration, no new secret.
+- Diagnosis: today's morning sync "didn't arrive". It had — Fireflies recorded it, Sonia's divider forwarded it, MyCoNet imported "20.11.2026 Community sync: kitchen, cleaning, farming and coordination" (status done, 13 tasks drafted, note in the second brain). The agent judged it community-wide and set `circle = null`, and the Meetings list hid null-circle meetings from the default "My circles" view, so it only showed under "All".
+- Fix (core, `web/src/modules/m18-meetings/MeetingsList.tsx`): a community-wide meeting (no single circle, processed) now shows in My circles as well as All, and counts in the My circles chip. "No circle yet" (not yet processed) is unaffected; single-circle filters unchanged.
+- First release attempt hit a merge conflict (parallel v4.70–72 releases had moved version.ts/changelog); the branch was rebuilt on current core main and shipped as v4.73.0. Verified live: `/api/version` v4.73.0.

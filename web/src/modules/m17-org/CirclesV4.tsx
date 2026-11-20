@@ -74,7 +74,7 @@ function Av({ name, url, color, size }: { name: string; url?: string; color?: st
 }
 
 /**
- * Circles in the v4 look (Sonia's prototype, pCircles / pCircle; restructured in v4.62.0). /circles shows every
+ * Circles in the v4 look (Sonia's prototype, pCircles / pCircle; restructured in v4.63.0). /circles shows every
  * circle at a glance: its purpose in one sentence, its lead, its members' photos, its open tasks and meetings.
  * A circle's page (/circles?c=slug, ?tab=…) has tabs: Overview, Manuals & guides, People, Tasks, Meetings.
  * Everything the classic org chart lets people do is still here: Edit, + Add subcircle, + Add member, ask to join,

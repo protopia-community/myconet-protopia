@@ -10,7 +10,7 @@ import { circleFolderOf, isGuidePath } from '@/modules/m17-org/lib/circle-extras
 import '@/modules/m17-org/circles-v4.css'
 
 /**
- * One of a circle's manuals & guides (v4.62.0): a note from the circle's folder in the second brain, read
+ * One of a circle's manuals & guides (v4.63.0): a note from the circle's folder in the second brain, read
  * through MyCoNet so people don't need access to the repo. Joining members and up read it; a note whose front
  * matter says `visibility: circle` only the circle's people (and admins), `visibility: leads` only its leads.
  */

@@ -68,7 +68,7 @@ export default function OrgChartClient({
   teamProjects?: { id: string; title: string; team_id: string }[]
   /** Open projects with their circle, for each circle's page in the v4 look */
   projects?: CircleProject[]
-  /** Photos, open tasks, meetings and guides for the v4 look (v4.62.0) */
+  /** Photos, open tasks, meetings and guides for the v4 look (v4.63.0) */
   extras?: CircleExtras
 }) {
   const circles = useCircles()

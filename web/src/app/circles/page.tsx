@@ -56,7 +56,7 @@ export default async function OrgPage({ searchParams }: { searchParams: Promise<
     }))
   }
 
-  // The v4 look also shows photos, each circle's open tasks, meetings and guides (v4.62.0)
+  // The v4 look also shows photos, each circle's open tasks, meetings and guides (v4.63.0)
   const peopleIds = [...new Set([...members.map(m => m.user_id), ...Object.values(directory.leads).flat().map(l => l.id), ...directory.admins.map(a => a.id)])]
   const extras = DESIGN === 'v4' ? await loadCircleExtras(supabase, { signedIn: !!user, canReadGuides: !!user && isJoiningOrAbove(role), peopleIds, openCircle: openCircle ?? null }) : undefined
 

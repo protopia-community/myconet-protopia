@@ -4,6 +4,29 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## Phones (checked at 375px wide, signed out; `web/src/app/v4-mobile.css`)
+Done: no page scrolls sideways; Operations and a project's task board scroll sideways one column at a time
+(Operations went from ~10,800px tall to ~1,700px); off-centre "Sign in" / "Open →" / "Create account" labels;
+search fields' double box; project title no longer squeezed by Subscribe; Governance's four checks and the
+Achievements badges stack; fields are 16px so iPhones don't zoom in on tap; avatars load lazily; the Geist
+fonts (only the Blueprint wizard uses them) are no longer preloaded on every page.
+- [ ] **The board columns now scroll on their own** (each column is at most one screen tall, and you swipe
+      between columns). Dragging cards doesn't work on phones anyway (it never did). OK, or would you rather
+      keep the long stacked board?
+- [ ] **Big pictures are slow on phones.** The banner is 887 KB and the site map 355 KB, served full size
+      to a 375px screen, and Supabase stores them with `no-cache`, so every visit asks again. Supabase's
+      resizing isn't on this plan (it answers 403). Fix: upload a smaller banner (≈1600px wide, under
+      200 KB), or have the branding upload shrink pictures before saving. Avatars are up to 1080px for a
+      44px circle: same idea when people upload one.
+- [ ] **The landing page is ~19,600px tall on a phone** (every module's preview, one under the other).
+      Layout only was touched; if it should be shorter, the content has to change.
+- [ ] **The page scrolls inside the shell, not the browser window**, so on iPhone the address bar never
+      hides while scrolling. Changing that touches the whole app shell; left for a separate change.
+- [ ] **Not checked signed in** (no test account): the task and project pop-ups as bottom sheets, the
+      signed-in menu, Meetings (404 when signed out) and the Admin pages on a phone.
+- [ ] Some labels on the home explainer, Governance and Operations cards are 8.5–9.5px (set inline);
+      readable but small on a phone.
+
 ## The menu
 - [ ] **Join isn't in the menu** (the prototype doesn't list it). Explorers reach it from the next step on top of
       the menu, and anyone finds it in search. Should it come back for explorers?

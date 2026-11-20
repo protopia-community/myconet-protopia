@@ -43,3 +43,8 @@ Tick it or tell the agent what to change. Newest at the top.
 ## The menu (v4.48.0)
 - [ ] **Your photo and role sit at the foot of the menu**, and your account also stays in the top bar. Say if the top bar one should go.
 - [ ] **The phone top bar** still shows the logo and name; the prototype has a menu button, the page title and the bell. Next in line.
+
+## About Protopia (v4.52.0, laid out as the prototype)
+- [ ] **Some Blueprint answers say the same thing two or three times** (the daily rhythm, rituals, the land). The page shows what's there; tidying those answers in the Blueprint makes it read as tight as the prototype.
+- [ ] **No second photo for "Our story"**: the share image is a screenshot of the portal, so it's left out. Upload a real photo as the share image (Blueprint › Look and feel) and say if it should show there.
+- [ ] **Facts are the first words of each answer** ("14 hectares", "30 people at a time"). Shorten the answers if a fact reads oddly.

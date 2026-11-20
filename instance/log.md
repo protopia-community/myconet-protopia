@@ -374,3 +374,7 @@
 - Core [regen-Tribe/myconet#67](https://github.com/regen-Tribe/myconet/pull/67), tagged **v4.51.0**; update PR #106 merged (7011125). No migration.
 - A scoped style layer gives the cards, tabs, buttons, labels and fields inside Agreements, Meetings, Governance, Join, Achievements, the Members sub-pages, Operations and the pop-ups the v4 look. Live check `/api/version` v4.51.0.
 - The redesign now covers every page. Not yet checked signed in (no test account): Agreements, Meetings, task and project pop-ups, Admin pages. Sonia to look once with her account; anything off goes in `instance/v4-review.md`.
+
+## 2026-11-20 — Core v4.52.0 deployed (43027e29): About laid out as the prototype (Sonia)
+- Sonia: "this is not the design" (About). Core [regen-Tribe/myconet#68](https://github.com/regen-Tribe/myconet/pull/68), tagged **v4.52.0**; update PR #107 merged (a37a7d9). No migration.
+- About now follows the prototype: full-bleed hero with the name, facts strip, chapter chips, quote, story, the land with the map, a day here, values, decisions, living here, people, where we're going, Blueprint progress. Live check v4.52.0.

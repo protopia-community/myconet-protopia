@@ -12,3 +12,9 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
+
+## 2026-11-20 — Only admins edit the Blueprint (Sonia)
+- What: `"blueprintEditors": "admins"` in `instance/config.jsonc` (core v4.66.0 `canEditBlueprint`: only admins see Edit Blueprint and can edit the wizard), and `instance/migrations/20261210100000_blueprint_admins_only.sql`: the `blueprints` insert/update, `community_values` write and `community_documents` insert/update/delete policies narrowed from circle leads + admins to admins. Reading is unchanged.
+- Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.
+- Files: `instance/config.jsonc`, `instance/migrations/20261210100000_blueprint_admins_only.sql`
+- Core later? No (the switch is in core; the rule is Protopia's choice). If core ever renames these policies, this migration needs checking.

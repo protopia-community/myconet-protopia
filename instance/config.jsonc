@@ -30,6 +30,10 @@
   // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
   "design": "v4",
 
+  // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
+  // instance/migrations/20261210100000_blueprint_admins_only.sql
+  "blueprintEditors": "admins",
+
   // Task times and dates said in meetings ("by Friday") are Costa Rica time (core v4.21.0)
   "timeZone": "America/Costa_Rica",
 

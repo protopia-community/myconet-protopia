@@ -99,3 +99,11 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Titles lose a leading date** ("19.11.2026 …", "2026-11-19 …") only on the list; the meeting page and the second-brain note keep the full title. Say if the assistant should stop putting the date in titles instead.
 - [ ] **Summary line** is the summary's first point only. Say if two lines read better.
 - [ ] **Still open from the first proposal**: a clearer leads' review flow (numbered steps, v4 upload page), showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).
+
+## One circle filter everywhere (v4.68.0, your option A)
+- [ ] **Check signed in**: Meetings (it opens on My circles; the pills, Clear and "All circles") and the Operations board with your own circles. Members, the board and the Calendar were checked signed out, on a computer and a phone.
+- [ ] **Each page remembers its own choice in the address** (`?circle=farming,kitchen`), so links and the back button keep it; choosing Farming on Members doesn't carry over to Operations. Say if it should follow you from page to page.
+- [ ] **"My circles"** means the circles you're in on Members and Meetings, the circles you lead or are in on Operations, and only the circles you lead on the Calendar (the Calendar doesn't load your memberships yet).
+- [ ] **Several circles and the shortcuts**: with two or more circles chosen, "+ New task" and "+ Add event" don't pre-fill a circle, and the project manager panel shows all chosen circles' suggestions.
+- [ ] **Still sideways on phones**: other chip rows that aren't circles (the Calendar's event kinds, Operations' Board/Tasks tabs, Bookings categories). Say if they should wrap too.
+- [ ] **Old look**: communities without v4 keep their old circle chips and dropdowns.

@@ -18,6 +18,7 @@ import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
+import { isActiveProject } from '@/core/lib/project-status'
 import './circles-v4.css'
 
 export type CircleProject = { id: string; title: string; status: string; circle: string | null }
@@ -75,7 +76,7 @@ function Av({ name, url, color, size }: { name: string; url?: string; color?: st
  * Circles in the v4 look (Sonia's prototype, pCircles / pCircle; restructured in v4.60.0). /circles shows every
  * circle at a glance: its purpose in one sentence, its lead, its members' photos, its open tasks and meetings.
  * A circle's page (/circles?c=slug, ?tab=…) has tabs: Overview, Manuals & guides, People, Tasks, Meetings.
- * Everything the classic org chart lets people do is still here: Edit, + Add team, + Add member, ask to join,
+ * Everything the classic org chart lets people do is still here: Edit, + Add subcircle, + Add member, ask to join,
  * accept or decline, the lead name, meeting notes and the project manager.
  */
 export default function CirclesV4(p: Props) {
@@ -126,7 +127,7 @@ function CircleCards(p: Props) {
       <PageHeader
         eyebrow="Community"
         title="Circles"
-        subtitle={<>A circle looks after one area of community life. Teams are smaller groups inside a circle.{mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
+        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
         actions={p.role === 'admin' ? <AddCircleButton /> : undefined}
       />
 
@@ -140,7 +141,7 @@ function CircleCards(p: Props) {
           const leadName = circles.get(c)?.leads_to_assign
           const teams = f.teamsOf(c)
           const asking = p.requests.filter(r => r.circle === c).length
-          const tasks = f.tasksOf(c).length
+          const tasks = p.projects.filter(x => x.circle === c && isActiveProject(x.status)).length + f.tasksOf(c).filter(t => !t.project_id).length
           const next = f.upcomingOf(c)[0]
           const notes = p.meetingCounts?.[c] ?? f.meetingsOf(c).length
           return (
@@ -149,7 +150,7 @@ function CircleCards(p: Props) {
                 <span className="cv4-ico" aria-hidden="true">{meta.emoji || <Icon name="circles" />}</span>
                 <div className="cv4-card__name">
                   <b>{meta.label}</b>
-                  <small>{[c === steward?.slug ? 'Looks after every circle' : null, teams.length ? plural(teams.length, 'team') : null].filter(Boolean).join(' · ') || 'Circle'}</small>
+                  <small>{[c === steward?.slug ? 'Looks after every circle' : null, teams.length ? plural(teams.length, 'subcircle') : null].filter(Boolean).join(' · ') || 'Circle'}</small>
                 </div>
                 <span className="v4-tags cv4-card__tags">
                   {asking > 0 && <Tag icon="hand">{asking} asking</Tag>}
@@ -209,7 +210,7 @@ function CircleCards(p: Props) {
       )}
 
       <p className="v4-hint v4-mt">
-        Admins edit everything. Circle leads edit their circle and its teams; team leads edit their own team.
+        Admins edit everything. Circle leads edit their circle and its subcircles; subcircle leads edit their own subcircle.
         {!p.userId && <> <Link href="/auth/login">Sign in</Link> if you lead something.</>}
       </p>
     </div>
@@ -233,7 +234,14 @@ function CirclePage(p: Props & { slug: string }) {
   const inIt = f.inCircle(c)
   const reqs = p.requests.filter(r => r.circle === c)
   const projects = p.projects.filter(x => x.circle === c)
+  // Words (LEXICON, 20 Nov): what the database calls a project is a *task* on screen, and its deliverables are
+  // its *subtasks*; a deliverable with no project is a task of its own.
   const tasks = f.tasksOf(c)
+  const ownTasks = tasks.filter(t => !t.project_id)
+  const subtasks = tasks.filter(t => t.project_id)
+  const projectsSorted = [...projects].sort((a, b) => Number(isActiveProject(b.status)) - Number(isActiveProject(a.status)))
+  const openCount = projects.filter(x => isActiveProject(x.status)).length + ownTasks.length
+  const taskItems = [...projectsSorted.map(x => ({ kind: 'p' as const, x })), ...ownTasks.map(t => ({ kind: 't' as const, t }))]
   const upcoming = f.upcomingOf(c)
   const notes = f.meetingsOf(c)
   const notesCount = p.meetingCounts?.[c] ?? notes.length
@@ -294,7 +302,7 @@ function CirclePage(p: Props & { slug: string }) {
     : null
 
   const counts: Partial<Record<TabKey, number>> = {
-    guides: p.extras?.guides?.length, people: ppl.length, tasks: signedIn ? tasks.length : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
+    guides: p.extras?.guides?.length, people: ppl.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
   }
 
   /* ── pieces shared by tabs ── */
@@ -302,11 +310,18 @@ function CirclePage(p: Props & { slug: string }) {
     <Link key={t.id} href={t.project_id ? `/operations/${t.project_id}` : `/operations?circle=${encodeURIComponent(c)}`} className="v4-row v4-row--click">
       <span className="v4-row__main">
         <b>{t.title}</b>
-        <small suppressHydrationWarning>{[t.project_title, t.assignee_id === p.userId ? 'you' : t.assignee_name, t.due_date ? `due ${day(t.due_date)}` : null].filter(Boolean).join(' · ') || 'Not assigned yet'}</small>
+        <small suppressHydrationWarning>{[t.project_title ? `in ${t.project_title}` : null, t.assignee_id === p.userId ? 'you' : t.assignee_name, t.due_date ? `due ${day(t.due_date)}` : null].filter(Boolean).join(' · ') || 'Not assigned yet'}</small>
       </span>
       <span className="v4-row__trail"><StatusPill status={statusFromDb(t.status)} /></span>
     </Link>
   )
+  const projectRow = (x: CircleProject) => (
+    <Link key={x.id} href={`/operations/${x.id}`} className="v4-row v4-row--click">
+      <span className="v4-row__main"><b>{x.title}</b>{signedIn && <small>{plural(subtasks.filter(t => t.project_id === x.id).length, 'open subtask')}</small>}</span>
+      <span className="v4-row__trail"><StatusPill status={statusFromDb(x.status)} /></span>
+    </Link>
+  )
+  const itemRow = (i: typeof taskItems[number]) => i.kind === 'p' ? projectRow(i.x) : taskRow(i.t)
   const eventRow = (e: typeof upcoming[number]) => (
     <Link key={e.id} href={`/calendar?event=${e.id}`} className="v4-row v4-row--click">
       <span className="v4-row__lead"><span className="cv4-date" suppressHydrationWarning><b suppressHydrationWarning>{new Date(e.starts_at).getDate()}</b><small suppressHydrationWarning>{new Date(e.starts_at).toLocaleDateString('en-GB', { month: 'short' })}</small></span></span>
@@ -378,7 +393,7 @@ function CirclePage(p: Props & { slug: string }) {
             </button>
             {signedIn && (
               <button type="button" className="v4-card cv4-tile" onClick={() => go('tasks')}>
-                <small>Open tasks</small><b className="cv4-num">{tasks.length}</b>
+                <small>Open tasks</small><b className="cv4-num">{openCount}</b>
               </button>
             )}
             <button type="button" className="v4-card cv4-tile" onClick={() => go('meetings')}>
@@ -404,7 +419,7 @@ function CirclePage(p: Props & { slug: string }) {
               {quickLinks}
               {teams.length > 0 && (
                 <>
-                  <SectionHead title={`Teams · ${teams.length}`} />
+                  <SectionHead title={`Subcircles · ${teams.length}`} />
                   <div className="v4-list">
                     {teams.map(t => (
                       <button key={t.id} type="button" className="v4-row v4-row--click" onClick={() => go('people')}>
@@ -417,12 +432,8 @@ function CirclePage(p: Props & { slug: string }) {
               )}
             </div>
             <div>
-              {signedIn && (
-                <>
-                  <div className="v4-sec"><h2>Tasks due first</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('tasks')}>All tasks →</button></div>
-                  {tasks.length ? <div className="v4-list">{tasks.slice(0, 4).map(taskRow)}</div> : <p className="v4-hint">No open tasks.</p>}
-                </>
-              )}
+              <div className="v4-sec"><h2>Tasks</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('tasks')}>All tasks →</button></div>
+              {taskItems.length ? <div className="v4-list">{taskItems.slice(0, 4).map(itemRow)}</div> : <p className="v4-hint">No open tasks.</p>}
               <div className="v4-sec"><h2>Coming up</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('meetings')}>All meetings →</button></div>
               {upcoming.length ? <div className="v4-list">{upcoming.slice(0, 3).map(eventRow)}</div> : <p className="v4-hint">Nothing on the calendar for this circle.</p>}
             </div>
@@ -492,7 +503,7 @@ function CirclePage(p: Props & { slug: string }) {
           </div>
 
           <div>
-            <div className="v4-sec"><h2>Teams</h2>{manage && <button type="button" className="cv4-link no-min-height" onClick={() => p.onEdit(null, c)}>+ Add team</button>}</div>
+            <div className="v4-sec"><h2>Subcircles</h2>{manage && <button type="button" className="cv4-link no-min-height" onClick={() => p.onEdit(null, c)}>+ Add subcircle</button>}</div>
             {teams.length ? (
               <div className="v4-list">
                 {teams.map(t => {
@@ -504,7 +515,7 @@ function CirclePage(p: Props & { slug: string }) {
                       <span className="v4-row__main">
                         <b>{t.name}</b>
                         {tm.length > 0 && <span className="cv4-avs cv4-team__avs">{tm.slice(0, 8).map(m => <Av key={m.user_id} name={m.person!.name} url={f.avatar(m.user_id)} color={meta.color} />)}</span>}
-                        <small>{tm.length ? tm.map(m => `${m.user_id === p.userId ? 'you' : first(m.person!.name)}${m.title ? ` (${m.title})` : m.role === 'lead' ? ' (lead)' : ''}`).join(', ') : 'No one on this team yet'}</small>
+                        <small>{tm.length ? tm.map(m => `${m.user_id === p.userId ? 'you' : first(m.person!.name)}${m.title ? ` (${m.title})` : m.role === 'lead' ? ' (lead)' : ''}`).join(', ') : 'No one in this subcircle yet'}</small>
                         {t.description && <small className="cv4-pre">{t.description}</small>}
                         {tp.length > 0 && <span className="v4-tags cv4-tp">{tp.map(x => <Link key={x.id} href={`/operations/${x.id}`} className="v4-tag">{x.title}</Link>)}</span>}
                       </span>
@@ -513,7 +524,7 @@ function CirclePage(p: Props & { slug: string }) {
                   )
                 })}
               </div>
-            ) : <p className="v4-hint">No teams yet.</p>}
+            ) : <p className="v4-hint">No subcircles yet.</p>}
           </div>
         </div>
       )}
@@ -521,24 +532,17 @@ function CirclePage(p: Props & { slug: string }) {
       {tab === 'tasks' && (
         <div className="cv4-split">
           <div>
-            <SectionHead title={signedIn ? `Open tasks · ${tasks.length}` : 'Open tasks'} action={{ href: `/operations?circle=${encodeURIComponent(c)}`, label: 'Open the board →' }} />
-            {!signedIn ? <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see this circle’s tasks.</p>
-              : tasks.length ? <div className="v4-list">{tasks.map(taskRow)}</div> : <p className="v4-hint">No open tasks.</p>}
+            <SectionHead title={signedIn ? `Tasks · ${openCount} open` : 'Tasks'} action={{ href: `/operations?circle=${encodeURIComponent(c)}`, label: 'Open the board →' }} />
+            {taskItems.length ? <div className="v4-list">{taskItems.map(itemRow)}</div> : <p className="v4-hint">No open tasks.</p>}
+            {!signedIn && <p className="v4-hint v4-mt"><Link href="/auth/login">Sign in</Link> to see every task and subtask.</p>}
             {p.pmCounts?.[c] ? <div className="v4-tags cv4-links cv4-mt"><PmLink circle={c} count={p.pmCounts[c]} color={meta.color} /></div> : null}
           </div>
-          <div>
-            <SectionHead title="Projects" action={{ href: '/operations', label: 'Open Operations →' }} />
-            {projects.length ? (
-              <div className="v4-list">
-                {projects.map(x => (
-                  <Link key={x.id} href={`/operations/${x.id}`} className="v4-row v4-row--click">
-                    <span className="v4-row__main"><b>{x.title}</b>{signedIn && <small>{plural(tasks.filter(t => t.project_id === x.id).length, 'open task')}</small>}</span>
-                    <span className="v4-row__trail"><StatusPill status={statusFromDb(x.status)} /></span>
-                  </Link>
-                ))}
-              </div>
-            ) : <p className="v4-hint">No projects yet.</p>}
-          </div>
+          {signedIn && (
+            <div>
+              <SectionHead title={`Subtasks due first · ${subtasks.length}`} />
+              {subtasks.length ? <div className="v4-list">{subtasks.map(taskRow)}</div> : <p className="v4-hint">No open subtasks.</p>}
+            </div>
+          )}
         </div>
       )}
 

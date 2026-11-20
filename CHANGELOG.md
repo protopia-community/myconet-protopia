@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.41.0 — 2026-11-19
+
+- **v4 building blocks** (`core/components/v4`, DESIGN-SYSTEM.md › v4, release 2): `Button` (primary, secondary, quiet,
+  danger, next), `StatusPill` (+ `statusFromDb`, lexicon labels), `Chip`/`ChipRow`, `Card`, `List`/`ListRow`, `IconTile`,
+  `PageHeader` (eyebrow without module numbers, title, line, actions, back link), `NextStep`, `SectionHead`, `EmptyState`,
+  `Tag`, and `Icon` with Sonia's 66 marker-line icons (`core/components/v4/icons.ts`). Styles are the `.v4-*` rules in
+  `globals.css`; they read the v4 tokens with fallbacks, so they work where v4 is off. Nothing uses them yet except
+  `/design`, a reference page with every block (sample words, noindex).
+- **ModalShell** gets class names; under v4 its backdrop is light and blurred and it opens as a bottom sheet on phones.
+  Unchanged where v4 is off. No migration.
 ## v4.40.0 — 2026-11-19 — one vocabulary (from Protopia, Sonia)
 
 - **`LEXICON.md`**: one word per idea, for screens, emails, agent prompts and the second brain. Approved by Sonia

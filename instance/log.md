@@ -428,3 +428,8 @@
 ## 2026-11-20 — Core v4.66.0 deployed (e9ddb2fb), and the Blueprint is admins only (Sonia)
 - Core [regen-Tribe/myconet#85](https://github.com/regen-Tribe/myconet/pull/85), tagged **v4.66.0**; update PR #121 merged (0df789d). It also brings Oscar's untagged core v4.65.0 (the assistant changes calendar events, #78). v4.65.0 was taken while this PR waited, so the PR was merged with core main and renamed v4.66.0.
 - Sonia: only admins edit the Blueprint, Protopia only. `"blueprintEditors": "admins"` in config (redeployed below) and **migration applied** to Protopia's database: `instance/migrations/20261210100000_blueprint_admins_only.sql` (recorded in `supabase_migrations.schema_migrations`). Dry run first in a rolled-back transaction: a circle lead's Blueprint update → 0 rows, an admin's → 1 row. Circle leads still read everything, including leads-only documents. See `instance/LOCAL-CHANGES.md`.
+
+## 2026-11-20 — Core v4.67.0 deployed (efc813ed): Members in the v4 look, matches first (Sonia)
+- Core [regen-Tribe/myconet#86](https://github.com/regen-Tribe/myconet/pull/86), tagged **v4.67.0**; update PR #122 merged (526fd41); `/api/version` shows v4.67.0.
+- `/members`: your best 3 matches first, your profile, offers/requests and Lately beside them; then everyone as uniform smaller cards with match %; one search; "Search" tab is "Discover"; "task leads" wording on the profile editor. No database change, no new secret.
+- Open items for Sonia in `instance/v4-review.md` (Members): profile % vs top bar, Lately length, "project" in life-goal wording, circle chips (waiting for the app-wide circle filter), merge My offers / My requests tabs.

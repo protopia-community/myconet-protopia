@@ -4,6 +4,21 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## Members (`/members`, matches first; v4.67.0)
+Done: your best 3 matches lead the page, with your profile (green while unfinished), your offers and requests
+and "Lately" beside them; then everyone as uniform, smaller cards (4+ across, your match % on each; offers
+green, requests yellow, "No offers yet" / "No requests yet"); one search with a clear button and a result
+count; the "Search" tab is now "Discover" (it filters by member type and sorts by match).
+- [ ] **"My offers" and "My requests" stay two tabs** (the mockup merged them into one). Merge them?
+- [ ] **Profile % doesn't agree with the top bar** (e.g. 86% here, 91% in the bar). Members counts 7 steps
+      (name, headline, values, personality, skills, goals, offers); the top bar counts other fields. Pick one
+      list and both will use it (the bar is shared code, so it wasn't changed here).
+- [ ] **"Lately" shows 3, then "Show N more"** (up to 10, as before). OK, or a full page for it?
+- [ ] **Words: "Goals & Projects"** on profiles and "a regenerative project" in the member types are about
+      people's own life projects, not the portal's tasks, so they kept the word "project". Change them too?
+- [ ] **Circle filter**: the chips still wrap (desktop) / scroll sideways (phones) until the app-wide circle
+      filter session lands; it will replace them here too.
+
 ## Phones (checked at 375px wide, signed out; `web/src/app/v4-mobile.css`)
 Done: no page scrolls sideways; Operations and a project's task board scroll sideways one column at a time
 (Operations went from ~10,800px tall to ~1,700px); off-centre "Sign in" / "Open →" / "Create account" labels;

@@ -2,6 +2,12 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+
+## 2026-11-20 — Core v4.74.0 via PR #133 (deployed, 0382fa54): Ask and Do read the second brain
+- `"assistant": { "secondBrain": true }` on (Oscar: "on for both"). Tiered: members the meeting notes + boards,
+  leads/admins also the hand-written notes (69 of the 122 notes have no visibility → leads/admins only). No migration.
+  PR #123 (v4.67.1) closed as superseded.
+
 ## 2026-11-03 — Repo created from MyCoNet core v4.0.0
 - `instance/config.jsonc` started: name Protopia, Worker `myconet-protopia`, Cloudflare account set. Still to fill in: `appUrl`, Supabase URL and anon key.
 

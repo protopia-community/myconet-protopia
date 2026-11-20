@@ -5,6 +5,49 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.41.0 — 2026-11-19
+
+- **v4 building blocks** (`core/components/v4`, DESIGN-SYSTEM.md › v4, release 2): `Button` (primary, secondary, quiet,
+  danger, next), `StatusPill` (+ `statusFromDb`, lexicon labels), `Chip`/`ChipRow`, `Card`, `List`/`ListRow`, `IconTile`,
+  `PageHeader` (eyebrow without module numbers, title, line, actions, back link), `NextStep`, `SectionHead`, `EmptyState`,
+  `Tag`, and `Icon` with Sonia's 66 marker-line icons (`core/components/v4/icons.ts`). Styles are the `.v4-*` rules in
+  `globals.css`; they read the v4 tokens with fallbacks, so they work where v4 is off. Nothing uses them yet except
+  `/design`, a reference page with every block (sample words, noindex).
+- **My dashboard in v4** (`m00-dashboard/DashboardV4.tsx`, shown only when v4 is on; DESIGN-SYSTEM.md › v4 release 3):
+  "Hey {name}, welcome home", one next step by role (Start joining / your application / your first agreement / join
+  applications to answer / a proposal to vote on / your next task), your project and the next event, **Your tasks** with
+  status filters (`YourTasks.tsx`; My tasks lives here now), open proposals (with "You voted"), your circles, and a
+  "Start here" list for explorers. Built only from `core/components/v4`; no module numbers.
+- **ModalShell** gets class names; under v4 its backdrop is light and blurred and it opens as a bottom sheet on phones.
+  Unchanged where v4 is off. No migration.
+
+
+### the lexicon's words on the remaining screens
+
+- **Governance** (`LEXICON.md`): every proposal gets **4 checks**, each named who · how (Circle leads · consent, All
+  members · majority vote, Admins & advisors · expert review, AI · Blueprint check); **Approved** / **Not approved**
+  instead of "live" / "Rejected"; "Waiting for circle leads" instead of "Awaiting CL"; no "layers", "L01–L04" or
+  "threshold". Same words in the home and landing demos and the sign-in page.
+- **Governance: the AI · Blueprint check is advice** (Sonia, 2026-11-19). It always counted as passed and was never
+  saved, so "3 of 4" really meant 2 of the 3 people checks. The rule now says so: **Approved when 2 of the 3 people
+  checks pass** (circle leads, all members, admins & advisors); the screen counts "N / 3 people checks passed". The AI
+  panel says "Advice" and, when the check fails, "Couldn't check" instead of a made-up 75% "✓ Cleared". No proposal
+  changes status. `LEXICON.md` and the M09 README state the rule.
+- **Operations**: the board title is "Operations" when no sprint is set (was "Community Projects"); "27 active ·
+  262 tasks" (was deliverables); home "Latest tasks".
+- **Members**: "Your requests", "No requests yet" (were seeks).
+- Text only: no data, address or behaviour changes.
+
+### no module numbers in the v4 look
+
+- **The v4 look shows no module numbers** (Sonia, 19 Nov: "only in the new look"). With `"design": "v4"`, labels
+  like "M01 · Members" or "Module 07 · Operations" read just "Members" / "Operations", and number badges ("M08") are
+  hidden. The current look is unchanged. Text labels go through `modLabel()` (`core/lib/module-label.ts`); number-only
+  badges carry the `mod-num` class, hidden under v4 in `globals.css`. The sidebar's own numbers are left to the menu
+  rebuild.
+
+- No data or address changes; the only behaviour change is the AI check's failure answer (`confidence: null`).
+
 ## v4.40.0 — 2026-11-19 — one vocabulary (from Protopia, Sonia)
 
 - **`LEXICON.md`**: one word per idea, for screens, emails, agent prompts and the second brain. Approved by Sonia
@@ -25,6 +68,8 @@ are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
   recorded in `points_log` (one row per award, undone with `undo_points()`, never deleted); accepting an agreement
   with a `points_value` logs it. With the switch off, no screen mentions points, reputation or the points demo;
   with it on, Achievements shows your total (`points_total()`). **Migration** `20261209000000_points_log.sql`.
+- **Meetings say "the assistant" too** (`LEXICON.md`): the meetings list, a meeting's page, the upload form, the
+  notes email and the "couldn't read this meeting" note. The agent's own prompt and second-brain notes are unchanged.
 
 ## v4.39.0 — 2026-11-19
 

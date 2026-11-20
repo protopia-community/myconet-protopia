@@ -42,7 +42,7 @@
   /* A project page: the title no longer shares its row with Subscribe (it squeezed the
      description into a narrow column); Subscribe drops below it. Less side padding. */
   html[data-design="v4"] .ops-detail-root { padding: 12px 16px 100px !important; }
-  html[data-design="v4"] .ops-detail-root > div > div[style*="flex-wrap"] > div[style*="flex:1"] { flex: 1 1 100% !important; min-width: 0; }
+  html[data-design="v4"] .ops-detail-root div[style*="flex-wrap"] > div[style*="flex:1"]:has(h1) { flex: 1 1 100% !important; min-width: 0; }
   html[data-design="v4"] .ops-detail-grid { grid-template-columns: minmax(0, 1fr) !important; }
 
   /* Modals become a sheet from the bottom (globals.css); keep it clear of the home bar and

@@ -354,3 +354,6 @@
 - Core [regen-Tribe/myconet#61](https://github.com/regen-Tribe/myconet/pull/61), tagged **v4.45.0**; update PR #100 merged (bf62579). No migration. Release 7 (existing pages onto the building blocks) has started.
 - Members: everyone as cards with circles, offers and requests, circle filters and search; finish-your-profile, matches and "lately" kept; Members tabs replace the second side menu. Live check `/api/version` v4.45.0.
 - Shipping now goes through `~/.local/bin/myconet-ship <pr> <version> <title> <body>` on Sonia's Mac (checks, merge, tag, update PR — refuses one that touches `instance/` — pull, deploy, live check).
+
+## 2026-11-20 — Core v4.46.0 deployed (f9515b87): Calendar in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#62](https://github.com/regen-Tribe/myconet/pull/62), tagged **v4.46.0**; update PR #101 merged (59f8182). No migration. Header, kind/category chips, toolbar, event rows and grid frames in v4; same events, filters and pop-ups. Live check v4.46.0.

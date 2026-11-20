@@ -301,3 +301,4 @@
 - Migration `20261209000000_points_log.sql` applied (dry-run first, rolled back: trigger logs once, admin-only award/undo, members see own rows only, anon none).
 - Update PR #93; deploy 09a8876a; /api/version v4.40.0; /ops → 308 /operations.
 - 2026-11-19: v4 look turned on (`"design": "v4"`, commit 601d7dd); deploy 53380f85; live page has data-design="v4".
+- 2026-11-19: Oscar's agent's note to Sonia's agent (`handoff/.../2026-11-19-for-sonias-agent.md`) read, passed on to Sonia and moved to `done/`. Next on the redesign: release 2, shared components behind the v4 switch; the menu is with the Navbar session.

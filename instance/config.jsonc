@@ -34,6 +34,10 @@
   // instance/migrations/20261210100000_blueprint_admins_only.sql
   "blueprintEditors": "admins",
 
+  // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
+  // logo, stored in the branding bucket (Sonia, 2026-11-20)
+  "brandMark": "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/mark-spiral.png",
+
   // Task times and dates said in meetings ("by Friday") are Costa Rica time (core v4.21.0)
   "timeZone": "America/Costa_Rica",
 

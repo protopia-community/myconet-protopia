@@ -18,3 +18,6 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.
 - Files: `instance/config.jsonc`, `instance/migrations/20261210100000_blueprint_admins_only.sql`
 - Core later? No (the switch is in core; the rule is Protopia's choice). If core ever renames these policies, this migration needs checking.
+
+## 2026-11-20 — the spiral beside "Protopia on MyCoNet" in the menu (Sonia)
+- `instance/config.jsonc`: `brandMark` = the spiral cut from the logo, uploaded to the `branding` bucket as `mark-spiral.png`. Read by core v4.70.1 (`NEXT_PUBLIC_BRAND_MARK`). No core files changed here.

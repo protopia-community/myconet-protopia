@@ -27,6 +27,9 @@
   // Optional modules: "meetings" = Sonia's meeting notes via Fireflies (M18, core v4.19.0)
   "modules": ["meetings"],
 
+  // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
+  "design": "v4",
+
   // Task times and dates said in meetings ("by Friday") are Costa Rica time (core v4.21.0)
   "timeZone": "America/Costa_Rica",
 

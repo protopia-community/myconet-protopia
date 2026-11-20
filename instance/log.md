@@ -378,3 +378,13 @@
 ## 2026-11-20 — Core v4.52.0 deployed (43027e29): About laid out as the prototype (Sonia)
 - Sonia: "this is not the design" (About). Core [regen-Tribe/myconet#68](https://github.com/regen-Tribe/myconet/pull/68), tagged **v4.52.0**; update PR #107 merged (a37a7d9). No migration.
 - About now follows the prototype: full-bleed hero with the name, facts strip, chapter chips, quote, story, the land with the map, a day here, values, decisions, living here, people, where we're going, Blueprint progress. Live check v4.52.0.
+
+## 2026-11-20 — Core v4.53.0–v4.57.0 deployed: the remaining pages laid out as the prototype (Sonia)
+- Sonia: "compare all" pages against the prototype. Each went core PR → tag → update PR → deploy, no migrations, no new secrets; live check `/api/version` after each.
+- v4.53.0 ([regen-Tribe/myconet#69](https://github.com/regen-Tribe/myconet/pull/69), update PR #108, fbc8e10, cc7ba44b): **Circles** as cards plus a page per circle (`/circles?c=slug`) with Ask to join, join requests, members, teams, projects. Also a prototype-style calendar list (replaced in v4.56.0).
+- v4.54.0 ([#70](https://github.com/regen-Tribe/myconet/pull/70), update PR #109, 896caf9, 26a65217): **Meetings** list and meeting page, **Governance** proposal cards and a proposal page with the 4 checks as rows, **Agreements** as rows.
+- v4.55.0 ([#71](https://github.com/regen-Tribe/myconet/pull/71), update PR #110, ba49d06, f48511b2): **Profile** (`/u/<name>`), **Join** application steps, **project page** hero.
+- v4.56.0 ([#72](https://github.com/regen-Tribe/myconet/pull/72), update PR #111, eb2aa01, 23bce64c): Sonia: the calendar as it was is better; it now opens on **Week** with time slots, the list shows upcoming events and greys out what's over. Week title fixed ("Nov 16 – 22, 2026").
+- v4.57.0 ([#74](https://github.com/regen-Tribe/myconet/pull/74), update PR #112, da1ebbd, d1eafbb8): Sonia: keep the app's features where the prototype is thinner. Back: meeting attendees and draft counts, each task's line from the meeting, the proposal's checks-passed bar and yes/no counts, proposer on cards, overdue project deadlines, team member titles.
+- Checked locally signed out only. Meetings, Agreements, your own profile, Join steps and the leads' buttons need Sonia's account to check; notes in `instance/v4-review.md`.
+- Phone layout pass: its own session, core PR [#73](https://github.com/regen-Tribe/myconet/pull/73), to ship as v4.58.0.

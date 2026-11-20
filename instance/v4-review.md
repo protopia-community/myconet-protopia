@@ -48,3 +48,10 @@ Tick it or tell the agent what to change. Newest at the top.
 - [ ] **Some Blueprint answers say the same thing two or three times** (the daily rhythm, rituals, the land). The page shows what's there; tidying those answers in the Blueprint makes it read as tight as the prototype.
 - [ ] **No second photo for "Our story"**: the share image is a screenshot of the portal, so it's left out. Upload a real photo as the share image (Blueprint › Look and feel) and say if it should show there.
 - [ ] **Facts are the first words of each answer** ("14 hectares", "30 people at a time"). Shorten the answers if a fact reads oddly.
+
+## Pages laid out as the prototype (v4.53.0–v4.57.0)
+- [ ] **Check signed in**: Meetings (list, a meeting page, the leads' box), Agreements (Yours), your own profile (Ask to join a circle), the Join steps, and voting on a proposal as a circle lead / admin. I could only check these signed out.
+- [ ] **Governance shows open proposals only** (as before), so the prototype's Open / Decided chips show just "Open". Say if decided proposals should be listed too.
+- [ ] **Agreements**: the prototype's "To answer" tab is the admins' own Agreements page today (leads answer offers on each project's board). Say if leads should get a "To answer" list here.
+- [ ] **Circles**: a circle's page lists its open projects (not finished ones). The circle card shows the circle's emoji where the prototype has an icon.
+- [ ] **Calendar**: back to the calendar as it was, opening on the week (your call). "See all events" links from Home and the Dashboard still open the list.

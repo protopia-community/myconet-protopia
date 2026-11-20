@@ -21,15 +21,3 @@ export default function AboutFacts({ facts }: { facts: Fact[] }) {
     </nav>
   )
 }
-
-/** The facts' whole answers inside a chapter; each is the target of its tile in the strip. */
-export function FactCards({ facts }: { facts: (readonly [id: string, label: string, text: string])[] }) {
-  if (!facts.length) return null
-  return (
-    <div className="ab-specs">
-      {facts.map(([id, label, text]) => (
-        <div key={id} id={id} className="ab-spec"><div className="v4-eyebrow">{label}</div><p className="v4-prose">{text}</p></div>
-      ))}
-    </div>
-  )
-}

@@ -462,3 +462,10 @@
 
 ## 2026-11-20 — v4.70.1 deployed: the spiral beside "Protopia on MyCoNet" (Sonia)
 - Core regen-Tribe/myconet#95, update PR #129, live sha 58643b7. Replaces v4.68.2's full logo in the menu, which hid the name: the menu shows the spiral (`brandMark` in `instance/config.jsonc`, the image is `branding/mark-spiral.png` in Storage, cut from the logo) with "Protopia / on MyCoNet" in text. Checked in the local preview; not checked signed in on the live site. No migration, no new secret.
+
+## 2026-11-20 — Second-brain audit; places and accommodation import drafted (Sonia, NOT applied)
+- Audited `protopia-community/protopia-second-brain` (read-only clone): 120 notes, 16–20 Nov. Meetings and circle boards are current and have front matter; the hand-written notes (16–17 Nov) have none. No Blueprint, places, amenities or photos in it. `knowledge.boardFolder` (`community coordination operations/board`) doesn't exist; boards are `<circle>/board.md`. Full audit: `brain-audit-and-amenities.md` in the side-session notes.
+- Protopia's Drive is readable from the Regen Tribe Google account (not from the Drive connector's account). 10 property photos taken from Drive › assets into `instance/places-photos/` (1280px).
+- Drafted `instance/migrations/20261212000000_protopia_places_from_brain.sql`: descriptions and photos for 17 places (update by slug), Honey house kind → space, new place "Fire place" (no pin yet); 29 new booking items (Glass house 2, 9 private rooms, 20 dorm beds), and 3 live items renamed (Glss house 1, yoga shala, art room). No prices (Key Facts is their home).
+- `instance/scripts/upload-place-photos.sh` uploads the photos to the public `branding` bucket (service-role key from Bitwarden), to run before the migration.
+- **Nothing applied or uploaded.** Waiting on Sonia's answers (room names, third cabin, capacities, an unidentified house photo) and on the core places migration being applied first.

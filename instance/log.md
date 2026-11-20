@@ -303,3 +303,8 @@
 - 2026-11-19: v4 look turned on (`"design": "v4"`, commit 601d7dd); deploy 53380f85; live page has data-design="v4".
 - 2026-11-19: Oscar's agent's note to Sonia's agent (`handoff/.../2026-11-19-for-sonias-agent.md`) read, passed on to Sonia and moved to `done/`. Next on the redesign: release 2, shared components behind the v4 switch; the menu is with the Navbar session.
 - 2026-11-19: Redesign release 2 sent to core: [regen-Tribe/myconet#53](https://github.com/regen-Tribe/myconet/pull/53), v4.41.0, the v4 building blocks (`core/components/v4`) and a `/design` reference page. Waiting on review. Leftover old words on screens (Operations "deliverables", Governance "layers", Members "Seeks", module numbers) are with the lexicon session; the menu is with the Navbar session.
+
+## 2026-11-19 — Governance: the AI check is advice, sent to core (Sonia)
+- Found on 2026-11-18: `evalLayers()` counted the AI · Blueprint check as always passed, and the check is never saved (it reruns per viewer; failures showed a made-up 75% "✓ Cleared"). So "3 of 4" was really 2 of the 3 people checks.
+- Sonia chose to keep the AI check as advice. Core PR [regen-Tribe/myconet#55](https://github.com/regen-Tribe/myconet/pull/55), **stacked on #52** (lexicon words on Governance): "Approved when 2 of the 3 people checks pass. The AI check is advice." The AI panel says "Advice" or "Couldn't check". No migration, no proposal changes status. **Waiting on review; merge #52 first.**
+- Follow-up: the approved banner and home demo say an agreement is auto-created in M06; nothing does that, and `proposals.status` is still set by an admin.

@@ -85,7 +85,7 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Summary line** is the summary's first point only. Say if two lines read better.
 - [ ] **Still open from the first proposal**: a clearer leads' review flow (numbered steps, v4 upload page), showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).
 
-## Circles restructured (v4.60.0)
+## Circles restructured (v4.62.0)
 - [ ] **Check signed in**: the cards' open tasks and meetings counts, the Tasks and Meetings tabs, and Manuals & guides. I could only check signed out (no test account).
 - [ ] **Manuals & guides** come from each circle's folder in the second brain (`circles.brain_folder`, else the slug): every note there except its README, board and meetings. They open inside MyCoNet (`/circles/guide`), for joining members and up. A note with `visibility: circle` opens only for the circle's people, `visibility: leads` only for its leads, but its **name** still shows in the list to everyone. Say if the Blueprint's document library should show here too (it has no circle today).
 - [ ] **Meetings count** on a card = meeting notes for that circle; "next" = the next calendar event tagged with the circle. Signed out, the cards show no counts.

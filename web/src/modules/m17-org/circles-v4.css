@@ -1,4 +1,4 @@
-/* Circles in v4 (Sonia's prototype pCircles / pCircle, v4.53.0; restructured v4.60.0). Moved out of globals.css. */
+/* Circles in v4 (Sonia's prototype pCircles / pCircle, v4.53.0; restructured v4.62.0). Moved out of globals.css. */
 .cv4-cards { display: grid; gap: 14px; }
 @media (min-width: 760px) { .cv4-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cv4-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; font-size: 19px; background: color-mix(in srgb, var(--c, #8a8f9c) 22%, #fff); color: var(--ink, #111317); }
@@ -32,7 +32,7 @@
   .cv4 .v4-ph__actions { width: 100%; }
 }
 
-/* ── v4.60.0: every circle at a glance, and a circle in tabs ── */
+/* ── v4.62.0: every circle at a glance, and a circle in tabs ── */
 .cv4-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
 .cv4-card__top { display: flex; align-items: flex-start; gap: 12px; }
 .cv4-card__name { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -84,7 +84,7 @@ img.cv4-av { object-fit: cover; padding: 0; }
   .cv4-guide { padding: 16px; }
 }
 
-/* ── People as cards, subcircles as small circles (v4.60.0) ── */
+/* ── People as cards, subcircles as small circles (v4.62.0) ── */
 .cv4-people { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .cv4-person { display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-decoration: none; color: inherit; }
 .cv4-person .cv4-av--lg { width: 52px; height: 52px; font-size: 19px; flex-shrink: 0; }

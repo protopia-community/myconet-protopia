@@ -1,5 +1,5 @@
 /**
- * What the v4 Circles pages show beyond the org chart (v4.60.0) — server only: people's photos, each circle's
+ * What the v4 Circles pages show beyond the org chart (v4.62.0) — server only: people's photos, each circle's
  * open tasks, its coming meetings (calendar events tagged with the circle), its meeting notes, and its manuals &
  * guides (the notes people keep in the circle's folder of the second brain). RLS decides what each person sees.
  */

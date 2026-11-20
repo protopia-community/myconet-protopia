@@ -32,8 +32,10 @@ function userDisplayName(u: AdminUserRow): string {
   return fl || u.username || 'Unnamed user'
 }
 
-export default function UsersAdminClient({ initialUsers, openQuestions = 0, circleUnits = [], initialMemberOf = {} }: {
+export default function UsersAdminClient({ initialUsers, openQuestions = 0, circleUnits = [], initialMemberOf = {}, title = 'Users', readOnly = false }: {
   initialUsers: AdminUserRow[]; openQuestions?: number
+  /** "Permissions" in the v4 menu; circle leads see it read-only (only admins change roles and circles) */
+  title?: string; readOnly?: boolean
   /** Each circle's org-chart unit, and the circles each person is a member of (v4.35.0) */
   circleUnits?: { id: string; circle: string }[]
   initialMemberOf?: Record<string, string[]>
@@ -49,6 +51,7 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
 
   // Member of a circle: saved straight away (it isn't part of the role's Save)
   async function toggleMember(id: string, circle: CircleSlug) {
+    if (readOnly) return
     const unit = circleUnits.find(u => u.circle === circle)
     if (!unit) return
     const isIn = (memberOf[id] ?? []).includes(circle)
@@ -113,14 +116,14 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
           Admin
         </div>
         <h1 style={{ fontFamily: 'var(--display)', fontSize: 28, color: 'var(--ink)', lineHeight: 1.1, marginBottom: 8 }}>
-          Users
+          {title}
         </h1>
         <p style={{ color: 'var(--ink-3)', fontSize: 14 }}>
-          Edit role, lead circles and circle membership for any user. {users.length} total.
+          {readOnly ? 'Everyone’s role, the circles they lead and the circles they’re in. Only admins change them.' : 'Edit role, lead circles and circle membership for any user.'} {users.length} total.
         </p>
       </div>
 
-      <AdminTabs active="users" openQuestions={openQuestions} />
+      {!readOnly && <AdminTabs active="users" openQuestions={openQuestions} />}
 
       {/* Search */}
       <input
@@ -162,7 +165,7 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
                 </div>
                 {isCircleLead && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-                    {circles.slugs.map(p => {
+                    {circles.slugs.filter(p => !readOnly || leadCircles.includes(p)).map(p => {
                       const meta = circles.meta(p)
                       const active = leadCircles.includes(p)
                       return (
@@ -170,13 +173,14 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
                           key={p}
                           type="button"
                           onClick={() => toggleCircle(u.id, p)}
+                          disabled={readOnly}
                           style={{
                             fontSize: 11, fontWeight: 600,
                             padding: '3px 9px', borderRadius: 20,
                             background: active ? meta.color : 'var(--surface)',
                             color: active ? '#fff' : 'var(--ink-3)',
                             border: `1px solid ${active ? meta.color : 'var(--rule)'}`,
-                            cursor: 'pointer',
+                            cursor: readOnly ? 'default' : 'pointer',
                           }}
                         >
                           {meta.emoji} {meta.label}
@@ -188,12 +192,12 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
                 {circleUnits.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 8 }}>
                     <span style={{ fontSize: 11, color: 'var(--ink-4)', marginRight: 2 }}>Member of</span>
-                    {circles.slugs.filter(p => circleUnits.some(u => u.circle === p)).map(p => {
+                    {circles.slugs.filter(p => circleUnits.some(u => u.circle === p) && (!readOnly || (memberOf[u.id] ?? []).includes(p))).map(p => {
                       const meta = circles.meta(p)
                       const on = (memberOf[u.id] ?? []).includes(p)
                       return (
-                        <button key={p} type="button" onClick={() => toggleMember(u.id, p)} title={on ? `Remove from ${meta.label}` : `Add to ${meta.label}`} style={{
-                          fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 20, cursor: 'pointer',
+                        <button key={p} type="button" onClick={() => toggleMember(u.id, p)} disabled={readOnly} title={readOnly ? undefined : on ? `Remove from ${meta.label}` : `Add to ${meta.label}`} style={{
+                          fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 20, cursor: readOnly ? 'default' : 'pointer',
                           background: on ? `color-mix(in srgb, ${meta.color} 14%, var(--surface))` : 'var(--surface)',
                           color: on ? meta.color : 'var(--ink-4)',
                           border: `1px ${on ? 'solid' : 'dashed'} ${on ? meta.color : 'var(--rule)'}`,
@@ -208,7 +212,11 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
               </div>
 
               {/* Role select */}
-              <select
+              {readOnly ? (
+                <span style={{ fontSize: 12, fontWeight: 600, color: ROLE_COLOR[u.role ?? 'explorer'] ?? 'var(--ink-2)' }}>
+                  {ROLES.find(r => r.value === (u.role ?? 'explorer'))?.label ?? u.role}
+                </span>
+              ) : <select
                 value={u.role ?? 'explorer'}
                 onChange={e => updateLocal(u.id, { role: e.target.value })}
                 style={{
@@ -223,10 +231,10 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
                 {ROLES.map(r => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
-              </select>
+              </select>}
 
               {/* Save */}
-              <button
+              {!readOnly && <button
                 onClick={() => saveUser(u.id)}
                 disabled={isSaving}
                 style={{
@@ -238,7 +246,7 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
                 }}
               >
                 {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : 'Save'}
-              </button>
+              </button>}
             </div>
           )
         })}

@@ -727,3 +727,23 @@ a:has(.dash-stat-card--link):hover .dash-stat-card--link {
 .v4-mt { margin-top: 12px; }
 .v4-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .v4-more { text-align: center; margin: 10px 0 0; }
+/* ─── The v4 menu (core/components/shell/MenuV4.tsx, TabBarV4.tsx) ───
+   Only with "design": "v4". On phones a tab bar sits at the bottom (four pages and
+   Menu); Menu opens the same drawer as before, above the tab bar. */
+.v4-tabbar { display: none; }
+.menu-v4 .sh-nav-item:hover:not([aria-current]) { background: var(--bg-2) !important; }
+.menu-v4 .menu-next:hover { filter: brightness(.97); }
+@media (max-width: 768px) {
+  [data-design="v4"] { --tabbar-h: 62px; }
+  .v4-tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--surface); border-top: 1px solid var(--rule);
+    padding: 0 6px env(safe-area-inset-bottom);
+  }
+  [data-design="v4"] .topbar-modules-btn { display: none !important; }
+  [data-design="v4"] .app-shell-sidenav { height: calc(100dvh - var(--topbar-h) - var(--tabbar-h)) !important; width: min(300px, 86vw) !important; }
+  [data-design="v4"] .mobile-nav-backdrop { bottom: var(--tabbar-h); }
+  [data-design="v4"] .app-shell-layout main { padding-bottom: calc(84px + var(--tabbar-h)); }
+  [data-design="v4"] .app-shell-layout main:has(.blueprint-shell-wrapper) { padding-bottom: var(--tabbar-h); }
+  [data-design="v4"] .assistant-dot { bottom: calc(20px + var(--tabbar-h)) !important; }
+}

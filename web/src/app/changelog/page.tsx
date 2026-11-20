@@ -3,6 +3,18 @@ import Link from 'next/link'
 // MyCoNet core release notes. A community's own history before v4.0.0 is in its instance/log.md.
 const ENTRIES = [
   {
+    version: 'v4.42.0',
+    date: '2026-11-20',
+    title: 'The new menu, with the new look',
+    items: [
+      'For communities that use the new look: your next step on top of the menu, then You, Community, Working together and Admin. Plain names, one icon each, and a count of your open tasks beside My dashboard.',
+      'Newcomers see where they are (Explorer, Joining member, Member) inside the next step, a line under each group, and why a locked page is locked.',
+      'Accommodation and Resources become one page, Amenities & tools, that explorers can look around. Booking opens when you’re a joining member.',
+      'Admin has Applications, Bookings and Permissions. Circle leads see Permissions without changing it.',
+      'On a phone, a bar at the bottom with Dashboard, Operations (About for newcomers), Calendar, Members and Menu, each with its name.',
+    ],
+  },
+  {
     version: 'v4.41.0',
     date: '2026-11-19',
     title: 'Building blocks and a new My dashboard',

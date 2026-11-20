@@ -369,3 +369,8 @@
 - v4.50.0 ([#66](https://github.com/regen-Tribe/myconet/pull/66), update PR #105, 1fbb8e4): Join and Achievements headers, sign-in fields and button, landing page layer.
 - No migrations. Live check `/api/version` v4.50.0.
 - Every page now has the v4 look at least at the top. Still in the older inside: Agreements tabs and cards, Meetings list rows, Governance proposal panels, the Join steps, the task pop-up, the Members sub-pages (matches, offers, requests, profile).
+
+## 2026-11-20 — Core v4.51.0 deployed (e999ef1c): the insides of the older pages in v4 (Sonia)
+- Core [regen-Tribe/myconet#67](https://github.com/regen-Tribe/myconet/pull/67), tagged **v4.51.0**; update PR #106 merged (7011125). No migration.
+- A scoped style layer gives the cards, tabs, buttons, labels and fields inside Agreements, Meetings, Governance, Join, Achievements, the Members sub-pages, Operations and the pop-ups the v4 look. Live check `/api/version` v4.51.0.
+- The redesign now covers every page. Not yet checked signed in (no test account): Agreements, Meetings, task and project pop-ups, Admin pages. Sonia to look once with her account; anything off goes in `instance/v4-review.md`.

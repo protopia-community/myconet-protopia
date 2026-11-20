@@ -32,9 +32,12 @@ Tick it or tell the agent what to change. Newest at the top.
       becomes a joining member, an applicant stage, and the word "newcomer".
 
 ## Amenities & tools (`/amenities`) and Admin › Bookings
-- [ ] **No map yet.** Items only have a "location" written as text, so there's nowhere to put pins. A map
-      needs a site plan image and a pin position per item: a small database change (two columns). Say yes
-      and it gets added; until then the location shows on each card.
+- [ ] **Two things aren't on the map yet:** the yoga shala (the Movement house?) and the sewing machine. Place them
+      in Admin › Bookings › Map (Place, then click on the map). I placed the glass house, the art room (Art house)
+      and the chainsaw (tool shed / woodshop).
+- [ ] **"Glss house 1"** is spelled that way in the inventory. Fix it in Inventory › Edit if it's a typo.
+- [ ] **The map picture is public** (like the banner), so anyone with the link can see the layout of the land.
+      Say if it should be for members only.
 - [ ] **The calendar is in Admin › Bookings only** (admins and circle leads), as you asked. Joining members
       can already see the whole schedule by the database rules; say if they should get the calendar too.
 - [ ] **Tools as a tab:** Tools is one of the category filters (All / Accommodation / Tools / Spaces), not a

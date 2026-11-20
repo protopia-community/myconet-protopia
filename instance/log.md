@@ -335,3 +335,11 @@
 - With v4: the booking pop-up and the add/edit item form use the shared building blocks; same fields, rules and saves. Shared v4 form styles added (`.v4-form`, `.v4-field`, `.v4-input`…) for other pop-ups to use.
 - Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.42.1 at 572b320.
 - Removed from `instance/v4-review.md`: the old-style pop-up item.
+
+## 2026-11-20 — Core v4.43.0 + v4.43.1 deployed (64a8bfbf): the Amenities map (Sonia)
+- Core: [regen-Tribe/myconet#58](https://github.com/regen-Tribe/myconet/pull/58) (v4.43.0, the map) and [#59](https://github.com/regen-Tribe/myconet/pull/59) (v4.43.1, fixes the pin check). Protopia update PRs #97 and #98 merged (0dd7021).
+- **Migrations applied** on Protopia's database: `20261210000000_amenities_map.sql` and `20261210000100_amenities_map_pin_check.sql`, in one transaction through the Supabase Management API (Protopia's access token from Bitwarden), recorded in `supabase_migrations.schema_migrations` as `db push` does. Dry run first, rolled back: pin over 100 refused, half pin refused, valid pin saved, pin removed, booking_items policies unchanged (4). The first dry run caught the half-pin hole, hence v4.43.1 before anything was applied.
+- **Map picture:** Sonia's annotated aerial photo of Protopia, uploaded to the public `branding` bucket (`site_map-1795142946.jpg`) and set as `community_settings.site_map_url`.
+- **Pins placed:** Glss house 1 → Glass houses, art room → Art house, chainsaw → tool shed / woodshop. Not placed (unsure): yoga shala, Sewing machine.
+- Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.43.1 at 0dd7021; `/amenities` shows the map with 3 pins.
+- `instance/v4-review.md` updated (the map item replaced by the two unplaced items, the typo and the public picture).

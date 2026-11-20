@@ -438,3 +438,7 @@
 - v4.68.0 (Sonia's option A, core PR regen-Tribe/myconet#88, update PR #124, main 0db971f): Members, Operations, Meetings and the Calendar filter by circle with one "Circles ▾" button (search, several circles, pills with ✕, a sheet from the bottom on phones; no sideways scrolling). The choice stays in the address (`?circle=a,b`). Also brings core v4.67.1 (Operations no longer crashes without the service key; requests show again).
 - Live check: `/api/version` says v4.68.0 at 0db971f. Not checked signed in: Meetings and Operations (local app needs a member sign-in). Open points for Sonia are in `instance/v4-review.md`.
 - No migration, no new secrets.
+
+## 2026-11-20 — Core v4.68.1 deployed (e4958ad2): Members and profile take less room (Sonia)
+- Core [regen-Tribe/myconet#89](https://github.com/regen-Tribe/myconet/pull/89), tagged **v4.68.1**; update PR #125 merged (5029b62); `/api/version` shows v4.68.1.
+- `/members`: best matches as compact rows, "Lately" → "Members activity", offers/requests box removed (tabs stay). Own profile no longer lists your circles twice (`MyCircles askOnly`). No database change, no new secret.

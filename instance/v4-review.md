@@ -4,7 +4,7 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
-## Members (`/members`, matches first; v4.67.0)
+## Members (`/members`, matches first; v4.67.0, compact top v4.68.1)
 Done: your best 3 matches lead the page, with your profile (green while unfinished), your offers and requests
 and "Lately" beside them; then everyone as uniform, smaller cards (4+ across, your match % on each; offers
 green, requests yellow, "No offers yet" / "No requests yet"); one search with a clear button and a result
@@ -13,7 +13,7 @@ count; the "Search" tab is now "Discover" (it filters by member type and sorts b
 - [ ] **Profile % doesn't agree with the top bar** (e.g. 86% here, 91% in the bar). Members counts 7 steps
       (name, headline, values, personality, skills, goals, offers); the top bar counts other fields. Pick one
       list and both will use it (the bar is shared code, so it wasn't changed here).
-- [ ] **"Lately" shows 3, then "Show N more"** (up to 10, as before). OK, or a full page for it?
+- [ ] **"Members activity" (was "Lately") shows 3, then "Show N more"** (up to 10, as before). OK, or a full page for it?
 - [ ] **Words: "Goals & Projects"** on profiles and "a regenerative project" in the member types are about
       people's own life projects, not the portal's tasks, so they kept the word "project". Change them too?
 - [ ] **Circle filter**: the chips still wrap (desktop) / scroll sideways (phones) until the app-wide circle

@@ -24,10 +24,25 @@ update public.places set
   description = 'Private cabin, glass-enclosed so insects stay out, with its own bathroom. For one or two people; great for couples.'
 where slug in ('glass-house-1', 'glass-house-2');
 
--- The Honey House is the main house (kitchen, dining, living room, coworking), not a garden.
+-- The bamboo house (teal roof) is accommodation; the hospitality board pairs it with the cabin.
+update public.places set
+  description = 'A bamboo house on stilts with a teal roof, in its own clearing in the jungle. One of Protopia''s private places to stay, alongside the glass houses.',
+  photo_url   = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/place-bamboo-house-1.jpg'
+where slug = 'bamboo-house';
+
+-- The earth house is not accommodation (Sonia, 20 Nov). Probably Casa de Barro, the natural-building project.
 update public.places set
   kind        = 'space',
-  description = 'The centre of daily life, over 300 m²: a 100 m² communal kitchen and long dining table, a 100 m² living room and coworking space, the earth couch ("the most loved furniture in Protopia") and a cushioned loft above it. Looks out to Lake Nicaragua and is surrounded by gardens.',
+  circle      = 'infrastructure',
+  description = 'Casa de Barro, the natural-building and learning project: river-stone foundation, reclaimed timber, earth walls, recycled glass bottles and natural pigments. EarthLab workshops run here. Not a place to stay.'
+where slug = 'earth-house';
+
+-- The Honey House is the main house (kitchen, and the main shared space for work and hangouts), not a
+-- garden. Hospitality cares for shared spaces.
+update public.places set
+  kind        = 'space',
+  circle      = 'hospitality',
+  description = 'The kitchen and the main shared space for work and hangouts, over 300 m²: a 100 m² communal kitchen and long dining table, a 100 m² living room and coworking space, the earth couch ("the most loved furniture in Protopia") and a cushioned loft above it. Looks out to Lake Nicaragua and is surrounded by gardens.',
   photo_url   = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/place-honey-house-1.jpg'
 where slug = 'honey-house';
 
@@ -96,38 +111,39 @@ on conflict (slug) do update set
   photo_url   = excluded.photo_url;
 
 -- 2. Accommodation you can book (booking_items) ----------------------------------------------------
--- One row = one bookable thing, so several people can book the same nights: 9 rooms, the cabins,
--- and each of the 20 dorm beds. Pins sit on their place, so each place's card shows "Book …".
--- Hospitality approves stays (requires_approval).
+-- One row = one bookable thing, so several people can book the same nights: the 2 glass houses, the
+-- bamboo house, rooms 1–9 and each of the 20 dorm beds. Pins sit on their place, so each place's card
+-- on the Map shows "Book …". Bookings are confirmed straight away (no approval step, Sonia 20 Nov).
+-- Capacity: cabins and private rooms are priced "for two" (Key Facts / website), dorm beds sleep one.
 
--- Fix the two live items that already stand for these places
-update public.booking_items set name = 'Glass house 1 (cabin)', capacity = 2, circle = 'hospitality',
-  requires_approval = true,
+-- Fix the live item that already stands for glass house 1
+update public.booking_items set name = 'Glass house 1', capacity = 2, circle = 'hospitality',
+  requires_approval = false,
   description = 'Private cabin, glass-enclosed, with its own bathroom. For one or two people.'
 where name = 'Glss house 1';
 
 insert into public.booking_items (name, description, category, tags, circle, capacity, requires_approval, map_x, map_y)
-select v.name, v.description, 'accommodation', v.tags, 'hospitality', v.capacity, true, v.map_x, v.map_y
+select v.name, v.description, 'accommodation', v.tags, 'hospitality', v.capacity, false, v.map_x, v.map_y
 from (values
-  ('Glass house 2 (cabin)', 'Private cabin, glass-enclosed, with its own bathroom. For one or two people.', array['cabin'], 2, 74.4::real, 79.9::real),
-  ('Private room L1', 'Large private room. Shared bathrooms a short walk away.',  array['private-room','large'],  2, 78.8::real, 47.0::real),
-  ('Private room L2', 'Large private room. Shared bathrooms a short walk away.',  array['private-room','large'],  2, 78.8::real, 47.0::real),
-  ('Private room M1', 'Medium private room. Shared bathrooms a short walk away.', array['private-room','medium'], 2, 78.8::real, 47.0::real),
-  ('Private room M2', 'Medium private room. Shared bathrooms a short walk away.', array['private-room','medium'], 2, 78.8::real, 47.0::real),
-  ('Private room M3', 'Medium private room. Shared bathrooms a short walk away.', array['private-room','medium'], 2, 78.8::real, 47.0::real),
-  ('Private room S1', 'Small private room. Shared bathrooms a short walk away.',  array['private-room','small'],  1, 78.8::real, 47.0::real),
-  ('Private room S2', 'Small private room. Shared bathrooms a short walk away.',  array['private-room','small'],  1, 78.8::real, 47.0::real),
-  ('Private room S3', 'Small private room. Shared bathrooms a short walk away.',  array['private-room','small'],  1, 78.8::real, 47.0::real),
-  ('Private room S4', 'Small private room. Shared bathrooms a short walk away.',  array['private-room','small'],  1, 78.8::real, 47.0::real)
+  ('Glass house 2', 'Private cabin, glass-enclosed, with its own bathroom. For one or two people.', array['cabin'], 2, 74.4::real, 79.9::real),
+  ('Bamboo house',  'Private bamboo house on stilts, in its own clearing. For one or two people.',  array['cabin'], 2, 81.4::real, 59.0::real)
 ) as v(name, description, tags, capacity, map_x, map_y)
 where not exists (select 1 from public.booking_items b where b.name = v.name);
 
--- Dorm A and Dorm B, beds 1–10 each (5 bunk beds per dorm)
+-- Rooms 1–9
+insert into public.booking_items (name, description, category, tags, circle, capacity, requires_approval, map_x, map_y)
+select format('Room %s', n),
+       'Private room built from natural materials. For one or two people. Shared bathrooms and hot showers a short walk away.',
+       'accommodation', array['private-room'], 'hospitality', 2, false, 78.8::real, 47.0::real
+from generate_series(1, 9) as n
+where not exists (select 1 from public.booking_items b where b.name = format('Room %s', n));
+
+-- Dorm 1 and Dorm 2, beds 1–10 each (5 bunk beds per dorm)
 insert into public.booking_items (name, description, category, tags, circle, capacity, requires_approval, map_x, map_y)
 select format('Dorm %s – bed %s', d, n),
        format('A bed in dorm %s (10 beds on 5 bunk beds). Electricity and internet; shared bathrooms with hot showers a short walk away.', d),
-       'accommodation', array['dorm-bed', 'dorm-' || lower(d)], 'hospitality', 1, true, 78.8::real, 47.0::real
-from unnest(array['A', 'B']) as d, generate_series(1, 10) as n
+       'accommodation', array['dorm-bed', 'dorm-' || d], 'hospitality', 1, false, 78.8::real, 47.0::real
+from generate_series(1, 2) as d, generate_series(1, 10) as n
 where not exists (select 1 from public.booking_items b where b.name = format('Dorm %s – bed %s', d, n));
 
 -- 3. Shared spaces you can book: give the two live ones their place names ----------------------------

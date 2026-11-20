@@ -419,3 +419,8 @@
 - Sonia: the main view shows every circle with its purpose in one sentence, its lead, members with real photos, and its open tasks and meetings; an open circle has tabs Overview, Manuals & guides, People, Tasks, Meetings, plus **Subcircles** as its own tab ("a micro circle with its own small world"), and People as cards ("just people, visually more pleasing").
 - Manuals & guides are the notes in the circle's second-brain folder, read at `/circles/guide` (joining members and up; `visibility: circle | leads` respected). Circles CSS moved to `web/src/modules/m17-org/circles-v4.css`. The v4.61.0 words applied across Circles (subcircle, task, subtask).
 - Second brain read only. Checked signed out at desktop and 375px with live data; the signed-in counts, Tasks, meeting notes and guides not checked. Open items in `instance/v4-review.md` › Circles restructured.
+
+## 2026-11-20 — Core v4.64.0 deployed (39f385de): About shows the whole Blueprint (Sonia)
+- Core [regen-Tribe/myconet#84](https://github.com/regen-Tribe/myconet/pull/84), tagged **v4.64.0**; update PR #119 merged (fe92b8e). No migration. Live check `/api/version` v4.64.0.
+- Sonia asked whether all Blueprint info is on About. It wasn't: 13 checklist notes (a_*_note, c_*_note) were never shown, why_world / why_personal / eco_assessment only showed when their partner was empty, the values answer was hidden behind a one-item values list, and the six facts were cut with no full text. All now show; fact tiles have the label on top and open to the whole answer.
+- Open: who edits the Blueprint. Today circle leads and admins (app and RLS on `blueprints`, `community_values`); Sonia asked for admins only, waiting for her to say Protopia only or every community.

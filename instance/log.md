@@ -349,3 +349,8 @@
 - Core [regen-Tribe/myconet#60](https://github.com/regen-Tribe/myconet/pull/60), tagged **v4.44.0**; Protopia update PR #99 merged (8021549). No migration. Zoom and pan, a card per pin with "See and book", the list beside the map finds pins.
 - Deployed with `~/.local/bin/protopia-deploy`; `/api/version` v4.44.0 at 8021549.
 - **Handoff:** Oz's note "the redesign is Sonia's, modules included" read and moved to `handoff/done/`. Sonia's agent now does release 7 too (Operations, Meetings, Members, Calendar, Circles, Agreements, Governance, Achievements, Join, the auth pages, landing), one core release per page.
+
+## 2026-11-20 — Core v4.45.0 deployed (61c78a6b): Members in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#61](https://github.com/regen-Tribe/myconet/pull/61), tagged **v4.45.0**; update PR #100 merged (bf62579). No migration. Release 7 (existing pages onto the building blocks) has started.
+- Members: everyone as cards with circles, offers and requests, circle filters and search; finish-your-profile, matches and "lately" kept; Members tabs replace the second side menu. Live check `/api/version` v4.45.0.
+- Shipping now goes through `~/.local/bin/myconet-ship <pr> <version> <title> <body>` on Sonia's Mac (checks, merge, tag, update PR — refuses one that touches `instance/` — pull, deploy, live check).

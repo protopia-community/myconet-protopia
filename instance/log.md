@@ -442,3 +442,6 @@
 ## 2026-11-20 — Core v4.68.1 deployed (e4958ad2): Members and profile take less room (Sonia)
 - Core [regen-Tribe/myconet#89](https://github.com/regen-Tribe/myconet/pull/89), tagged **v4.68.1**; update PR #125 merged (5029b62); `/api/version` shows v4.68.1.
 - `/members`: best matches as compact rows, "Lately" → "Members activity", offers/requests box removed (tabs stay). Own profile no longer lists your circles twice (`MyCircles askOnly`). No database change, no new secret.
+
+## 2026-11-20 — v4.68.2 deployed (the Protopia logo in the menu)
+- Core PR regen-Tribe/myconet#90, update PR #126, live sha 835fbea. The v4 menu now shows the logo saved in the Blueprint (`community_settings.logo_url`) instead of a "P". Checked on the local preview (phone menu and slim desktop rail), not yet signed in on the live site. (Sonia)

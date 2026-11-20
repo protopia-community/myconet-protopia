@@ -433,3 +433,8 @@
 - Core [regen-Tribe/myconet#86](https://github.com/regen-Tribe/myconet/pull/86), tagged **v4.67.0**; update PR #122 merged (526fd41); `/api/version` shows v4.67.0.
 - `/members`: your best 3 matches first, your profile, offers/requests and Lately beside them; then everyone as uniform smaller cards with match %; one search; "Search" tab is "Discover"; "task leads" wording on the profile editor. No database change, no new secret.
 - Open items for Sonia in `instance/v4-review.md` (Members): profile % vs top bar, Lately length, "project" in life-goal wording, circle chips (waiting for the app-wide circle filter), merge My offers / My requests tabs.
+
+## 2026-11-20 — Core v4.67.1 + v4.68.0 (deployed, bf51b10b): one circle filter everywhere
+- v4.68.0 (Sonia's option A, core PR regen-Tribe/myconet#88, update PR #124, main 0db971f): Members, Operations, Meetings and the Calendar filter by circle with one "Circles ▾" button (search, several circles, pills with ✕, a sheet from the bottom on phones; no sideways scrolling). The choice stays in the address (`?circle=a,b`). Also brings core v4.67.1 (Operations no longer crashes without the service key; requests show again).
+- Live check: `/api/version` says v4.68.0 at 0db971f. Not checked signed in: Meetings and Operations (local app needs a member sign-in). Open points for Sonia are in `instance/v4-review.md`.
+- No migration, no new secrets.

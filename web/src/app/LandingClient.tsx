@@ -130,16 +130,20 @@ function SectionHead({ mod, label, color, h, lead }: { mod: string; label: strin
 
 /* ── Hero ── */
 function Hero({ name, communityPurpose }: { name: string | null; communityPurpose: string | null }) {
-  const displayName = name ?? 'you'
   return (
     <section className="lp-hero" id="welcome">
       <span className="lp-pill">{COMMUNITY_NAME} · Member portal</span>
-      <h1>
-        Welcome, {displayName}.<br />
-        This is the <span className="underline">portal</span> for {COMMUNITY_NAME}, a{' '}
-        <span className="keep-together">regenerative neighborhood</span> being formed — <span className="accent">together</span>.
+      <h1 style={{ maxWidth: '16ch' }}>
+        {name ? <>Welcome home, {name}.</> : <>Welcome to {COMMUNITY_NAME}.</>}
       </h1>
-      <p className="lp-lead">
+      <p className="lp-lead" style={{ marginBottom: 14 }}>
+        This is where{' '}
+        <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{COMMUNITY_NAME}</span>{' '}
+        comes together online — meet the members, follow the plan we&apos;re writing, join projects,
+        make agreements and decide things as a community. It keeps what we know and what we&apos;re
+        building in one place, and up to date.
+      </p>
+      <p className="lp-lead" style={{ fontSize: '14.5px', color: 'var(--ink-3)', marginBottom: 28 }}>
         {communityPurpose
           ? communityPurpose
           : DEFAULT_PURPOSE}

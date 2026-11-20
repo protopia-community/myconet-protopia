@@ -4,6 +4,19 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## Members (`/members`, dashboard on top)
+Done: four tiles above everyone (your profile %, your matches, your offers and requests, lately); one
+full-width search with a clear button and a result count; calmer cards (circles as dots, offers green,
+requests yellow, +N more); the "Search" tab is now "Discover" (it filters by member type and sorts by match).
+- [ ] **Profile % doesn't agree with the top bar** (e.g. 86% here, 91% in the bar). Members counts 7 steps
+      (name, headline, values, personality, skills, goals, offers); the top bar counts other fields. Pick one
+      list and both will use it (the bar is shared code, so it wasn't changed here).
+- [ ] **"Lately" shows 3, then "Show N more"** (up to 10, as before). OK, or a full page for it?
+- [ ] **Words: "Goals & Projects"** on profiles and "a regenerative project" in the member types are about
+      people's own life projects, not the portal's tasks, so they kept the word "project". Change them too?
+- [ ] **Circle filter**: the chips still wrap (desktop) / scroll sideways (phones) until the app-wide circle
+      filter session lands; it will replace them here too.
+
 ## Phones (checked at 375px wide, signed out; `web/src/app/v4-mobile.css`)
 Done: no page scrolls sideways; Operations and a project's task board scroll sideways one column at a time
 (Operations went from ~10,800px tall to ~1,700px); off-centre "Sign in" / "Open →" / "Create account" labels;

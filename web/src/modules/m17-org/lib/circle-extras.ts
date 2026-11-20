@@ -9,6 +9,8 @@ import { listPaths, secondBrainOn } from '@/modules/m18-meetings/lib/second-brai
 export type CircleTask = {
   id: string; title: string; status: string; due_date: string | null; circle: string | null
   assignee_id: string | null; assignee_name: string | null; project_id: string | null; project_title: string | null
+  /** The subcircle it's given to (org_units id) */
+  team_id: string | null
 }
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
 export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string }
@@ -48,7 +50,7 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
   const [av, tasks, events, meetings] = await Promise.all([
     opts.peopleIds.length ? supabase.from('user_profiles').select('id, avatar_url').in('id', opts.peopleIds) : Promise.resolve({ data: [] as any[] }),
     opts.signedIn
-      ? supabase.from('deliverables').select('id, title, status, due_date, circle, assignee_id, assignee_name, project_id, projects(title, circle)').neq('status', 'done').order('due_date', { ascending: true, nullsFirst: false })
+      ? supabase.from('deliverables').select('id, title, status, due_date, circle, assignee_id, assignee_name, project_id, team_id, projects(title, circle)').neq('status', 'done').order('due_date', { ascending: true, nullsFirst: false })
       : Promise.resolve({ data: [] as any[] }),
     supabase.from('events').select('id, title, starts_at, all_day, circle, location').not('circle', 'is', null).gte('starts_at', now).order('starts_at').limit(300),
     opts.signedIn
@@ -78,7 +80,7 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       const proj = Array.isArray(d.projects) ? d.projects[0] : d.projects
       return {
         id: d.id, title: d.title, status: d.status, due_date: d.due_date ?? null, circle: d.circle ?? proj?.circle ?? null,
-        assignee_id: d.assignee_id ?? null, assignee_name: d.assignee_name ?? null, project_id: d.project_id ?? null, project_title: proj?.title ?? null,
+        assignee_id: d.assignee_id ?? null, assignee_name: d.assignee_name ?? null, project_id: d.project_id ?? null, project_title: proj?.title ?? null, team_id: d.team_id ?? null,
       }
     }),
     upcoming: (events.data ?? []) as CircleEvent[],

@@ -4,6 +4,14 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## The menu
+- [ ] **Join isn't in the menu** (the prototype doesn't list it). Explorers reach it from the next step on top of
+      the menu, and anyone finds it in search. Should it come back for explorers?
+- [ ] **Circle leads now see Permissions** (read-only), as the prototype says. Before, only admins saw Users.
+- [ ] **Achievements** moved to the menu under your name (and search).
+- [ ] **The signed-in menus haven't been looked at in a browser** (explorer, joining member, member, lead, admin):
+      there's no test account, so only the signed-out view was checked. Have a look while signed in.
+
 ## About Protopia (`/about`)
 - [ ] **Facts under the photo are sentences, not numbers.** The tiles read the Blueprint's Country, Land,
       People, Homes and Climate answers, which are written as sentences. The prototype showed short facts

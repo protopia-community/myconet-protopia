@@ -459,3 +459,6 @@
   - Protopia's `instance/migrations/20261211000100_protopia_places.sql` (26 places pinned off the drawn site plan; descriptions and photos empty, for the second-brain audit to fill by slug)
   First a dry run in a rolled-back transaction: 26 rows, 4 policies, all circles valid; a member reads but can't insert or update, an admin can insert.
 - No new secrets. Second brain: places aren't written there yet (follow-up in `web/src/modules/m19-map/README.md`). How the brain list drops in: `map-places-handover.md` in the side-session notes.
+
+## 2026-11-20 — v4.70.1 deployed: the spiral beside "Protopia on MyCoNet" (Sonia)
+- Core regen-Tribe/myconet#95, update PR #129, live sha 58643b7. Replaces v4.68.2's full logo in the menu, which hid the name: the menu shows the spiral (`brandMark` in `instance/config.jsonc`, the image is `branding/mark-spiral.png` in Storage, cut from the logo) with "Protopia / on MyCoNet" in text. Checked in the local preview; not checked signed in on the live site. No migration, no new secret.

@@ -87,14 +87,12 @@ export default async function HomeV4() {
       {/* 1 · What this is for */}
       <section className="hv4-hero">
         <div className="hv4-hero__txt">
-          <div className="v4-eyebrow">MyCoNet · {name}’s portal</div>
-          <h1 className="v4-hello">{firstName ? <>Hey <em>{firstName},</em><br />welcome to {name}</> : <>Welcome to <em>{name}</em></>}</h1>
-          {(what || why) && (
-            <p className="hv4-lead">{[what, why].filter(Boolean).join(' ')}</p>
-          )}
+          <div className="v4-eyebrow">{name} · MyCoNet</div>
+          <h1 className="v4-hello">{firstName ? <>Welcome, <em>{firstName}</em></> : <>Welcome to <em>{name}</em></>}</h1>
+          {/* One sentence on what we are (the why is on About), one on what the portal is for */}
+          {(what || why) && <p className="hv4-lead">{what ?? why}</p>}
           <p className="hv4-lead hv4-lead--portal">
             This portal is where we organise life together: who’s here, what’s on, the work, and how we decide.
-            Everything the community knows is in one place, and you can ask it anything.
           </p>
           <div className="hv4-acts">
             <Button href="/about" icon="book">Read about {name}</Button>

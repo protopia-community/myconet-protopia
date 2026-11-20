@@ -454,8 +454,8 @@
 ## 2026-11-20 — Core v4.70.0 deployed (16479173): Map of the land (Sonia)
 - Core [regen-Tribe/myconet#93](https://github.com/regen-Tribe/myconet/pull/93), tagged **v4.70.0**; update PR #128 merged (2d5502b); `/api/version` shows v4.70.0. (Built as v4.69.0; #92 took that number while it waited.)
 - New `/map` (menu › Community › Map): the site plan (`community_settings.site_map_url`) with a pin per place. A place's card has a photo, description, circle, task and "Book …" for the booking items pinned on it. On a phone the card opens under the map. Admins and circle leads edit places ("Edit places"). The Amenities map now runs on the same shared `SiteMap`.
-- **Migrations NOT yet applied** to Protopia's database. Until they are, /map shows only the 5 pinned booking items:
+- **Migrations applied** to Protopia's database (Sonia's go-ahead, same day) and recorded in `supabase_migrations.schema_migrations`: 26 places, 4 policies. Live check: signed out, `places` returns nothing and `/map` redirects to sign-in. The page itself wasn't checked signed in.
   - core `supabase/migrations/20261211000000_places.sql` (table `places`, RLS)
   - Protopia's `instance/migrations/20261211000100_protopia_places.sql` (26 places pinned off the drawn site plan; descriptions and photos empty, for the second-brain audit to fill by slug)
-  Both passed a dry run in a rolled-back transaction: 26 rows, 4 policies, all circles valid; a member reads but can't insert or update, an admin can insert. Applying them was held for Sonia's go-ahead.
+  First a dry run in a rolled-back transaction: 26 rows, 4 policies, all circles valid; a member reads but can't insert or update, an admin can insert.
 - No new secrets. Second brain: places aren't written there yet (follow-up in `web/src/modules/m19-map/README.md`). How the brain list drops in: `map-places-handover.md` in the side-session notes.

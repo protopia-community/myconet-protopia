@@ -44,6 +44,9 @@
   // The second brain: each meeting's note (and its transcript in transcripts/) is saved by the MyCoNet agent
   // to community coordination operations/meetings/ (the folder was renamed from operations/ on Nov 17)
   // (secret SECOND_BRAIN_GITHUB_TOKEN: fine-grained, this repo only, Contents read/write)
+  // Ask and Do read the second brain (v4.74.0; Oscar 2026-11-20: "on for both", tiered — members the meeting notes
+  // and boards, leads and admins also the hand-written notes).
+  "assistant": { "secondBrain": true },
   "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board" },
 
   // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.

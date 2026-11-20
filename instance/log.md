@@ -363,3 +363,9 @@
 - v4.48.0 ([#64](https://github.com/regen-Tribe/myconet/pull/64), update PR #103, b1072f3): full-height menu as in the prototype (mark and name on top, you at the foot), slim icon rail instead of hiding it. Sonia asked for a better collapsible menu matching the prototype.
 - No migrations. Live check `/api/version` v4.48.0.
 - Still to do in release 7: the inside of Operations (board, project page, task pop-up), Agreements tabs and cards, Meetings list, Governance proposal panels, Join, Achievements, sign-in pages, landing page, phone top bar (prototype: menu button, page title, bell).
+
+## 2026-11-20 — Core v4.49.0 + v4.50.0 deployed (8f907207): Operations, phone top bar, Join, Achievements, sign in, landing (Sonia)
+- v4.49.0 ([regen-Tribe/myconet#65](https://github.com/regen-Tribe/myconet/pull/65), update PR #104): Operations header, numbers, chips, filters, soft board and project page; phone top bar with a menu button and the page name; slim menu on desktop only.
+- v4.50.0 ([#66](https://github.com/regen-Tribe/myconet/pull/66), update PR #105, 1fbb8e4): Join and Achievements headers, sign-in fields and button, landing page layer.
+- No migrations. Live check `/api/version` v4.50.0.
+- Every page now has the v4 look at least at the top. Still in the older inside: Agreements tabs and cards, Meetings list rows, Governance proposal panels, the Join steps, the task pop-up, the Members sub-pages (matches, offers, requests, profile).

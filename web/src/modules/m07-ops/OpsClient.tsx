@@ -281,7 +281,7 @@ function TaskKanbanCard({ task, canMove, onOpen, projectTitle, onDragStart, onDr
   )
 }
 
-// ─── v4 cards (Task board, v4.60.0) ──────────────────────────────────────────
+// ─── v4 cards (Task board, v4.62.0) ──────────────────────────────────────────
 // On screen a project is a "task" and its deliverables are its "subtasks" (LEXICON, 20 Nov); a deliverable with no
 // project is a task of its own. Same drag rules as the cards above.
 

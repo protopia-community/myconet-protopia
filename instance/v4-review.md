@@ -78,3 +78,9 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Agreements**: the prototype's "To answer" tab is the admins' own Agreements page today (leads answer offers on each project's board). Say if leads should get a "To answer" list here.
 - [ ] **Circles**: a circle's page lists its open projects (not finished ones). The circle card shows the circle's emoji where the prototype has an icon.
 - [ ] **Calendar**: back to the calendar as it was, opening on the week (your call). "See all events" links from Home and the Dashboard still open the list.
+
+## Words: subcircles, tasks and subtasks (20 Nov)
+- [ ] **Words only for now.** Projects show as tasks and their tasks as subtasks; the data stays as it is (two tables). Turning them into one task list with real subtasks is a bigger change, parked with "project" in the lexicon's For later. Say if you want it.
+- [ ] **"Task lead"** replaces the role label "Project lead" (the role itself is unchanged). Say if another word fits better.
+- [ ] **Kept "project"** where it means the whole community: the Blueprint's "project document" and the landing page's "where the project stands".
+- [ ] The Operations, Circles, Members, Governance and Meetings screens get the new words in their own sessions' releases.

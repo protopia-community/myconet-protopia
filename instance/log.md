@@ -473,3 +473,7 @@
 - **Migration applied:** `instance/migrations/20261212000000_protopia_places_from_brain.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Dry run first, rolled back, run twice: 27 places (7 with photos, 19 with descriptions), 32 accommodation items, none needing approval, second run added nothing. Live after: same numbers; the public inventory lists 32 stays.
 - Not checked in a signed-in browser (the Map needs a login). Art house still requires approval (an older setting on "art room", left as it was).
 - Earth house = Casa de Barro and Bamboo house = the third cabin are readings from the notes, flagged to Sonia.
+
+## 2026-11-20 — v4.71.0 deployed: the leads' review on a meeting as numbered steps (Sonia)
+- Core regen-Tribe/myconet#96, update PR #130, live sha 4bb1e4a (version d66fa932). v4 meeting page: a "Review this meeting" card at the top of the right column, for leads only, with steps Circle → Tasks on the board → Email the notes → Second brain; one green button on the next step. Same actions as before. Also the Meetings words (task lead, subtask of a task) and a fix for date-only meetings showing a day early.
+- Sonia approved from a proposal page with screenshots of a made-up meeting. Not checked signed in on the live site. No migration, no new secret.

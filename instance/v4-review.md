@@ -110,4 +110,10 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Check signed in**: the new /meetings rows were checked locally with made-up meetings only (desktop and phone). Look at the real list once it's live: circle tags, the week groups, titles with other date formats.
 - [ ] **Titles lose a leading date** ("19.11.2026 …", "2026-11-19 …") only on the list; the meeting page and the second-brain note keep the full title. Say if the assistant should stop putting the date in titles instead.
 - [ ] **Summary line** is the summary's first point only. Say if two lines read better.
-- [ ] **Still open from the first proposal**: a clearer leads' review flow (numbered steps, v4 upload page), showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).
+- [ ] **Still open from the first proposal**: a v4 upload page, showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).
+
+## Reviewing a meeting, for leads (v4.71.0)
+- [ ] **Check signed in** on a real meeting: the "Review this meeting" card sits at the top of the right column; the green button is on the first unfinished step. Only checked locally with a made-up meeting.
+- [ ] **Email the notes** goes to the leads of the meeting's circle (plus the always-to list), not the attendees. Say if attendees should get it too.
+- [ ] **Second brain step** shows the note's path; members (not leads) still see the plain "Saved in the second brain" link.
+- [ ] **Meeting dates**: a meeting saved with a date only now shows its own day (it showed the day before).

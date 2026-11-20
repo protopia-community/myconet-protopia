@@ -8,6 +8,8 @@ import './members-v4.css'
 export type MemberCard = {
   id: string; username: string | null; name: string; avatar: string | null; headline: string | null
   circles: { slug: string; name: string; color: string }[]; offers: string[]; requests: string[]; you: boolean
+  /** Your match % with them (signed in, with your bio filled in); null otherwise */
+  score: number | null
 }
 
 /** Members in the v4 look (Sonia's prototype): everyone as cards, filtered by circle or searched. */
@@ -40,32 +42,30 @@ export default function MembersGridV4({ people, circles, signedIn }: { people: M
       {shown.length === 0 ? (
         <EmptyState icon="users" title="Nobody matches that" text="Try another circle or clear the search." />
       ) : (
-        <div className="v4-grid mb4-grid">
+        <div className="mb4-grid">
           {shown.map(p => (
-            <Link key={p.id} href={p.username ? `/u/${p.username}` : '#'} className={`v4-card v4-card--link mb4-card${p.you ? ' mb4-card--you' : ''}`}>
+            <Link key={p.id} href={p.username ? `/u/${p.username}` : '#'} className={`mb4-card${p.you ? ' mb4-card--you' : ''}`}>
               <div className="mb4-card__head">
                 {p.avatar
                   ? <img loading="lazy" decoding="async" src={p.avatar} alt="" className="v4-avatar mb4-card__av" />
                   : <span className="v4-avatar mb4-card__av">{p.name.slice(0, 1).toUpperCase()}</span>}
                 <div className="mb4-card__who">
-                  <b>{p.name}{p.you && <span className="mb4-you">you</span>}</b>
+                  <b>{p.name}</b>
                   <small>{p.headline || (p.username ? `@${p.username}` : '')}</small>
                 </div>
+                {p.you ? <span className="mb4-you">you</span> : p.score != null && <span className="mb4-score" title="Your match with them">{p.score}%</span>}
               </div>
-              {p.circles.length > 0 && (
-                <div className="mb4-circles">
-                  {p.circles.slice(0, 3).map(c => <span key={c.slug}><i style={{ background: c.color }} />{c.name}</span>)}
-                  {p.circles.length > 3 && <span className="mb4-more">+{p.circles.length - 3}</span>}
-                </div>
-              )}
-              {/* Visitors can't read offers and requests, so for them an empty list says nothing */}
-              {(signedIn || p.offers.length > 0 || p.requests.length > 0) && (
-                <div className="mb4-give">
-                  <Line label="Offers" icon="gift" tone="offer" items={p.offers} />
-                  <Line label="Looking for" icon="hand" tone="need" items={p.requests} />
-                  {p.offers.length === 0 && p.requests.length === 0 && <small className="mb4-none">No offers or requests yet</small>}
-                </div>
-              )}
+              <div className="mb4-circles" title={p.circles.map(c => c.name).join(', ')}>
+                {p.circles.length === 0 ? <span className="mb4-none">No circle yet</span> : <>
+                  {p.circles.slice(0, 2).map(c => <span key={c.slug}><i style={{ background: c.color }} />{c.name}</span>)}
+                  {p.circles.length > 2 && <span className="mb4-more">+{p.circles.length - 2}</span>}
+                </>}
+              </div>
+              {/* Visitors can't read offers and requests, so their cards leave these lines out */}
+              {signedIn && <>
+                <Line icon="gift" tone="offer" items={p.offers} empty="No offers yet" />
+                <Line icon="hand" tone="need" items={p.requests} empty="No requests yet" />
+              </>}
             </Link>
           ))}
         </div>
@@ -74,15 +74,12 @@ export default function MembersGridV4({ people, circles, signedIn }: { people: M
   )
 }
 
-function Line({ label, icon, tone, items }: { label: string; icon: 'gift' | 'hand'; tone: 'offer' | 'need'; items: string[] }) {
-  if (items.length === 0) return null
+/** One line on a card: the first offer (or request), and how many more. Always there, so cards line up. */
+function Line({ icon, tone, items, empty }: { icon: 'gift' | 'hand'; tone: 'offer' | 'need'; items: string[]; empty: string }) {
+  if (items.length === 0) return <div className="mb4-line mb4-line--empty"><Icon name={icon} size={13} /><span>{empty}</span></div>
   return (
-    <div className={`mb4-line mb4-line--${tone}`}>
-      <small><Icon name={icon} size={13} />{label}</small>
-      <ul>
-        {items.slice(0, 2).map(o => <li key={o}>{o}</li>)}
-        {items.length > 2 && <li className="mb4-more">+{items.length - 2} more</li>}
-      </ul>
+    <div className={`mb4-line mb4-line--${tone}`} title={items.join(' · ')}>
+      <Icon name={icon} size={13} /><span>{items[0]}</span>{items.length > 1 && <em>+{items.length - 1}</em>}
     </div>
   )
 }

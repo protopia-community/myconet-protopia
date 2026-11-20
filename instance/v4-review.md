@@ -39,3 +39,7 @@ Tick it or tell the agent what to change. Newest at the top.
       can already see the whole schedule by the database rules; say if they should get the calendar too.
 - [ ] **Tools as a tab:** Tools is one of the category filters (All / Accommodation / Tools / Spaces), not a
       separate page. Say if you want it split out.
+
+## The menu (v4.48.0)
+- [ ] **Your photo and role sit at the foot of the menu**, and your account also stays in the top bar. Say if the top bar one should go.
+- [ ] **The phone top bar** still shows the logo and name; the prototype has a menu button, the page title and the bell. Next in line.

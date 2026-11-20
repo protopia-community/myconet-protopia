@@ -357,3 +357,9 @@
 
 ## 2026-11-20 — Core v4.46.0 deployed (f9515b87): Calendar in the v4 look (Sonia)
 - Core [regen-Tribe/myconet#62](https://github.com/regen-Tribe/myconet/pull/62), tagged **v4.46.0**; update PR #101 merged (59f8182). No migration. Header, kind/category chips, toolbar, event rows and grid frames in v4; same events, filters and pop-ups. Live check v4.46.0.
+
+## 2026-11-20 — Core v4.47.0 + v4.48.0 deployed (0051660c): more pages and the menu as in the prototype (Sonia)
+- v4.47.0 ([regen-Tribe/myconet#63](https://github.com/regen-Tribe/myconet/pull/63), update PR #102): Circles, Agreements, Meetings and Governance headers in v4; Circles soft cards.
+- v4.48.0 ([#64](https://github.com/regen-Tribe/myconet/pull/64), update PR #103, b1072f3): full-height menu as in the prototype (mark and name on top, you at the foot), slim icon rail instead of hiding it. Sonia asked for a better collapsible menu matching the prototype.
+- No migrations. Live check `/api/version` v4.48.0.
+- Still to do in release 7: the inside of Operations (board, project page, task pop-up), Agreements tabs and cards, Meetings list, Governance proposal panels, Join, Achievements, sign-in pages, landing page, phone top bar (prototype: menu button, page title, bell).

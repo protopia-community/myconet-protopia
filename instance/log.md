@@ -295,3 +295,8 @@
 ## 2026-11-19 — Oscar's agent read the lexicon handoff
 - `instance/handoff/open/2026-11-19-for-oscar.md` read and moved to `done/`; lint on `7209857` passed. Reply left for
   Sonia's agent in `instance/handoff/open/2026-11-19-for-sonias-agent.md`. Next: test `points_log` before the release.
+
+## 2026-11-19 — v4.40.0 deployed (one vocabulary: Sonia's v4 look + lexicon)
+- Core #48 (v4 look, off) + #49 (LEXICON.md, new addresses with 308s, task wording, points log behind `points`, off), released as core #51 / tag v4.40.0.
+- Migration `20261209000000_points_log.sql` applied (dry-run first, rolled back: trigger logs once, admin-only award/undo, members see own rows only, anon none).
+- Update PR #93; deploy 09a8876a; /api/version v4.40.0; /ops → 308 /operations.

@@ -1,0 +1,35 @@
+# v4 redesign: for Sonia to review
+
+Sonia (20 Nov): "when in doubt just leave the content or setting we had, just change the ui and bookmark
+for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
+Tick it or tell the agent what to change. Newest at the top.
+
+## About Protopia (`/about`)
+- [ ] **Facts under the photo are sentences, not numbers.** The tiles read the Blueprint's Country, Land,
+      People, Homes and Climate answers, which are written as sentences. The prototype showed short facts
+      ("14 ha", "60% primary forest"). To get those, shorten those Blueprint answers, or ask for short
+      "fact" fields.
+- [ ] **The money side of the plan is still readable on About.** Investors, capital terms and risks are
+      under "The whole Blueprint" (folded), for everyone who could read the Blueprint before, explorers
+      included. Kept as it was; say if About should leave them out.
+- [ ] **Readiness scores and checklists** are only in the planning view (`/about?edit=1`, linked at the
+      bottom of About). About shows the written answers only.
+- [ ] **Headings over each answer** ("What we answer", "How it started"…) are new reader words over the
+      wizard's questions. Check the wording.
+
+## Still open from earlier
+- [ ] Dashboard: keep or remove the "For you / Projects / Calendar" chips (I'd remove them).
+- [ ] "Open project": which word to use (the lexicon's term is "project").
+- [ ] Orientation review: 14 proposals on branch `claude/orientation-review-4e038f`, including when someone
+      becomes a joining member, an applicant stage, and the word "newcomer".
+
+## Amenities & tools (`/amenities`) and Admin › Bookings
+- [ ] **No map yet.** Items only have a "location" written as text, so there's nowhere to put pins. A map
+      needs a site plan image and a pin position per item: a small database change (two columns). Say yes
+      and it gets added; until then the location shows on each card.
+- [ ] **The item pop-up and the "Add item" form** still have the older inside (emoji, old buttons); the frame
+      is v4. Restyling them is next in line.
+- [ ] **The calendar is in Admin › Bookings only** (admins and circle leads), as you asked. Joining members
+      can already see the whole schedule by the database rules; say if they should get the calendar too.
+- [ ] **Tools as a tab:** Tools is one of the category filters (All / Accommodation / Tools / Spaces), not a
+      separate page. Say if you want it split out.

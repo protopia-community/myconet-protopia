@@ -322,3 +322,10 @@
 - Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.
 - 2026-11-19: v4.41.0 deployed from Oscar's Mac (Sonia's login had expired): deploy 30a43742. Note for Sonia in `instance/handoff/open/2026-11-19-for-sonia-we-believe.md` (the v4 split).
 - 2026-11-19: correction for Sonia's agent: Oz says the whole redesign is Sonia's, existing modules included (`handoff/open/2026-11-19-for-sonias-agent-redesign-is-yours.md`).
+
+## 2026-11-20 — Core v4.42.0 deployed (e3ee098b): the v4 menu, About, Amenities & tools, bookings calendar, Permissions (Sonia)
+- Core: [regen-Tribe/myconet#56](https://github.com/regen-Tribe/myconet/pull/56), tagged **v4.42.0** (a530c98). Protopia update PR #95 merged (1e90f0b). No migration, no new secret.
+- With v4 (Protopia has it on): the new menu and phone tab bar; **About Protopia** reads the Blueprint as a page (`/about`; `?edit=1` opens the wizard); **Amenities & tools** (`/amenities`, Accommodation and Resources on one page); **Admin › Applications, Bookings** (with a two-week calendar of who stays where) and **Permissions** (roles, circles, what each role can do, the admin-only settings in one list). `/blueprint`, `/accommodation`, `/resources`, `/admin/users` redirect.
+- Deployed by Sonia's agent with `~/.local/bin/protopia-deploy` (the Protopia token from Bitwarden). Live check: `/api/version` v4.42.0 at 1e90f0b; `/about`, `/amenities`, `/design` 200; `/blueprint` → `/about`.
+- **For Sonia to review, not blocking:** `instance/v4-review.md` (map of amenities needs a small database change; facts on About are sentences; the booking pop-up's inside is still the old style; and the older open questions).
+- Oz's agent has the rest of the pages (release 7). The booking pop-up and item form (`m15-bookings/ItemModal`, `ItemFormModal`) stay with Sonia's agent.

@@ -7,6 +7,8 @@ import { loadCircleRows } from '@/core/lib/circles-server'
 import { FW_DATA } from './lib/wizard-data'
 import { computeGatesPassed, computeOverallReadiness, computePillarScores } from './lib/blueprint-compute'
 import AskAboutButton from './AskAboutButton'
+import AboutFacts, { type Fact } from './AboutFacts'
+import './about-v4.css'
 
 /**
  * About {community} in the v4 look, laid out as Sonia's prototype (design/redesign-prototype/app.js › pAbout):
@@ -125,7 +127,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
   const s = (k: string) => str(a[k])
   const { name, tagline } = splitName(s('project_name'), communityName)
   const where = place(s('project_name'), s('project_country'), s('location_setting'))
-  const facts = FACTS.map(([k, label]) => [label, fact(s(k)), s(k)] as const).filter(([, v]) => v)
+  const facts = FACTS.map(([k, label]) => [label, fact(s(k)), s(k)] as const).filter((f): f is readonly [string, string, string] => !!f[1] && !!f[2])
   const explorer = !roleAtLeast(role, 'joining')
 
   // Chapters, each only when the Blueprint has something for it
@@ -197,13 +199,8 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
       </header>
 
       {facts.length > 0 && (
-        // Label on top, the short fact, and the whole answer when you open the tile (Sonia, 20 Nov)
-        <div className="ab-facts">{facts.map(([label, v, full]) => (
-          <details key={label} className="ab-fact">
-            <summary><span>{label}</span><b>{v}</b><i className="ab-fact__more">More</i></summary>
-            <p className="v4-prose">{full}</p>
-          </details>
-        ))}</div>
+        // Label on top, the short fact; the whole answer opens below the strip, which never reflows (Sonia, 20 Nov)
+        <AboutFacts facts={facts as Fact[]} />
       )}
 
       {nav.length > 1 && (

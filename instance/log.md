@@ -450,3 +450,12 @@
 - Core [regen-Tribe/myconet#92](https://github.com/regen-Tribe/myconet/pull/92) (replaces #91, which conflicted with v4.68.2), tagged **v4.69.0**; update PR #127 merged (1cfa1ed); `/api/version` shows v4.69.0.
 - Matches, My offers, My requests, Discover and Edit profile in the v4 look; My profile opens your own `/u/<you>`. Same data, forms and saving; visitors still see only the public card. No database change, no new secret.
 - Checked locally with sample data (computer and phone), not yet signed in live. Open items for Sonia in `instance/v4-review.md` › Members sub-pages.
+
+## 2026-11-20 — Core v4.70.0 deployed (16479173): Map of the land (Sonia)
+- Core [regen-Tribe/myconet#93](https://github.com/regen-Tribe/myconet/pull/93), tagged **v4.70.0**; update PR #128 merged (2d5502b); `/api/version` shows v4.70.0. (Built as v4.69.0; #92 took that number while it waited.)
+- New `/map` (menu › Community › Map): the site plan (`community_settings.site_map_url`) with a pin per place. A place's card has a photo, description, circle, task and "Book …" for the booking items pinned on it. On a phone the card opens under the map. Admins and circle leads edit places ("Edit places"). The Amenities map now runs on the same shared `SiteMap`.
+- **Migrations NOT yet applied** to Protopia's database. Until they are, /map shows only the 5 pinned booking items:
+  - core `supabase/migrations/20261211000000_places.sql` (table `places`, RLS)
+  - Protopia's `instance/migrations/20261211000100_protopia_places.sql` (26 places pinned off the drawn site plan; descriptions and photos empty, for the second-brain audit to fill by slug)
+  Both passed a dry run in a rolled-back transaction: 26 rows, 4 policies, all circles valid; a member reads but can't insert or update, an admin can insert. Applying them was held for Sonia's go-ahead.
+- No new secrets. Second brain: places aren't written there yet (follow-up in `web/src/modules/m19-map/README.md`). How the brain list drops in: `map-places-handover.md` in the side-session notes.

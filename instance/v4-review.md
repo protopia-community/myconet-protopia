@@ -78,3 +78,9 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Agreements**: the prototype's "To answer" tab is the admins' own Agreements page today (leads answer offers on each project's board). Say if leads should get a "To answer" list here.
 - [ ] **Circles**: a circle's page lists its open projects (not finished ones). The circle card shows the circle's emoji where the prototype has an icon.
 - [ ] **Calendar**: back to the calendar as it was, opening on the week (your call). "See all events" links from Home and the Dashboard still open the list.
+
+## Meetings at a glance (v4.60.0)
+- [ ] **Check signed in**: the new /meetings rows were checked locally with made-up meetings only (desktop and phone). Look at the real list once it's live: circle tags, the week groups, titles with other date formats.
+- [ ] **Titles lose a leading date** ("19.11.2026 …", "2026-11-19 …") only on the list; the meeting page and the second-brain note keep the full title. Say if the assistant should stop putting the date in titles instead.
+- [ ] **Summary line** is the summary's first point only. Say if two lines read better.
+- [ ] **Still open from the first proposal**: a clearer leads' review flow (numbered steps, v4 upload page), showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).

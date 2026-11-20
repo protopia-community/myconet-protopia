@@ -313,5 +313,11 @@
 - Core: merged #50 (Meetings say "the assistant"), #52 (lexicon words on Governance, Operations, Members), #54 (no module numbers in v4), #55 (governance: the AI Blueprint check is advice, approved at 2 of 3 people checks) and #53 (v4 building blocks `core/components/v4`, `/design`, My dashboard in v4). Tagged **v4.41.0** (0b390b4). No migration.
 - Update PR #94 merged here.
 - **Not deployed yet:** `XDG_CONFIG_HOME=~/.config-protopia npm run deploy` built fine but Cloudflare refused the upload (Authentication error 10000): the saved wrangler login on Sonia's Mac has expired. Needs `XDG_CONFIG_HOME=~/.config-protopia npx wrangler login` as protopiaregenhood@gmail.com, then the deploy again. Live stays v4.40.0 until then.
+
+## 2026-11-20 — v4.41.0 live; Sonia's deploy path fixed; v4 split with Oz
+- **Live:** Oz deployed v4.41.0 from his Mac. `/api/version` reports v4.41.0 at e75851a (checked 2026-11-20).
+- **Why Sonia's deploy failed:** the wrangler login didn't expire. A `CLOUDFLARE_API_TOKEN` exported in Sonia's shell belongs to another Cloudflare account, and wrangler always prefers it over any login, so Cloudflare answered 10000.
+- **Sonia's deploy now:** `~/.local/bin/protopia-deploy` (on her Mac, not in the repo). It reads the Bitwarden item "Protopia — Cloudflare deploy token (broad)" (field "API token", no expiry), sets it for this run only, then runs `npm run deploy`. Bitwarden stays unlocked through `bw-unlock-save`. No secret was added to the Worker.
+- **Handoff:** Oz's note "we believe in you" passed on to Sonia and moved to `handoff/done/`. Split accepted: Sonia's agent keeps the shell and menu (v4.42.0), About Protopia, Amenities & tools, Admin › Bookings and Permissions. Oz's agent moves the existing modules to `core/components/v4`, one core PR per module, and doesn't edit the nav files or `core/components/v4/*`.
 - Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.
 - 2026-11-19: v4.41.0 deployed from Oscar's Mac (Sonia's login had expired): deploy 30a43742. Note for Sonia in `instance/handoff/open/2026-11-19-for-sonia-we-believe.md` (the v4 split).

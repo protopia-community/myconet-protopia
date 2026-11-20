@@ -1,19 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Link from 'next/link'
-import { Button, Card, IconTile, List, ListRow, NextStep, PageHeader, SectionHead, Tag } from '@/core/components/v4'
+import { Card, Icon, IconTile, PageHeader } from '@/core/components/v4'
 import { profileColumns } from '@/core/lib/public-profile'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import MembersGridV4, { type MemberCard } from './MembersGridV4'
+import './members-v4.css'
 
 type Match = { profile: { id: string; username: string | null; first_name: string | null; last_name: string | null; avatar_url: string | null }; score: number; reasons: string[] }
 type Activity = { id: string; who: string; act: string; href: string; ts: number }
 
 /**
- * Members in the v4 look (Sonia's prototype, 19 Nov). Everything the classic page showed is here, laid
- * out the new way: finish your profile, your best matches, what's new, and everyone as cards you can
- * filter by circle (the classic page listed only the newest eight).
+ * Members in the v4 look (Sonia's prototype, 19 Nov; dashboard on top, 20 Nov). A small dashboard first
+ * (your profile, your best matches, your offers and requests, what's new), then everyone as cards you
+ * can search and filter by circle (the classic page listed only the newest eight).
  */
-export default async function MembersV4({ supabase, userId, memberCount, profileSteps, profileCompleteness, topMatches, activity, hasBio }: {
+export default async function MembersV4({ supabase, userId, memberCount, profileSteps, profileCompleteness, topMatches, activity, hasBio, offersCount, requestsCount }: {
   supabase: SupabaseClient
   userId: string | null
   memberCount: number
@@ -22,6 +23,8 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
   topMatches: Match[]
   activity: Activity[]
   hasBio: boolean
+  offersCount: number
+  requestsCount: number
 }) {
   // Read separately and forgivingly: visitors may not see circles, offers or requests
   const [peopleRes, unitsRes, offersRes, requestsRes, circles] = await Promise.all([
@@ -53,62 +56,110 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
   })).sort((a, b) => Number(b.you) - Number(a.you) || a.name.localeCompare(b.name))
   const missing = (profileSteps ?? []).filter(s => !s.complete).map(s => s.label.toLowerCase())
 
+  const youCard = people.find(p => p.you)
+
   return (
     <div className="v4-page">
       <PageHeader
         eyebrow="Community"
         title="Members"
         subtitle={<><b>{memberCount} people</b> live and work here. See what they offer and what they’re looking for.</>}
-        actions={userId ? <Button variant="secondary" href="/members/offers" icon="plus">Add an offer</Button> : undefined}
       />
 
       {!userId && (
         <Card className="v4-note"><IconTile name="users" tone="red" /><span>You’re looking around as a visitor. <Link href="/auth/login">Sign in</Link> or <Link href="/auth/signup">create an account</Link> to see more about each person and find your matches.</span></Card>
       )}
 
-      {userId && profileSteps && profileCompleteness < 100 && (
-        <NextStep eyebrow={`Your profile · ${profileCompleteness}%`} title="Finish your profile" text={`Still to add: ${missing.join(', ')}. It’s how people find you.`} href="/profile/edit" />
+      {userId && (
+        <section className="mb4-dash" aria-label="Your overview">
+          {/* 1 · Your profile: the one green next step while it isn't finished */}
+          {profileSteps && profileCompleteness < 100 ? (
+            <Link href="/profile/edit" className="mb4-tile mb4-tile--next">
+              <small className="mb4-tile__eye">Your profile</small>
+              <b className="mb4-tile__big">{profileCompleteness}%</b>
+              <span className="mb4-bar" aria-hidden><i style={{ width: `${profileCompleteness}%` }} /></span>
+              <span className="mb4-tile__txt">Still to add: {missing.join(', ')}</span>
+              <span className="mb4-tile__go"><Icon name="right" size={16} /></span>
+            </Link>
+          ) : (
+            <Link href={youCard?.username ? `/u/${youCard.username}` : '/members/profile'} className="mb4-tile">
+              <small className="mb4-tile__eye">Your profile</small>
+              <b className="mb4-tile__big"><Icon name="check" size={20} /> Complete</b>
+              <span className="mb4-tile__txt">See how others see you →</span>
+            </Link>
+          )}
+
+          {/* 2 · Your matches */}
+          <Link href={hasBio ? '/members/matches' : '/profile/edit'} className="mb4-tile">
+            <small className="mb4-tile__eye">Your matches</small>
+            {!hasBio ? (
+              <><b className="mb4-tile__mid">Tell us about you</b><span className="mb4-tile__txt">Your values, skills and goals find the people you’d work well with.</span></>
+            ) : topMatches.length === 0 ? (
+              <><b className="mb4-tile__mid">None yet</b><span className="mb4-tile__txt">You’ll see your matches when others join.</span></>
+            ) : (
+              <>
+                <span className="mb4-stack">
+                  {topMatches.slice(0, 4).map(m => {
+                    const n = nameOf(m.profile)
+                    return m.profile.avatar_url
+                      ? <img key={m.profile.id} loading="lazy" decoding="async" src={m.profile.avatar_url} alt="" title={n} className="v4-avatar" />
+                      : <span key={m.profile.id} className="v4-avatar" title={n}>{n.slice(0, 1).toUpperCase()}</span>
+                  })}
+                </span>
+                <span className="mb4-tile__txt"><b>{nameOf(topMatches[0].profile)}</b> · {topMatches[0].score}% match{topMatches[0].reasons[0] ? ` · ${topMatches[0].reasons[0]}` : ''}</span>
+                <span className="mb4-tile__more">See all matches →</span>
+              </>
+            )}
+          </Link>
+
+          {/* 3 · Your offers and requests */}
+          <div className="mb4-tile">
+            <small className="mb4-tile__eye">You offer · you’re looking for</small>
+            <div className="mb4-counts">
+              <Link href="/members/offers"><b className="mb4-tile__big">{offersCount}</b><span>{offersCount === 1 ? 'offer' : 'offers'}</span></Link>
+              <Link href="/members/requests"><b className="mb4-tile__big">{requestsCount}</b><span>{requestsCount === 1 ? 'request' : 'requests'}</span></Link>
+            </div>
+            <span className="mb4-tile__links"><Link href="/members/offers"><Icon name="plus" size={13} />Offer</Link><Link href="/members/requests"><Icon name="plus" size={13} />Request</Link></span>
+          </div>
+
+          {/* 4 · Lately */}
+          <LatelyTile activity={activity} label="Lately" />
+        </section>
       )}
 
-      <MembersGridV4 people={people} circles={[...circleBySlug.values()]} />
+      {!userId && activity.length > 0 && <div className="mb4-visitor-lately"><LatelyTile activity={activity} label="Lately" /></div>}
 
-      <div className="v4-split v4-mt">
-        {userId && (
-          <div>
-            <SectionHead title="Your matches" action={{ href: '/members/matches', label: 'See all →' }} />
-            {!hasBio ? (
-              <Card><b>Tell us a bit about you</b><p className="v4-hint">Your values, skills and goals find the people you’d work well with.</p><div className="v4-mt"><Button href="/profile/edit">Edit profile</Button></div></Card>
-            ) : topMatches.length === 0 ? (
-              <Card><p className="v4-hint">No other members yet. You’ll see your matches when they join.</p></Card>
-            ) : (
-              <List>
-                {topMatches.slice(0, 4).map(m => {
-                  const name = [m.profile.first_name, m.profile.last_name].filter(Boolean).join(' ') || m.profile.username || 'Someone'
-                  return (
-                    <ListRow key={m.profile.id} href={m.profile.username ? `/u/${m.profile.username}` : undefined}
-                      lead={m.profile.avatar_url ? <img loading="lazy" decoding="async" src={m.profile.avatar_url} alt="" className="v4-avatar" /> : <span className="v4-avatar">{name.slice(0, 1).toUpperCase()}</span>}
-                      title={name} meta={m.reasons.slice(0, 2).join(' · ') || 'Shared interests'}
-                      trail={<Tag>{m.score}% match</Tag>} />
-                  )
-                })}
-              </List>
-            )}
-          </div>
-        )}
-        {activity.length > 0 && (
-          <div>
-            <SectionHead title="Lately" />
-            <List>
-              {activity.map(a => (
-                <ListRow key={a.id} href={a.href}
-                  lead={<span className="v4-avatar">{a.who.slice(0, 1).toUpperCase()}</span>}
-                  title={a.who} meta={`${a.act} · ${ago(a.ts)}`} />
-              ))}
-            </List>
-          </div>
-        )}
-      </div>
+      <MembersGridV4 people={people} circles={[...circleBySlug.values()]} signedIn={!!userId} />
     </div>
+  )
+}
+
+function nameOf(p: Match['profile']) {
+  return [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || 'Someone'
+}
+
+function LatelyTile({ activity, label }: { activity: Activity[]; label: string }) {
+  return (
+    <div className="mb4-tile mb4-tile--lately">
+      <small className="mb4-tile__eye">{label}</small>
+      {activity.length === 0 ? <span className="mb4-tile__txt">Nothing new yet.</span> : (
+        <>
+          <ul className="mb4-lately">{activity.slice(0, 3).map(a => <LatelyItem key={a.id} a={a} />)}</ul>
+          {activity.length > 3 && (
+            <details className="mb4-lately__all">
+              <summary>Show {activity.length - 3} more</summary>
+              <ul className="mb4-lately">{activity.slice(3).map(a => <LatelyItem key={a.id} a={a} />)}</ul>
+            </details>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function LatelyItem({ a }: { a: Activity }) {
+  return (
+    <li><Link href={a.href}><b>{a.who}</b> {a.act} <small>· {ago(a.ts)}</small></Link></li>
   )
 }
 

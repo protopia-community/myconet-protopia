@@ -129,7 +129,8 @@ export default async function NetworkDashboard() {
   if (DESIGN === 'v4') {
     return (
       <MembersV4 supabase={supabase} userId={user?.id ?? null} memberCount={memberCount} profileSteps={profileSteps}
-        profileCompleteness={profileCompleteness} topMatches={topMatches as any} activity={memberActivity} hasBio={!!myBio} />
+        profileCompleteness={profileCompleteness} topMatches={topMatches as any} activity={memberActivity} hasBio={!!myBio}
+        offersCount={offersCount} requestsCount={seeksCount} />
     )
   }
 

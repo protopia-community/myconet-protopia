@@ -84,3 +84,16 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Titles lose a leading date** ("19.11.2026 …", "2026-11-19 …") only on the list; the meeting page and the second-brain note keep the full title. Say if the assistant should stop putting the date in titles instead.
 - [ ] **Summary line** is the summary's first point only. Say if two lines read better.
 - [ ] **Still open from the first proposal**: a clearer leads' review flow (numbered steps, v4 upload page), showing where each meeting landed in the second brain, and decisions as their own list (needs the assistant to extract them).
+
+## Task board (`/operations`, option A "calm Kanban", v4.60.0)
+
+Checked signed out at desktop and 375px; signed-in actions (drag, drafts, the pop-up's edit form) not checked locally (no test account).
+
+- **Words (LEXICON 20 Nov):** on screen a project is a *task*, its deliverables are *subtasks*, a deliverable with no project is a *task of its own*, a team is a *subcircle*. Code, tables and the `/operations` address unchanged. The menu label still says "Operations": the review session changes the menu.
+- **Stat boxes gone in v4:** the header line says "N tasks on the go · N open subtasks · N done"; *Late* and *Drafts to confirm* became chips. "On track" (subtasks in progress) and the "Projects" total aren't shown any more in v4. Bring one back?
+- **One chip row** for what the page shows: Tasks (board) · All subtasks (board) · List (the old Tasks tab) · Updates · Circles. The circle filter is a dropdown; "Everything / I lead / I'm in / I watch" stays.
+- **Buttons:** admins get "New task" (green, was "+ Project") and "Task of its own" (was "+ Task"); others "Suggest a task". Two kinds of "task" side by side may confuse: OK?
+- **Cards:** name, circle dot and subcircle, progress bar of subtasks, due date (red when late), lead + people with a subtask as avatars, "N watching" (names on hover). The 2-line description is no longer on the card (it's on the task's page). Bring it back?
+- **Paused** column notes "not for a task of its own".
+- **Phones:** the board scrolls sideways one column at a time.
+- Not changed yet beyond words: the task page layout and the task pop-up (options "Project page by section" / "Better task pop-up").

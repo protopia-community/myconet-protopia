@@ -19,6 +19,7 @@ import { modLabel } from '@/core/lib/module-label'
 import { DESIGN } from '@/core/lib/instance'
 import { PageHeader } from '@/core/components/v4'
 import CirclesV4, { type CircleProject } from './CirclesV4'
+import type { CircleExtras } from './lib/circle-extras'
 
 function Chip({ name, username, note, isMe, accent }: {
   id: string; name: string; username: string | null; note?: string | null; isMe: boolean; accent?: string
@@ -47,7 +48,7 @@ const label: React.CSSProperties = {
 }
 
 export default function OrgChartClient({
-  initialUnits, initialMembers, directory, people, userId, role, leadCircles, meetingCounts, pmCounts, joinRequests = [], teamProjects = [], projects = [],
+  initialUnits, initialMembers, directory, people, userId, role, leadCircles, meetingCounts, pmCounts, joinRequests = [], teamProjects = [], projects = [], extras,
 }: {
   initialUnits: OrgUnit[]
   initialMembers: OrgMember[]
@@ -67,6 +68,8 @@ export default function OrgChartClient({
   teamProjects?: { id: string; title: string; team_id: string }[]
   /** Open projects with their circle, for each circle's page in the v4 look */
   projects?: CircleProject[]
+  /** Photos, open tasks, meetings and guides for the v4 look (v4.60.0) */
+  extras?: CircleExtras
 }) {
   const circles = useCircles()
   const supabase = createClient()
@@ -188,7 +191,7 @@ export default function OrgChartClient({
         <CirclesV4
           units={units} members={members} directory={directory} people={people} userId={userId} role={role}
           leadCircles={leadCircles} meetingCounts={meetingCounts} pmCounts={pmCounts} requests={requests}
-          teamProjects={teamProjects} projects={projects}
+          teamProjects={teamProjects} projects={projects} extras={extras}
           onEdit={(unit, circle) => setEditing({ unit, circle })}
           onMemberAdded={(m, label) => { setMembers(prev => [...prev, m]); setToast(`${m.person?.name ?? 'They'} joined ${label}`) }}
           onDecided={(id, approved) => {

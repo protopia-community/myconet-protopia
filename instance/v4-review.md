@@ -78,3 +78,10 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Agreements**: the prototype's "To answer" tab is the admins' own Agreements page today (leads answer offers on each project's board). Say if leads should get a "To answer" list here.
 - [ ] **Circles**: a circle's page lists its open projects (not finished ones). The circle card shows the circle's emoji where the prototype has an icon.
 - [ ] **Calendar**: back to the calendar as it was, opening on the week (your call). "See all events" links from Home and the Dashboard still open the list.
+
+## Circles restructured (v4.60.0)
+- [ ] **Check signed in**: the cards' open tasks and meetings counts, the Tasks and Meetings tabs, and Manuals & guides. I could only check signed out (no test account).
+- [ ] **Manuals & guides** come from each circle's folder in the second brain (`circles.brain_folder`, else the slug): every note there except its README, board and meetings. They open inside MyCoNet (`/circles/guide`), for joining members and up. A note with `visibility: circle` opens only for the circle's people, `visibility: leads` only for its leads, but its **name** still shows in the list to everyone. Say if the Blueprint's document library should show here too (it has no circle today).
+- [ ] **Meetings count** on a card = meeting notes for that circle; "next" = the next calendar event tagged with the circle. Signed out, the cards show no counts.
+- [ ] **Teams moved to the People tab** (Overview lists them; Edit and + Add team are in People). Projects moved to the Tasks tab, each with its open-task count.
+- [ ] **The purpose** shows as one sentence on the card and in the circle's header. The full text shows on Overview only when it's longer than that sentence.

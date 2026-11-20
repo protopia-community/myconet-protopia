@@ -308,3 +308,9 @@
 - Found on 2026-11-18: `evalLayers()` counted the AI · Blueprint check as always passed, and the check is never saved (it reruns per viewer; failures showed a made-up 75% "✓ Cleared"). So "3 of 4" was really 2 of the 3 people checks.
 - Sonia chose to keep the AI check as advice. Core PR [regen-Tribe/myconet#55](https://github.com/regen-Tribe/myconet/pull/55), **stacked on #52** (lexicon words on Governance): "Approved when 2 of the 3 people checks pass. The AI check is advice." The AI panel says "Advice" or "Couldn't check". No migration, no proposal changes status. **Waiting on review; merge #52 first.**
 - Follow-up: the approved banner and home demo say an agreement is auto-created in M06; nothing does that, and `proposals.status` is still set by an admin.
+
+## 2026-11-19 — Core v4.41.0 merged into Protopia; deploy pending (Sonia)
+- Core: merged #50 (Meetings say "the assistant"), #52 (lexicon words on Governance, Operations, Members), #54 (no module numbers in v4), #55 (governance: the AI Blueprint check is advice, approved at 2 of 3 people checks) and #53 (v4 building blocks `core/components/v4`, `/design`, My dashboard in v4). Tagged **v4.41.0** (0b390b4). No migration.
+- Update PR #94 merged here.
+- **Not deployed yet:** `XDG_CONFIG_HOME=~/.config-protopia npm run deploy` built fine but Cloudflare refused the upload (Authentication error 10000): the saved wrangler login on Sonia's Mac has expired. Needs `XDG_CONFIG_HOME=~/.config-protopia npx wrangler login` as protopiaregenhood@gmail.com, then the deploy again. Live stays v4.40.0 until then.
+- Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.

@@ -635,3 +635,10 @@
 - Sonia's answers: Cabin 1 = Glass house 1, Cabin 2 = Glass house 2, Cabin 3 = Bamboo house; Male dorm = Dorm 1, Female dorm = Dorm 2; Private Room N = Room N. Left out on purpose: the 4 prospects (marked "?" in the sheet, no deposit), the two whole-place weeks (15–22 Feb, 2–9 Apr 2027) and the 6 people who already left.
 - A room shared by two people is one booking under the first name, with the other in the note (one item can't hold two bookings at once).
 - Open, waiting on Sonia: one older booking (Dorm 1 – bed 10, 21–25 Nov, Oscar) isn't in the sheet and was left as it is; one profile with a login has no stay in the sheet; ghosts show in Members like anyone else (no "unclaimed" label, no claim button: that would be a core change); guest stays are not written to the second brain (personal data).
+
+## 2026-11-21 — All amenities, both restrooms, cabin photos, illustrations (migration applied)
+- `instance/migrations/20261216000000_protopia_amenities_complete.sql` applied on Sonia's OK (Management API, dry run first) and recorded.
+- Amenities & tools now lists the Honey house (main shared space), the Fire place and the Tool shed & woodshop as spaces (need approval). 5 spaces, 2 tools, 32 accommodation.
+- Cabins as Sonia corrected them: the wooden cabin up the stone steps (rock shower a few steps down inside) is Glass house 1; the teal-roof cabin is the Bamboo house, itself one of the glass cabins. Open: which Drive photos are Glass house 2.
+- Map: "Shared restrooms (by the rooms)" (renamed) and a new "Shared restroom (Art house)". Its photo may show the other restroom: check.
+- The chainsaw, the sewing machine and the Art house (no photo exists) have illustrations in the event-cover style (Nano Banana 2.1 through OpenRouter, the covers' reference drawings; three images, about $0.13). Files in `branding`: item-chainsaw.jpg, item-sewing-machine.jpg, item-art-house.jpg.

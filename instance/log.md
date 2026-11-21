@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.79.1 via PR #140 (live in v4.81.0's deploy): a bigger Draft pill to slide
+- Core PR regen-Tribe/myconet#106. The Draft pill is 11px text with more padding, easier to drag on phone and desktop. No migration.
+- Its own deploy failed twice (this Mac's internet dropped: Bitwarden and Cloudflare timed out); the v4.81.0 deploy that followed carries it.
+
 ## 2026-11-20 — Core v4.79.0 via PR #139 (deployed by Oz's Claude, 581fd074): open a suggestion's task; accepting confirms a draft
 - Includes Sonia's v4.78.0 (the v4 look on every screen). No migrations. Note for Sonia's agent: `handoff/open/2026-11-20-for-sonias-agent-a-date.md`.
 

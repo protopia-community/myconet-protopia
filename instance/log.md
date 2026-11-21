@@ -3,6 +3,15 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.81.0 via PR #142 (live, sha 85f51c5; deployed outside Sonia's visual session): circle seals
+- Each circle gets a seal (its colour as a hand-drawn round, a cream glyph). Core migration
+  `supabase/migrations/20261215000000_circle_icons.sql` (`circles.icon`) and Protopia's
+  `instance/migrations/20261215000100_protopia_circle_seals.sql` (new colours + glyphs, old colours in comments)
+  are **written but not applied**: waiting on Sonia's go-ahead. Until then seals show each circle's initial.
+- v4.78.0 (the v4 look on every screen) went live with v4.79.0. Its "Home is the dashboard" part was undone by
+  v4.80.0 (calm Home), on Sonia's word.
+- Event covers: Nano Banana 2.1 through OpenRouter (Sonia's key, Bitwarden "OpenRouter API Key Sonia") picked over
+  GPT Image 2.6 and Recraft; ~$0.04 a cover, ~$0.37 spent on tests. Pipeline not built yet.
 ## 2026-11-21 — Core v4.79.1 via PR #140 (live in v4.81.0's deploy): a bigger Draft pill to slide
 - Core PR regen-Tribe/myconet#106. The Draft pill is 11px text with more padding, easier to drag on phone and desktop. No migration.
 - Its own deploy failed twice (this Mac's internet dropped: Bitwarden and Cloudflare timed out); the v4.81.0 deploy that followed carries it.

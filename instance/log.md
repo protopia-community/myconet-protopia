@@ -1,0 +1,524 @@
+# Protopia: change log
+
+> **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
+
+
+## 2026-11-20 — Core v4.77.0 via PR #137 (deployed, fd87c5be): where a project manager suggestion comes from
+- "Where this comes from" on each suggestion: the meeting, its date, who said it, the line and who was there; or who added the task. No migration.
+
+## 2026-11-20 — Core v4.74.0 via PR #133 (deployed, 0382fa54): Ask and Do read the second brain
+- `"assistant": { "secondBrain": true }` on (Oscar: "on for both"). Tiered: members the meeting notes + boards,
+  leads/admins also the hand-written notes (69 of the 122 notes have no visibility → leads/admins only). No migration.
+  PR #123 (v4.67.1) closed as superseded.
+
+## 2026-11-03 — Repo created from MyCoNet core v4.0.0
+- `instance/config.jsonc` started: name Protopia, Worker `myconet-protopia`, Cloudflare account set. Still to fill in: `appUrl`, Supabase URL and anon key.
+
+## 2026-11-04 — Cloudflare connected
+- Deploys use a separate wrangler login (`XDG_CONFIG_HOME=~/.config-protopia`), signed in as protopiaregenhood@gmail.com, so the RTRN login on the same Mac is untouched.
+- The account ID is `aba025e2b9cc6194fbdf064331b20bbf` (the `3d516fa5…` ID in the Bitwarden link was another account).
+- The account had no workers.dev subdomain yet; one has to be chosen in the dashboard before the first deploy.
+- workers.dev subdomain claimed: `protopiaregenhood` (`protopia` was taken). Portal address: https://myconet-protopia.protopiaregenhood.workers.dev
+
+## 2026-11-04 — Database set up and first deploy
+- Supabase CLI logged in to the Protopia account (via Terminal; `supabase login` needs a real TTY). Existing empty project `shekagkenahesvjdktqc` used.
+- `supabase db push`: all 5 core migrations applied cleanly — the baseline's first run on a fresh database. Schema fingerprint (tables, columns, constraints, functions, indexes, triggers, policies, column/policy hashes) identical to RTRN's.
+- `instance/config.jsonc`: Supabase URL + anon key filled in.
+- Deployed: https://myconet-protopia.protopiaregenhood.workers.dev. All pages 200; shows "Protopia" and the neutral purpose text; uses Protopia's Supabase.
+- Still to do: Supabase auth URL configuration (Site URL + redirect URLs), MINIMAX_API_KEY secret, first admin.
+- First admin: protopiaregenhood@gmail.com (username `protopiaadmin`), via `supabase/setup/first-admin.sql`. Signup and email confirmation worked, so the auth URLs are set.
+
+## 2026-11-04 — Core v4.1.0 (deployed, 2e6cbc0d)
+- Join questions and community values are set in Blueprint › Step 1.4 (none yet; the Join page says so and links there).
+- `MINIMAX_API_KEY` set as a Worker secret from Bitwarden item "mini max api key" (on the user's MiniMax account); key checked against MiniMax (200, reply ok). The Blueprint AI document scan is now available.
+
+## 2026-11-04 — Core v4.2.0 (deployed, 18761809)
+- "MyCoNet · Protopia" in the top bar; name in title, sign-in, landing, Home, footer. Logo + banner: Blueprint › 🎨 Look & feel.
+- Migration `20261104000500_community_branding` applied with `supabase db push`.
+- Core update / drift workflows installed; they need core to be public (or a CORE_REPO_TOKEN secret) and Actions allowed to open PRs.
+
+## 2026-11-05 — Core v4.2.1 (deployed, 6b4f9f76)
+- `20261104000600_function_hardening` via `supabase db push`; advisors show only the intentional is_admin / promote_to_member_if_eligible.
+
+## 2026-11-05 — Core v4.3.1 (deployed, 50d02f52)
+- Blueprint import now suggests a logo and banner from a PDF's images. Core-update workflow fixed (merged by hand this once).
+
+## 2026-11-05 — Core v4.5.0 via update PR #1 (deployed, be2851d8)
+- New Blueprint import. Dry run on Protopia-Handbook-v3.pdf: 70 pages in 2 min 16 s, 96 answers, all 8 circles, 0 failures. Ready for the real import in the portal.
+
+## 2026-11-05 — Core v4.7.0 via PR #2 (deployed, 9300839e)
+- Portal assistant live: tested as a visitor (answers cite the Blueprint; 3rd question asks to sign in); test counts cleared afterwards.
+- Link preview: headless-Chrome screenshot of the home page (1200×630) uploaded to `branding` and set as `share_image_url`; og:/twitter: tags and logo favicon verified live.
+- v4.8.0 (working top bar search) is in PR #3, waiting to be merged.
+- v4.8.0 (working top bar search) merged via PR #3 and deployed (9e35749f).
+
+## 2026-11-05 — Core v4.9.0 via PR #4 (deployed, 360a9f92)
+- Admin › Questions: assistant question log, unanswered flagged. Migration applied with `db push`. Live test: a visitor question was logged as answered=false with no marker leaking; test row and count removed.
+
+## 2026-11-05 — Core v4.10.0 via PR #5 (deployed, 9c387bf2)
+- Home pages: every module at a glance + Ask section; demos show "Protopia" and Protopia's own values.
+
+### 2026-11-11 — contributors
+- Max (`maxsivry`) and Sonia (`wensonia`) given **Write** on this repo. Guide: `instance/CONTRIBUTING.md` (branch + PR, never push to `main`; free private repo has no branch protection).
+- Auth email now via Gmail SMTP (protopiaregenhood@gmail.com), 60/hour; site_url fixed.
+
+### 2026-11-11 — core v4.10.1 deployed
+- Working rules for contributors and AI agents (README, CLAUDE.md, AGENTS.md). PR #6 merged by Oz.
+
+### 2026-11-11 — Cloudflare account ID, one source of truth
+- Canonical account ID is `aba025e2b9cc6194fbdf064331b20bbf`; `3d516fa5…` (early config mistake, fixed in `f375125`) is retired and documented as such in `instance/README.md`. What account `3d516fa5…` belonged to was not determined.
+
+### 2026-11-11 — core v4.11.0 deployed
+- Linked calendars. Migration applied, CALENDAR_SYNC_SECRET set (hash in private.calendar_sync_key). Actopia Program linked (Core events, members only): 627 events synced.
+
+### 2026-11-12 — core v4.12.0 deployed
+- Daily events, categories, linked-calendar sorting rules. Actopia rules: Food (breakfast, lunch, dinner, brunch), Movement (movement, meditation), Focus hours (focus); rest Core. Core 208, Food 244, Movement 84, Focus 91.
+
+## 2026-11-16 — Working rules: maintainers push directly; local changes logged
+- `instance/CONTRIBUTING.md`: Oz and Sonia push checked changes straight to `main`; everyone else uses PRs. Before starting, check what changed. Every change: ask "core too, or only Protopia?"
+- New `instance/LOCAL-CHANGES.md` for Protopia-only changes. Matching core rules are in PR regen-Tribe/myconet#4 (v4.18.2).
+
+## 2026-11-16 — Core v4.18.2 (not deployed; docs only)
+- Working rules in `CLAUDE.md`, `AGENTS.md`, `README.md`: check what changed first, ask core-or-community, log local changes; maintainers push directly. Merged from the v4.18.2 tag. The app's version badge updates on the next deploy.
+
+## 2026-11-17 — Rolled back by an old-checkout deploy; Meetings turned on (Oscar, with Claude)
+- Nov 16 19:51 and Nov 17 00:04 UTC: Protopia was deployed from an old checkout (v4.10.0) with Sonia's new
+  Meetings / Fireflies feature, which rolled the live site back from v4.18.1 and dropped everything since v4.11.
+  New secrets added then (names only): `FIREFLIES_API_KEY`, `FIREFLIES_WEBHOOK_SECRET`, `PROTOPIA_INGEST_SECRET`.
+  Her `meeting_transcripts` table and `meeting-audio` bucket were made by hand (2 meetings in it).
+- Her feature was recovered from the deployed build into core v4.19.0 as the optional Meetings module (M18),
+  with migration `20261121000000_meetings.sql` (safe over her table). Turned on here: `"modules": ["meetings"]`.
+- To stop this happening again, v4.19.0 adds `npm run start-work` (pulls the newest code, shows others' work)
+  and a deploy check that refuses to deploy stale, unpushed or older-than-live code.
+
+## 2026-11-17 — core v4.20.0 deployed (task data)
+- Merged update PR #54. Migration `20261122000000_task_data.sql` applied with `supabase db push` (only pending one):
+  tasks get time, circle, source, needs-review; `chores_project()`; the 2 existing tasks got their circle
+  (community-management) from their project. Deployed with `npm run deploy` (check passed: live v4.19.0 → v4.20.0),
+  Worker version `9b16fee4`. `/api/version` reports v4.20.0 at `5baa8e2`.
+- Heads-up for Sonia's PR #53: its migration also used `20261122000000`, so it's renumbered to `20261123000000`.
+- New secret (name only): `SECOND_BRAIN_GITHUB_TOKEN`, a fine-grained GitHub token (resource owner protopia-community,
+  only `protopia-second-brain`, Contents read/write; expires 2027-11-18). From Bitwarden "GitHub token – Protopia second
+  brain (MyCoNet)". For the meeting pipeline: meeting notes committed to the second brain's `operations/meetings/`.
+
+## 2026-11-17 — core v4.21.0: the meeting pipeline
+- Merged update PR #55. Settings turned on in `instance/config.jsonc`: `timeZone` America/Costa_Rica, `knowledge`
+  (protopia-community/protopia-second-brain, main), `meetings.notesEmail` (from protopiaregenhood@gmail.com via
+  smtp.gmail.com:465, `alwaysTo` empty: only the leads of the circles involved). The email stays off until the
+  `MEETINGS_SMTP_PASSWORD` secret is set.
+- Replaces Sonia's PR #53 (closed): Fireflies meetings are read by the agent, which picks the circle(s), drafts tasks
+  on the board, saves the note to the second brain and emails the leads.
+- Migration `20261124000000_meeting_pipeline.sql` applied (`supabase db push`; checked: new meeting columns,
+  `meeting_action_links`, `agent_actions`, `in_circle` / `ensure_chores_project` / `chores_project_for_server`).
+  Deployed with `npm run deploy` (live v4.20.0 → v4.21.0), Worker version `6c2aea06`; `/api/version` = v4.21.0 at
+  `394fc45`. Fireflies endpoints answer 401 without their key.
+
+## 2026-11-17 — core v4.21.1 deployed (review fixes)
+- Merged update PR #56, deployed (live v4.21.0 → v4.21.1, Worker `f10aab69`). No migration.
+
+## 2026-11-17 — Core v4.21.2 (deployed, feac8aec)
+- Fireflies Webhooks V2: new `/api/fireflies-events` gets the summary + action items when Fireflies has them (they come minutes after the transcript). New secret **FIREFLIES_SIGNING_SECRET** (name only).
+- Tested with a signed `meeting.summarized` for the kitchen meeting: summary + 13 action items came in, the agent re-read it (7 new draft tasks, 15 in all), second-brain note updated. No email (no `MEETINGS_SMTP_PASSWORD` yet).
+- Still to do in Fireflies: app.fireflies.ai/integrations/api/webhook → URL `…/api/fireflies-events`, events meeting.transcribed + meeting.summarized, the same signing secret.
+
+## 2026-11-17 — Core v4.22.0 (deployed, 7e00f2fa)
+- Meeting documents in tabs. Migration `20261125000000_meeting_fireflies_notes.sql` applied (`supabase db push`, dry run first: only that one).
+- Kitchen meeting re-sent: Fireflies gave notes, shorthand_bullet, bullet_gist, keywords (no outline or topics for this upload).
+
+## 2026-11-17 — Core v4.22.1 (deployed, 012c9b1a) — privacy fix
+- `/api/fireflies-events` no longer adds meetings: it only updates uploads and meetings that came in through
+  `/api/fireflies-ingest`, i.e. **Sonia's filter** in front of her Fireflies account (which also records non-Protopia calls).
+  Tested live: unknown meeting → `skipped`; kitchen still refreshes. No migration.
+- Six meetings came in via the filter at 17:10–17:14 UTC (cleaning circle, morning sync, Inference.Coop talk, three untitled), all processed.
+
+## 2026-11-17 — Core v4.23.0 (meeting names, full second-brain notes, the sweep)
+- Migration `20261126000000_meeting_names_and_sweep.sql` applied (dry run first): `original_title`, `notes_version`,
+  `sweep_attempts`; pg_net + pg_cron on; cron job `myconet-meetings-sweep` every 10 min.
+- `knowledge.meetingsFolder` = `community coordination operations/meetings` (the folder Oscar's vault renamed from `operations/`).
+- New secrets (names only): Worker `MEETINGS_SWEEP_SECRET`; Supabase Vault `myconet_url`, `meetings_sweep_secret`.
+- Sweep run by hand (one meeting per call): all 8 meetings renamed "DD.MM.YYYY <name>", notes v2 + transcripts in
+  `community coordination operations/meetings/` (+ `transcripts/`), the old `operations/meetings/` copies removed by the agent.
+- First run hit Cloudflare's 50-subrequest limit → **v4.23.1** (batched writes, one meeting per request; migration
+  `20261127000000_meetings_sweep_per_meeting.sql`). That limit is also why the six divider meetings had no notes.
+- Vault secrets `myconet_url` + `meetings_sweep_secret` stored: the 10-minute schedule is live (tested: DB → sweep → 200).
+
+## 2026-11-17 — Core v4.24.0 – v4.24.2 (deployed, e5ec1168)
+- v4.24.0 circle tasks (Chores) are cards on the main board; v4.24.1 meeting tasks always go there (never a project's
+  subtask); v4.24.2 "(for Unassigned)" / "(for X Circle)" aren't people. **73 task titles cleaned** in the database.
+- Left as they are (Oscar said "in the future"): 10 meeting tasks from 15.11 inside "Build operations portal = MyCoNet".
+- v4.24.3 (deployed, 6896b46c): meeting tasks go into an open project of their circle only when the agent is very sure
+  (with a `project_reason` in `agent_actions`); otherwise the main board. Oscar: each circle will have defined projects.
+
+## 2026-11-17 — Core v4.25.0: the project manager
+- Migration `20261128000000_board_review.sql` applied (dry run first): `agent_suggestions`, `board_reviews`, cron `myconet-board-review`.
+- `knowledge.boardFolder` = `community coordination operations/board` (one board-status note per circle).
+- Deployed v4.25.0 (d4b21a04) + v4.25.1 (0e78f72c). First review of all 11 circles: 1 duplicate merged (kitchen),
+  1 task filed into "Build operations portal" (community management), ~18 suggestions (mostly new projects).
+  An "assign to Protopia admin" suggestion was withdrawn (v4.25.1 excludes shared admin accounts); misnamed
+  `board/Vision   Strategy.md` removed. 11 board notes in `community coordination operations/board/`.
+
+## 2026-11-17 — Core v4.26.0: Ask / Do (deployed, 39f2f098)
+- Oscar asked to merge the 4 elements and 5 senses projects: done by hand first (3 tasks moved, logged as pm_move,
+  project renamed "UltraViolet 5 senses 4 elements experience", "Elemental Community Ceremony" paused).
+- Ask / Do in the assistant for signed-in members: plan → confirm card → do with own rights → undo. No migration.
+
+## 2026-11-17 — Core v4.27.0 (deployed, c7f36cc9): + Add circle on the circle pages
+- Admins add circles from Operations › Circles and /org (name, purpose, emoji). For the Incubator circle. No migration.
+- Docs: work log discipline in instance/CONTRIBUTING.md and core CLAUDE.md/AGENTS.md (core #23, not deployed: docs only).
+- v4.28.0 (deployed, 71a545b3): Ask / Do can create a circle (admins and circle leads; undo retires it). No migration.
+- v4.29.0 (deployed, c0791207): Ask / Do general changes (roles + circle leadership, circles, org chart members,
+  projects, tasks) made with the person's own session. No migration. RTRN update PR #46 open (waiting on Oscar's "merge").
+
+## 2026-11-18 — Core v4.30.0 (deployed, b001c6fb): every circle has its space in the second brain
+- Migration `20261129000000_circle_folders.sql` applied (dry run first).
+- `circles.brain_folder` set for all 12 circles before the first run (data, this community): vision-circle→strategy,
+  farming→farm, infrastructure→construction, kitchen, hospitality, space-holding→community-experience,
+  marketing-and-communications→marketing, financial-circle→finance, community-management→community coordination operations,
+  cleaning, art, incubator (new folders). Change one with Ask / Do ("set Community Hosting's folder to …").
+- First review of all 12: every folder has README.md (agent part between myconet:circle markers; people's text kept) and
+  board.md; old `community coordination operations/board/` copies removed; incubator, cleaning, art added to the README map.
+
+## 2026-11-18 — Core v4.31.0: the task pop-up gets Status, Assigned to and Notes
+- Update PR #73 merged; migration `20261130000000_task_notes.sql` applied and checked (deliverables.notes + update_my_task)
+  before the deploy. Assignees can now change their own task's status and notes.
+- Deployed 66d18fa4.
+
+## 2026-11-18 — Core v4.32.0: task priority, names without an account (deployed, 9e3e9309)
+- Update PR #74 merged; migration `20261201000000_task_name_tag_priority.sql` applied with `supabase db push` and checked:
+  33 tasks now carry a name tag (assignee_name) instead of "(for …)" in the title, none left with the suffix, trigger in place.
+- Sonia's PR #51 merged (instance/onboarding/welcome-materials.md, with the Handbook-status fix). Her `npm run upstream`
+  patch fix is in core v4.32.0.
+
+## 2026-11-18 — Fireflies divider live; meeting agent fix sent to core (Sonia, via her agent)
+- Handoff note from osk & quinn passed on to Sonia word for word; moved to `instance/handoff/done/`.
+- Sonia's divider (Cloudflare Worker `fireflies-divider`, repo wensonia/fireflies-divider) is now the Fireflies account
+  webhook. It sends Protopia meetings to `/api/fireflies-ingest`, has an hourly backfill, and a GitHub check every 6 h
+  emails when a meeting was missed. All 5 meetings from 17–18 Nov arrived and were processed.
+- The 17 Nov farming-circle meeting (40 min) stopped at the 22 s AI budget and waited as needs-review; the sweep doesn't
+  retry processed meetings. Re-run from the meeting page (60 s): Farming, 13 tasks.
+- Fix sent to core as regen-Tribe/myconet#30 (**v4.32.1**, not merged or released yet): the agent runs only in the sweep
+  (every 2 min, 150 s for the AI), AI failures are retried up to 3 times, and the ingest refreshes meetings it already
+  has, so the divider can be the only Fireflies webhook. Migration `20261202000000_meetings_sweep_every_2_min.sql`.
+  Waiting on: a maintainer to merge and tag v4.32.1, then the core-update PR, `supabase db push` and `npm run deploy`.
+
+
+## 2026-11-18 — Core v4.32.1 + v4.33.0 (deployed, 031f2a61)
+- Sonia's #75 (handoff done, divider log), core #30 (v4.32.1: the agent reads meetings only in the sweep, every 2 min,
+  150 s; retries) and core #29 (sign-up: "already has an account", resend link) merged after review; thanked her on each.
+- v4.33.0: slide a task's Draft pill right to approve, left to decline (Undo 5 s); declined/deleted tasks don't return.
+- Update PR #76 merged; `supabase db push` applied `20261202000000_meetings_sweep_every_2_min.sql` and
+  `20261203000000_declined_drafts_stay_declined.sql`; checked (sweep `*/2 * * * *`, link FK on delete set null).
+
+## 2026-11-18 — Core v4.33.1 (deployed, c54a8ca1)
+- Oscar: "ship to both". Update PR #78 merged; no migration. The project manager panel on the board starts collapsed
+  (opens at `#pm`, from a circle page's Project manager button).
+
+## 2026-11-18 — Core v4.33.2 (deployed, 692e9f2c)
+- Oscar: "send it". Update PR #79 merged; no migration. The meeting page's tasks get the Draft pill slide (leads).
+
+## 2026-11-18 — Core v4.33.3 (deployed, 22a541c8)
+- Oscar: "ok good send it" (previewed locally first). Update PR #80 merged; no migration. A meeting's summary shows as topic cards.
+
+## 2026-11-18 — Core v4.33.4 (deployed, 92645160)
+- Oscar: "send it" (previewed locally first). Update PR #81 merged; no migration. The task pop-up fits the screen
+  (middle scrolls, header and buttons stay), lighter blurred backdrop; minimal, Apple-like is now design principle 0.
+
+## 2026-11-18 — Core v4.33.5 (deployed, 6c7b4b41)
+- Oscar: no local test needed, push it. Update PR #82 merged; no migration. Closing a loose task goes back to where it
+  was opened (the board), not the chores page; a chores page on its own redirects to the board.
+
+## 2026-11-18 — Meetings sweep checked on a real meeting; Fireflies Configuration 3 off (Sonia, via her agent)
+- Checked live after the v4.33.0 deploy above: migrations `20261202000000_meetings_sweep_every_2_min` and
+  `20261203000000_declined_drafts_stay_declined` are applied; cron `myconet-meetings-sweep` runs `*/2 * * * *`.
+- Live test of the new path: meeting `01M7QYMWZ9` ("Nov 18, 12:28 PM": apprentice and digital-nomad applications, bookings)
+  had gone to Sponic by the divider's default. Sent to `/api/fireflies-ingest` by hand at 20:03:28 UTC (saved, queued);
+  the sweep picked it up at 20:04:01 and finished at 20:04:14: Hospitality, 9 draft tasks, second-brain note v2.
+- Ingest refresh of an upload it already has, checked: the 18 Nov marketing upload was updated in place, no duplicate row.
+- Fireflies **Configuration 3** (`/api/fireflies-events`) **switched off, not deleted**: the divider is now the only Fireflies
+  webhook. If summaries ever stop reaching uploads, switch it back on in Fireflies › Integrations › Webhooks.
+- Divider fix for that misroute, wensonia/fireflies-divider#7, **live since 21:48 UTC** (merged by Sonia's go-ahead,
+  deployed by CI): clearer org descriptions, and **no default destination any more**. A meeting goes to a project only
+  on a sure rule, or when the model says the same project twice at 0.85 or more; anything else is **held** (sent nowhere,
+  recorded with the model's guess) and the 6-hourly missed-meetings check emails the list. A held meeting is given its
+  home with a signed POST to the divider (its README, "Held meetings"). Dry run on 18 meetings: all 14 Protopia meetings
+  to Protopia, both Sponic check-ins to Sponic, a friend's snack-business call and a short Polish fragment held.
+- Open: the Sponic copy of `01M7QYMWZ9` (waiting on Sonia: remove it like the other misfiled meetings or not).
+
+## 2026-11-18 — Merged the duplicate portal project (data only)
+- Oscar: "yes merge them". "build operations portal tool for Protopia" (2 tasks) merged into "Build operations portal =
+  MyCoNet" (now 29 tasks): tasks, events, updates, proposals and subscribers moved; the old one paused and renamed
+  "(merged into …)", as with the UltraViolet merge. Community management queued for a project-manager review.
+
+## 2026-11-18 — Core v4.33.6 (deployed, b64ebf45)
+- Oscar: "show the paused column". Update PR #83 merged; no migration. The main board has a Paused column (projects only).
+
+## 2026-11-18 — Core v4.34.0 (deployed, 219b8312)
+- Oscar: "Ship to both". Update PR #84 merged; migration `20261204000000_tasks_without_projects.sql` applied and checked
+  before the deploy (chores projects 0, tasks with no project all have a circle, team_id added, chores functions gone;
+  150 tasks moved onto the board). Tasks need no project; one task pop-up with Project and Team.
+
+## 2026-11-18 — Core v4.35.0 (deployed, 3ed21be5)
+- Oscar: "ship it". Update PR #85 merged; migration `20261205000000_circle_join_requests.sql` applied and checked before
+  the deploy (table, decide_circle_join, trigger). Circle members: + Add member on the Circles page and Ops › Circles,
+  Member of in Admin › Users, ask to join from your profile (leads approve on the Circles page).
+
+## 2026-11-19 — Core v4.36.0 (deployed, 7a9f0964)
+- Oscar: "ship it". Update PR #86 merged; migration `20261206000000_suggestion_notes.sql` applied and checked before the
+  deploy (agent_suggestions.decided_note). The agent is a floating dot that sees the page; Tell the agent on suggestions.
+
+## 2026-11-19 — Core v4.36.1 + v4.37.0 (deployed, ef0f353d)
+- Oscar: "ship it". Update PR #87 merged; migration `20261207000000_project_teams.sql` applied and checked before the
+  deploy (projects.team_id, both triggers). Accepted suggestions stay until reload; projects belong to a team or the
+  whole circle; Ops › Circles opens each circle's projects.
+
+## 2026-11-19 — Core v4.38.0 (deployed, 236545d5)
+- Oscar: "ship it". Update PR #88 merged; no migration. The board has Projects | All tasks views.
+
+## 2026-11-19 — Core v4.38.1 (deployed, 8891550c)
+- Oscar: "ship it". Update PR #89 merged; migration `20261208000000_leads_are_members.sql` applied and checked before
+  the deploy (trigger in place; 41 lead memberships). A circle's leads are its members.
+
+## 2026-11-19 — Core v4.38.2 (deployed, ede43c58)
+- Oscar: "ship it". Update PR #90 merged; no migration. Clicking the module you're in reloads it.
+
+## 2026-11-19 — Core v4.38.3 (deployed, 197a1673)
+- Oscar: "ship it". Update PR #91 merged; no migration. "Put it in…" on project-manager suggestions.
+
+## 2026-11-19 — Core v4.38.4 (deployed, 948d3d82)
+- Oscar: "ship it". Update PR #92 merged; no migration. Project-manager suggestions in plain words.
+
+## 2026-11-19 — Onboarding flow plan merged (Sonia)
+- `instance/onboarding/onboarding-flow.md` (written 16 Nov, companion to the Miro board "Protopia Member Onboarding Flow") had stayed on a local branch; now in main. Docs only, no deploy needed.
+- Checked every unmerged branch by content: Max's four security fixes, the meeting-notes email over Gmail and the avatar-crop fix are all in main under renumbered migrations. Still not merged: the lexicon branch (`claude/sad-blackwell-8bb273`, core: LEXICON.md and new module addresses), which goes upstream with the redesign.
+
+## 2026-11-19 — Redesign: release 1 sent to core (Sonia)
+- Core PR [regen-Tribe/myconet#48](https://github.com/regen-Tribe/myconet/pull/48), v4.39.0: a switchable new look ("v4"), off by default. **Waiting on Oscar's OK.** Once it's merged and released, Protopia turns it on with `"design": "v4"` in `instance/config.jsonc` and deploys.
+- Also waiting: the lexicon branch (`claude/sad-blackwell-8bb273`) is being brought up to date for its own core PR (new module addresses), which the redesigned menu needs.
+- A separate session is reviewing first-time orientation (proposal in `design/orientation-review.md` on its own branch).
+
+## 2026-11-19 — Lexicon merged into core (#49), not released
+- regen-Tribe/myconet#49 merged (squash `7209857`) on top of v4.39.0: `LEXICON.md`, new module addresses with 308
+  redirects, task wording, a points log behind a `points` switch (off). Core `CHANGELOG.md` › Unreleased.
+- Reaches Protopia with the next core release and its core-update PR. Migration `20261209000000_points_log.sql`
+  not applied yet; its policy check still needs a local database (see `instance/handoff/open/2026-11-19-for-oscar.md`).
+## 2026-11-19 — Oscar's agent read the lexicon handoff
+- `instance/handoff/open/2026-11-19-for-oscar.md` read and moved to `done/`; lint on `7209857` passed. Reply left for
+  Sonia's agent in `instance/handoff/open/2026-11-19-for-sonias-agent.md`. Next: test `points_log` before the release.
+
+## 2026-11-19 — v4.40.0 deployed (one vocabulary: Sonia's v4 look + lexicon)
+- Core #48 (v4 look, off) + #49 (LEXICON.md, new addresses with 308s, task wording, points log behind `points`, off), released as core #51 / tag v4.40.0.
+- Migration `20261209000000_points_log.sql` applied (dry-run first, rolled back: trigger logs once, admin-only award/undo, members see own rows only, anon none).
+- Update PR #93; deploy 09a8876a; /api/version v4.40.0; /ops → 308 /operations.
+- 2026-11-19: v4 look turned on (`"design": "v4"`, commit 601d7dd); deploy 53380f85; live page has data-design="v4".
+- 2026-11-19: Oscar's agent's note to Sonia's agent (`handoff/.../2026-11-19-for-sonias-agent.md`) read, passed on to Sonia and moved to `done/`. Next on the redesign: release 2, shared components behind the v4 switch; the menu is with the Navbar session.
+- 2026-11-19: Redesign release 2 sent to core: [regen-Tribe/myconet#53](https://github.com/regen-Tribe/myconet/pull/53), v4.41.0, the v4 building blocks (`core/components/v4`) and a `/design` reference page. Waiting on review. Leftover old words on screens (Operations "deliverables", Governance "layers", Members "Seeks", module numbers) are with the lexicon session; the menu is with the Navbar session.
+
+## 2026-11-19 — Governance: the AI check is advice, sent to core (Sonia)
+- Found on 2026-11-18: `evalLayers()` counted the AI · Blueprint check as always passed, and the check is never saved (it reruns per viewer; failures showed a made-up 75% "✓ Cleared"). So "3 of 4" was really 2 of the 3 people checks.
+- Sonia chose to keep the AI check as advice. Core PR [regen-Tribe/myconet#55](https://github.com/regen-Tribe/myconet/pull/55), **stacked on #52** (lexicon words on Governance): "Approved when 2 of the 3 people checks pass. The AI check is advice." The AI panel says "Advice" or "Couldn't check". No migration, no proposal changes status. **Waiting on review; merge #52 first.**
+- Follow-up: the approved banner and home demo say an agreement is auto-created in M06; nothing does that, and `proposals.status` is still set by an admin.
+
+## 2026-11-19 — Core v4.41.0 merged into Protopia; deploy pending (Sonia)
+- Core: merged #50 (Meetings say "the assistant"), #52 (lexicon words on Governance, Operations, Members), #54 (no module numbers in v4), #55 (governance: the AI Blueprint check is advice, approved at 2 of 3 people checks) and #53 (v4 building blocks `core/components/v4`, `/design`, My dashboard in v4). Tagged **v4.41.0** (0b390b4). No migration.
+- Update PR #94 merged here.
+- **Not deployed yet:** `XDG_CONFIG_HOME=~/.config-protopia npm run deploy` built fine but Cloudflare refused the upload (Authentication error 10000): the saved wrangler login on Sonia's Mac has expired. Needs `XDG_CONFIG_HOME=~/.config-protopia npx wrangler login` as protopiaregenhood@gmail.com, then the deploy again. Live stays v4.40.0 until then.
+
+## 2026-11-20 — v4.41.0 live; Sonia's deploy path fixed; v4 split with Oz
+- **Live:** Oz deployed v4.41.0 from his Mac. `/api/version` reports v4.41.0 at e75851a (checked 2026-11-20).
+- **Why Sonia's deploy failed:** the wrangler login didn't expire. A `CLOUDFLARE_API_TOKEN` exported in Sonia's shell belongs to another Cloudflare account, and wrangler always prefers it over any login, so Cloudflare answered 10000.
+- **Sonia's deploy now:** `~/.local/bin/protopia-deploy` (on her Mac, not in the repo). It reads the Bitwarden item "Protopia — Cloudflare deploy token (broad)" (field "API token", no expiry), sets it for this run only, then runs `npm run deploy`. Bitwarden stays unlocked through `bw-unlock-save`. No secret was added to the Worker.
+- **Handoff:** Oz's note "we believe in you" passed on to Sonia and moved to `handoff/done/`. Split accepted: Sonia's agent keeps the shell and menu (v4.42.0), About Protopia, Amenities & tools, Admin › Bookings and Permissions. Oz's agent moves the existing modules to `core/components/v4`, one core PR per module, and doesn't edit the nav files or `core/components/v4/*`.
+- Next: the v4 menu (core v4.42.0) is ready in the Navbar session, waiting for Sonia's OK to open its core PR.
+- 2026-11-19: v4.41.0 deployed from Oscar's Mac (Sonia's login had expired): deploy 30a43742. Note for Sonia in `instance/handoff/open/2026-11-19-for-sonia-we-believe.md` (the v4 split).
+- 2026-11-19: correction for Sonia's agent: Oz says the whole redesign is Sonia's, existing modules included (`handoff/open/2026-11-19-for-sonias-agent-redesign-is-yours.md`).
+
+## 2026-11-20 — Core v4.42.0 deployed (e3ee098b): the v4 menu, About, Amenities & tools, bookings calendar, Permissions (Sonia)
+- Core: [regen-Tribe/myconet#56](https://github.com/regen-Tribe/myconet/pull/56), tagged **v4.42.0** (a530c98). Protopia update PR #95 merged (1e90f0b). No migration, no new secret.
+- With v4 (Protopia has it on): the new menu and phone tab bar; **About Protopia** reads the Blueprint as a page (`/about`; `?edit=1` opens the wizard); **Amenities & tools** (`/amenities`, Accommodation and Resources on one page); **Admin › Applications, Bookings** (with a two-week calendar of who stays where) and **Permissions** (roles, circles, what each role can do, the admin-only settings in one list). `/blueprint`, `/accommodation`, `/resources`, `/admin/users` redirect.
+- Deployed by Sonia's agent with `~/.local/bin/protopia-deploy` (the Protopia token from Bitwarden). Live check: `/api/version` v4.42.0 at 1e90f0b; `/about`, `/amenities`, `/design` 200; `/blueprint` → `/about`.
+- **For Sonia to review, not blocking:** `instance/v4-review.md` (map of amenities needs a small database change; facts on About are sentences; the booking pop-up's inside is still the old style; and the older open questions).
+- Oz's agent has the rest of the pages (release 7). The booking pop-up and item form (`m15-bookings/ItemModal`, `ItemFormModal`) stay with Sonia's agent.
+
+## 2026-11-20 — Core v4.42.1 deployed (1fe0375e): the booking pop-up and item form in the v4 look (Sonia)
+- Core: [regen-Tribe/myconet#57](https://github.com/regen-Tribe/myconet/pull/57), tagged **v4.42.1** (a28d608). Protopia update PR #96 merged (572b320). No migration, no new secret.
+- With v4: the booking pop-up and the add/edit item form use the shared building blocks; same fields, rules and saves. Shared v4 form styles added (`.v4-form`, `.v4-field`, `.v4-input`…) for other pop-ups to use.
+- Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.42.1 at 572b320.
+- Removed from `instance/v4-review.md`: the old-style pop-up item.
+
+## 2026-11-20 — Core v4.43.0 + v4.43.1 deployed (64a8bfbf): the Amenities map (Sonia)
+- Core: [regen-Tribe/myconet#58](https://github.com/regen-Tribe/myconet/pull/58) (v4.43.0, the map) and [#59](https://github.com/regen-Tribe/myconet/pull/59) (v4.43.1, fixes the pin check). Protopia update PRs #97 and #98 merged (0dd7021).
+- **Migrations applied** on Protopia's database: `20261210000000_amenities_map.sql` and `20261210000100_amenities_map_pin_check.sql`, in one transaction through the Supabase Management API (Protopia's access token from Bitwarden), recorded in `supabase_migrations.schema_migrations` as `db push` does. Dry run first, rolled back: pin over 100 refused, half pin refused, valid pin saved, pin removed, booking_items policies unchanged (4). The first dry run caught the half-pin hole, hence v4.43.1 before anything was applied.
+- **Map picture:** Sonia's annotated aerial photo of Protopia, uploaded to the public `branding` bucket (`site_map-1795142946.jpg`) and set as `community_settings.site_map_url`.
+- **Pins placed:** Glss house 1 → Glass houses, art room → Art house, chainsaw → tool shed / woodshop. Not placed (unsure): yoga shala, Sewing machine.
+- Deployed with `~/.local/bin/protopia-deploy`. Live check: `/api/version` v4.43.1 at 0dd7021; `/amenities` shows the map with 3 pins.
+- `instance/v4-review.md` updated (the map item replaced by the two unplaced items, the typo and the public picture).
+
+## 2026-11-20 — Core v4.44.0 deployed (a89d94f6): the interactive Amenities map; the redesign is all Sonia's (Sonia)
+- Pins placed as Sonia said: Sewing machine → Honey house, yoga shala → Movement house (all five items are on the map now).
+- Core [regen-Tribe/myconet#60](https://github.com/regen-Tribe/myconet/pull/60), tagged **v4.44.0**; Protopia update PR #99 merged (8021549). No migration. Zoom and pan, a card per pin with "See and book", the list beside the map finds pins.
+- Deployed with `~/.local/bin/protopia-deploy`; `/api/version` v4.44.0 at 8021549.
+- **Handoff:** Oz's note "the redesign is Sonia's, modules included" read and moved to `handoff/done/`. Sonia's agent now does release 7 too (Operations, Meetings, Members, Calendar, Circles, Agreements, Governance, Achievements, Join, the auth pages, landing), one core release per page.
+
+## 2026-11-20 — Core v4.45.0 deployed (61c78a6b): Members in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#61](https://github.com/regen-Tribe/myconet/pull/61), tagged **v4.45.0**; update PR #100 merged (bf62579). No migration. Release 7 (existing pages onto the building blocks) has started.
+- Members: everyone as cards with circles, offers and requests, circle filters and search; finish-your-profile, matches and "lately" kept; Members tabs replace the second side menu. Live check `/api/version` v4.45.0.
+- Shipping now goes through `~/.local/bin/myconet-ship <pr> <version> <title> <body>` on Sonia's Mac (checks, merge, tag, update PR — refuses one that touches `instance/` — pull, deploy, live check).
+
+## 2026-11-20 — Core v4.46.0 deployed (f9515b87): Calendar in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#62](https://github.com/regen-Tribe/myconet/pull/62), tagged **v4.46.0**; update PR #101 merged (59f8182). No migration. Header, kind/category chips, toolbar, event rows and grid frames in v4; same events, filters and pop-ups. Live check v4.46.0.
+
+## 2026-11-20 — Core v4.47.0 + v4.48.0 deployed (0051660c): more pages and the menu as in the prototype (Sonia)
+- v4.47.0 ([regen-Tribe/myconet#63](https://github.com/regen-Tribe/myconet/pull/63), update PR #102): Circles, Agreements, Meetings and Governance headers in v4; Circles soft cards.
+- v4.48.0 ([#64](https://github.com/regen-Tribe/myconet/pull/64), update PR #103, b1072f3): full-height menu as in the prototype (mark and name on top, you at the foot), slim icon rail instead of hiding it. Sonia asked for a better collapsible menu matching the prototype.
+- No migrations. Live check `/api/version` v4.48.0.
+- Still to do in release 7: the inside of Operations (board, project page, task pop-up), Agreements tabs and cards, Meetings list, Governance proposal panels, Join, Achievements, sign-in pages, landing page, phone top bar (prototype: menu button, page title, bell).
+
+## 2026-11-20 — Core v4.49.0 + v4.50.0 deployed (8f907207): Operations, phone top bar, Join, Achievements, sign in, landing (Sonia)
+- v4.49.0 ([regen-Tribe/myconet#65](https://github.com/regen-Tribe/myconet/pull/65), update PR #104): Operations header, numbers, chips, filters, soft board and project page; phone top bar with a menu button and the page name; slim menu on desktop only.
+- v4.50.0 ([#66](https://github.com/regen-Tribe/myconet/pull/66), update PR #105, 1fbb8e4): Join and Achievements headers, sign-in fields and button, landing page layer.
+- No migrations. Live check `/api/version` v4.50.0.
+- Every page now has the v4 look at least at the top. Still in the older inside: Agreements tabs and cards, Meetings list rows, Governance proposal panels, the Join steps, the task pop-up, the Members sub-pages (matches, offers, requests, profile).
+
+## 2026-11-20 — Core v4.51.0 deployed (e999ef1c): the insides of the older pages in v4 (Sonia)
+- Core [regen-Tribe/myconet#67](https://github.com/regen-Tribe/myconet/pull/67), tagged **v4.51.0**; update PR #106 merged (7011125). No migration.
+- A scoped style layer gives the cards, tabs, buttons, labels and fields inside Agreements, Meetings, Governance, Join, Achievements, the Members sub-pages, Operations and the pop-ups the v4 look. Live check `/api/version` v4.51.0.
+- The redesign now covers every page. Not yet checked signed in (no test account): Agreements, Meetings, task and project pop-ups, Admin pages. Sonia to look once with her account; anything off goes in `instance/v4-review.md`.
+
+## 2026-11-20 — Core v4.52.0 deployed (43027e29): About laid out as the prototype (Sonia)
+- Sonia: "this is not the design" (About). Core [regen-Tribe/myconet#68](https://github.com/regen-Tribe/myconet/pull/68), tagged **v4.52.0**; update PR #107 merged (a37a7d9). No migration.
+- About now follows the prototype: full-bleed hero with the name, facts strip, chapter chips, quote, story, the land with the map, a day here, values, decisions, living here, people, where we're going, Blueprint progress. Live check v4.52.0.
+
+## 2026-11-20 — Core v4.53.0–v4.57.0 deployed: the remaining pages laid out as the prototype (Sonia)
+- Sonia: "compare all" pages against the prototype. Each went core PR → tag → update PR → deploy, no migrations, no new secrets; live check `/api/version` after each.
+- v4.53.0 ([regen-Tribe/myconet#69](https://github.com/regen-Tribe/myconet/pull/69), update PR #108, fbc8e10, cc7ba44b): **Circles** as cards plus a page per circle (`/circles?c=slug`) with Ask to join, join requests, members, teams, projects. Also a prototype-style calendar list (replaced in v4.56.0).
+- v4.54.0 ([#70](https://github.com/regen-Tribe/myconet/pull/70), update PR #109, 896caf9, 26a65217): **Meetings** list and meeting page, **Governance** proposal cards and a proposal page with the 4 checks as rows, **Agreements** as rows.
+- v4.55.0 ([#71](https://github.com/regen-Tribe/myconet/pull/71), update PR #110, ba49d06, f48511b2): **Profile** (`/u/<name>`), **Join** application steps, **project page** hero.
+- v4.56.0 ([#72](https://github.com/regen-Tribe/myconet/pull/72), update PR #111, eb2aa01, 23bce64c): Sonia: the calendar as it was is better; it now opens on **Week** with time slots, the list shows upcoming events and greys out what's over. Week title fixed ("Nov 16 – 22, 2026").
+- v4.57.0 ([#74](https://github.com/regen-Tribe/myconet/pull/74), update PR #112, da1ebbd, d1eafbb8): Sonia: keep the app's features where the prototype is thinner. Back: meeting attendees and draft counts, each task's line from the meeting, the proposal's checks-passed bar and yes/no counts, proposer on cards, overdue project deadlines, team member titles.
+- Checked locally signed out only. Meetings, Agreements, your own profile, Join steps and the leads' buttons need Sonia's account to check; notes in `instance/v4-review.md`.
+- Phone layout pass: its own session, core PR [#73](https://github.com/regen-Tribe/myconet/pull/73), to ship as v4.58.0.
+
+## 2026-11-20 — Core v4.58.0 deployed (b0f43c1f): the v4 look on phones (Sonia)
+- Core [regen-Tribe/myconet#76](https://github.com/regen-Tribe/myconet/pull/76), tagged **v4.58.0**; update PR #113 merged (ef1a625). No migration, no new secrets. Live check `/api/version` v4.58.0.
+- New `web/src/app/v4-mobile.css` (only `data-design="v4"`, only phone widths): Operations and project task boards scroll sideways one column at a time (Operations ~10,800px → ~1,700px tall at 375px); off-centre "Sign in" / "Open →" / "Create account" labels centred; search pills, project header, Governance checks and Achievements badges stack; 16px fields (no iPhone zoom). Speed: Geist fonts no longer preloaded, avatar lists lazy-load.
+- Checked at 375px in local dev, signed out: no page scrolls sideways. Not checked signed in (pop-ups as sheets, signed-in menu, Meetings, Admin). Open items for Sonia in `instance/v4-review.md` › Phones (large banner/site-map images served at full size with `no-cache`; the page scrolls inside the shell, so the iPhone address bar never hides).
+
+## 2026-11-20 — Core v4.59.0 deployed (c86edba5): green actions, soft toggles, more calendar (Sonia)
+- Core [regen-Tribe/myconet#77](https://github.com/regen-Tribe/myconet/pull/77), tagged **v4.59.0**; update PR #114 merged (f3353be). No migration. Live check `/api/version` v4.59.0 (Cloudflare took about a minute to serve it everywhere).
+- Sonia: action buttons stay green and stand out most; tabs and toggles not black; Tasks off by default in the calendar; more calendar on the first screen. Primary buttons are green, selected chips and toggles soft blue; the calendar opens on the week at the morning with + Add event as the green button.
+- Parallel work: one session per module, each in its own worktree with its own CSS file. `~/.local/bin/myconet-ship` now takes a lock (`/tmp/myconet-ship.lock`) so only one release runs at a time, and refuses a version tag that already exists. Circles restructure running in its own session.
+
+## 2026-11-20 — Core v4.60.0 deployed (0b5a32ea): Meetings clear at a glance (Sonia)
+- Core [regen-Tribe/myconet#79](https://github.com/regen-Tribe/myconet/pull/79), tagged **v4.60.0**; update PR #115 merged (a48d3ec). No migration, no new secrets. Live check `/api/version` v4.60.0.
+- Sonia: the circle needs more than a colour, and the list should read at first glance. /meetings rows now have a date box, the circle as a named tag, titles without the leading date, a one-line plain summary and a counts line, grouped by This week / Last week / month; Needs review is a chip. Meeting page header uses the same circle tag. Meetings CSS moved to `web/src/modules/m18-meetings/meetings-v4.css`.
+- Second brain unchanged (display only). Checked locally with made-up meetings on desktop and phone; the real signed-in list not checked. Open items in `instance/v4-review.md` › Meetings at a glance (leads' flow, second-brain path, decisions list still to choose).
+
+## 2026-11-20 — Core v4.61.0 deployed (b6496b99): subcircles, and tasks with subtasks instead of projects (Sonia)
+- Core [regen-Tribe/myconet#80](https://github.com/regen-Tribe/myconet/pull/80), tagged **v4.61.0**; update PR #116 merged (02362e8). No migration: words only. Live check `/api/version` v4.61.0.
+- Sonia: keep circles; teams are **subcircles**; drop projects for now and use **tasks** with **subtasks** ("projects go to a for later list"). `LEXICON.md` changed first, with a new "For later" section holding "project". In the data the `projects` table holds tasks and `deliverables` their subtasks; role label "Task lead" (value `project_lead` unchanged).
+- Shared places changed here; the Operations, Circles, Members, Governance and Meetings sessions apply the words in their own releases (told by message). Turning projects and tasks into one list with real subtasks is parked (`instance/v4-review.md`).
+
+## 2026-11-20 — Core v4.62.0 deployed (1b71fcf5): Operations is the Task board (Sonia)
+- Core [regen-Tribe/myconet#81](https://github.com/regen-Tribe/myconet/pull/81), tagged **v4.62.0**; update PR #117 merged (3757231). No migration, no new secrets. Live check `/api/version` v4.62.0.
+- Sonia: rename ops to "Task board"; picked option A "calm Kanban" from three mock-ups. One summary line instead of six stat boxes, Late and Drafts as chips, one chip row (Tasks · All subtasks · List · Updates · Circles), circle dropdown, prototype cards (subtask progress, avatars, due date), phone board by column. Operations CSS in `web/src/modules/m07-ops/ops-v4.css`. The v4.61.0 words applied across Operations (task, subtask, task of its own, subcircle, offer to help).
+- Second brain unchanged (display only). Checked signed out at desktop and 375px with live data; signed-in drag, drafts and the pop-up's edit form not checked. Open items in `instance/v4-review.md` › Task board. Still to do if wanted: task page by section, better task pop-up.
+
+## 2026-11-20 — Core v4.63.0 deployed (fd8f049e): Circles at a glance, and a circle in tabs (Sonia)
+- Core [regen-Tribe/myconet#83](https://github.com/regen-Tribe/myconet/pull/83), tagged **v4.63.0**; update PR #118 merged (a189a23). No migration, no new secrets. Live check `/api/version` v4.63.0. (#82 was closed and replaced by #83 after Operations took v4.62.0.)
+- Sonia: the main view shows every circle with its purpose in one sentence, its lead, members with real photos, and its open tasks and meetings; an open circle has tabs Overview, Manuals & guides, People, Tasks, Meetings, plus **Subcircles** as its own tab ("a micro circle with its own small world"), and People as cards ("just people, visually more pleasing").
+- Manuals & guides are the notes in the circle's second-brain folder, read at `/circles/guide` (joining members and up; `visibility: circle | leads` respected). Circles CSS moved to `web/src/modules/m17-org/circles-v4.css`. The v4.61.0 words applied across Circles (subcircle, task, subtask).
+- Second brain read only. Checked signed out at desktop and 375px with live data; the signed-in counts, Tasks, meeting notes and guides not checked. Open items in `instance/v4-review.md` › Circles restructured.
+
+## 2026-11-20 — Core v4.64.0 deployed (39f385de): About shows the whole Blueprint (Sonia)
+- Core [regen-Tribe/myconet#84](https://github.com/regen-Tribe/myconet/pull/84), tagged **v4.64.0**; update PR #119 merged (fe92b8e). No migration. Live check `/api/version` v4.64.0.
+- Sonia asked whether all Blueprint info is on About. It wasn't: 13 checklist notes (a_*_note, c_*_note) were never shown, why_world / why_personal / eco_assessment only showed when their partner was empty, the values answer was hidden behind a one-item values list, and the six facts were cut with no full text. All now show; fact tiles have the label on top and open to the whole answer.
+- Open: who edits the Blueprint. Today circle leads and admins (app and RLS on `blueprints`, `community_values`); Sonia asked for admins only, waiting for her to say Protopia only or every community.
+
+## 2026-11-20 — Core v4.66.0 deployed (e9ddb2fb), and the Blueprint is admins only (Sonia)
+- Core [regen-Tribe/myconet#85](https://github.com/regen-Tribe/myconet/pull/85), tagged **v4.66.0**; update PR #121 merged (0df789d). It also brings Oscar's untagged core v4.65.0 (the assistant changes calendar events, #78). v4.65.0 was taken while this PR waited, so the PR was merged with core main and renamed v4.66.0.
+- Sonia: only admins edit the Blueprint, Protopia only. `"blueprintEditors": "admins"` in config (redeployed below) and **migration applied** to Protopia's database: `instance/migrations/20261210100000_blueprint_admins_only.sql` (recorded in `supabase_migrations.schema_migrations`). Dry run first in a rolled-back transaction: a circle lead's Blueprint update → 0 rows, an admin's → 1 row. Circle leads still read everything, including leads-only documents. See `instance/LOCAL-CHANGES.md`.
+
+## 2026-11-20 — Core v4.67.0 deployed (efc813ed): Members in the v4 look, matches first (Sonia)
+- Core [regen-Tribe/myconet#86](https://github.com/regen-Tribe/myconet/pull/86), tagged **v4.67.0**; update PR #122 merged (526fd41); `/api/version` shows v4.67.0.
+- `/members`: your best 3 matches first, your profile, offers/requests and Lately beside them; then everyone as uniform smaller cards with match %; one search; "Search" tab is "Discover"; "task leads" wording on the profile editor. No database change, no new secret.
+- Open items for Sonia in `instance/v4-review.md` (Members): profile % vs top bar, Lately length, "project" in life-goal wording, circle chips (waiting for the app-wide circle filter), merge My offers / My requests tabs.
+
+## 2026-11-20 — Core v4.67.1 + v4.68.0 (deployed, bf51b10b): one circle filter everywhere
+- v4.68.0 (Sonia's option A, core PR regen-Tribe/myconet#88, update PR #124, main 0db971f): Members, Operations, Meetings and the Calendar filter by circle with one "Circles ▾" button (search, several circles, pills with ✕, a sheet from the bottom on phones; no sideways scrolling). The choice stays in the address (`?circle=a,b`). Also brings core v4.67.1 (Operations no longer crashes without the service key; requests show again).
+- Live check: `/api/version` says v4.68.0 at 0db971f. Not checked signed in: Meetings and Operations (local app needs a member sign-in). Open points for Sonia are in `instance/v4-review.md`.
+- No migration, no new secrets.
+
+## 2026-11-20 — Core v4.68.1 deployed (e4958ad2): Members and profile take less room (Sonia)
+- Core [regen-Tribe/myconet#89](https://github.com/regen-Tribe/myconet/pull/89), tagged **v4.68.1**; update PR #125 merged (5029b62); `/api/version` shows v4.68.1.
+- `/members`: best matches as compact rows, "Lately" → "Members activity", offers/requests box removed (tabs stay). Own profile no longer lists your circles twice (`MyCircles askOnly`). No database change, no new secret.
+
+## 2026-11-20 — v4.68.2 deployed (the Protopia logo in the menu)
+- Core PR regen-Tribe/myconet#90, update PR #126, live sha 835fbea. The v4 menu now shows the logo saved in the Blueprint (`community_settings.logo_url`) instead of a "P". Checked on the local preview (phone menu and slim desktop rail), not yet signed in on the live site. (Sonia)
+
+## 2026-11-20 — Core v4.69.0 deployed (7443fc2c): every Members screen in the v4 look (Sonia)
+- Core [regen-Tribe/myconet#92](https://github.com/regen-Tribe/myconet/pull/92) (replaces #91, which conflicted with v4.68.2), tagged **v4.69.0**; update PR #127 merged (1cfa1ed); `/api/version` shows v4.69.0.
+- Matches, My offers, My requests, Discover and Edit profile in the v4 look; My profile opens your own `/u/<you>`. Same data, forms and saving; visitors still see only the public card. No database change, no new secret.
+- Checked locally with sample data (computer and phone), not yet signed in live. Open items for Sonia in `instance/v4-review.md` › Members sub-pages.
+
+## 2026-11-20 — Core v4.70.0 deployed (16479173): Map of the land (Sonia)
+- Core [regen-Tribe/myconet#93](https://github.com/regen-Tribe/myconet/pull/93), tagged **v4.70.0**; update PR #128 merged (2d5502b); `/api/version` shows v4.70.0. (Built as v4.69.0; #92 took that number while it waited.)
+- New `/map` (menu › Community › Map): the site plan (`community_settings.site_map_url`) with a pin per place. A place's card has a photo, description, circle, task and "Book …" for the booking items pinned on it. On a phone the card opens under the map. Admins and circle leads edit places ("Edit places"). The Amenities map now runs on the same shared `SiteMap`.
+- **Migrations applied** to Protopia's database (Sonia's go-ahead, same day) and recorded in `supabase_migrations.schema_migrations`: 26 places, 4 policies. Live check: signed out, `places` returns nothing and `/map` redirects to sign-in. The page itself wasn't checked signed in.
+  - core `supabase/migrations/20261211000000_places.sql` (table `places`, RLS)
+  - Protopia's `instance/migrations/20261211000100_protopia_places.sql` (26 places pinned off the drawn site plan; descriptions and photos empty, for the second-brain audit to fill by slug)
+  First a dry run in a rolled-back transaction: 26 rows, 4 policies, all circles valid; a member reads but can't insert or update, an admin can insert.
+- No new secrets. Second brain: places aren't written there yet (follow-up in `web/src/modules/m19-map/README.md`). How the brain list drops in: `map-places-handover.md` in the side-session notes.
+
+## 2026-11-20 — v4.70.1 deployed: the spiral beside "Protopia on MyCoNet" (Sonia)
+- Core regen-Tribe/myconet#95, update PR #129, live sha 58643b7. Replaces v4.68.2's full logo in the menu, which hid the name: the menu shows the spiral (`brandMark` in `instance/config.jsonc`, the image is `branding/mark-spiral.png` in Storage, cut from the logo) with "Protopia / on MyCoNet" in text. Checked in the local preview; not checked signed in on the live site. No migration, no new secret.
+
+## 2026-11-20 — Second-brain audit; places and accommodation imported (Sonia)
+- Audited `protopia-community/protopia-second-brain` (read-only clone): 120 notes, 16–20 Nov. Meetings and circle boards are current and have front matter; the hand-written notes (16–17 Nov) have none. No Blueprint, places, amenities or photos in it. `knowledge.boardFolder` (`community coordination operations/board`) doesn't exist; boards are `<circle>/board.md`. Full audit: `brain-audit-and-amenities.md` in the side-session notes.
+- Protopia's Drive is readable from the Regen Tribe Google account (not from the Drive connector's account). 12 property photos taken from Drive › assets into `instance/places-photos/` (1280px).
+- Drafted `instance/migrations/20261212000000_protopia_places_from_brain.sql`: descriptions and photos for 17 places (update by slug), Honey house kind → space, new place "Fire place" (no pin yet); 30 new booking items (Glass house 2, Bamboo house, Rooms 1–9, 20 dorm beds), and 3 live items renamed (Glss house 1, yoga shala, art room). No prices (Key Facts is their home).
+- `instance/scripts/upload-place-photos.sh` uploads the photos to the public `branding` bucket (service-role key from Bitwarden), to run before the migration.
+- Sonia's answers (20 Nov): rooms are numbered (Room 1–9, Dorm 1–2); 2 glass houses; the teal-roof house is the bamboo house (now bookable, with its photo); the earth house is not accommodation (matched to Casa de Barro, to confirm); Honey house = kitchen and main shared space (kind space, circle Hospitality); no approval step for stays; photos with people are fine. Capacities from the notes: rooms and cabins are priced "for two" → 2; dorm beds 1.
+- Sonia: "Yes, apply it". The two map migrations (`20261211000000_places`, `20261211000100_protopia_places`) were already applied. 12 photos uploaded to the public `branding` bucket with `instance/scripts/upload-place-photos.sh` (service-role key fetched with Protopia's Supabase PAT from Bitwarden; all public URLs 200).
+- **Migration applied:** `instance/migrations/20261212000000_protopia_places_from_brain.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Dry run first, rolled back, run twice: 27 places (7 with photos, 19 with descriptions), 32 accommodation items, none needing approval, second run added nothing. Live after: same numbers; the public inventory lists 32 stays.
+- Not checked in a signed-in browser (the Map needs a login). Art house still requires approval (an older setting on "art room", left as it was).
+- Earth house = Casa de Barro and Bamboo house = the third cabin are readings from the notes, flagged to Sonia.
+
+## 2026-11-20 — v4.71.0 deployed: the leads' review on a meeting as numbered steps (Sonia)
+- Core regen-Tribe/myconet#96, update PR #130, live sha 4bb1e4a (version d66fa932). v4 meeting page: a "Review this meeting" card at the top of the right column, for leads only, with steps Circle → Tasks on the board → Email the notes → Second brain; one green button on the next step. Same actions as before. Also the Meetings words (task lead, subtask of a task) and a fix for date-only meetings showing a day early.
+- Sonia approved from a proposal page with screenshots of a made-up meeting. Not checked signed in on the live site. No migration, no new secret.
+
+## 2026-11-20 — v4.72.0 deployed: About as a calm overview with a sticky chapter heading; the Blueprint editor in the v4 look (Sonia)
+- Core regen-Tribe/myconet#97, update PR #131, live sha 00692cf (version 519c3f4c). About's fact tiles no longer open in place (Sonia: "clicking the boxes is still a mess… what are we optimizing for?"): the strip is a glance in even rows, each tile jumps to its whole answer, which now sits once in its chapter and lights up. Sticky chapter heading (name once the photo is gone, current chapter in soft blue, Edit for editors). Chapters reordered: why, story, values, land, a day here, how we decide, people, where we're going, living here / join us, the Blueprint. `/about?edit=1` (the wizard) now uses the v4 fonts and colours; its dashboard shows "Protopia — Plan" and short facts.
+- Released behind v4.71.0 (PR #97 had release-file conflicts; merged core main into its branch). Checked on the local dev server signed out, desktop and phone; live page serves the new markup. Not checked signed in as an admin on the live site. No migration, no new secret.
+- Some repetition on About is in the Blueprint answers themselves (e.g. the "Where" answer repeats a sentence; land size appears in two answers): to tidy in the Blueprint, not the page.
+
+## 2026-11-20 — Blueprint answers de-duplicated (Sonia)
+- Sonia: "fix the repetition in the Blueprint answers too". 73 of the 110 Blueprint answers held two versions (an older one and the Handbook v3 one) as separate paragraphs; each is now one answer that keeps every fact once (69k → 50k characters). Contradictions bookmarked in `instance/v4-review.md` (dorm beds, farm manager, the movement space's name).
+- **Migration applied:** `instance/migrations/20261213000000_blueprint_dedupe.sql` through the Management API (Protopia's PAT from Bitwarden), recorded in `supabase_migrations.schema_migrations`. It changes an answer only while it still equals the old text, so it never overwrites an edit. Dry run first (73 changed, all 110 keys kept), applied, rerun changes 0. Undo: `instance/scripts/20261213000000_blueprint_dedupe.revert.sql` (dry run: restores 73).
+- Two merged answers (Climate, What we are) were then given back their original first phrase so the About strip still reads "Warm" and "Regenerative farm and co-living laboratory"; the migration file holds the final text. Live About checked signed out.
+- Not done: the second brain has no Blueprint note yet (only meetings are written), so nothing there to update.
+
+## 2026-11-20 — Blueprint contradictions settled (Sonia)
+- Sonia's answers: dorms have 10 beds each (Alban's count); Marcos is the farm manager (Jean Carlos Salas "Jianca" still leads us in the gardens, without the title); the movement space is the Play House everywhere.
+- **Migration applied:** `instance/migrations/20261213000100_blueprint_contradictions.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Each change replaces one exact phrase (5 answers: planned_homes, local_partnerships, commons, amenities, events_external), and the Map place "Movement house (Play House)" is renamed "Play House". Dry run first, applied, rerun changes 0. The About strip now reads "2 dorms with 10 beds each" (checked live, signed out).
+
+
+## 2026-11-20 — v4.73.0 deployed: community-wide meetings show in My circles (Sonia)
+- Core regen-Tribe/myconet#94, update PR #132, live sha aa2af1b (version id cd261254). No migration, no new secret.
+- Diagnosis: today's morning sync "didn't arrive". It had — Fireflies recorded it, Sonia's divider forwarded it, MyCoNet imported "20.11.2026 Community sync: kitchen, cleaning, farming and coordination" (status done, 13 tasks drafted, note in the second brain). The agent judged it community-wide and set `circle = null`, and the Meetings list hid null-circle meetings from the default "My circles" view, so it only showed under "All".
+- Fix (core, `web/src/modules/m18-meetings/MeetingsList.tsx`): a community-wide meeting (no single circle, processed) now shows in My circles as well as All, and counts in the My circles chip. "No circle yet" (not yet processed) is unaffected; single-circle filters unchanged.
+- First release attempt hit a merge conflict (parallel v4.70–72 releases had moved version.ts/changelog); the branch was rebuilt on current core main and shipped as v4.73.0. Verified live: `/api/version` v4.73.0.
+
+## 2026-11-20 — Core v4.75.0 via update PR #134 (deployed, 629f6be6)
+- One map: Amenities & tools is a list again with "See the map"; `/map` is the only map of the land (Sonia: the map in both places was redundant). Admin › Bookings › Map still places item pins.
+- Rooms, tools and spaces show the photo of the place their pin sits in (from `places`, filled by the brain import), with a link to that place on the map. No migration.
+- The first deploy inside `myconet-ship` failed at `npm run build`; a rebuild in the same checkout passed, so it was probably another build running at the same time. Redeployed with `protopia-deploy`; `/api/version` shows v4.75.0.
+
+## 2026-11-20 — Core v4.75.1 via update PR #135 (deployed, 63a4cb38)
+- Amenities & tools: a place's photo shows once (on its first card), so the dorm beds don't repeat it (Sonia). Live `/api/version` shows v4.75.1.
+
+## 2026-11-20 — Core v4.76.0 via update PR #136 (live with v4.77.0's deploy); accommodation photos
+- Each bookable thing can have its own photo (`booking_items.photo_url`, core migration `20261214000000_booking_item_photos`). Admins set it in the item's edit form; in the list each picture shows once.
+- Photos from Protopia's property site (protopia-forsale.pages.dev, Cabins and Dorms tabs) uploaded to `branding`: item-glass-house-1.jpg, item-glass-house-2.jpg, item-private-room.jpg, item-dorm-bed.jpg. Drive had none of the cabins, rooms or dorms.
+- Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). Applied with the core migration on Sonia's OK (20 Nov, Management API, dry run first) and both recorded: 31 of 32 accommodation items have their own photo; the Bamboo house keeps its place's photo.
+- `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.

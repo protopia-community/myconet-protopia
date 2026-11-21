@@ -23,6 +23,16 @@ Sonia, on the slim menu: "the arrows are confusing". v4 only (`MenuV4`); `AppSid
 - Second brain: this changes no knowledge (no decision, task, project, agreement, role, event or document), so
   nothing lands there.
 
+## v4.82.0 — 2026-11-21 — A calmer page colour (v4)
+
+Sonia picked "Half the wash" from the cobalt study: the v4 page was tinted blue all over, so the cobalt drawings
+blended into it. Only for communities with `"design": "v4"`.
+- **Page half as blue:** `--bg` `#E9EFFD` → `#F1F4FC`, `--bg-2` `#EEF3FF` → `#F5F7FD`, `--bg-3` `#E2E9FA` → `#E8ECF5`
+  (and `--background`, the Blueprint editor's copy, and the CSS fallbacks).
+- **Neutral hairlines:** `--rule` `rgba(35,80,176,.13)` → `rgba(17,19,23,.09)`, `--rule-soft` → `rgba(17,19,23,.05)`;
+  the circle-filter pill buttons lose their blue tint too.
+- Unchanged: cobalt and cream for drawings, black main buttons, the green next step, status colours. No migration.
+
 ## v4.81.0 — 2026-11-21 — Circle seals
 
 Sonia: "redo icons for circles in colours so they are distinct from the rest of icons". v4 only.

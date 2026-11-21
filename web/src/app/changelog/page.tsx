@@ -9,6 +9,12 @@ const ENTRIES = [
     items: ['In the new look, the button that makes the menu slim or opens it again is now a sidebar icon. Open, it sits top right; slim, it sits at the bottom. Your next step in the slim menu is a green flag. Before, two arrows sat one above the other and did different things.', 'In the slim menu, a page’s name shows beside its icon as soon as you point at it. The slim menu scrolls when the window is short instead of squeezing its buttons, and it no longer opens wide for a moment each time a page loads.', 'On a phone, the menu closes with Escape and when you go back a page.'],
   },
   {
+    version: 'v4.82.0',
+    date: '2026-11-21',
+    title: 'A calmer page colour',
+    items: ['In the v4 look the page behind the cards is half as blue, and the thin lines between things are a soft grey instead of blue. Cobalt stays for the drawings, so they stand out more.'],
+  },
+  {
     version: 'v4.81.0',
     date: '2026-11-21',
     title: 'Circle seals',

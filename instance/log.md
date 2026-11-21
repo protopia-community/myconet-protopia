@@ -557,7 +557,7 @@
 - `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded: 15 places and all 32 accommodation items have a photo.
 - Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.
 
-## 2026-11-20 — About: tiles that lead with a figure, what we are under the name (branch sonia/v4-about-bullets, not released)
+## 2026-11-21 — Core v4.83.0 via core PR #111 / update PR #145 (deployed, 54f6ad73): About reads as chapters
 - At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
   for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
   forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
@@ -574,3 +574,7 @@
   people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
 - Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
   label in its colour.
+- Also in this release: each chapter's heading, intro and a place photo stay in view beside its topics (rows that open
+  to the whole answer); A day here is a timeline. Release race: v4.80.0–v4.82.0 were taken while it waited, so it was
+  squashed and rebuilt on core v4.82.0 as v4.83.0. Live `/api/version` shows v4.83.0; the live About shows the new
+  line under the name and the six tiles (checked signed out).

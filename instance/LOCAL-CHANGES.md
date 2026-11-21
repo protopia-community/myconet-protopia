@@ -2,7 +2,7 @@
 
 Changes made only for Protopia, not sent to MyCoNet core. One entry per change, newest first.
 Mark an edit to a file outside `instance/` as **core exception**: the Core drift check fails until
-it's moved into core or undone. Core releases and deploys stay in `instance/log.md`.
+it's moved into core or undone. Core releases and deploys go in `instance/log/` (one file per entry).
 
 <!-- ## YYYY-MM-DD — Short title (who)
 - What: …

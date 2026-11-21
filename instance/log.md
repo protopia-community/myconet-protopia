@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+> **This file is the archive (up to 2026-11-21). New entries go in [`instance/log/`](./log/README.md), one file per
+> entry: `instance/log/<date>-<slug>.md`.** Don't add to this file: ten sessions writing its top at once conflicted
+> on every merge.
+
 
 ## 2026-11-20 — Core v4.79.0 via PR #139 (deployed by Oz's Claude, 581fd074): open a suggestion's task; accepting confirms a draft
 - Includes Sonia's v4.78.0 (the v4 look on every screen). No migrations. Note for Sonia's agent: `handoff/open/2026-11-20-for-sonias-agent-a-date.md`.

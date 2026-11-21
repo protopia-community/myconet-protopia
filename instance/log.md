@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-20 — Core v4.77.0 via PR #137 (deployed, fd87c5be): where a project manager suggestion comes from
+- "Where this comes from" on each suggestion: the meeting, its date, who said it, the line and who was there; or who added the task. No migration.
+
 ## 2026-11-20 — Core v4.74.0 via PR #133 (deployed, 0382fa54): Ask and Do read the second brain
 - `"assistant": { "secondBrain": true }` on (Oscar: "on for both"). Tiered: members the meeting notes + boards,
   leads/admins also the hand-written notes (69 of the 122 notes have no visibility → leads/admins only). No migration.

@@ -164,3 +164,7 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Email the notes** goes to the leads of the meeting's circle (plus the always-to list), not the attendees. Say if attendees should get it too.
 - [ ] **Second brain step** shows the note's path; members (not leads) still see the plain "Saved in the second brain" link.
 - [ ] **Meeting dates**: a meeting saved with a date only now shows its own day (it showed the day before).
+
+## Meeting names and tasks (v4.100.0)
+- [ ] **Names without the date**: look at /meetings, a meeting page and a Circle's meetings once signed in.
+- [ ] **Stricter tasks**: after the next few meetings, check the assistant didn't leave out real work. Say if it's too strict.

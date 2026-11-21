@@ -616,3 +616,8 @@
 ## 2026-11-21 — Core v4.98.0 via update PR #155 (deployed, 17d5c8ee)
 - Amenities & tools as a gallery: every card leads with a large photo with what's free on it; numbered things are one card (Dorm 1 and Dorm 2 with 10 beds each, Rooms 1–9) with a button per bed or room. Core PR regen-Tribe/myconet#117 (it lost v4.80, v4.83, v4.86 and v4.92 to releases landing first; merged core main in each time). Live `/api/version` shows v4.98.0.
 - Open: the restyled cards were only checked on desktop in the local preview, not on a phone and not signed in.
+
+## 2026-11-21 — v4.100.0 deployed: meeting names without the date; only real tasks (Sonia)
+- Core regen-Tribe/myconet#114, update PR #157, live sha e541376 (version 57e7e1d5). The assistant names meetings without the date (it's shown beside the name), and keeps a task only when it has a visible result, someone agreed to it, it's still to do, it's community work and it isn't on the board. Renumbered three times (v4.85 → v4.91 → v4.100) while other releases landed.
+- **Migration applied** (Sonia: "Yes, both"): `supabase/migrations/20261215000100_meeting_titles_without_date.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Dry run first (rolled back): 18 of 18 names had a leading date. After: 0 dated, 0 empty. Second-brain notes keep the old heading until a meeting is processed again (file names already had no repeated date).
+- Not checked signed in. The stricter task rules show only on new meetings. No new secret.

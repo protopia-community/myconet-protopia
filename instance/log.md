@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.104.0 via PR #161 (deployed by Oz's Claude, 71d15cca): subcircles on each circle's card, one click away
+- No migration.
+
 ## 2026-11-21 — Core v4.103.0 via PR #160 (deployed by Oz's Claude, 36bb1fd6): a merged task is deleted, not paused
 - No new migrations. Earlier the same day, two empty leftover merged tasks were deleted from Paused (on Oz's say-so).
 

@@ -658,3 +658,9 @@
 
 ## 2026-11-21 — Core v4.102.0 via update PR #159 (deployed, 900b1f57)
 - The menu has one item, "The space", for Amenities & tools and the Map; both pages have a switch under the heading (Sonia: fewer things on the side). Core PR regen-Tribe/myconet#127. Live `/api/version` shows v4.102.0.
+
+## 2026-11-21 — The three cabins' pictures put right (two migrations applied)
+- Sonia: the two glass houses are the wooden cabin shot from the front and the teal-roof cabin; the Bamboo house is a third cabin.
+- `20261216000100_protopia_glass_house_photos.sql`: Glass house 1 = the front shot, Glass house 2 = the teal roof (item and map place). Which is 1 and which is 2 is a guess: swap if wrong.
+- `20261216000200_protopia_bamboo_house_third_cabin.sql`: the Bamboo house gets a stand-in illustration in the event-cover style (no photo of it exists) and its texts no longer call it a glass cabin.
+- Both applied on Sonia's OK (Management API) and recorded. Open: a real photo of the Bamboo house.

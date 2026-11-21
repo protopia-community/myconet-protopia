@@ -3,6 +3,13 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.87.0 via PR #149 (live, sha ef36310, deploy 3bbac326): a tidier circle page
+- Core PR regen-Tribe/myconet#121 (replaces #119, whose changelog entry a rebase had mangled). Sonia on the live circle
+  page: "this is messed up" / "what are these". Overview: Tasks | Coming up side by side, then Purpose and Subcircles.
+  Manuals & guides: grouped by topic, readable names, a line saying they're the circle's second-brain notes.
+- No migration, no secret. Signed-in parts (tasks, guides list) not checked locally. Open: whether guides should list
+  every note or only ones marked as guides (`instance/v4-review.md` › Circle page tidied).
+
 ## 2026-11-21 — Core v4.84.0 via PR #147 (deployed by Oz's Claude, 7e29cff1): sort drafts right in the Tasks list
 - No new migrations needed here (Sonia had applied them). Issue #148 tells Sonia about the note in `handoff/open/`.
 

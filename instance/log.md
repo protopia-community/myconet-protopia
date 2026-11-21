@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.103.0 via PR #160 (deployed by Oz's Claude, 36bb1fd6): a merged task is deleted, not paused
+- No new migrations. Earlier the same day, two empty leftover merged tasks were deleted from Paused (on Oz's say-so).
+
 ## 2026-11-21 — Core v4.99.0 via PR #156 (deployed, 87ac77b3, live at 4c9eede): a clearer menu, no look-alike arrows
 - Core PR regen-Tribe/myconet#115. Sonia on the slim menu: "the arrows are confusing". The open/slim switch is a
   sidebar icon (top right when open, at the foot of the rail); the rail's next step is a green flag; the rail

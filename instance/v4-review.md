@@ -9,9 +9,7 @@ The line under "Protopia" on About is now what we are, in the words of the 17 No
 "Protopia, a community arts and activist community co living community in Costa Rica. In a regenerative farm."
 It wasn't in the 16 Nov Inference.Coop recording. Written as "An arts and activist co-living community in a
 regenerative farm" (the Blueprint's Project name, and the opening of What we are).
-- [ ] **Not live yet:** `instance/migrations/20261214000000_blueprint_what_we_are.sql` is written but not applied (the
-      permission check stopped the live write). Until it runs, the line still reads "A regenerative farm and co-living
-      laboratory in La Cabanga…".
+- [x] **Live:** `instance/migrations/20261214000200_blueprint_what_we_are.sql`, applied on Sonia's OK (20 Nov) and recorded.
 - [ ] **Wording:** you wrote "activist & art"; the recording says "arts and activist", so I used that. "In a regenerative
       farm" is as spoken ("on a regenerative farm" reads more naturally). Costa Rica stays in the place tag above the name.
 

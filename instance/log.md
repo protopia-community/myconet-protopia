@@ -530,8 +530,8 @@
   22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
   under the name now) are no longer tiles. Each tile still jumps to its whole answer.
 - Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
-  `instance/migrations/20261214000000_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
-  dry-run OK, **not applied**: the live write was blocked, waiting for Sonia's OK. Review notes in `instance/v4-review.md`.
+  `instance/migrations/20261214000200_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded. Review notes in `instance/v4-review.md`.
 - The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
   under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
   the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start

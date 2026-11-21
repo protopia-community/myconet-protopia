@@ -516,3 +516,9 @@
 
 ## 2026-11-20 — Core v4.75.1 via update PR #135 (deployed, 63a4cb38)
 - Amenities & tools: a place's photo shows once (on its first card), so the dorm beds don't repeat it (Sonia). Live `/api/version` shows v4.75.1.
+
+## 2026-11-20 — Core v4.76.0 via update PR #136 (live with v4.77.0's deploy); accommodation photos
+- Each bookable thing can have its own photo (`booking_items.photo_url`, core migration `20261214000000_booking_item_photos`). Admins set it in the item's edit form; in the list each picture shows once.
+- Photos from Protopia's property site (protopia-forsale.pages.dev, Cabins and Dorms tabs) uploaded to `branding`: item-glass-house-1.jpg, item-glass-house-2.jpg, item-private-room.jpg, item-dorm-bed.jpg. Drive had none of the cabins, rooms or dorms.
+- Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). **Not applied yet**, and neither is the core migration: waiting on Sonia's OK to apply both to the live database.
+- `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.

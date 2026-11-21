@@ -3,6 +3,13 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.107.0 + v4.108.0 via PR #164 (deployed by Oz's Claude, 2f265647): one flow for suggested tasks; subcircle pages and meeting subcircles
+- **Migration number clash fixed:** Protopia's own data migrations took two core numbers, so `supabase db push` thought the core ones were applied:
+  - `20261215000000` (protopia_photos_fill) hid core `circle_icons`, so `circles.icon` was missing since v4.81.0.
+  - `20261216000000` (protopia_amenities_complete) hid core `meeting_teams`.
+  - Both core files were applied by hand with `supabase db query --linked -f` (their statements are safe to re-run); columns and trigger checked.
+  - Note for Sonia: `handoff/open/2026-11-21-for-sonia-migration-numbers.md`.
+
 ## 2026-11-21 — Core v4.106.0 via PR #163 (deployed by Oz's Claude, 2c68c9b6): the project manager's tasks are editable at a glance
 - No migration.
 

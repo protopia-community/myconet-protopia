@@ -1,11 +1,28 @@
 /* ─── v4 About {community} (AboutV4.tsx), as in the prototype (app.css › .ab-*). Moved out of globals.css (v4.67) ─── */
-.v4-about .ab-hero { border-radius: 28px; min-height: 420px; background: var(--cobalt, #1f3fb8) center / cover no-repeat; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
-.v4-about .ab-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17,19,23,0) 30%, rgba(17,19,23,.72) 100%); }
-.ab-hero-in { position: relative; padding: 28px; color: #fff; display: grid; gap: 12px; max-width: 780px; }
-.ab-hero-in h1 { font-family: var(--display); font-size: clamp(48px, 8vw, 88px); font-weight: 500; letter-spacing: -.05em; line-height: .95; margin: 0; color: #fff; }
-.ab-hero-in p { font-size: 17px; line-height: 1.45; opacity: .92; max-width: 580px; margin: 0; }
+/* The heading: the photo as a fixed wide frame (it never grows taller than a screen allows, so the tiles show
+   below it), the name sized to the frame rather than the window, and a scrim that darkens only where the words
+   sit (left and bottom), so the place itself stays bright on the right. */
+.v4-about .ab-hero { container-type: inline-size; border-radius: 28px; aspect-ratio: 12 / 5; min-height: 300px; max-height: min(460px, 58vh); background: var(--cobalt, #1f3fb8) center 42% / cover no-repeat; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+.v4-about .ab-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,16,14,.55) 0%, rgba(12,16,14,.28) 42%, rgba(12,16,14,0) 68%), linear-gradient(180deg, rgba(12,16,14,0) 40%, rgba(12,16,14,.6) 100%); }
+.ab-hero-in { position: relative; padding: clamp(20px, 4cqi, 36px); color: #fff; display: grid; gap: 10px; max-width: min(640px, 62cqi); }
+.ab-hero-in h1 { font-family: var(--display); font-size: clamp(44px, 8cqi, 80px); font-weight: 500; letter-spacing: -.045em; line-height: .95; margin: 0; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.18); }
+.ab-hero-in p { font-size: clamp(15px, 1.7cqi, 18px); line-height: 1.4; margin: 0; max-width: 34ch; text-wrap: balance; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
 .ab-place { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink, #111317); font-size: 12px; font-weight: 500; }
-.ab-hero-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.ab-hero-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+/* Phones: a taller frame (the photo stays a photo), the words across the bottom, the two buttons side by side */
+@container (max-width: 560px) {
+  .ab-hero-in { max-width: none; }
+  .ab-hero-acts { flex-wrap: nowrap; }
+}
+/* A narrow phone has no room for both labels in one row: the main step keeps its words, Ask (and Edit) become
+   round icon buttons; the words stay as their accessible names */
+@container (max-width: 400px) {
+  .ab-hero-acts .v4-btn:not(.v4-btn--next) { font-size: 0; gap: 0; width: 44px; min-width: 44px; padding: 0; justify-content: center; flex: none; }
+}
+@media (max-width: 640px) {
+  .v4-about .ab-hero { aspect-ratio: 4 / 5; max-height: 72vh; border-radius: 24px; }
+  .v4-about .ab-hero::before { background: linear-gradient(180deg, rgba(12,16,14,0) 30%, rgba(12,16,14,.7) 100%); }
+}
 /* At a glance: a tile per fact, the label, a figure you take in at once and one line on what it means (Sonia,
    20 Nov: tiles, "make it make sense for the content"). A tile jumps to the whole answer in its chapter. */
 .ab-facts { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
@@ -27,7 +44,7 @@
 .ab-nav--stuck { box-shadow: 0 10px 24px -18px rgba(17,19,23,.35); }
 .ab-nav__name { font-family: var(--display); font-size: 18px; font-weight: 500; letter-spacing: -.03em; color: var(--ink, #111317); text-decoration: none; white-space: nowrap; max-width: 0; opacity: 0; overflow: hidden; transition: max-width .25s, opacity .2s; }
 .ab-nav--stuck .ab-nav__name { max-width: 220px; opacity: 1; }
-.ab-nav__chips { flex: 1; min-width: 0; margin: 0; padding: 0; }
+.ab-nav__chips { flex: 1; min-width: 0; margin: 0; padding: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 .ab-nav .v4-chip { text-decoration: none; }
 .ab-nav .v4-chip[aria-current] { background: var(--blue, #d6e4ff); color: var(--blue-ink, #2350b0); }
 .ab-nav__edit { flex-shrink: 0; }
@@ -79,7 +96,7 @@
 .ab-bars__row { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2, #3a3f4a); }
 .ab-bar { height: 6px; border-radius: 999px; background: var(--bg-2, #f2f3f7); overflow: hidden; }
 .ab-bar i { display: block; height: 100%; background: var(--ink, #111317); border-radius: 999px; }
-@media (max-width: 860px) { .ab-split, .ab-split--even { grid-template-columns: 1fr; } .v4-about .ab-hero { min-height: 340px; } }
+@media (max-width: 860px) { .ab-split, .ab-split--even { grid-template-columns: 1fr; } }
 .ab-more summary { list-style: none; cursor: pointer; display: grid; gap: 6px; }
 .ab-more summary::-webkit-details-marker { display: none; }
 .ab-more__btn { font-size: 13px; font-weight: 600; color: var(--ink, #111317); text-decoration: underline; text-underline-offset: 3px; }

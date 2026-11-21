@@ -532,3 +532,7 @@
 - Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
   `instance/migrations/20261214000000_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
   dry-run OK, **not applied**: the live write was blocked, waiting for Sonia's OK. Review notes in `instance/v4-review.md`.
+- The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
+  under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
+  the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
+  joining. The chapter chips fade at the right edge instead of cutting a chip off.

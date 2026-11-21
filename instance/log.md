@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.84.0 via PR #147 (deployed by Oz's Claude, 7e29cff1): sort drafts right in the Tasks list
+- No new migrations needed here (Sonia had applied them). Issue #148 tells Sonia about the note in `handoff/open/`.
+
 ## 2026-11-21 — Core v4.82.0 via PR #144 (live, sha b45c1f1, deploy 3d596557): a calmer page colour
 - Core PR regen-Tribe/myconet#110 (replaces #109, which was cut as v4.80.0 before that number was taken). Sonia picked
   "Half the wash" from a cobalt study: the v4 page is half as blue (`--bg` #E9EFFD → #F1F4FC) and hairlines are neutral

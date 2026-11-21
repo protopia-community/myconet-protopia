@@ -133,3 +133,12 @@ fonts (only the Blueprint wizard uses them) are no longer preloaded on every pag
 - [ ] **Email the notes** goes to the leads of the meeting's circle (plus the always-to list), not the attendees. Say if attendees should get it too.
 - [ ] **Second brain step** shows the note's path; members (not leads) still see the plain "Saved in the second brain" link.
 - [ ] **Meeting dates**: a meeting saved with a date only now shows its own day (it showed the day before).
+
+## Circle page tidied (v4.87.0)
+
+- Overview was lopsided (a nearly empty left column). Now: Tasks | Coming up side by side, then Purpose and Subcircles.
+- **Doubt: Manuals & guides lists every note in the circle's folder**, e.g. Vision / Strategy shows its replication
+  city notes (barcelona, denmark…). They are now grouped by topic with readable names, but they're working notes, not
+  manuals. Options: (a) keep showing all notes, maybe rename the tab "Notes & guides"; (b) show only notes marked
+  `type: guide` in front matter, or kept in a `guides/` subfolder. Sonia to choose.
+- Several notes are near-empty stubs (denmark: only headings). That's content in the second brain, not the page.

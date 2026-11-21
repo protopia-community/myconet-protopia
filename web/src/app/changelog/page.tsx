@@ -3,10 +3,22 @@ import Link from 'next/link'
 // MyCoNet core release notes. A community's own history before v4.0.0 is in its instance/log.md.
 const ENTRIES = [
   {
-    version: 'v4.83.0',
+    version: 'v4.87.0',
     date: '2026-11-21',
     title: 'Circle seals you can tell from the menu icons',
     items: ['In the v4 look the drawing on each circle’s seal is now a solid cream stamp (a pot, a flame, a wheat ear) instead of a thin line, so a circle’s seal never looks like one of the menu icons.', 'The Design page (/design) shows every icon and every circle seal at each size, with its name.'],
+  },
+  {
+    version: 'v4.84.0',
+    date: '2026-11-21',
+    title: 'Sort drafts right in the list',
+    items: ['In Operations › Tasks you can change a task’s status, circle, subcircle and the task it’s part of right in the list. Changing a draft confirms it.', '“✦ Tell the assistant” on each row asks the assistant to do something with that task.', 'Drafts you change or confirm stay in the drafts list with their new values until you reload the page.'],
+  },
+  {
+    version: 'v4.83.0',
+    date: '2026-11-21',
+    title: 'About reads as chapters',
+    items: ['About is easier to read through: each chapter keeps its heading, a short intro and a photo of the place in view while you read its topics, and each topic opens to the whole answer. A day here is a timeline.', 'The tiles under the photo each show a figure and what it means: the size of the land, how many people, places to sleep, the climate, the year it began, and off-grid power and water. Click one to read the whole answer.', 'The photo at the top fits the screen better, and the name and the line under it stay readable without covering the place.'],
   },
   {
     version: 'v4.82.0',

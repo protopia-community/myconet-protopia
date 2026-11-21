@@ -41,7 +41,7 @@ Each release replaces that module's hard-coded colours and sizes with tokens and
 - **Circles:** the circle seal (`CircleSeal`; `Seal` when you already have a colour and a glyph): the circle's
   colour as a hand-drawn round with its glyph stamped on it in cream (`v4/circle-glyphs.ts`, `circles.icon`; no
   glyph shows the initial). The glyphs are **stamps, not line icons**: solid cream shapes with details cut out in
-  the circle's colour, so a seal never looks like an interface icon (v4.83.0). The only coloured icons in the app,
+  the circle's colour, so a seal never looks like an interface icon (v4.87.0). The only coloured icons in the app,
   so colour plus seal always means "a circle". Sizes 16 (pills, filters, cards), 24, 40 (circle cards), 64.
   Circle colours are evenly spaced and at least 3:1 against the page; the cream is at least 3:1 on every seal.
   The whole set, at every size, is on `/design`.

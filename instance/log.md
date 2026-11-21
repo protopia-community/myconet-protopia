@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+> **This file is the archive (up to 2026-11-21). New entries go in [`instance/log/`](./log/README.md), one file per
+> entry: `instance/log/<date>-<slug>.md`.** Don't add to this file: ten sessions writing its top at once conflicted
+> on every merge.
+
 
 ## 2026-11-21 — Core v4.82.0 via PR #144 (live, sha b45c1f1, deploy 3d596557): a calmer page colour
 - Core PR regen-Tribe/myconet#110 (replaces #109, which was cut as v4.80.0 before that number was taken). Sonia picked

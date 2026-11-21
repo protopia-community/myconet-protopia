@@ -6,7 +6,8 @@
 --     (Drive files cabin1_*), so that photo moves from the Bamboo house to Glass house 1;
 --   * the teal-roof house (Drive Cabin_mid_view) is the Bamboo house, itself one of the glass cabins.
 -- Still to confirm on the land: which photos are Glass house 2 (it keeps the cabin photo it had).
--- Tool pictures (chainsaw, sewing machine) are illustrations drawn in the platform's icon style, not photos.
+-- The chainsaw, the sewing machine and the Art house (no photo of it exists) get an illustration in the event-cover
+-- style (cream marker line on cobalt, Nano Banana 2.1 through OpenRouter with the covers' reference drawings), not photos.
 
 -- 1. Cabins ------------------------------------------------------------------------------------------
 update public.booking_items set
@@ -53,8 +54,10 @@ from (values
 ) as v(name, description, tags, circle, location, capacity, map_x, map_y, photo_url)
 where not exists (select 1 from public.booking_items b where b.name = v.name);
 
--- 4. Tools get an illustration (see the note above) ---------------------------------------------
-update public.booking_items set photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-chainsaw.svg'
+-- 4. Tools and the Art house get an illustration (see the note above) ---------------------------------------------
+update public.booking_items set photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-chainsaw.jpg'
 where name = 'chainsaw' and photo_url is null;
-update public.booking_items set photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-sewing-machine.svg'
+update public.booking_items set photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-sewing-machine.jpg'
 where name = 'Sewing machine' and photo_url is null;
+update public.booking_items set photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-art-house.jpg'
+where name = 'Art house' and photo_url is null;

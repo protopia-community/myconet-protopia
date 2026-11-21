@@ -47,11 +47,9 @@ function titled(line: string): [string, string | null] {
 
 /** "…in La Cabanga, Costa Rica, between…" → "La Cabanga, Costa Rica" (the place tag on the photo). */
 function place(...texts: (string | null)[]): string | null {
-  for (const t of texts) {
-    const m = t?.match(/\bin ((?:[A-Z][\p{L}'-]+ ?){1,3}(?:, ?(?:[A-Z][\p{L}'-]+ ?){1,3})?)/u)
-    if (m) return m[1].trim().replace(/,$/, '')
-  }
-  return null
+  // "in La Cabanga, Costa Rica" or "hills of La Cabanga, Costa Rica": a place with its country wins over one without
+  const found = texts.flatMap(t => [...(t ?? '').matchAll(/\b(?:in|of) ((?:[A-Z][\p{L}'-]+ ?){1,3}(?:, ?(?:[A-Z][\p{L}'-]+ ?){1,3})?)/gu)].map(m => m[1].trim().replace(/,$/, '')))
+  return found.find(f => f.includes(',')) ?? found[0] ?? null
 }
 
 /** "Our weekday …: movement from 7:00–8:00 AM, breakfast, a short 8:45–9:00 AM sync-up, work, … and evening activity
@@ -178,9 +176,11 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
   }
   const s = (k: string) => str(a[k])
   const { name, tagline } = splitName(s('project_name'), communityName)
-  const where = place(s('project_name'), s('project_country'), s('location_setting'))
+  const where = place(s('project_name'), s('project_country'), s('location_setting'), s('community_type'))
   const factRows = FACTS.map(([k, label, ch]) => ({ k, label, ch, short: fact(s(k)), full: s(k) })).filter(f => f.short && f.full)
-  const facts: Fact[] = factRows.map(f => [f.label, f.short!, `fact-${f.k}`] as const)
+  // What we are is the line under the name (Sonia, 20 Nov), so the bullets leave it out; its whole answer stays in Why
+  const facts: Fact[] = factRows.filter(f => f.k !== 'community_type').map(f => [f.label, f.short!, `fact-${f.k}`] as const)
+  const heroLine = tagline ?? fact(s('community_type'))
   const FACT_ICON: Record<string, IconName> = { land_size: 'tree', community_size: 'users', planned_homes: 'bed', climate: 'drop', project_country: 'pin', community_type: 'home' }
   const factsIn = (ch: string): Topic[] => factRows.filter(f => f.ch === ch).map(f => ({ id: `fact-${f.k}`, icon: FACT_ICON[f.k] ?? 'star', title: f.label, text: f.full }))
   const whyFacts = factsIn('why'), landFacts = factsIn('land'), liveFacts = factsIn('live')
@@ -249,7 +249,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
         <div className="ab-hero-in">
           {where && <span className="ab-place"><Icon name="pin" size={14} />{where}</span>}
           <h1>{name}</h1>
-          {tagline && <p>{tagline}</p>}
+          {heroLine && <p>{heroLine}</p>}
           <div className="ab-hero-acts">
             {explorer && <Button variant="next" href="/join">Start joining</Button>}
             <AskAboutButton name={name} />
@@ -259,7 +259,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
       </header>
 
       {facts.length > 0 && (
-        // At a glance: each tile jumps to its whole answer in a chapter below (Sonia, 20 Nov)
+        // At a glance: each bullet jumps to its whole answer in a chapter below (Sonia, 20 Nov)
         <AboutFacts facts={facts} />
       )}
 

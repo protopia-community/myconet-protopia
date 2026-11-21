@@ -3,6 +3,21 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.93.0, v4.95.0, v4.96.0, v4.97.0 via PRs #151, #152, #153, #154 (merged, NOT deployed): the icon work
+- **v4.93.0** (core PR regen-Tribe/myconet#118): Sonia on the live Circles page: "we need custom cool icons for each
+  circle in the right colour … distinct from the nav bar icons". The 13 circle glyphs are redrawn as solid cream stamps
+  with cut-outs, instead of the thin line the menu icons use. `/design` shows every icon and seal at each size.
+- **v4.95.0** (#124): admins choose a circle's seal in Blueprint › Circles › Edit and in the circle's Edit window. Where
+  `circles.icon` isn't in the database the picker is hidden and nothing breaks. **That is Protopia today.**
+- **v4.96.0** (#125): the last emoji on screens are icons (Blueprint editor, older Home, Governance, Bookings, account
+  menu, landing page); small icons inside text sit in the line (the pin before a place name in the calendar).
+- **v4.97.0** (#126): `cd web && npm run icon-check` fails on an emoji in `web/src` or a `lucide-react` import; it runs
+  in the Lint workflow and the verify skill. `lucide-react` is removed from `web/package.json`.
+- No migration and no secret in any of the four. **Not deployed:** live is still v4.87.0. Checked signed out in the local
+  app only (no test account). Still waiting on Sonia: the two seal migrations (core `20261215000000_circle_icons.sql`,
+  `instance/migrations/20261215000100_protopia_circle_seals.sql`); until they run, seals show letters and there is no picker.
+- Doubts for Sonia: `instance/v4-review.md` › Icons and circle seals.
+
 ## 2026-11-21 — Core v4.87.0 via PR #149 (live, sha ef36310, deploy 3bbac326): a tidier circle page
 - Core PR regen-Tribe/myconet#121 (replaces #119, whose changelog entry a rebase had mangled). Sonia on the live circle
   page: "this is messed up" / "what are these". Overview: Tasks | Coming up side by side, then Purpose and Subcircles.

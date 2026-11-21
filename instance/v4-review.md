@@ -4,6 +4,28 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## Icons and circle seals (v4.93.0–v4.97.0, 21 Nov)
+Done: circle seals are solid cream stamps on the circle's colour (you: "distinct from the nav bar icons"); admins can
+choose a circle's seal; the last emoji on screens are line icons; a check keeps it that way. See them all on `/design`.
+- [ ] **To see any of it live** two things need your word: the seal migrations (the column, then Protopia's 13 colours
+      and glyphs) and a deploy. Live is v4.87.0, so the Circles page still shows letters (V, F, I, K).
+- [ ] **The stamp style:** is solid-with-cut-outs the "cool" you meant? Each one is a few lines in
+      `web/src/core/components/v4/circle-glyphs.ts`, so one can be redrawn or more added (a book, a tree, a heart…).
+- [ ] **Which stamp for which circle:** the pending migration sets spiral (Vision), wheat (Farming), hammer
+      (Infrastructure), pot (Kitchen), key (Hospitality), fire (Community Hosting), megaphone (Marketing), coins
+      (Financial), broom (Cleaning), brush (Art), ring (Community management), egg (Incubator), bag (Shop). After it runs
+      you can change any of them in the picker.
+- [ ] **Emoji picker in the Blueprint's Circles step:** in the v4 look it's replaced by the seal picker, because no v4
+      screen shows a circle's emoji. The stored emoji are untouched and other communities keep the emoji picker.
+- [ ] **Icons I chose by meaning, tell me if one reads wrong:** the four governance checks are circles (consent), ballot
+      box (majority vote), shield (expert review), spark (AI check); Blueprint's side list uses picture (Look & feel),
+      page (Documents), grid (Dashboard); badges on the older Home are generic line icons.
+- [ ] **Match reasons on Members** lost their emoji and are words only ("Shared skill: carpentry").
+- [ ] **Not checked signed in** (no test account): the seal picker in both places, the account menu, booking an item,
+      the Blueprint import flow, the two info notes in Agreements.
+- [ ] **"Cool graphics for the rest of the app":** this session did icons only. Drawings (empty states, page headers)
+      and the generated event covers are not started here; the covers belong to another session.
+
 ## What we are, under the name on About (20 Nov)
 The line under "Protopia" on About is now what we are, in the words of the 17 Nov Actopia recording (02:16):
 "Protopia, a community arts and activist community co living community in Costa Rica. In a regenerative farm."

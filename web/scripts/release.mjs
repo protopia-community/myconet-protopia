@@ -113,7 +113,10 @@ export function write(p, root = ROOT) {
     if (after === before) throw new Error(`Couldn't find where to write the release in ${rel}.`)
     writeFileSync(file, after)
   }
-  edit(RELEASE_FILES[0], s => s.replace(/VERSION = 'v[\d.]+'/, `VERSION = '${p.version}'`))
+  edit(RELEASE_FILES[0], s => s.replace(/VERSION = 'v[\d.]+'/, `VERSION = '${p.version}'`)
+    // The comment from when every change bumped the version itself; left for the first release to drop,
+    // because a change next to the VERSION line would have conflicted with every open pull request
+    .replace('// Bump on each deploy; add a matching entry to web/src/app/changelog/page.tsx.\n', ''))
   edit(RELEASE_FILES[1], s => s.replace(/^## v\d/m, m => `${p.changelog}\n${m}`))
   edit(RELEASE_FILES[2], s => s.replace(/^const ENTRIES = \[\n/m, m => m + p.entry))
   for (const n of p.notes) rmSync(join(root, 'changes', n.file))

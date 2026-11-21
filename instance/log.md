@@ -7,6 +7,19 @@
 > on every merge.
 
 
+## 2026-11-21 — Core v4.81.0 via PR #142 (live, sha 85f51c5; deployed outside Sonia's visual session): circle seals
+- Each circle gets a seal (its colour as a hand-drawn round, a cream glyph). Core migration
+  `supabase/migrations/20261215000000_circle_icons.sql` (`circles.icon`) and Protopia's
+  `instance/migrations/20261215000100_protopia_circle_seals.sql` (new colours + glyphs, old colours in comments)
+  are **written but not applied**: waiting on Sonia's go-ahead. Until then seals show each circle's initial.
+- v4.78.0 (the v4 look on every screen) went live with v4.79.0. Its "Home is the dashboard" part was undone by
+  v4.80.0 (calm Home), on Sonia's word.
+- Event covers: Nano Banana 2.1 through OpenRouter (Sonia's key, Bitwarden "OpenRouter API Key Sonia") picked over
+  GPT Image 2.6 and Recraft; ~$0.04 a cover, ~$0.37 spent on tests. Pipeline not built yet.
+## 2026-11-21 — Core v4.79.1 via PR #140 (live in v4.81.0's deploy): a bigger Draft pill to slide
+- Core PR regen-Tribe/myconet#106. The Draft pill is 11px text with more padding, easier to drag on phone and desktop. No migration.
+- Its own deploy failed twice (this Mac's internet dropped: Bitwarden and Cloudflare timed out); the v4.81.0 deploy that followed carries it.
+
 ## 2026-11-20 — Core v4.79.0 via PR #139 (deployed by Oz's Claude, 581fd074): open a suggestion's task; accepting confirms a draft
 - Includes Sonia's v4.78.0 (the v4 look on every screen). No migrations. Note for Sonia's agent: `handoff/open/2026-11-20-for-sonias-agent-a-date.md`.
 
@@ -529,3 +542,13 @@
 - Photos from Protopia's property site (protopia-forsale.pages.dev, Cabins and Dorms tabs) uploaded to `branding`: item-glass-house-1.jpg, item-glass-house-2.jpg, item-private-room.jpg, item-dorm-bed.jpg. Drive had none of the cabins, rooms or dorms.
 - Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). Applied with the core migration on Sonia's OK (20 Nov, Management API, dry run first) and both recorded: 31 of 32 accommodation items have their own photo; the Bamboo house keeps its place's photo.
 - `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.
+
+## 2026-11-21 — Core v4.80.0 via update PR #141 (live with v4.81.0's deploy, caf4eacd): a calm Home, for everyone
+- `/home` in the v4 look is `HomeV4`, about two screens instead of twelve. It has a photo hero with a welcome, then Start here as a three-step journey on the hero's edge (visitors, explorers and joining members). Next come About Protopia beside a cobalt "Your portal" card on what MyCoNet is, then the pages as tiles with live numbers, then Happening now. The long tour stays at `/home?tour=1` (core PR #104).
+- Everyone lands on Home again (Sonia: "everyone sees Home"). This undoes v4.78.0's redirect to `/dashboard`: a signed-in `/` and the menu logo go to `/home`.
+- Release race: v4.78.0 and v4.79.0 were taken while #104 waited, so it was rebuilt on core v4.79.1 as v4.80.0. `myconet-ship` stopped after merging #104 (`cannot lock ref refs/remotes/upstream/main`), so the tag, core-update and update PR #141 were finished by hand. Its deploy then failed with "Another next build process is already running". Deployed with `protopia-deploy` after #142 (v4.81.0) landed; live `/api/version` shows v4.81.0 and `/home` renders the new Home. No migration.
+
+## 2026-11-20 — More real photos (migration written, not applied yet)
+- Found Alban's public sale photo set (Drive "Sale Photos" › sale_photos_jpeg, 91 photos in folders by building; linked from protopia-forsale.pages.dev). Nine uploaded to `branding`: item-bamboo-house, place-glass-house-1-1, place-glass-house-2-1, place-tool-shed-woodshop-1, place-waterfall-2-1, place-waterfall-3-1, place-cacao-agroforestry-1, place-zone-1-1, place-primary-forest-1.
+- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Dry run: 15 places and 32 items with a photo. **Not applied: waiting on Sonia's OK.**
+- Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.

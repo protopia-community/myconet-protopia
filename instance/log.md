@@ -643,3 +643,6 @@
 - Map: "Shared restrooms (by the rooms)" (renamed) and a new "Shared restroom (Art house)". Its photo may show the other restroom: check.
 - The chainsaw, the sewing machine and the Art house (no photo exists) have illustrations in the event-cover style (Nano Banana 2.1 through OpenRouter, the covers' reference drawings; three images, about $0.13). Files in `branding`: item-chainsaw.jpg, item-sewing-machine.jpg, item-art-house.jpg.
 - Later the same day, on Sonia's "Remove it": the older booking that wasn't in the sheet (Dorm 1 – bed 10, 21–25 Nov) is cancelled, not deleted, so the bed is free and the row is still there. 28 confirmed stays.
+
+## 2026-11-21 — Core v4.102.0 via update PR #159 (deployed, 900b1f57)
+- The menu has one item, "The space", for Amenities & tools and the Map; both pages have a switch under the heading (Sonia: fewer things on the side). Core PR regen-Tribe/myconet#127. Live `/api/version` shows v4.102.0.

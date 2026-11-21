@@ -603,3 +603,7 @@
   to the whole answer); A day here is a timeline. Release race: v4.80.0–v4.82.0 were taken while it waited, so it was
   squashed and rebuilt on core v4.82.0 as v4.83.0. Live `/api/version` shows v4.83.0; the live About shows the new
   line under the name and the six tiles (checked signed out).
+
+## 2026-11-21 — Core v4.98.0 via update PR #155 (deployed, 17d5c8ee)
+- Amenities & tools as a gallery: every card leads with a large photo with what's free on it; numbered things are one card (Dorm 1 and Dorm 2 with 10 beds each, Rooms 1–9) with a button per bed or room. Core PR regen-Tribe/myconet#117 (it lost v4.80, v4.83, v4.86 and v4.92 to releases landing first; merged core main in each time). Live `/api/version` shows v4.98.0.
+- Open: the restyled cards were only checked on desktop in the local preview, not on a phone and not signed in.

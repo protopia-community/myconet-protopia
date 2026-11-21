@@ -3,6 +3,30 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.84.0 via PR #147 (deployed by Oz's Claude, 7e29cff1): sort drafts right in the Tasks list
+- No new migrations needed here (Sonia had applied them). Issue #148 tells Sonia about the note in `handoff/open/`.
+
+## 2026-11-21 — Core v4.82.0 via PR #144 (live, sha b45c1f1, deploy 3d596557): a calmer page colour
+- Core PR regen-Tribe/myconet#110 (replaces #109, which was cut as v4.80.0 before that number was taken). Sonia picked
+  "Half the wash" from a cobalt study: the v4 page is half as blue (`--bg` #E9EFFD → #F1F4FC) and hairlines are neutral
+  grey instead of blue. Cobalt drawings, black buttons, the green next step and status colours unchanged. No migration.
+- Palette studies (private artifacts): Protopia palettes https://claude.ai/artifact/EJ7djDeE1hXe3HYtzaRmWB and
+  cobalt variations https://claude.ai/artifact/5YHJaRTSMHaevkMuNLsr9q. Open: the spiral logo stays forest green while
+  the brand is cobalt (a cobalt `brandMark` would need a new image in the branding bucket).
+
+## 2026-11-21 — Core v4.81.0 via PR #142 (live, sha 85f51c5; deployed outside Sonia's visual session): circle seals
+- Each circle gets a seal (its colour as a hand-drawn round, a cream glyph). Core migration
+  `supabase/migrations/20261215000000_circle_icons.sql` (`circles.icon`) and Protopia's
+  `instance/migrations/20261215000100_protopia_circle_seals.sql` (new colours + glyphs, old colours in comments)
+  are **written but not applied**: waiting on Sonia's go-ahead. Until then seals show each circle's initial.
+- v4.78.0 (the v4 look on every screen) went live with v4.79.0. Its "Home is the dashboard" part was undone by
+  v4.80.0 (calm Home), on Sonia's word.
+- Event covers: Nano Banana 2.1 through OpenRouter (Sonia's key, Bitwarden "OpenRouter API Key Sonia") picked over
+  GPT Image 2.6 and Recraft; ~$0.04 a cover, ~$0.37 spent on tests. Pipeline not built yet.
+## 2026-11-21 — Core v4.79.1 via PR #140 (live in v4.81.0's deploy): a bigger Draft pill to slide
+- Core PR regen-Tribe/myconet#106. The Draft pill is 11px text with more padding, easier to drag on phone and desktop. No migration.
+- Its own deploy failed twice (this Mac's internet dropped: Bitwarden and Cloudflare timed out); the v4.81.0 deploy that followed carries it.
+
 ## 2026-11-20 — Core v4.79.0 via PR #139 (deployed by Oz's Claude, 581fd074): open a suggestion's task; accepting confirms a draft
 - Includes Sonia's v4.78.0 (the v4 look on every screen). No migrations. Note for Sonia's agent: `handoff/open/2026-11-20-for-sonias-agent-a-date.md`.
 
@@ -525,3 +549,35 @@
 - Photos from Protopia's property site (protopia-forsale.pages.dev, Cabins and Dorms tabs) uploaded to `branding`: item-glass-house-1.jpg, item-glass-house-2.jpg, item-private-room.jpg, item-dorm-bed.jpg. Drive had none of the cabins, rooms or dorms.
 - Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). Applied with the core migration on Sonia's OK (20 Nov, Management API, dry run first) and both recorded: 31 of 32 accommodation items have their own photo; the Bamboo house keeps its place's photo.
 - `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.
+
+## 2026-11-21 — Core v4.80.0 via update PR #141 (live with v4.81.0's deploy, caf4eacd): a calm Home, for everyone
+- `/home` in the v4 look is `HomeV4`, about two screens instead of twelve. It has a photo hero with a welcome, then Start here as a three-step journey on the hero's edge (visitors, explorers and joining members). Next come About Protopia beside a cobalt "Your portal" card on what MyCoNet is, then the pages as tiles with live numbers, then Happening now. The long tour stays at `/home?tour=1` (core PR #104).
+- Everyone lands on Home again (Sonia: "everyone sees Home"). This undoes v4.78.0's redirect to `/dashboard`: a signed-in `/` and the menu logo go to `/home`.
+- Release race: v4.78.0 and v4.79.0 were taken while #104 waited, so it was rebuilt on core v4.79.1 as v4.80.0. `myconet-ship` stopped after merging #104 (`cannot lock ref refs/remotes/upstream/main`), so the tag, core-update and update PR #141 were finished by hand. Its deploy then failed with "Another next build process is already running". Deployed with `protopia-deploy` after #142 (v4.81.0) landed; live `/api/version` shows v4.81.0 and `/home` renders the new Home. No migration.
+
+## 2026-11-20 — More real photos (migration applied)
+- Found Alban's public sale photo set (Drive "Sale Photos" › sale_photos_jpeg, 91 photos in folders by building; linked from protopia-forsale.pages.dev). Nine uploaded to `branding`: item-bamboo-house, place-glass-house-1-1, place-glass-house-2-1, place-tool-shed-woodshop-1, place-waterfall-2-1, place-waterfall-3-1, place-cacao-agroforestry-1, place-zone-1-1, place-primary-forest-1.
+- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded: 15 places and all 32 accommodation items have a photo.
+- Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.
+
+## 2026-11-21 — Core v4.83.0 via core PR #111 / update PR #145 (deployed, 54f6ad73): About reads as chapters
+- At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
+  for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
+  forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
+  22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
+  under the name now) are no longer tiles. Each tile still jumps to its whole answer.
+- Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
+  `instance/migrations/20261214000200_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded. Review notes in `instance/v4-review.md`.
+- The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
+  under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
+  the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
+  joining. The chapter chips fade at the right edge instead of cutting a chip off.
+- The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
+  people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
+- Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
+  label in its colour.
+- Also in this release: each chapter's heading, intro and a place photo stay in view beside its topics (rows that open
+  to the whole answer); A day here is a timeline. Release race: v4.80.0–v4.82.0 were taken while it waited, so it was
+  squashed and rebuilt on core v4.82.0 as v4.83.0. Live `/api/version` shows v4.83.0; the live About shows the new
+  line under the name and the six tiles (checked signed out).

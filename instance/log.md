@@ -523,9 +523,12 @@
 - Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). Applied with the core migration on Sonia's OK (20 Nov, Management API, dry run first) and both recorded: 31 of 32 accommodation items have their own photo; the Bamboo house keeps its place's photo.
 - `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.
 
-## 2026-11-20 — About: the facts as bullets, what we are under the name (branch sonia/v4-about-chapters, not released)
-- The At-a-glance tiles under the photo are a bulleted list (Sonia: "the tiles with info look ugly… more bullets"); each
-  bullet still jumps to its whole answer. "What we are" left the list: it is the line under the name now.
+## 2026-11-20 — About: tiles that lead with a figure, what we are under the name (branch sonia/v4-about-bullets, not released)
+- At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
+  for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
+  forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
+  22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
+  under the name now) are no longer tiles. Each tile still jumps to its whole answer.
 - Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
   `instance/migrations/20261214000000_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
   dry-run OK, **not applied**: the live write was blocked, waiting for Sonia's OK. Review notes in `instance/v4-review.md`.

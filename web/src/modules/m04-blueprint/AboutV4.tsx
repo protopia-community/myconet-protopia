@@ -8,8 +8,8 @@ import { FW_DATA } from './lib/wizard-data'
 import { computeGatesPassed, computeOverallReadiness, computePillarScores } from './lib/blueprint-compute'
 import AskAboutButton from './AskAboutButton'
 import AboutNav from './AboutNav'
-import { fact, splitName } from './lib/about-text'
-import AboutFacts, { type Fact } from './AboutFacts'
+import { fact, glance, splitName } from './lib/about-text'
+import AboutFacts from './AboutFacts'
 import './about-v4.css'
 
 /**
@@ -178,8 +178,8 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
   const { name, tagline } = splitName(s('project_name'), communityName)
   const where = place(s('project_name'), s('project_country'), s('location_setting'), s('community_type'))
   const factRows = FACTS.map(([k, label, ch]) => ({ k, label, ch, short: fact(s(k)), full: s(k) })).filter(f => f.short && f.full)
-  // What we are is the line under the name (Sonia, 20 Nov), so the bullets leave it out; its whole answer stays in Why
-  const facts: Fact[] = factRows.filter(f => f.k !== 'community_type').map(f => [f.label, f.short!, `fact-${f.k}`] as const)
+  // At a glance: figures with a line each (what we are is the line under the name, so it isn't a tile)
+  const tiles = glance(s)
   const heroLine = tagline ?? fact(s('community_type'))
   const FACT_ICON: Record<string, IconName> = { land_size: 'tree', community_size: 'users', planned_homes: 'bed', climate: 'drop', project_country: 'pin', community_type: 'home' }
   const factsIn = (ch: string): Topic[] => factRows.filter(f => f.ch === ch).map(f => ({ id: `fact-${f.k}`, icon: FACT_ICON[f.k] ?? 'star', title: f.label, text: f.full }))
@@ -258,9 +258,9 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
         </div>
       </header>
 
-      {facts.length > 0 && (
-        // At a glance: each bullet jumps to its whole answer in a chapter below (Sonia, 20 Nov)
-        <AboutFacts facts={facts} />
+      {tiles.length > 0 && (
+        // Each tile jumps to its whole answer in a chapter below (Sonia, 20 Nov)
+        <AboutFacts tiles={tiles} />
       )}
 
       {nav.length > 1 && <AboutNav name={name} chapters={nav.map(([id, label]) => [id, label] as [string, string])} canEdit={canEdit} />}

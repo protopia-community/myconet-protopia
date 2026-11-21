@@ -1,21 +1,20 @@
-/** label, the short fact, and the id of its whole answer further down the page */
-export type Fact = readonly [label: string, short: string, target: string]
+import type { GlanceTile } from './lib/about-text'
 
 /**
- * At a glance, under the About photo: the short facts as a plain bulleted list (Sonia, 20 Nov: tiles looked
- * ugly, "more bullets"). It never opens in place: each bullet jumps to the whole answer, which lives once,
- * in its chapter, next to what it relates to.
+ * At a glance, under the About photo: a tile per fact, a figure you take in at once (14 ha, ~30, 22–30°C) and
+ * one line that says what it means (Sonia, 20 Nov: tiles, but "make it make sense for the content"). A tile
+ * never opens in place: it jumps to the whole answer, which lives once, in its chapter.
  */
-export default function AboutFacts({ facts }: { facts: Fact[] }) {
+export default function AboutFacts({ tiles }: { tiles: GlanceTile[] }) {
   return (
-    <nav className="ab-facts" aria-label="At a glance">
-      <ul>
-        {facts.map(([label, short, target]) => (
-          <li key={label}>
-            <a href={`#${target}`}><b>{short}</b><span>{label}</span></a>
-          </li>
-        ))}
-      </ul>
+    <nav className="ab-facts" aria-label="At a glance" style={{ '--n': tiles.length, '--half': Math.ceil(tiles.length / 2) } as React.CSSProperties}>
+      {tiles.map(t => (
+        <a key={t.label} href={`#${t.target}`} className="ab-fact">
+          <span>{t.label}</span>
+          <b>{t.value}</b>
+          {t.note && <small>{t.note}</small>}
+        </a>
+      ))}
     </nav>
   )
 }

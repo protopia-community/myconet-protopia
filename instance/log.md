@@ -556,3 +556,21 @@
 - Found Alban's public sale photo set (Drive "Sale Photos" › sale_photos_jpeg, 91 photos in folders by building; linked from protopia-forsale.pages.dev). Nine uploaded to `branding`: item-bamboo-house, place-glass-house-1-1, place-glass-house-2-1, place-tool-shed-woodshop-1, place-waterfall-2-1, place-waterfall-3-1, place-cacao-agroforestry-1, place-zone-1-1, place-primary-forest-1.
 - `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded: 15 places and all 32 accommodation items have a photo.
 - Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.
+
+## 2026-11-20 — About: tiles that lead with a figure, what we are under the name (branch sonia/v4-about-bullets, not released)
+- At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
+  for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
+  forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
+  22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
+  under the name now) are no longer tiles. Each tile still jumps to its whole answer.
+- Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
+  `instance/migrations/20261214000200_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded. Review notes in `instance/v4-review.md`.
+- The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
+  under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
+  the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
+  joining. The chapter chips fade at the right edge instead of cutting a chip off.
+- The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
+  people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
+- Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
+  label in its colour.

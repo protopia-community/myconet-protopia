@@ -552,7 +552,7 @@
 - Everyone lands on Home again (Sonia: "everyone sees Home"). This undoes v4.78.0's redirect to `/dashboard`: a signed-in `/` and the menu logo go to `/home`.
 - Release race: v4.78.0 and v4.79.0 were taken while #104 waited, so it was rebuilt on core v4.79.1 as v4.80.0. `myconet-ship` stopped after merging #104 (`cannot lock ref refs/remotes/upstream/main`), so the tag, core-update and update PR #141 were finished by hand. Its deploy then failed with "Another next build process is already running". Deployed with `protopia-deploy` after #142 (v4.81.0) landed; live `/api/version` shows v4.81.0 and `/home` renders the new Home. No migration.
 
-## 2026-11-20 — More real photos (migration written, not applied yet)
+## 2026-11-20 — More real photos (migration applied)
 - Found Alban's public sale photo set (Drive "Sale Photos" › sale_photos_jpeg, 91 photos in folders by building; linked from protopia-forsale.pages.dev). Nine uploaded to `branding`: item-bamboo-house, place-glass-house-1-1, place-glass-house-2-1, place-tool-shed-woodshop-1, place-waterfall-2-1, place-waterfall-3-1, place-cacao-agroforestry-1, place-zone-1-1, place-primary-forest-1.
-- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Dry run: 15 places and 32 items with a photo. **Not applied: waiting on Sonia's OK.**
+- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded: 15 places and all 32 accommodation items have a photo.
 - Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.

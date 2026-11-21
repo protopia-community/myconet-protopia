@@ -6,23 +6,18 @@
 .ab-hero-in p { font-size: 17px; line-height: 1.45; opacity: .92; max-width: 580px; margin: 0; }
 .ab-place { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink, #111317); font-size: 12px; font-weight: 500; }
 .ab-hero-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-/* At a glance: one calm strip, label on top. A tile never opens in place: it jumps to the whole answer in
-   its chapter, which lights up briefly (Sonia, 20 Nov). Even rows at every width: one row, two, then pairs. */
-.ab-facts { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 1px; background: var(--rule-soft, rgba(17,19,23,.07)); border-radius: 18px; overflow: hidden; margin: 12px 0; }
-.ab-fact { position: relative; background: var(--surface, #fff); padding: 12px 14px 13px; display: grid; gap: 6px; align-content: start; color: var(--ink, #111317); text-decoration: none; transition: background .15s; }
-.ab-fact:hover { background: var(--blue-soft, #f3f7ff); }
-.ab-fact:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: -2px; }
-.ab-fact span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4, #9aa0ad); padding-right: 18px; }
-.ab-fact b { font-family: var(--display); font-size: 16px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.ab-fact svg { position: absolute; top: 11px; right: 11px; color: var(--ink-4, #9aa0ad); transition: color .15s, transform .15s; }
-.ab-fact:hover svg { color: var(--blue-ink, #2350b0); transform: translateY(2px); }
-@media (max-width: 1180px) { .ab-facts { grid-template-columns: repeat(var(--half, 3), minmax(0, 1fr)); } }
-@media (max-width: 640px) {
-  .ab-facts { grid-template-columns: 1fr 1fr; }
-  .ab-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .ab-fact { padding: 11px 12px 12px; }
-  .ab-fact b { font-size: 15px; }
-}
+/* At a glance: the short facts as bullets (Sonia, 20 Nov: "more bullets"), the fact bold, its label after.
+   A bullet never opens in place: it jumps to the whole answer in its chapter, which lights up briefly. */
+.ab-facts { margin: 14px 0 6px; padding: 4px 6px; }
+.ab-facts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.ab-facts li { position: relative; padding-left: 16px; }
+.ab-facts li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3, #6b7280); }
+.ab-facts a { display: inline-flex; align-items: baseline; gap: 7px; color: var(--ink, #111317); text-decoration: none; font-size: 15px; line-height: 1.5; }
+.ab-facts b { font-weight: 600; letter-spacing: -.01em; }
+.ab-facts span { color: var(--ink-3, #6b7280); font-size: 13px; }
+.ab-facts a:hover b { color: var(--blue-ink, #2350b0); text-decoration: underline; text-underline-offset: 3px; }
+.ab-facts a:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 640px) { .ab-facts ul { flex-direction: column; gap: 0; } .v4-about .ab-facts a { min-height: 34px; align-items: center; } .ab-facts li::before { top: 14px; } }
 /* Sticky heading: the name once the photo is gone, the chapters (the one you're reading in soft blue), Edit */
 .ab-nav { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 -12px; padding: 10px 12px; background: color-mix(in srgb, var(--bg, #e9effd) 95%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 0 0 18px 18px; transition: box-shadow .2s; }
 .ab-nav--stuck { box-shadow: 0 10px 24px -18px rgba(17,19,23,.35); }

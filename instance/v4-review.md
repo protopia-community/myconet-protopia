@@ -4,6 +4,17 @@ Sonia (20 Nov): "when in doubt just leave the content or setting we had, just ch
 for later so i can review". Each item below was left as it was, or done the safe way, so nothing blocks.
 Tick it or tell the agent what to change. Newest at the top.
 
+## What we are, under the name on About (20 Nov)
+The line under "Protopia" on About is now what we are, in the words of the 17 Nov Actopia recording (02:16):
+"Protopia, a community arts and activist community co living community in Costa Rica. In a regenerative farm."
+It wasn't in the 16 Nov Inference.Coop recording. Written as "An arts and activist co-living community in a
+regenerative farm" (the Blueprint's Project name, and the opening of What we are).
+- [ ] **Not live yet:** `instance/migrations/20261214000000_blueprint_what_we_are.sql` is written but not applied (the
+      permission check stopped the live write). Until it runs, the line still reads "A regenerative farm and co-living
+      laboratory in La Cabanga…".
+- [ ] **Wording:** you wrote "activist & art"; the recording says "arts and activist", so I used that. "In a regenerative
+      farm" is as spoken ("on a regenerative farm" reads more naturally). Costa Rica stays in the place tag above the name.
+
 ## Blueprint answers said twice, now merged (20 Nov, after v4.72.0)
 Done: 73 Blueprint answers held an older version and a later, longer one (Handbook v3) as separate paragraphs. Each is
 now one answer with every fact kept once (a third shorter). Live; undo with

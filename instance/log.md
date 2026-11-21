@@ -522,3 +522,10 @@
 - Photos from Protopia's property site (protopia-forsale.pages.dev, Cabins and Dorms tabs) uploaded to `branding`: item-glass-house-1.jpg, item-glass-house-2.jpg, item-private-room.jpg, item-dorm-bed.jpg. Drive had none of the cabins, rooms or dorms.
 - Instance migration `20261214000100_protopia_item_photos.sql` sets them (glass houses, Room 1–9, Dorm 1–2 beds). Applied with the core migration on Sonia's OK (20 Nov, Management API, dry run first) and both recorded: 31 of 32 accommodation items have their own photo; the Bamboo house keeps its place's photo.
 - `myconet-ship` and `protopia-deploy` builds failed twice today while other sessions built in the same checkout; a lone rebuild passes.
+
+## 2026-11-20 — About: the facts as bullets, what we are under the name (branch sonia/v4-about-chapters, not released)
+- The At-a-glance tiles under the photo are a bulleted list (Sonia: "the tiles with info look ugly… more bullets"); each
+  bullet still jumps to its whole answer. "What we are" left the list: it is the line under the name now.
+- Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
+  `instance/migrations/20261214000000_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  dry-run OK, **not applied**: the live write was blocked, waiting for Sonia's OK. Review notes in `instance/v4-review.md`.

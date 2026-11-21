@@ -28,7 +28,8 @@ export function splitName(projectName: string | null, fallback: string) {
 
 /** A tile at a glance: a label, a figure you can take in at once, one line that says what it means, and where
  *  the whole answer is on the page. */
-export type GlanceTile = { label: string; value: string; note: string | null; target: string }
+export type GlanceTone = 'green' | 'violet' | 'blue' | 'yellow' | 'red'
+export type GlanceTile = { label: string; value: string; note: string | null; target: string; tone: GlanceTone }
 
 const digits = (w: string) => NUM[w.toLowerCase()] ?? w
 const COUNT = '(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)'
@@ -40,7 +41,10 @@ const COUNT = '(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twe
  */
 export function glance(s: (k: string) => string | null): GlanceTile[] {
   const tiles: GlanceTile[] = []
-  const add = (label: string, value: string | null | undefined, note: string | null, target: string) => { if (value) tiles.push({ label, value, note, target }) }
+  // Each tile has its own soft colour (Sonia, 20 Nov), by what it is about: land and power green, people violet,
+  // sleeping blue, climate yellow, the year red
+  const TONE: Record<string, GlanceTone> = { 'The land': 'green', People: 'violet', 'Places to sleep': 'blue', Homes: 'blue', Climate: 'yellow', Since: 'red', 'Off-grid': 'green' }
+  const add = (label: string, value: string | null | undefined, note: string | null, target: string) => { if (value) tiles.push({ label, value, note, target, tone: TONE[label] ?? 'blue' }) }
 
   // The land: its size, and how much of it is forest
   const land = s('land_size'), dev = s('land_dev_pct')

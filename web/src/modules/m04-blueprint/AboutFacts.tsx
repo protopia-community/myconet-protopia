@@ -9,7 +9,7 @@ export default function AboutFacts({ tiles }: { tiles: GlanceTile[] }) {
   return (
     <nav className="ab-facts" aria-label="At a glance" style={{ '--n': tiles.length, '--half': Math.ceil(tiles.length / 2) } as React.CSSProperties}>
       {tiles.map(t => (
-        <a key={t.label} href={`#${t.target}`} className="ab-fact">
+        <a key={t.label} href={`#${t.target}`} className={`ab-fact ab-fact--${t.tone}`}>
           <span>{t.label}</span>
           <b>{t.value}</b>
           {t.note && <small>{t.note}</small>}

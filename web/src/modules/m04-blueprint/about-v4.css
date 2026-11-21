@@ -27,11 +27,17 @@
    20 Nov: tiles, "make it make sense for the content"). A tile jumps to the whole answer in its chapter. */
 .ab-facts { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .ab-fact { background: var(--surface, #fff); border-radius: 18px; padding: 14px 16px 15px; display: grid; gap: 2px; align-content: start; color: var(--ink, #111317); text-decoration: none; transition: background .15s, transform .15s; }
-.ab-fact:hover { background: var(--blue-soft, #f3f7ff); transform: translateY(-1px); }
+.ab-fact:hover { filter: brightness(.97) saturate(1.1); transform: translateY(-1px); }
 .ab-fact:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; }
-.ab-fact span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4, #9aa0ad); margin-bottom: 4px; }
+/* A soft colour per tile (Sonia, 20 Nov), the label and line in its darker ink */
+.ab-fact--green { background: var(--green, #d3f1dc); --tone-ink: var(--green-ink, #2e7a4a); }
+.ab-fact--violet { background: var(--violet, #e5dcff); --tone-ink: var(--violet-ink, #5b3fb0); }
+.ab-fact--blue { background: var(--blue, #d6e4ff); --tone-ink: var(--blue-ink, #2350b0); }
+.ab-fact--yellow { background: var(--yellow, #fff0b3); --tone-ink: var(--yellow-ink, #7a5b00); }
+.ab-fact--red { background: var(--red, #ffd9d6); --tone-ink: var(--red-ink, #ae3a35); }
+.ab-fact span { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tone-ink, var(--ink-4, #9aa0ad)); margin-bottom: 4px; }
 .ab-fact b { font-family: var(--display); font-size: 26px; font-weight: 500; letter-spacing: -.035em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ab-fact small { font-size: 12.5px; line-height: 1.35; color: var(--ink-3, #6b7280); }
+.ab-fact small { font-size: 12.5px; line-height: 1.35; color: var(--tone-ink, var(--ink-3, #6b7280)); opacity: .85; }
 @media (max-width: 1180px) { .ab-facts { grid-template-columns: repeat(var(--half, 3), minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .ab-facts { grid-template-columns: 1fr 1fr; gap: 6px; }

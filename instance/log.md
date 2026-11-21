@@ -3,6 +3,15 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.99.0 via PR #156 (deployed, 87ac77b3, live at 4c9eede): a clearer menu, no look-alike arrows
+- Core PR regen-Tribe/myconet#115. Sonia on the slim menu: "the arrows are confusing". The open/slim switch is a
+  sidebar icon (top right when open, at the foot of the rail); the rail's next step is a green flag; the rail
+  scrolls instead of squeezing its buttons; names show beside the icons on hover. The slim/open choice is a
+  `navCollapsed` cookie now, so pages arrive slim. Phone drawer closes on Escape and on page change.
+- This deploy also took the merged, not yet deployed icon work above (v4.93.0–v4.97.0) live. No migration, no secret.
+- Renumbered four times while queued (v4.83 → v4.87 → v4.88 → v4.90 → v4.99): every number was taken in turn.
+  The squash commit on core kept an old title ("v4.83.0: a clearer menu…"); the tag and `version.ts` say v4.99.0.
+
 ## 2026-11-21 — Core v4.93.0, v4.95.0, v4.96.0, v4.97.0 via PRs #151, #152, #153, #154 (merged, NOT deployed): the icon work
 - **v4.93.0** (core PR regen-Tribe/myconet#118): Sonia on the live Circles page: "we need custom cool icons for each
   circle in the right colour … distinct from the nav bar icons". The 13 circle glyphs are redrawn as solid cream stamps

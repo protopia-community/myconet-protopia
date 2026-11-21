@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.105.0 via PR #162 (deployed by Oz's Claude, 8b34dac8): change a task right where you review it
+- No migration.
+
 ## 2026-11-21 — Core v4.104.0 via PR #161 (deployed by Oz's Claude, 71d15cca): subcircles on each circle's card, one click away
 - No migration.
 

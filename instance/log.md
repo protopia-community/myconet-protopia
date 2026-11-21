@@ -524,3 +524,5 @@
   under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
   the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
   joining. The chapter chips fade at the right edge instead of cutting a chip off.
+- The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
+  people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.

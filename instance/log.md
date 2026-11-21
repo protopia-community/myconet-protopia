@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-20 — Core v4.79.0 via PR #139 (deployed by Oz's Claude, 581fd074): open a suggestion's task; accepting confirms a draft
+- Includes Sonia's v4.78.0 (the v4 look on every screen). No migrations. Note for Sonia's agent: `handoff/open/2026-11-20-for-sonias-agent-a-date.md`.
+
 ## 2026-11-20 — Core v4.77.0 via PR #137 (deployed, fd87c5be): where a project manager suggestion comes from
 - "Where this comes from" on each suggestion: the meeting, its date, who said it, the line and who was there; or who added the task. No migration.
 

@@ -526,3 +526,5 @@
   joining. The chapter chips fade at the right edge instead of cutting a chip off.
 - The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
   people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
+- Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
+  label in its colour.

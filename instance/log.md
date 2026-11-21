@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.106.0 via PR #163 (deployed by Oz's Claude, 2c68c9b6): the project manager's tasks are editable at a glance
+- No migration.
+
 ## 2026-11-21 — Core v4.105.0 via PR #162 (deployed by Oz's Claude, 8b34dac8): change a task right where you review it
 - No migration.
 

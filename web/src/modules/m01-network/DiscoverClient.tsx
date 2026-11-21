@@ -7,7 +7,7 @@ import {
   Select, SelectContent, SelectItem,
   SelectTrigger, SelectValue,
 } from '@/core/components/ui/select'
-import { Search, Filter, X } from 'lucide-react'
+import { Search, Filter, X } from '@/core/components/v4/lucide-compat'
 import { modLabel } from '@/core/lib/module-label'
 import { DESIGN } from '@/core/lib/instance'
 import { Button as V4Button, Card, Chip, ChipRow, EmptyState, Icon as V4Icon, IconTile, PageHeader } from '@/core/components/v4'

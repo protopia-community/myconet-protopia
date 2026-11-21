@@ -20,7 +20,7 @@ import '@/modules/m01-network/members-v4.css'
 import {
   ArrowLeft, ArrowRight, Save, Loader2, User, Heart, Brain,
   Star, Target, Gift, HelpCircle, MapPin, X, Plus, Check, Camera,
-} from 'lucide-react'
+} from '@/core/components/v4/lucide-compat'
 
 const STEPS = [
   { id: 1, title: 'Basic Info',        icon: User,       description: 'Your public identity' },

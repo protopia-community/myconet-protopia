@@ -3,6 +3,14 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.82.0 via PR #144 (live, sha b45c1f1, deploy 3d596557): a calmer page colour
+- Core PR regen-Tribe/myconet#110 (replaces #109, which was cut as v4.80.0 before that number was taken). Sonia picked
+  "Half the wash" from a cobalt study: the v4 page is half as blue (`--bg` #E9EFFD → #F1F4FC) and hairlines are neutral
+  grey instead of blue. Cobalt drawings, black buttons, the green next step and status colours unchanged. No migration.
+- Palette studies (private artifacts): Protopia palettes https://claude.ai/artifact/EJ7djDeE1hXe3HYtzaRmWB and
+  cobalt variations https://claude.ai/artifact/5YHJaRTSMHaevkMuNLsr9q. Open: the spiral logo stays forest green while
+  the brand is cobalt (a cobalt `brandMark` would need a new image in the branding bucket).
+
 ## 2026-11-21 — Core v4.81.0 via PR #142 (live, sha 85f51c5; deployed outside Sonia's visual session): circle seals
 - Each circle gets a seal (its colour as a hand-drawn round, a cream glyph). Core migration
   `supabase/migrations/20261215000000_circle_icons.sql` (`circles.icon`) and Protopia's

@@ -534,3 +534,21 @@
 - `/home` in the v4 look is `HomeV4`, about two screens instead of twelve. It has a photo hero with a welcome, then Start here as a three-step journey on the hero's edge (visitors, explorers and joining members). Next come About Protopia beside a cobalt "Your portal" card on what MyCoNet is, then the pages as tiles with live numbers, then Happening now. The long tour stays at `/home?tour=1` (core PR #104).
 - Everyone lands on Home again (Sonia: "everyone sees Home"). This undoes v4.78.0's redirect to `/dashboard`: a signed-in `/` and the menu logo go to `/home`.
 - Release race: v4.78.0 and v4.79.0 were taken while #104 waited, so it was rebuilt on core v4.79.1 as v4.80.0. `myconet-ship` stopped after merging #104 (`cannot lock ref refs/remotes/upstream/main`), so the tag, core-update and update PR #141 were finished by hand. Its deploy then failed with "Another next build process is already running". Deployed with `protopia-deploy` after #142 (v4.81.0) landed; live `/api/version` shows v4.81.0 and `/home` renders the new Home. No migration.
+
+## 2026-11-20 — About: tiles that lead with a figure, what we are under the name (branch sonia/v4-about-bullets, not released)
+- At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
+  for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
+  forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
+  22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
+  under the name now) are no longer tiles. Each tile still jumps to its whole answer.
+- Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
+  `instance/migrations/20261214000200_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded. Review notes in `instance/v4-review.md`.
+- The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
+  under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
+  the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
+  joining. The chapter chips fade at the right edge instead of cutting a chip off.
+- The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
+  people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
+- Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
+  label in its colour.

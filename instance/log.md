@@ -510,3 +510,6 @@
 - One map: Amenities & tools is a list again with "See the map"; `/map` is the only map of the land (Sonia: the map in both places was redundant). Admin › Bookings › Map still places item pins.
 - Rooms, tools and spaces show the photo of the place their pin sits in (from `places`, filled by the brain import), with a link to that place on the map. No migration.
 - The first deploy inside `myconet-ship` failed at `npm run build`; a rebuild in the same checkout passed, so it was probably another build running at the same time. Redeployed with `protopia-deploy`; `/api/version` shows v4.75.0.
+
+## 2026-11-20 — Core v4.75.1 via update PR #135 (deployed, 63a4cb38)
+- Amenities & tools: a place's photo shows once (on its first card), so the dorm beds don't repeat it (Sonia). Live `/api/version` shows v4.75.1.

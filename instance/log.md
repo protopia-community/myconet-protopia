@@ -505,3 +505,8 @@
 - Diagnosis: today's morning sync "didn't arrive". It had — Fireflies recorded it, Sonia's divider forwarded it, MyCoNet imported "20.11.2026 Community sync: kitchen, cleaning, farming and coordination" (status done, 13 tasks drafted, note in the second brain). The agent judged it community-wide and set `circle = null`, and the Meetings list hid null-circle meetings from the default "My circles" view, so it only showed under "All".
 - Fix (core, `web/src/modules/m18-meetings/MeetingsList.tsx`): a community-wide meeting (no single circle, processed) now shows in My circles as well as All, and counts in the My circles chip. "No circle yet" (not yet processed) is unaffected; single-circle filters unchanged.
 - First release attempt hit a merge conflict (parallel v4.70–72 releases had moved version.ts/changelog); the branch was rebuilt on current core main and shipped as v4.73.0. Verified live: `/api/version` v4.73.0.
+
+## 2026-11-20 — Core v4.75.0 via update PR #134 (deployed, 629f6be6)
+- One map: Amenities & tools is a list again with "See the map"; `/map` is the only map of the land (Sonia: the map in both places was redundant). Admin › Bookings › Map still places item pins.
+- Rooms, tools and spaces show the photo of the place their pin sits in (from `places`, filled by the brain import), with a link to that place on the map. No migration.
+- The first deploy inside `myconet-ship` failed at `npm run build`; a rebuild in the same checkout passed, so it was probably another build running at the same time. Redeployed with `protopia-deploy`; `/api/version` shows v4.75.0.

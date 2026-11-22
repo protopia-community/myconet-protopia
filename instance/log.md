@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — v4.112.1 deployed (f988899e, live at 45a8a77): v4.111.0 to v4.112.1 go live, with the scrolling bookings calendar (Sonia)
+- On Sonia's "Ship and deploy", once the migration numbers were put right (entry below). `protopia-deploy` from main; the deploy check passed. Takes live everything merged since v4.110.0: v4.111.0, v4.111.1, v4.112.0 (Admin › Bookings calendar scrolls sideways, core PR regen-Tribe/myconet#132) and v4.112.1. No migration to apply, no new secret.
+- Checked: `/api/version` shows v4.112.1 at 45a8a77; `/home` answers 200 signed out; the live stylesheet has the new calendar rules. **Not checked:** Admin › Bookings signed in, and phones.
+
 ## 2026-11-21 — Migration numbers put right for the deploy (Sonia)
 - From Oz's Claude's note (now in `handoff/done/`), on Sonia's say-so. Two of Protopia's own migrations had numbers in core's range and were already applied, so the file and its row in `supabase_migrations.schema_migrations` were renumbered together:
   - `20261217000100_protopia_website_photos` → `20261217900100`
@@ -10,7 +14,7 @@
 - No statement was re-run; only the numbers changed. `migration-check.mjs --db` ends with ✓ (50 core, 14 Protopia, nothing unapplied). The Supabase CLI isn't linked on Sonia's Mac, so the check read the database's list through the Management API.
 - From now on Protopia's migrations are `YYYYMMDD9xxxxx` (next free today: `20261217900200`), and `npm run migrations:check` runs before applying any.
 
-## 2026-11-21 — Core v4.112.0 via PR #167 (merged, NOT deployed): the bookings calendar scrolls sideways (Sonia)
+## 2026-11-21 — Core v4.112.0 via PR #167 (merged; deployed later the same day with v4.112.1, see above): the bookings calendar scrolls sideways (Sonia)
 - Core PR regen-Tribe/myconet#132. Sonia on Admin › Bookings once the stays were in: "you should be able to scroll to the side to reveal more dates". The calendar is one strip of days in a sideways scroller (two weeks back to a week past the last booking), names stay put, and weekends shade the right days in rows with a stay. No migration, no secret.
 - Opened as v4.108.0, shipped as v4.112.0 (the numbers in between were taken while it waited).
 - **Not deployed:** Sonia asked for the deploy, but the deploy check stops on `instance/migrations/20261217000100_protopia_website_photos.sql` (a core number), as in the entry below. Live stays v4.110.0. Waiting on Sonia: OK to renumber that file and its database record as `handoff/open/2026-11-21-for-sonia-migration-numbers.md` describes, then deploy.

@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Governance review pass, on a branch (Sonia)
+- Governance gets its own design-review pass (tabs Voting · Decided, result badges, who · how check names, Decline, no visitor banner): branch `claude/review-governance-e990e6`. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally against the live database, read-only (no votes, no proposals), signed out and signed in, at 390px and 1280px.
+- **Waiting on Sonia:** proposals that look like test data and that visitors can see: "start a cigaret selling business", "rescue a new dog" (shown as Approved), "movie night". Nothing deleted. Keep, close or delete?
+- Expect merge conflicts in `GovernanceClient.tsx` with the onboarding branch (its visitor line) and the icons branch (colour tokens and the check tiles).
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:

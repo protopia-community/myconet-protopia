@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)
+- Data only, on Sonia's ask ("mark the added people that did not create the profile themselves, check for duplicates, mark people that left already"). No code, no migration, no deploy.
+- **Duplicate:** one guest had made her own profile on 21 Nov, the day a placeholder was added for her. Her stay moved to her own profile (the booking guard trigger was paused for that one update only) and the placeholder login was deleted. No other two profiles share a first name. Placeholder profiles: 18.
+- **Marked:** the 18 placeholder profiles had no headline; it now reads "Added by Protopia · profile not claimed yet", or "Added by Protopia · left <date>" for the one whose stay has ended. It shows under the name in Members.
+- **Open, waiting on Sonia:** this is text, not a real mark. It does not clear itself when someone claims a profile, and two people who made their own profile and checked out on 22 Nov are not marked (their headline is theirs). A proper badge ("added by the community", "left on …" worked out from the stays) would be a core change.
+
 ## 2026-11-22 — Core v4.116.0 via PR #172 (deployed 9d66b117, live at 5077570): photos first in Amenities & tools (Sonia)
 - Core PR regen-Tribe/myconet#140. Sonia: "move the ones with generated images to the bottom". Cards whose cover is a drawing (new `photo_drawn` on `booking_items` and `places`), or that have no picture, go after the ones with a real photo.
 - **Applied 22 Nov on Sonia's "Yes, apply them"** (Management API, one transaction, recorded in `supabase_migrations.schema_migrations`): core `20261222000000_photo_drawn`, and Protopia's `20261217900200_protopia_shared_areas` and `20261222900000_protopia_loft_and_photo_order` (Glass house 1 cover = the outside photo Sonia saved, the old front shot kept as its last photo; new place Honey House Loft beside The Honey House; Art house, Bamboo house, chainsaw, Sewing machine and the Art house restroom marked as drawings; restrooms by the rooms say 2 showers and 2 toilets; Waterfall 1 has its own photo; one more Play House photo).

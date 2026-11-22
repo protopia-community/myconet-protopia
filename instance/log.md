@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Members: 12 added profiles removed until they are approved (Sonia)
+- Sonia: added people "should only appear if they are approved", then "remove from members for now". The 12 placeholder profiles whose stay has not started yet were deleted, and their 12 upcoming stays went with them (a stay needs a profile). Data only: no code, no migration, no deploy.
+- Left in place: the 6 placeholders for people who are here or were here (5 staying now, 1 left on 22 Nov), marked as in the entry below. Profiles now: 21. Stays from the sheet: 16, none upcoming.
+- To put them back: the Availability and Occupancy sheet is the source (first arrival 27 Nov). **Waiting on Sonia:** who is approved. Showing a stay in the calendar without the person in Members would be a core change.
+
 ## 2026-11-22 — Core v4.117.0 PR opened: the bell opens (Sonia)
 - Core PR regen-Tribe/myconet#141, not merged or deployed yet. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
 - No migration, no new secret. Tried locally signed in as Sonia (desktop and phone width).

@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Core v4.114.0 via PR #170 (deployed by Oz's Claude, bd64198d): one list of everything to decide
+- Core migration `20261218000000_task_later` applied (`db query -f`) and recorded (`migration repair`). `migrations:check` and the deploy check passed.
+
 ## 2026-11-21 — v4.112.1 deployed (f988899e, live at 45a8a77): v4.111.0 to v4.112.1 go live, with the scrolling bookings calendar (Sonia)
 - On Sonia's "Ship and deploy", once the migration numbers were put right (entry below). `protopia-deploy` from main; the deploy check passed. Takes live everything merged since v4.110.0: v4.111.0, v4.111.1, v4.112.0 (Admin › Bookings calendar scrolls sideways, core PR regen-Tribe/myconet#132) and v4.112.1. No migration to apply, no new secret.
 - Checked: `/api/version` shows v4.112.1 at 45a8a77; `/home` answers 200 signed out; the live stylesheet has the new calendar rules. **Not checked:** Admin › Bookings signed in, and phones.

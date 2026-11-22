@@ -142,7 +142,7 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; backgroun
 </style>
 
 <div class="chapters"><nav aria-label="Chapters">
-  <a href="#summary">Summary</a><a href="#process">Process</a><a href="#principles">Principles</a><a href="#pills">Pills &amp; colour</a><a href="#orientation">Orientation</a><a href="#mobile">Phone</a><a href="#screens">Screens</a><a href="#words">Words</a><a href="#plan">Step-by-step plan</a><a href="#checklist">Screen checklist</a>
+  <a href="#summary">Summary</a><a href="#process">Process</a><a href="#principles">Principles</a><a href="#pills">Pills &amp; colour</a><a href="#orientation">Orientation</a><a href="#nav">Nav, type, icons</a><a href="#mobile">Phone</a><a href="#screens">Screens</a><a href="#words">Words</a><a href="#plan">Step-by-step plan</a><a href="#checklist">Screen checklist</a>
 </nav></div>
 
 <main class="wrap">
@@ -295,7 +295,34 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; backgroun
         <tr><td class="k">Circle lead / admin</td><td>My dashboard</td><td>As a member, plus a "Needs you" list: applications, booking requests, drafts to confirm</td><td>The oldest item waiting</td></tr>
       </tbody>
     </table></div>
-    <p class="muted">"Drafts to confirm 197" sits on the Operations toolbar for everyone, visitors included. It is a lead's to-do list, so it belongs in the leads' "Needs you".</p>
+    <p class="muted">"Drafts to confirm 197" sits on the Operations toolbar for everyone, visitors included. Oscar's v4.114.0 ("one list of everything to decide") is the right content for it and stays as it is. Only who sees the tab and where it's reached from should change: leads see it, and their next step links to it.</p>
+  </section>
+
+  <!-- NAV, TYPE, ICONS (added after Sonia's second round, 22 Nov) -->
+  <section id="nav">
+    <div class="eyebrow">4b · Navigation bar, type and icons</div>
+    <h2>Decided on 22 Nov</h2>
+    <div class="grid2">
+      <div class="card inner"><h3>One title per screen</h3><p class="muted">The page heading stays. On phones the top bar stays empty until the heading scrolls away, then shows the name in small type, as iPhone apps do. The group eyebrow ("COMMUNITY") goes on phones. <b>Decided: Sonia.</b></p></div>
+      <div class="card inner"><h3>Profile bar becomes the next step</h3><p class="muted">The completion bar under the top bar leaves. When finishing your profile is the most useful thing for you, it becomes the green next step in the sidebar ("Add a photo and what you offer · 60%"). The full meter stays on your profile. <b>Decided: Sonia.</b></p></div>
+      <div class="card inner"><h3>The sidebar action, per person</h3><p class="muted">The green next step is the one thing for <i>this</i> person:</p><ul class="muted" style="margin:0;padding-left:18px"><li>visitor: Create account</li><li>explorer: Start joining</li><li>joining member: their next join step</li><li>member: profile under 70%, a vote waiting, or a task due</li><li>lead: the oldest item waiting for them</li></ul></div>
+      <div class="card inner"><h3>Show, don't explain</h3><p class="muted">A progress ring beats "3 of 5 done". A lock with "Opens when you join" beats a paragraph. Use a seal, not "Circle: Farming", and an empty column over "Nothing here yet, add one…". Keep words short, and only where the interface can't say it.</p></div>
+    </div>
+    <h3>Type: six sizes, five roles</h3>
+    <p class="muted">The code uses <b>32 different text sizes</b> (13px 372 times, 12px 283, 10px 203, 12.5px 113, 9.5px 40…), and 142 hand-made uppercase labels. v4 agreed six sizes. Each size gets a role, and the same kind of text always looks the same:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Role</th><th>Size · weight</th><th>For</th><th>Today's sizes that snap to it</th></tr></thead>
+      <tbody>
+        <tr><td class="k" style="font:600 40px/1.1 var(--display)">Title</td><td>40 (phone 32) · 600 · Inter Tight</td><td>The page heading, one per page</td><td>26–48</td></tr>
+        <tr><td class="k" style="font:600 24px/1.2 var(--display)">Heading</td><td>24 · 600 · Inter Tight</td><td>Section headings</td><td>20–24</td></tr>
+        <tr><td class="k" style="font:600 18px/1.3 var(--display)">Card title</td><td>18 · 600</td><td>A card's or modal's name</td><td>16–18</td></tr>
+        <tr><td class="k" style="font:400 15px/1.5 var(--text)">Body</td><td>15 · 400 (600 for names)</td><td>Running text, list titles</td><td>14–15.5</td></tr>
+        <tr><td class="k" style="font:400 13px/1.45 var(--text)">Meta</td><td>13 · 400</td><td>Details under a title, buttons, chips</td><td>11.5–13.5</td></tr>
+        <tr><td class="k" style="font:500 11px/1.3 var(--text);letter-spacing:.1em;text-transform:uppercase">Label</td><td>11 · 500 · capitals</td><td>Eyebrows, column names, pill text</td><td>8–11</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Icons</h3>
+    <p class="muted">83 hand-drawn icons, drawn at about 10 sizes (12 to 30). Settle on three: 16 in a line of text, 20 in controls and rows, 24 in tiles and headers. A full audit of meaning, duplicates and gaps is running in its own session and will be added here.</p>
   </section>
 
   <!-- MOBILE -->

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { useProfileCompletion } from '@/core/contexts/ProfileCompletion'
 import { VERSION } from '@/core/lib/version'
-import { COMMUNITY_NAME, DESIGN } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
@@ -119,6 +119,26 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     return () => { ro.disconnect(); root.style.removeProperty('--topbar-h') }
   }, [])
 
+  // Design review: one title per screen. The phone top bar names the page only once the page's own
+  // heading has scrolled away (as iPhone large titles do); a page without a heading keeps the name.
+  const [headingVisible, setHeadingVisible] = useState(false)
+  useEffect(() => {
+    if (!DESIGN_REVIEW || typeof IntersectionObserver === 'undefined') return
+    let io: IntersectionObserver | null = null
+    // The page renders after the shell; look for its heading on the next frames
+    let tries = 0
+    let raf = 0
+    const find = () => {
+      const h = document.querySelector('main h1')
+      if (!h) { if (tries++ < 30) raf = requestAnimationFrame(find); return }
+      const top = headerRef.current?.offsetHeight ?? 60
+      io = new IntersectionObserver(([e]) => setHeadingVisible(e.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` })
+      io.observe(h)
+    }
+    find()
+    return () => { cancelAnimationFrame(raf); io?.disconnect() }
+  }, [pathname])
+
   function toggleTheme() {
     const next = isDark ? 'light' : 'dark'
     document.documentElement.setAttribute('data-theme', next)
@@ -145,7 +165,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 
   const initials = displayName.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?'
 
-  const showBar = user && profilePct !== null && profilePct < 100
+  // Design review: the profile bar isn't on every page; finishing your profile is the menu's next step when it matters
+  const showBar = !DESIGN_REVIEW && user && profilePct !== null && profilePct < 100
 
   // The v4 look: the menu has every page, so this is only about you. Badges stay here until
   // profiles show them; v4 is light mode only (DESIGN-SYSTEM.md › v4).
@@ -233,7 +254,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           <button type="button" className="topbar-v4-menu" onClick={onMobileNavToggle} aria-label="Open the menu" aria-expanded={mobileNavOpen}>
             <Icon name="menu" size={18} />
           </button>
-          <span className="topbar-v4-title">{pageTitle}</span>
+          <span className={`topbar-v4-title${DESIGN_REVIEW && headingVisible ? ' topbar-v4-title--away' : ''}`} aria-hidden={DESIGN_REVIEW && headingVisible ? true : undefined}>{pageTitle}</span>
         </>
       )}
 

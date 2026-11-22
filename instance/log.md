@@ -3,6 +3,20 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
 ## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
 - On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
 - Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.

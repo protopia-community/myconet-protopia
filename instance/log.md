@@ -4,7 +4,7 @@
 
 
 ## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
-- Branch `claude/review-onboarding-25d2b4`, PR on this repo. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
+- Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
   only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).
 - One home per role (`/`, `/home`, `/dashboard` → About for a visitor, My dashboard once signed in); the menu's next step per
   person, shown on My dashboard too; visitor banners → one line where it matters; locked menu items explain themselves;

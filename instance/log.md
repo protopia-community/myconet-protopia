@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Core v4.117.0 PR opened: the bell opens (Sonia)
+- Core PR regen-Tribe/myconet#141, not merged or deployed yet. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
+- No migration, no new secret. Tried locally signed in as Sonia (desktop and phone width).
+- **Waiting on Sonia:** ship it (merge #141, then the Core update PR here, then deploy).
+- Handoff note from Oz (start with #116) passed on to Sonia and moved to `handoff/done/`.
+
 ## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)
 - Data only, on Sonia's ask ("mark the added people that did not create the profile themselves, check for duplicates, mark people that left already"). No code, no migration, no deploy.
 - **Duplicate:** one guest had made her own profile on 21 Nov, the day a placeholder was added for her. Her stay moved to her own profile (the booking guard trigger was paused for that one update only) and the placeholder login was deleted. No other two profiles share a first name. Placeholder profiles: 18.

@@ -7,6 +7,9 @@
   "id": "protopia",
   // Shown where the portal names the community until the Blueprint has a name
   "displayName": "Protopia",
+  // One sentence that describes the community, used wherever the portal says what it is (About, sign in).
+  // Empty = the Blueprint's own line. The design review: one description, set once (Sonia, 2026-11-22).
+  "description": "An arts and activist co-living community in a regenerative farm",
 
   // Where the portal will live (no trailing slash)
   "appUrl": "https://myconet-protopia.protopiaregenhood.workers.dev",

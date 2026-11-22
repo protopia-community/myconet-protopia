@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Card, Icon, IconTile, PageHeader } from '@/core/components/v4'
 import { profileColumns } from '@/core/lib/public-profile'
 import { loadCircleRows } from '@/core/lib/circles-server'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 import MembersGridV4, { type MemberCard } from './MembersGridV4'
 import './members-v4.css'
 
@@ -66,7 +67,8 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
         subtitle={<><b>{memberCount} people</b> live and work here. See what they offer and what they’re looking for.</>}
       />
 
-      {!userId && (
+      {/* Design review: no visitor banner; the menu's next step says Create account once */}
+      {!userId && !DESIGN_REVIEW && (
         <Card className="v4-note"><IconTile name="users" tone="red" /><span>You’re looking around as a visitor. <Link href="/auth/login">Sign in</Link> or <Link href="/auth/signup">create an account</Link> to see more about each person and find your matches.</span></Card>
       )}
 

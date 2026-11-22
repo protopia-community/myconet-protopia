@@ -4,10 +4,12 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isCircleAdmin, isJoiningOrAbove, ROLE_LABELS } from '@/core/lib/roles'
 import { isMenuActive, menuGroups, type MenuItem } from '@/core/lib/nav'
-import { COMMUNITY_NAME } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
 import { VERSION } from '@/core/lib/version'
 import type { MenuState } from '@/core/lib/menu-server'
 import { Icon } from '@/core/components/v4'
+// Design review: the join path's marks and the locked items' note (rules under html[data-review])
+import './menu-review.css'
 
 /**
  * The v4 menu (Sonia, 19–20 Nov; design/redesign-prototype/app.js › navHTML), used when the community
@@ -35,7 +37,9 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
       </Link>
     )
   }
-  const showJourney = state.journey === 0 || state.journey === 1
+  // Design review: an explorer sees the three join steps; nobody sees the role journey (it read as a second "3 steps")
+  const progress = DESIGN_REVIEW ? state.progress : undefined
+  const showJourney = !DESIGN_REVIEW && (state.journey === 0 || state.journey === 1)
   return (
     <div className="mv4-nextwrap">
       <Link href={n.href} onClick={onClose} className="mv4-next">
@@ -49,6 +53,11 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
               <em aria-hidden="true">Step {state.journey! + 1} of 3 · {JOURNEY[state.journey!]}</em>
             </span>
           )}
+          {progress && (
+            <span className="mv4-path" aria-label={`${progress.filter(p => p.done).length} of ${progress.length} done`}>
+              {progress.map(p => <span key={p.label} className={p.done ? 'on' : undefined}><i aria-hidden="true" />{p.label}</span>)}
+            </span>
+          )}
           <span className="mv4-next__line">{n.line}</span>
         </span>
         <span className="mv4-next__go"><Icon name="right" size={15} /></span>
@@ -58,10 +67,40 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
   )
 }
 
+const LOCK_WHY = 'Opens when you’re a joining member'
+
+/**
+ * Design review: a locked item says what opens it, on hover or tap, and links to Join ("Opens when you're a
+ * joining member · Start joining"). A tap opens the note; a second tap (or the link in it) goes to Join.
+ */
+function LockedItem({ item, onClose, collapsed }: { item: MenuItem; onClose?: () => void; collapsed: boolean }) {
+  const [open, setOpen] = useState(false)
+  if (collapsed) {
+    return (
+      <Link href="/join" onClick={onClose} className="mv4-item locked" data-tip={`${item.name} · ${LOCK_WHY}`} aria-label={`${item.name}: ${LOCK_WHY}. Start joining`}>
+        <span className="mv4-ic"><Icon name={item.icon} /></span>
+      </Link>
+    )
+  }
+  return (
+    <div className={`mv4-lock${open ? ' open' : ''}`}>
+      <button type="button" className="mv4-item locked" aria-expanded={open} title={`${LOCK_WHY}. Tap to see how`} onClick={() => setOpen(o => !o)}>
+        <span className="mv4-ic"><Icon name={item.icon} /></span>
+        <span className="mv4-name">{item.name}</span>
+        <span className="mv4-note"><Icon name="lock" size={13} /></span>
+      </button>
+      <span className="mv4-lockwhy">
+        {LOCK_WHY} · <Link href="/join" onClick={onClose}>Start joining</Link>
+      </span>
+    </div>
+  )
+}
+
 function Item({ item, active, locked, count, onClose, collapsed }: {
   item: MenuItem; active: boolean; locked: boolean; count?: number; onClose?: () => void; collapsed: boolean
 }) {
   const cls = `mv4-item${active ? ' on' : ''}${locked ? ' locked' : ''}`
+  if (locked && DESIGN_REVIEW) return <LockedItem item={item} onClose={onClose} collapsed={collapsed} />
   if (locked) {
     // Locked items say why (O5); they aren't links, since the page would turn the person away
     const why = 'Opens when you’re a joining member'
@@ -139,7 +178,8 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
     <nav ref={navRef} id="app-menu" aria-label="Menu" className={`app-shell-sidenav menu-v4${mobileOpen ? ' mobile-open' : ''}${rail ? ' mv4--rail' : ''}`}
       onMouseOver={showTip} onFocus={showTip} onMouseLeave={() => setTip(null)} onBlur={() => setTip(null)} onScroll={() => setTip(null)}>
       <div className="mv4-top">
-        <Link href="/home" className="mv4-brand" title={rail ? undefined : COMMUNITY_NAME} data-tip={rail ? COMMUNITY_NAME : undefined} aria-label={rail ? COMMUNITY_NAME : undefined} onClick={onClose}>
+        {/* One home per role (design review): About for a visitor, My dashboard once signed in */}
+        <Link href={DESIGN_REVIEW ? (isLoggedIn ? '/dashboard' : '/about') : '/home'} className="mv4-brand" title={rail ? undefined : COMMUNITY_NAME} data-tip={rail ? COMMUNITY_NAME : undefined} aria-label={rail ? COMMUNITY_NAME : undefined} onClick={onClose}>
           {BRAND_MARK
             ? <img className="mv4-mark mv4-mark--img" src={BRAND_MARK} alt="" aria-hidden="true" />
             : <span className="mv4-mark" aria-hidden="true">{COMMUNITY_NAME.slice(0, 1).toUpperCase()}</span>}
@@ -154,7 +194,8 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
 
       <div className="mv4-groups">
         {menuGroups(COMMUNITY_NAME).map(g => {
-          const items = g.items.filter(i => !i.admin || isCircleAdmin(role))
+          // Design review: a visitor's home is About, so My dashboard (which would send them there) isn't listed
+          const items = g.items.filter(i => (!i.admin || isCircleAdmin(role)) && !(DESIGN_REVIEW && !isLoggedIn && i.key === 'dashboard'))
           if (!items.length) return null
           return (
             <div key={g.label} role="group" aria-label={g.label} className="mv4-group">

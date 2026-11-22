@@ -21,3 +21,4 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 13 | 2026-11-22 | Sonia | Same kind of text, same font and size: six sizes, five roles | 32 sizes in use made screens feel uneven |
 | 14 | 2026-11-22 | Sonia | Four pill families told apart by shape; status colours mean task status only | Pills weren't distinct: the same pastels meant five things |
 | 15 | 2026-11-22 | Sonia | Operations: Oscar's information and flows stay; only the look and simplification change | Oscar is working on it |
+| 16 | 2026-11-22 | Sonia (review) | The phone Menu tab keeps the name Menu; the bold label shows you're inside it (replaces orientation review O9's "Menu shows the page you're on") | The top bar and heading already say where you are; a tab that renames itself loses the way back |

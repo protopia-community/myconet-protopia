@@ -3,6 +3,21 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+
 ## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)
 - Data only, on Sonia's ask ("mark the added people that did not create the profile themselves, check for duplicates, mark people that left already"). No code, no migration, no deploy.
 - **Duplicate:** one guest had made her own profile on 21 Nov, the day a placeholder was added for her. Her stay moved to her own profile (the booking guard trigger was paused for that one update only) and the placeholder login was deleted. No other two profiles share a first name. Placeholder profiles: 18.

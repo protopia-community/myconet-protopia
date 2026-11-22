@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { isMenuActive, menuGroups, tabKeys } from '@/core/lib/nav'
-import { COMMUNITY_NAME } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
 import { Icon } from '@/core/components/v4'
 
 /**
@@ -39,7 +39,8 @@ export default function TabBarV4({ newcomer, menuOpen, onMenu }: { newcomer: boo
       })}
       <button type="button" onClick={onMenu} aria-expanded={menuOpen} style={cell(menuOpen || !!here)}>
         <Icon name="grid" size={22} />
-        <span style={label}>{here && !menuOpen ? short(here.name) : 'Menu'}</span>
+        {/* Design review: Menu keeps its name; the bold label shows you're in one of its pages */}
+        <span style={label}>{here && !menuOpen && !DESIGN_REVIEW ? short(here.name) : 'Menu'}</span>
       </button>
     </nav>
   )

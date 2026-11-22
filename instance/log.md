@@ -3,6 +3,20 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
+- On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
+- Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
+- Then the 17 placeholder profiles were set to waiting (`approved = false`). Profiles: 15 listed, 17 waiting. Their 27 stays are unchanged in the calendar.
+- To approve someone: Admin › Permissions › "Waiting for approval" › Approve.
+- Checked: `/api/version` shows v4.118.0 at 83ea3b6; `/home` and `/members` answer 200; the Members page as a visitor lists approved people and none of the waiting ones. **Not checked:** signed-in pages, Admin › Permissions and its Approve button, phones, and the rule that non-admins can't approve (no local database harness).
+- This entry supersedes the "waiting on Sonia" line in the entry below.
+
+## 2026-11-22 — Alban is an admin (Sonia)
+- On Sonia's "make alban admin" / "Set it in the database": `user_profiles.role` for @albangeci changed from `circle_lead` to `admin` through the Management API (Protopia's PAT from Bitwarden). Dry run first, rolled back, then applied. He still leads all 12 circles. Admins now: 2 (protopia admin, Alban).
+- Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
+- Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
+- Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
+
 ## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
 - Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
   only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).

@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Alban is an admin (Sonia)
+- On Sonia's "make alban admin" / "Set it in the database": `user_profiles.role` for @albangeci changed from `circle_lead` to `admin` through the Management API (Protopia's PAT from Bitwarden). Dry run first, rolled back, then applied. He still leads all 12 circles. Admins now: 2 (protopia admin, Alban).
+- Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
+- Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
+- Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
+
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
 - Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.

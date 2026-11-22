@@ -708,3 +708,13 @@
   (already public on the website).
 - Core v4.110.0 (several photos, PR regen-Tribe/myconet#135) deployed, c1cbd507. Core v4.112.1 (room buttons show just
   the number, #136) is tagged and merged; its deploy was still running when this was written.
+
+## 2026-11-21 — New link preview image (Sonia)
+- The picture WhatsApp, Slack and social media show for a shared portal link was the v4.7.0 home page screenshot
+  (old menu, heading cut off). Now: cream background with a faint Protopia spiral, "Protopia" in the v4 heading font
+  (Inter Tight), "Connect, plan and build together.", a "You're invited →" pill, and Sonia's photo of the yoga shala
+  with members on the deck. Chosen by Sonia from several proposals.
+- Uploaded to `branding` as `share_image-1795307571.jpg` (1200×630) and set as `community_settings.share_image_url`
+  (a data change, like setting it in the Blueprint; no migration, no deploy). Checked live: og:image and twitter:image
+  point to it. The old `share_image-1793857264.jpg` is still in the bucket.
+- Apps cache previews by link: chats that already showed the old preview keep it; new shares get the new one.

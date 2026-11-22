@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Core v4.112.0 via PR #167 (merged, NOT deployed): the bookings calendar scrolls sideways (Sonia)
+- Core PR regen-Tribe/myconet#132. Sonia on Admin › Bookings once the stays were in: "you should be able to scroll to the side to reveal more dates". The calendar is one strip of days in a sideways scroller (two weeks back to a week past the last booking), names stay put, and weekends shade the right days in rows with a stay. No migration, no secret.
+- Opened as v4.108.0, shipped as v4.112.0 (the numbers in between were taken while it waited).
+- **Not deployed:** Sonia asked for the deploy, but the deploy check stops on `instance/migrations/20261217000100_protopia_website_photos.sql` (a core number), as in the entry below. Live stays v4.110.0. Waiting on Sonia: OK to renumber that file and its database record as `handoff/open/2026-11-21-for-sonia-migration-numbers.md` describes, then deploy.
+- Checked: type check and lint; the scrolling on a static page with the real styles. Not checked: the real page signed in, phones.
+
 ## 2026-11-21 — Database only (no deploy): circle seals applied; core more_photos applied; v4.111.0 merged, not deployed
 - On Oz's OK: `instance/migrations/20261215000100_protopia_circle_seals.sql` applied with `db query -f`. All 13 circles have their glyph and colour; the old colours are in the file's comments.
 - Core `20261217000000_more_photos` applied (`db query -f`) and recorded (`migration repair --status applied`).

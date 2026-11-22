@@ -682,3 +682,18 @@
 - `20261216000100_protopia_glass_house_photos.sql`: Glass house 1 = the front shot, Glass house 2 = the teal roof (item and map place). Which is 1 and which is 2 is a guess: swap if wrong.
 - `20261216000200_protopia_bamboo_house_third_cabin.sql`: the Bamboo house gets a stand-in illustration in the event-cover style (no photo of it exists) and its texts no longer call it a glass cabin.
 - Both applied on Sonia's OK (Management API) and recorded. Open: a real photo of the Bamboo house.
+
+## 2026-11-21 — Website names, words and photos on every space; dorm names (three migrations applied)
+- Sonia: stay aligned with the website's names; several photos per space; dorms say male / female.
+- Applied on Sonia's OK after she saw the review sheet (Management API, dry run first), all recorded:
+  core `20261217000000_more_photos` (`photos` on booking_items and places, v4.110.0), `20261216000300_protopia_dorm_names`
+  (Dorm 1 = Male dorm, Dorm 2 = Female dorm), `20261217000100_protopia_website_photos`.
+- Names now: The Honey House, The Play House, Fire Place, Private Room 1–9, Male dorm / Female dorm beds.
+  Glass house 1 and 2 keep their names (they are the website's "Private Cabin"); the Bamboo house is a different building.
+- Photos: www.protopia.community/spaces (28) and the files Sonia saved from the site; 33 uploaded to `branding` as web-*.jpg.
+  34 items and 9 places have extra photos. Texts are the website's facts in the portal's words.
+- Open: the Art house restroom has no photo (the one it had is the restroom by the cabins); which glass house the
+  inside photos show (both have them); editing extra photos in the forms (core follow-up); several photos show members
+  (already public on the website).
+- Core v4.110.0 (several photos, PR regen-Tribe/myconet#135) deployed, c1cbd507. Core v4.112.1 (room buttons show just
+  the number, #136) is tagged and merged; its deploy was still running when this was written.

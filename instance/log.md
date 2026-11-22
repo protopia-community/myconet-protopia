@@ -17,6 +17,22 @@
   - a signed-in pass of Agreements and Meetings;
   - whether Governance gets its own pass;
   - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
+- Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
+- Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.
+- **Half done:** the 17 show in Members again until the approval step is live. That is core PR regen-Tribe/myconet#142 (v4.118.0: `user_profiles.approved`, Members and the other people lists skip anyone not approved, Approve button on Admin › Permissions). Not merged, not deployed, its migration not applied.
+- **Waiting on Sonia:** OK to ship and deploy #142. After its migration, set `approved = false` on the 17 placeholders, then deploy.
+
+## 2026-11-22 — Members: 12 added profiles removed until they are approved (Sonia)
+- Sonia: added people "should only appear if they are approved", then "remove from members for now". The 12 placeholder profiles whose stay has not started yet were deleted, and their 12 upcoming stays went with them (a stay needs a profile). Data only: no code, no migration, no deploy.
+- Left in place: the 6 placeholders for people who are here or were here (5 staying now, 1 left on 22 Nov), marked as in the entry below. Profiles now: 21. Stays from the sheet: 16, none upcoming.
+- To put them back: the Availability and Occupancy sheet is the source (first arrival 27 Nov). **Waiting on Sonia:** who is approved. Showing a stay in the calendar without the person in Members would be a core change.
+
+## 2026-11-22 — Core v4.117.0 via PR #173 (deployed 2a347020, live at c719682): the bell opens (Sonia)
+- Core PR regen-Tribe/myconet#141, shipped on Sonia's "Ship and deploy" with `myconet-ship`. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
+- No migration, no new secret. Tried locally signed in as Sonia (desktop and phone width).
+- Checked: `/api/version` shows v4.117.0 at c719682. **Not checked:** the bell signed in on the live site (it was checked locally against this database).
+- Handoff note from Oz (start with #116) passed on to Sonia and moved to `handoff/done/`.
 
 ## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)
 - Data only, on Sonia's ask ("mark the added people that did not create the profile themselves, check for duplicates, mark people that left already"). No code, no migration, no deploy.

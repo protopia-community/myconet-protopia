@@ -1,7 +1,7 @@
 'use client'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
@@ -30,8 +30,8 @@ import { NameTag } from './NameTag'
 import { TaskModal, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { PriorityBadge } from './Priority'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
-import { Button, Chip, ChipRow, PageHeader, InlineIcon } from '@/core/components/v4'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { Button, Chip, ChipRow, Count, PageHeader, InlineIcon, Icon } from '@/core/components/v4'
 import { CircleFilter, parseCircleParam, setCircleParam } from '@/core/components/v4/CircleFilter'
 import './ops-v4.css'
 
@@ -411,6 +411,13 @@ export default function OpsClient({
   const circles = useCircles()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<OpsTab>(initialTab)
+  // Design review: on a phone the board shows one column at a time, so Operations opens on the List
+  // (the same tasks and filters) unless the address asks for something else. The board is one tap away.
+  useEffect(() => {
+    if (!DESIGN_REVIEW || initialTab !== 'board') return
+    const q = new URLSearchParams(window.location.search)
+    if (!q.has('tab') && !q.has('view') && !q.has('task') && window.matchMedia('(max-width: 640px)').matches) setActiveTab('tasks')
+  }, [initialTab])
   const [notice, setNotice] = useState<PermissionNotice | null>(null)
   const [boardProjects, setBoardProjects] = useState<Project[]>(projects)
   const [draggingId, setDraggingId] = useState<string | null>(null)
@@ -584,7 +591,7 @@ export default function OpsClient({
     <div className={DESIGN === 'v4' ? 'v4-page v4-page--wide v4-ops' : undefined} style={DESIGN === 'v4' ? undefined : { padding: '26px 32px 60px' }}>
 
 {DESIGN === 'v4' ? (
-        <PageHeader eyebrow={sprintName ? `Working together · ${sprintName}` : 'Working together'} title="Task board"
+        <PageHeader eyebrow={sprintName ? `Working together · ${sprintName}` : 'Working together'} title={DESIGN_REVIEW ? 'Operations' : 'Task board'}
           subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
             {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
@@ -664,7 +671,28 @@ export default function OpsClient({
         )}
       </div>}
 
-{DESIGN === 'v4' ? (
+{DESIGN_REVIEW ? (
+        <div className="ops5-toolbar">
+          {/* Design review: one row. What the page shows (views) on the left; the lists that need someone on the right */}
+          <span className="v4-seg" role="group" aria-label="View">
+            <button type="button" aria-pressed={activeTab === 'board'} className={activeTab === 'board' ? 'on' : ''} onClick={() => setActiveTab('board')}><Icon name="board" size={16} />Board</button>
+            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly && !ideasOnly} className={activeTab === 'tasks' && !draftsOnly && !ideasOnly ? 'on' : ''} onClick={() => { setIdeasOnly(false); setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
+            <button type="button" aria-pressed={activeTab === 'updates'} className={activeTab === 'updates' ? 'on' : ''} onClick={() => setActiveTab('updates')}><Icon name="chat" size={16} />Updates</button>
+            <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
+          </span>
+          <span className="ops4-spacer" />
+          {draftCount > 0 && (
+            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
+              Drafts to confirm <Count n={draftCount} />
+            </button>
+          )}
+          {ideas.length > 0 && (
+            <button type="button" aria-pressed={activeTab === 'tasks' && ideasOnly} className={`ops5-need${activeTab === 'tasks' && ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>
+              Ideas for later <Count n={ideas.length} />
+            </button>
+          )}
+        </div>
+) : DESIGN === 'v4' ? (
         <ChipRow>
           {/* One row for what the page shows: the board of tasks, the board of every subtask, the list, … */}
           <Chip on={activeTab === 'board' && view === 'projects'} onClick={() => { setActiveTab('board'); pickView('projects') }}>Tasks</Chip>
@@ -711,13 +739,19 @@ export default function OpsClient({
           )}
 {DESIGN === 'v4' ? (
           <div className="v4-opsfilters ops4-filters">
+            {DESIGN_REVIEW && (
+              <span className="v4-seg ops5-cards" role="group" aria-label="Cards on the board">
+                <button type="button" aria-pressed={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => pickView('projects')}>Tasks</button>
+                <button type="button" aria-pressed={view === 'tasks'} className={view === 'tasks' ? 'on' : ''} onClick={() => pickView('tasks')}>All subtasks</button>
+              </span>
+            )}
             <CircleFilter
               options={circles.slugs.map(c => ({ slug: c, label: circles.meta(c).label, color: circles.meta(c).color, count: circleCount(c) }))}
               value={selectedCircles} onChange={pickCircles} mine={myCircles}
             />
             {atRiskCount > 0 && (
               <button type="button" aria-pressed={overdueOnly} className={`v4-chip ops4-latechip${overdueOnly ? ' v4-chip--on' : ''}`} onClick={() => setOverdueOnly(v => !v)}>
-                {atRiskCount} late{overdueOnly && <> <InlineIcon name="x" label="Clear" /></>}
+                {DESIGN_REVIEW && <Icon name="alert" size={14} />}{atRiskCount} late{overdueOnly && <> <InlineIcon name="x" label="Clear" /></>}
               </button>
             )}
             <span className="ops4-spacer" />
@@ -831,7 +865,7 @@ export default function OpsClient({
                 }}
               >
                 <div className="ops4-colhead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{col.label}{DESIGN === 'v4' && col.key === 'paused' && <small className="ops4-colnote"> · not for a task of its own</small>}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{col.label}{DESIGN === 'v4' && !DESIGN_REVIEW && col.key === 'paused' && <small className="ops4-colnote"> · not for a task of its own</small>}{DESIGN_REVIEW && col.key === 'paused' && <span className="ops5-hint" title="For tasks with subtasks. A task of its own can't be paused." aria-label="For tasks with subtasks. A task of its own can't be paused."><Icon name="info" size={14} /></span>}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{cards.length + taskCards.length}</span>
                     <div style={{ width: 6, height: 6, borderRadius: '50%', background: col.color }} />

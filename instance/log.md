@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Calendar design-review pass on a branch (Sonia's review session)
+- `/calendar` made calm on a phone behind `designReview` (details in `LOCAL-CHANGES.md`, core exception). Branch `claude/review-calendar-4e66a4`, pull request on the protopia repo with before/after screenshots at 390 and 1280, visitor and member. **Not merged, not deployed, no migration, no new secret.**
+- Checked locally against the live database, read-only (nothing created): phone agenda, Filter sheet and badge, See all, Month; computer Week, List, Filter pop-over, event pop-up; 768px. On a 390px phone the first event now starts about 30% down the screen for a visitor (was about 60%).
+
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
 - Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.

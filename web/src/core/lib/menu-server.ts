@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { isAdmin, isCircleAdmin, isFullMember, isJoiningOrAbove } from './roles'
 import { fmtTaskWhen } from './tasks'
 import { DESIGN_REVIEW } from './instance'
-import { JOIN_REVIEWERS, loadJoinPath } from './join-path'
+import { JOIN_REVIEWER, loadJoinPath } from './join-path'
 import { loadProfileCompletion, missingLine } from './profile-completion'
 
 /**
@@ -149,7 +149,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     const path = await loadJoinPath(supabase, userId, role)
     const progress = path.steps.map(x => ({ label: x.label, done: x.done }))
     const waiting = path.application === 'pending' || path.application === 'reviewing'
-    if (waiting) return { next: { title: 'Your application is in', line: `${cap(JOIN_REVIEWERS)} answer within a week.`, href: '/join' }, journey: 0, progress, counts }
+    if (waiting) return { next: { title: 'Your application is in', line: `${cap(JOIN_REVIEWER)} answers within a week.`, href: '/join' }, journey: 0, progress, counts }
     if (!path.next) return { next: { title: 'Start joining', line: 'Three short steps.', href: '/join' }, journey: 0, progress, counts }
     const at = path.steps.indexOf(path.next)
     return {

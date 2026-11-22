@@ -11,7 +11,8 @@
   Join as "Start joining" in three steps. New instance setting `"description"`. No migration, no new secret, no deploy.
 - Checked locally (live database, read only): signed out at 390 and 1280; signed in as a circle lead at 1280 (no screenshot:
   real data). The explorer, joining-member and member next steps were checked with a fake database, not on screen:
-  **waiting on Sonia** for two test accounts, and for the word for who reviews applications ("the stewards" for now).
+  **waiting on Sonia** for two test accounts, and for the word for who reviews applications.
+- Later the same day: Sonia chose **steward** (an admin who welcomes new people; for Protopia, Alban). Screens say "A steward reads your application"; LEXICON.md › Joining.
 
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button, Icon, NextStep, PageHeader, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { isFullMember, isJoiningOrAbove } from '@/core/lib/roles'
-import { JOIN_REVIEWERS, joinSteps, type JoinStepKey } from '@/core/lib/join-path'
+import { JOIN_REVIEWER, joinSteps, type JoinStepKey } from '@/core/lib/join-path'
 import { JoinPathView } from './JoinPathView'
 import './join-review.css'
 
@@ -73,7 +73,7 @@ export default function JoinReview({ userId, role, values, initialSigned, questi
         title={joined ? 'Joining' : 'Start joining'}
         subtitle={joined
           ? (isFullMember(role) ? 'You’re a member. Here’s what each stage opens.' : 'You’re a joining member. One accepted agreement makes you a member.')
-          : `Three short steps. ${cap(JOIN_REVIEWERS)} read your application and answer within a week.`}
+          : `Three short steps. ${cap(JOIN_REVIEWER)} reads your application and answers within a week.`}
       />
 
       <section className="v4-card jr-card" aria-label="Your way in">
@@ -87,7 +87,7 @@ export default function JoinReview({ userId, role, values, initialSigned, questi
         {userId && !joined && waiting && (
           <div className="jr-state">
             <span className="jr-result"><Icon name="clock" size={16} />Sent {fmt(application?.created_at)}</span>
-            <p>{cap(JOIN_REVIEWERS)} read it and answer within a week. You can keep looking around meanwhile.</p>
+            <p>{cap(JOIN_REVIEWER)} reads it and answers within a week. You can keep looking around meanwhile.</p>
           </div>
         )}
 

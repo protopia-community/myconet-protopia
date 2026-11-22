@@ -9,7 +9,7 @@ The community onboarding flow. Guides an `explorer` through three steps — sign
 joining opens" (explorer, joining member, member). The steps come from `core/lib/join-path.ts`, which the menu's
 next step (`core/lib/menu-server.ts`) and My dashboard read too, so all three say the same thing. `?step=values |
 profile | application` opens a step. The buddy step is gone (it saved nothing). Styles: `join-review.css`, all under
-`html[data-review]`. Who answers applications is `JOIN_REVIEWERS` in `join-path.ts` (LEXICON.md › Joining).
+`html[data-review]`. Who answers applications is `JOIN_REVIEWER` ("a steward") in `join-path.ts` (LEXICON.md › Joining).
 
 ## Routes
 

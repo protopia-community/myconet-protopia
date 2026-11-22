@@ -31,8 +31,9 @@ export interface JoinPath {
   joined: boolean
 }
 
-/** Who reads join applications and answers them (LEXICON.md › Joining). Waiting on Sonia's word, 2026-11-22. */
-export const JOIN_REVIEWERS = 'the stewards'
+/** Who reads join applications and answers them: a steward, an admin who welcomes new people (LEXICON.md › Joining;
+ *  Sonia, 2026-11-22). A word, never a person's name: who the steward is belongs to the community, not core. */
+export const JOIN_REVIEWER = 'a steward'
 
 export function joinSteps(s: { valuesSigned: number; valuesTotal: number; hasPhoto: boolean; hasHeadline: boolean; application: string | null; joined: boolean }): JoinPath {
   const sent = s.joined || (!!s.application && s.application !== 'rejected')

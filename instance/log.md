@@ -3,6 +3,13 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Migration numbers put right for the deploy (Sonia)
+- From Oz's Claude's note (now in `handoff/done/`), on Sonia's say-so. Two of Protopia's own migrations had numbers in core's range and were already applied, so the file and its row in `supabase_migrations.schema_migrations` were renumbered together:
+  - `20261217000100_protopia_website_photos` → `20261217900100`
+  - `20261216000300_protopia_dorm_names` → `20261216900300` (the note said it wasn't applied yet; it was, so its record moved too)
+- No statement was re-run; only the numbers changed. `migration-check.mjs --db` ends with ✓ (50 core, 14 Protopia, nothing unapplied). The Supabase CLI isn't linked on Sonia's Mac, so the check read the database's list through the Management API.
+- From now on Protopia's migrations are `YYYYMMDD9xxxxx` (next free today: `20261217900200`), and `npm run migrations:check` runs before applying any.
+
 ## 2026-11-21 — Core v4.112.0 via PR #167 (merged, NOT deployed): the bookings calendar scrolls sideways (Sonia)
 - Core PR regen-Tribe/myconet#132. Sonia on Admin › Bookings once the stays were in: "you should be able to scroll to the side to reveal more dates". The calendar is one strip of days in a sideways scroller (two weeks back to a week past the last booking), names stay put, and weekends shade the right days in rows with a stay. No migration, no secret.
 - Opened as v4.108.0, shipped as v4.112.0 (the numbers in between were taken while it waited).

@@ -13,6 +13,27 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-22 — Design review layer, Protopia first (Sonia)
+- What: the 22 Nov UX review (`design/ux-review-2026-11-22.html`) applied behind a new switch, `"designReview": true` in `instance/config.jsonc`. Core files gain the switch (`DESIGN_REVIEW` in `web/src/core/lib/instance.ts`, `NEXT_PUBLIC_DESIGN_REVIEW` in `web/scripts/instance.mjs`, `data-review` on <html>, `web/src/app/v4-review.css`), so other communities see no change until they turn it on.
+- With the switch on:
+  - one title per screen (the phone top bar shows the name only once the heading scrolls away; no eyebrow on phones);
+  - the profile completion bar leaves the top bar;
+  - the Menu tab keeps its name;
+  - six text sizes (inline sizes snap to their role); one label style; no italics;
+  - new pill parts `Result`, `Count` and seals on `Tag`.
+- Operations, visual only, with Oscar's information and flows kept:
+  - the heading says Operations;
+  - one view switch (Board · List · Updates · Circles);
+  - Tasks / All subtasks sits with the board's filters;
+  - Drafts to confirm and Ideas for later have counts on the right;
+  - late is a yellow result badge, priority is a quiet badge (High = attention);
+  - the Paused note became an info hint;
+  - phones open on the List.
+- `DESIGN-SYSTEM.md` is v4 only (the old look moved to `archive/DESIGN-SYSTEM-v3.md`); `design/decisions.md` started; `CLAUDE.md` points to both.
+- Why only here: Sonia: "let's work on protopia for now, then we can apply to the rest later".
+- Files: see the PR. All core edits are behind the switch and meant for core: **core exception until upstreamed**.
+- Core later? Yes, with `npm run upstream` once Sonia is happy with it on Protopia.
+
 ## 2026-11-22 — Design review: icons and decorative colour (Sonia, via Claude) · **core exception**
 - What: the icon and decorative-colour part of the 22 Nov design review, behind `"designReview": true` (core `DESIGN_REVIEW`, `html[data-review]`). Icons snap to three sizes (16 / 20 / 24); icon tiles, About's tiles, member-card lines, map pins and meetings' violet go neutral; circles on member cards and My dashboard show their seal; empty values ("No circle yet", "0 subcircles", "No offers yet") are left out; ~45 hard-coded hex colours in modules became `var(--rv-…, #old)` tokens; a few icons that meant two things were swapped (tab bar Menu, Amenities & tools, map zoom, About's Water and Energy); new `list` icon, `share` renamed `external` (unused). The full review: `design/icons.md`.
 - Why only here: Sonia chose to try the review on Protopia first. Every change is behind the switch, so other communities see nothing until they turn it on.

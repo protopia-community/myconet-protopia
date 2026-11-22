@@ -203,7 +203,29 @@ export function EmptyState({ title, text, action, icon = 'sprout' }: {
   )
 }
 
-/** A small tag (a circle, a count, a sprint). Not for status: use StatusPill. */
-export function Tag({ children, icon }: { children: React.ReactNode; icon?: IconName }) {
-  return <span className="v4-tag">{icon && <Icon name={icon} size={13} />}{children}</span>
+/**
+ * A small tag: what something is or belongs to (a circle, a kind, a sprint). Not for status (StatusPill) or
+ * outcomes (Result). Pass `seal` (a CircleSeal or Seal at 16) for a circle: the only colour a tag may carry.
+ */
+export function Tag({ children, icon, seal }: { children: React.ReactNode; icon?: IconName; seal?: React.ReactNode }) {
+  return <span className={cx('v4-tag', seal ? 'v4-tag--seal' : undefined)}>{seal}{!seal && icon && <Icon name={icon} size={13} />}{children}</span>
+}
+
+/* ─── Design review pill families (DESIGN-SYSTEM.md › design review, rule 7) ─── */
+
+export type Tone = 'good' | 'bad' | 'attention' | 'neutral'
+const TONE_ICON: Record<Tone, IconName | null> = { good: 'check', bad: 'x', attention: 'alert', neutral: null }
+
+/**
+ * The outcome of something: Approved, Not approved, 31 late, Voting · 4 days left. Square corners and an icon,
+ * so it never reads as a task status. Never violet or blue.
+ */
+export function Result({ tone, children, icon }: { tone: Tone; children: React.ReactNode; icon?: IconName | null }) {
+  const name = icon === undefined ? TONE_ICON[tone] : icon
+  return <span className={cx('v4-result', `v4-result--${tone}`)}>{name && <Icon name={name} size={12} />}{children}</span>
+}
+
+/** A count: a black number badge (on a Filter button, a tab, a menu item). */
+export function Count({ n, label }: { n: number; label?: string }) {
+  return <span className="v4-count" aria-label={label ?? String(n)}>{n}</span>
 }

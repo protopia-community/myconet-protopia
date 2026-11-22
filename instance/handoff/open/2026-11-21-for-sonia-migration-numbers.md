@@ -21,12 +21,24 @@ in `supabase/migrations/README.md`, `instance.example/migrations/README.md`, CLA
 checks the files and stops on a clash, and `cd web && npm run migrations:check` also checks the database before you
 apply anything.
 
-**Two Protopia things the new check found (your call):**
-1. `20261215000100_protopia_circle_seals.sql` **never ran.** Core's `meeting_titles_without_date` took that number in the
-   database, and it needed `circles.icon`, which Protopia didn't have until today. None of the 13 circles has its glyph
-   or new colour. To apply it now: `supabase db query --linked -f instance/migrations/20261215000100_protopia_circle_seals.sql`.
-   Oz will ask you, or tell me and I'll do it.
-2. `20261216000300_protopia_dorm_names.sql` isn't applied yet. Before applying, rename it into Protopia's range, e.g.
+**⚠️ Before your next Protopia deploy (it will stop until this is done):** your new
+`instance/migrations/20261217000100_protopia_website_photos.sql` uses a core number, and it's already applied, so its
+database record holds that number too. Core's next migration would be `20261217000100` and would be skipped on Protopia.
+Fix both the file and its record:
+
+```
+git mv instance/migrations/20261217000100_protopia_website_photos.sql instance/migrations/20261217900100_protopia_website_photos.sql
+XDG_CONFIG_HOME=~/.config-protopia supabase db query --linked "update supabase_migrations.schema_migrations set version = '20261217900100' where version = '20261217000100' and name = 'protopia_website_photos'"
+cd web && npm run migrations:check   # should end with ✓
+```
+
+Number the next ones `20261217900200`, `…900300`, and so on.
+
+Done 21 Nov (Oz's OK): your `20261215000100_protopia_circle_seals.sql` is now applied. All 13 circles have their glyph and
+new colour; the old colours are in the file's comments if you want to undo one.
+
+
+1. `20261216000300_protopia_dorm_names.sql` isn't applied yet. Before applying, rename it into Protopia's range, e.g.
    `20261216900300_protopia_dorm_names.sql`, so it can't block a future core number.
 
 Also live now (v4.107.0 + v4.108.0, Protopia and RTRN):

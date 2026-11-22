@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-21 — Database only (no deploy): circle seals applied; core more_photos applied; v4.111.0 merged, not deployed
+- On Oz's OK: `instance/migrations/20261215000100_protopia_circle_seals.sql` applied with `db query -f`. All 13 circles have their glyph and colour; the old colours are in the file's comments.
+- Core `20261217000000_more_photos` applied (`db query -f`) and recorded (`migration repair --status applied`).
+- Core update PR #166 (v4.111.0) merged. **Not deployed:** the new deploy check stops on `20261217000100_protopia_website_photos.sql`, which has a core number. The steps to fix it are in `handoff/open/2026-11-21-for-sonia-migration-numbers.md`. Live stays v4.108.0 until then.
+
 ## 2026-11-21 — Core v4.107.0 + v4.108.0 via PR #164 (deployed by Oz's Claude, 2f265647): one flow for suggested tasks; subcircle pages and meeting subcircles
 - **Migration number clash fixed:** Protopia's own data migrations took two core numbers, so `supabase db push` thought the core ones were applied:
   - `20261215000000` (protopia_photos_fill) hid core `circle_icons`, so `circles.icon` was missing since v4.81.0.

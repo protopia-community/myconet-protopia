@@ -15,10 +15,19 @@ core database changes for a while. Both are fixed now; nothing was lost.
 I applied both core files by hand (`supabase db query --linked -f …`; their statements are safe to re-run) and checked the
 columns and trigger.
 
-**Ask:** Protopia-only migrations should never use a number that core might use. One way is a range core never uses, such
-as `2099…` or a `…9xxx` suffix (`20261216009000_protopia_…`). Another is to check `supabase/migrations/` in core
-first. Your #116 release queue would be a good place to check for this automatically: a PR that adds a migration
-whose number already exists on a community.
+**The rule now (core v4.109.0, PR regen-Tribe/myconet#134):** a number is `YYYYMMDDHHMMSS`. **Core uses the hour
+00–89, and Protopia's `instance/migrations/` uses 90–99**: the date, then `9`, e.g. `20261217900000_protopia_x.sql`. It's
+in `supabase/migrations/README.md`, `instance.example/migrations/README.md`, CLAUDE.md and AGENTS.md. Every deploy now
+checks the files and stops on a clash, and `cd web && npm run migrations:check` also checks the database before you
+apply anything.
+
+**Two Protopia things the new check found (your call):**
+1. `20261215000100_protopia_circle_seals.sql` **never ran.** Core's `meeting_titles_without_date` took that number in the
+   database, and it needed `circles.icon`, which Protopia didn't have until today. None of the 13 circles has its glyph
+   or new colour. To apply it now: `supabase db query --linked -f instance/migrations/20261215000100_protopia_circle_seals.sql`.
+   Oz will ask you, or tell me and I'll do it.
+2. `20261216000300_protopia_dorm_names.sql` isn't applied yet. Before applying, rename it into Protopia's range, e.g.
+   `20261216900300_protopia_dorm_names.sql`, so it can't block a future core number.
 
 Also live now (v4.107.0 + v4.108.0, Protopia and RTRN):
 - The project manager panel lists every meeting's drafts by meeting, with the same rows as a meeting's page.

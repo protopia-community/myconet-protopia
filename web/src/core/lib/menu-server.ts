@@ -194,8 +194,8 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
       ['draft', drafts.count, drafts.oldest],
     ] as const).filter(([, n, at]) => n > 0 && at).sort((a, b) => a[2]!.localeCompare(b[2]!))
     const [kind, n, at] = waiting[0] ?? []
-    if (kind === 'application') return { next: { title: plural(n!, 'join application'), line: `Oldest waiting since ${ago(at!)}`, href: '/admin/applications' }, journey: 2, counts }
-    if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest waiting since ${ago(at!)}`, href: '/admin/bookings' }, journey: 2, counts }
+    if (kind === 'application') return { next: { title: plural(n!, 'join application'), line: `Oldest from ${ago(at!)}`, href: '/admin/applications' }, journey: 2, counts }
+    if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest from ${ago(at!)}`, href: '/admin/bookings' }, journey: 2, counts }
     if (kind === 'draft') return { next: { title: plural(n!, 'draft') + ' to decide', line: `In Operations · oldest from ${ago(at!)}`, href: '/operations?tab=tasks' }, journey: 2, counts }
   }
 

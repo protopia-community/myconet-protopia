@@ -99,6 +99,18 @@ never "L1–L4", "CL", "live" or "threshold". "Sociocracy / Democracy / Meritocr
 | **subcircle**: a smaller, lasting group inside a circle, with its own members and lead | team, unit, pod, guild, working group |
 | **Community stewards**: the one circle that looks after every circle | |
 
+## Joining
+
+The way in, the same words on Join, the menu's next step and My dashboard (design review, 2026-11-22).
+
+| Say | Means | Not |
+|---|---|---|
+| **visitor** | Someone looking around who isn't signed in | guest |
+| **Start joining** | The button, and the Join page's heading | Join application, M05 |
+| **Values · Profile · Application** | The three join steps: sign the values, a photo and a line about you, send your application | buddy matching (dropped) |
+| **the stewards** | Who read join applications and answer them (circle leads read, admins decide). *Proposed; Sonia to confirm or pick another word* | the community team, the team |
+| **Send application** / **Your application is in** | Sending it, and the state while it's read | Submit application, Under review |
+
 ## Members module
 
 **Offers** (what I can give) and **Requests** (what I'm looking for): "+ Add offer", "+ Add request".

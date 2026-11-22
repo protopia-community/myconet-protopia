@@ -13,6 +13,24 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-22 — Design review: onboarding and orientation (Sonia's review, section 4; built by Claude) — **core exception**
+- What: behind core's `DESIGN_REVIEW` (`"designReview": true`, on for Protopia only): one home per role (`/`, `/home` and
+  `/dashboard` send a visitor to About and a signed-in person to My dashboard); the menu's next step chosen per person
+  (explorer: the three join steps; joining member: profile, then the first agreement; lead/admin: the oldest
+  application, booking request or draft waiting; member: something due within two days, else a profile under 70%,
+  else a vote or a task), and My dashboard shows the same one; visitor banners on Members, Discover and Governance
+  become one line where it matters; locked menu items say what opens them and link to Join; Join rebuilt as
+  "Start joining" with three steps (Values · Profile · Application). New instance setting `"description"` (one
+  sentence about Protopia, on About and sign in).
+- Why only here: Protopia tries the design review first (Sonia, 2026-11-22); other communities turn it on later.
+- Files (core, all behind the switch): `core/lib/{menu-server,join-path,profile-completion,instance}.ts`,
+  `core/components/shell/{MenuV4,TabBarV4,AppShell}.tsx`, `core/components/shell/menu-review.css`,
+  `modules/m05-join/{JoinReview,JoinPathView}.tsx`, `join-review.css`, `app/join/page.tsx`, `app/page.tsx`,
+  `modules/home/HomePage.tsx`, `modules/m00-dashboard/{DashboardPage,DashboardV4}.tsx`, `modules/m01-network/{MembersV4,DiscoverClient}.tsx`,
+  `modules/m09-governance/GovernanceClient.tsx`, `modules/m04-blueprint/AboutV4.tsx`, `app/auth/login/page.tsx`,
+  `web/scripts/instance.mjs`, `LEXICON.md` (Joining). Instance: `instance/config.jsonc` (`description`).
+- Core later? Yes, with the rest of the design review (`npm run upstream`), once Sonia has looked at it.
+
 ## 2026-11-20 — Only admins edit the Blueprint (Sonia)
 - What: `"blueprintEditors": "admins"` in `instance/config.jsonc` (core v4.66.0 `canEditBlueprint`: only admins see Edit Blueprint and can edit the wizard), and `instance/migrations/20261210100000_blueprint_admins_only.sql`: the `blueprints` insert/update, `community_values` write and `community_documents` insert/update/delete policies narrowed from circle leads + admins to admins. Reading is unchanged.
 - Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.

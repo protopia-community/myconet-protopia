@@ -39,9 +39,10 @@ export function joinSteps(s: { valuesSigned: number; valuesTotal: number; hasPho
   const steps: JoinStep[] = [
     // With no values written yet the step can't hold anyone back
     { key: 'values', label: 'Values', title: 'Sign the values', icon: 'heart', done: s.joined || s.valuesSigned >= s.valuesTotal },
-    { key: 'profile', label: 'Profile', title: 'Add a photo and a line about you', icon: 'user', done: s.hasPhoto && s.hasHeadline },
+    { key: 'profile', label: 'Profile', title: 'Add a photo and a line about you', icon: 'user', done: s.joined || (s.hasPhoto && s.hasHeadline) },
     { key: 'application', label: 'Application', title: s.application === 'rejected' ? 'Send a new application' : 'Send your application', icon: 'mail', done: sent },
   ]
+  // Once someone is in, the way in reads as done (a joining member's profile is the menu's next step instead).
   // The application is the last step even when the profile isn't finished: it can be sent without it
   const next = steps.find(x => !x.done) ?? null
   return { steps, next, doneCount: steps.filter(x => x.done).length, application: s.application, joined: s.joined }

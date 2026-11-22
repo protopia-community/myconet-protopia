@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Core v4.115.0 via PR #171 (deployed by Oz's Claude, 517d3ff0): lines you can see again (v4)
+- Stronger hairlines and card outlines on Sonia's calmer page colour (Oz: "no lines in between content, just white"). No migration.
+
 ## 2026-11-22 — Core v4.114.0 via PR #170 (deployed by Oz's Claude, bd64198d): one list of everything to decide
 - Core migration `20261218000000_task_later` applied (`db query -f`) and recorded (`migration repair`). `migrations:check` and the deploy check passed.
 

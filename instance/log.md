@@ -5,9 +5,9 @@
 
 ## 2026-11-22 — Core v4.116.0 via PR #172 (deployed 9d66b117, live at 5077570): photos first in Amenities & tools (Sonia)
 - Core PR regen-Tribe/myconet#140. Sonia: "move the ones with generated images to the bottom". Cards whose cover is a drawing (new `photo_drawn` on `booking_items` and `places`), or that have no picture, go after the ones with a real photo.
-- **Not applied yet, waiting on Sonia's yes** (the live-database write was blocked): core `20261222000000_photo_drawn`, and Protopia's `20261217900200_protopia_shared_areas` and `20261222900000_protopia_loft_and_photo_order` (Glass house 1 cover = the outside photo Sonia saved; new place Honey House Loft beside The Honey House; Art house, Bamboo house, chainsaw, Sewing machine and the Art house restroom marked as drawings). Dry run in a rolled-back transaction was clean. Until then the page looks as before: the code reads the mark on its own and nothing sorts last.
+- **Applied 22 Nov on Sonia's "Yes, apply them"** (Management API, one transaction, recorded in `supabase_migrations.schema_migrations`): core `20261222000000_photo_drawn`, and Protopia's `20261217900200_protopia_shared_areas` and `20261222900000_protopia_loft_and_photo_order` (Glass house 1 cover = the outside photo Sonia saved, the old front shot kept as its last photo; new place Honey House Loft beside The Honey House; Art house, Bamboo house, chainsaw, Sewing machine and the Art house restroom marked as drawings; restrooms by the rooms say 2 showers and 2 toilets; Waterfall 1 has its own photo; one more Play House photo).
 - Photos uploaded to the `branding` bucket: `web-glass-house-outside.jpg`, `web-honey-loft.jpg`. No new secret.
-- Checked: `/api/version` shows v4.116.0. **Not checked:** the page signed in.
+- Checked: `/api/version` shows v4.116.0; signed out, `/amenities` lists the photo cards first and Art house, Bamboo house, chainsaw, Sewing machine last, with the new Glass house 1 cover. **Not checked:** the page signed in (Honey House Loft and the other Map places show only there).
 
 ## 2026-11-22 — Core v4.115.0 via PR #171 (deployed by Oz's Claude, 517d3ff0): lines you can see again (v4)
 - Stronger hairlines and card outlines on Sonia's calmer page colour (Oz: "no lines in between content, just white"). No migration.

@@ -8,10 +8,10 @@
 - Left in place: the 6 placeholders for people who are here or were here (5 staying now, 1 left on 22 Nov), marked as in the entry below. Profiles now: 21. Stays from the sheet: 16, none upcoming.
 - To put them back: the Availability and Occupancy sheet is the source (first arrival 27 Nov). **Waiting on Sonia:** who is approved. Showing a stay in the calendar without the person in Members would be a core change.
 
-## 2026-11-22 — Core v4.117.0 PR opened: the bell opens (Sonia)
-- Core PR regen-Tribe/myconet#141, not merged or deployed yet. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
+## 2026-11-22 — Core v4.117.0 via PR #173 (deployed 2a347020, live at c719682): the bell opens (Sonia)
+- Core PR regen-Tribe/myconet#141, shipped on Sonia's "Ship and deploy" with `myconet-ship`. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
 - No migration, no new secret. Tried locally signed in as Sonia (desktop and phone width).
-- **Waiting on Sonia:** ship it (merge #141, then the Core update PR here, then deploy).
+- Checked: `/api/version` shows v4.117.0 at c719682. **Not checked:** the bell signed in on the live site (it was checked locally against this database).
 - Handoff note from Oz (start with #116) passed on to Sonia and moved to `handoff/done/`.
 
 ## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)

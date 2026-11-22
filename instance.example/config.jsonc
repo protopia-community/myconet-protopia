@@ -31,6 +31,8 @@
 
   // The look. "v4" = the pastel redesign (DESIGN-SYSTEM.md › v4); leave empty for the current look.
   "design": "",
+  // With "design": "v4": the design review's look (one title per screen, six text sizes, pill families). Off by default.
+  "designReview": false,
 
   // Time zone for task times and dates said in meetings ("by Friday")
   "timeZone": "UTC",

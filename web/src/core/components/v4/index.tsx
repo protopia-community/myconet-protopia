@@ -7,6 +7,7 @@
  */
 import Link from 'next/link'
 import { ICONS, type IconName } from './icons'
+import { iconSize } from './icon-size'
 
 export type { IconName }
 
@@ -14,11 +15,13 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /* ─── Icon ───────────────────────────────────────────────────────── */
 
-/** One icon from the marker-line set. Decorative unless `label` is given. */
+/** One icon from the marker-line set. Decorative unless `label` is given. With the design review on, the
+ *  size snaps to 16, 20 or 24 (icon-size.ts). */
 export function Icon({ name, size = 18, label, className }: { name: IconName; size?: number | string; label?: string; className?: string }) {
+  const s = iconSize(size)
   return (
     <svg
-      viewBox="0 0 24 24" width={size} height={size} className={cx('v4-icon', className)}
+      viewBox="0 0 24 24" width={s} height={s} className={cx('v4-icon', className)}
       role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
       dangerouslySetInnerHTML={{ __html: ICONS[name] }}
     />
@@ -132,9 +135,10 @@ export function ListRow({ title, meta, lead, trail, href, onClick }: {
   return <div className="v4-row">{body}</div>
 }
 
-/** A soft square holding an icon, for list rows and card heads. */
-export function IconTile({ name, tone = 'blue' }: { name: IconName; tone?: 'blue' | 'red' | 'yellow' | 'green' | 'violet' | 'grey' }) {
-  return <span className={cx('v4-tile', `v4-tile--${tone}`)}><Icon name={name} /></span>
+/** A soft square holding an icon, for list rows and card heads. With the design review on, every tone shows
+ *  neutral (colour only means status); `off` (archived, not on the map) shows as a dashed, faded tile. */
+export function IconTile({ name, tone = 'blue', off }: { name: IconName; tone?: 'blue' | 'red' | 'yellow' | 'green' | 'violet' | 'grey'; off?: boolean }) {
+  return <span className={cx('v4-tile', `v4-tile--${tone}`, off && 'v4-tile--off')}><Icon name={name} /></span>
 }
 
 /* ─── Page header, next step, section heads, empty states ───────── */

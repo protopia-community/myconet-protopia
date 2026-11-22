@@ -364,7 +364,7 @@ export default function BookingsClient({
         )}
         {isManager && (
           <button onClick={() => setTab('manage')} style={tabStyle(tab === 'manage')}>
-            Manage{pending.length > 0 && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: '#fff', background: '#d97706', borderRadius: 20, padding: '1px 7px' }}>{pending.length}</span>}
+            Manage{pending.length > 0 && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: '#fff', background: 'var(--rv-count, #d97706)', borderRadius: 20, padding: '1px 7px' }}>{pending.length}</span>}
           </button>
         )}
       </div>}

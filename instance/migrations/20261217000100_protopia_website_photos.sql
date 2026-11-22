@@ -122,3 +122,16 @@ update public.places set
   photo_url = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-tree-net.jpg',
   photos = '{}'::text[]
 where slug = 'tree-net';
+
+-- 5. Names as on the website (Sonia, 21 Nov 2026: "stay aligned with names on the website") --------------
+-- The Honey House, The Play House, Fire Place, Private Rooms. The two private cabins keep their own names,
+-- Glass house 1 and 2; the Bamboo house is a different building and keeps its name too.
+update public.booking_items set name = 'The Honey House', location = 'The Honey House' where name = 'Honey house';
+update public.booking_items set name = 'The Play House', location = 'The Play House' where name = 'Play House (yoga shala)';
+update public.booking_items set name = 'Fire Place', location = 'Fire Place' where name = 'Fire place';
+update public.booking_items set name = replace(name, 'Room ', 'Private Room ') where name ~ '^Room [0-9]+$';
+
+update public.places set name = 'The Honey House' where slug = 'honey-house';
+update public.places set name = 'The Play House' where slug = 'movement-house';
+update public.places set name = 'Fire Place' where slug = 'main-fireplace';
+update public.places set name = 'Private Rooms & Dorms' where slug = 'private-rooms-and-dorms';

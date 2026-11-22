@@ -381,7 +381,7 @@ function Inventory({ vm }: { vm: BookingsV4Model }) {
             const ci = CATEGORY_ICON[i.category]
             return (
               <ListRow key={i.id}
-                lead={<IconTile name={ci.icon} tone={i.is_active ? ci.tone : 'grey'} />}
+                lead={<IconTile name={ci.icon} tone={i.is_active ? ci.tone : 'grey'} off={!i.is_active} />}
                 title={i.name}
                 meta={[CATEGORY_META[i.category].label, i.is_active ? null : 'Archived', ...i.tags].filter(Boolean).join(' · ')}
                 trail={<>
@@ -559,7 +559,7 @@ function MapEditor({ vm }: { vm: BookingsV4Model }) {
             const on = i.map_x != null
             return (
               <ListRow key={i.id}
-                lead={<IconTile name={ci.icon} tone={on ? ci.tone : 'grey'} />}
+                lead={<IconTile name={ci.icon} tone={on ? ci.tone : 'grey'} off={!on} />}
                 title={i.name}
                 meta={on ? 'On the map' : 'Not on the map'}
                 trail={<>

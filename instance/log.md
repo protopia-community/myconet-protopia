@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
+- Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
+- Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.
+- **Half done:** the 17 show in Members again until the approval step is live. That is core PR regen-Tribe/myconet#142 (v4.118.0: `user_profiles.approved`, Members and the other people lists skip anyone not approved, Approve button on Admin › Permissions). Not merged, not deployed, its migration not applied.
+- **Waiting on Sonia:** OK to ship and deploy #142. After its migration, set `approved = false` on the 17 placeholders, then deploy.
+
 ## 2026-11-22 — Members: 12 added profiles removed until they are approved (Sonia)
 - Sonia: added people "should only appear if they are approved", then "remove from members for now". The 12 placeholder profiles whose stay has not started yet were deleted, and their 12 upcoming stays went with them (a stay needs a profile). Data only: no code, no migration, no deploy.
 - Left in place: the 6 placeholders for people who are here or were here (5 staying now, 1 left on 22 Nov), marked as in the entry below. Profiles now: 21. Stays from the sheet: 16, none upcoming.

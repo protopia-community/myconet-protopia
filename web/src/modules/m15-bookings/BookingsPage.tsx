@@ -3,7 +3,7 @@ import { createClient } from '@/core/lib/supabase/server'
 import BookingsClient from './BookingsClient'
 import { canAddItems, isCategory, SCOPE_META, type BookingScope } from './lib/inventory'
 import { BOOKING_SELECT, ITEM_SELECT, toBooking, toItem } from './lib/queries'
-import type { BookingsTab } from './types'
+import type { AroundPlace, BookingsTab } from './types'
 import { NEAR } from '@/modules/m19-map/lib/places'
 
 const TABS: BookingsTab[] = ['browse', 'mine', 'manage']
@@ -78,6 +78,18 @@ export async function renderBookings(scope: BookingScope, sp: BookingsSearchPara
     const map_y = pins.get(i.id)?.map_y ?? null
     return { ...i, map_x, map_y, photo_url: photos.get(i.id) ?? null, photos: more.get(i.id) ?? [], place: placeAt(map_x, map_y) }
   })
+  // Places from the Map with no bookable thing of their own (v4.113.0): shown under Spaces, so the page lists
+  // everything shared, not only what you book. One source: the `places` table, never a copy in booking_items.
+  const aroundRes = scope === 'amenities' && !opts.admin
+    ? await supabase.from('places').select('slug, name, kind, description, photo_url, map_x, map_y, sort_order').order('sort_order').order('name')
+    : { data: [], error: null }
+  /*PREVIEWONLY*/ if (!aroundRes.data?.length) { const fs = await import('fs'); (aroundRes as { data: unknown }).data = JSON.parse(fs.readFileSync('/private/tmp/claude-501/-Users-soniawendorff-Coding-repos-myconet-protopia--claude-worktrees-mystifying-cray-e33e0d/03ac53bd-cf32-45af-a244-731788f45dc9/scratchpad/places.json', 'utf8')).map((p: { slug: string; description: string | null }) => p.slug === 'shared-bathrooms' ? { ...p, description: 'By the rooms, on the path to the glass houses: 2 showers and 2 toilets.' } : p) }
+  const activeNames = new Set(items.filter(i => i.is_active).map(i => i.name.toLowerCase()))
+  const around: AroundPlace[] = ((aroundRes.error ? [] : aroundRes.data) ?? [])
+    .filter(p => p.photo_url || p.description)
+    .filter(p => !activeNames.has((p.name as string).toLowerCase()))
+    .filter(p => !items.some(i => i.is_active && i.place?.slug === p.slug))
+    .map(p => ({ slug: p.slug as string, name: p.name as string, kind: p.kind as string, description: (p.description as string | null) ?? null, photo_url: (p.photo_url as string | null) ?? null }))
   const inScope = (id: string | undefined) => items.some(i => i.id === id && SCOPE_META[scope].categories.includes(i.category))
 
   return (
@@ -94,6 +106,7 @@ export async function renderBookings(scope: BookingScope, sp: BookingsSearchPara
       initialItemId={inScope(sp.item) ? sp.item! : null}
       admin={opts.admin}
       siteMapUrl={siteMapUrl}
+      around={around}
     />
   )
 }

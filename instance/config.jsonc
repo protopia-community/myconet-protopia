@@ -1,0 +1,55 @@
+// Protopia's MyCoNet settings.
+// The build reads it and generates web/wrangler.jsonc and the public env vars.
+// No secrets here: the Supabase anon key is public by design; the service-role key,
+// AI keys and chat tokens are Cloudflare secrets (`npx wrangler secret put …`).
+{
+  // Short id, lowercase letters/numbers/dashes (used in names and logs)
+  "id": "protopia",
+  // Shown where the portal names the community until the Blueprint has a name
+  "displayName": "Protopia",
+
+  // Where the portal will live (no trailing slash)
+  "appUrl": "https://myconet-protopia.protopiaregenhood.workers.dev",
+
+  "cloudflare": {
+    // Worker name: lowercase letters, numbers, dashes. Becomes <workerName>.<subdomain>.workers.dev
+    "workerName": "myconet-protopia",
+    // Your Cloudflare account ID (dashboard → Workers & Pages → right sidebar)
+    "accountId": "aba025e2b9cc6194fbdf064331b20bbf"
+  },
+
+  "supabase": {
+    // Supabase dashboard → Project Settings → API
+    "url": "https://shekagkenahesvjdktqc.supabase.co",
+    "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoZWthZ2tlbmFoZXN2amRrdHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzgyODIsImV4cCI6MjEwOTE1NDI4Mn0.L1DzCFO0YnJ4C5bTjyna-AgehXSYmCyfIsD6RAypsvM"
+  },
+
+  // Optional modules: "meetings" = Sonia's meeting notes via Fireflies (M18, core v4.19.0)
+  "modules": ["meetings"],
+
+  // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
+  "design": "v4",
+
+  // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
+  // instance/migrations/20261210100000_blueprint_admins_only.sql
+  "blueprintEditors": "admins",
+
+  // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
+  // logo, stored in the branding bucket (Sonia, 2026-11-20)
+  "brandMark": "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/mark-spiral.png",
+
+  // Task times and dates said in meetings ("by Friday") are Costa Rica time (core v4.21.0)
+  "timeZone": "America/Costa_Rica",
+
+  // The second brain: each meeting's note (and its transcript in transcripts/) is saved by the MyCoNet agent
+  // to community coordination operations/meetings/ (the folder was renamed from operations/ on Nov 17)
+  // (secret SECOND_BRAIN_GITHUB_TOKEN: fine-grained, this repo only, Contents read/write)
+  // Ask and Do read the second brain (v4.74.0; Oscar 2026-11-20: "on for both", tiered — members the meeting notes
+  // and boards, leads and admins also the hand-written notes).
+  "assistant": { "secondBrain": true },
+  "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board" },
+
+  // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.
+  // Stays off until the MEETINGS_SMTP_PASSWORD secret (a Gmail app password) is set.
+  "meetings": { "notesEmail": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }
+}

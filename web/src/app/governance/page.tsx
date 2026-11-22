@@ -2,7 +2,8 @@ import { createClient } from '@/core/lib/supabase/server'
 import GovernanceClient from '@/modules/m09-governance/GovernanceClient'
 import { isFullMember as checkFullMember, isCircleLead, isAdvisorOrAdmin } from '@/core/lib/roles'
 
-export default async function GovernancePage() {
+export default async function GovernancePage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const { p: openId } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -59,6 +60,7 @@ export default async function GovernancePage() {
       role={role}
       isCircleLead={isCircleLead(role)}
       isAdvisorOrAdmin={isAdvisorOrAdmin(role)}
+      openId={openId && proposals.some(x => x.id === openId) ? openId : null}
     />
   )
 }

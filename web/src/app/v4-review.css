@@ -5,9 +5,8 @@
 /* ─── 1. One title per screen ──────────────────────────────────────────────
    The phone top bar names the page only once the heading has scrolled away (AppTopBar adds --away
    while the heading shows). The group eyebrow above a page title is hidden on phones. */
-html[data-review] .topbar-v4-title { transition: opacity 160ms ease, transform 160ms ease, visibility 0s; }
-/* opacity alone left a faint copy on screen in Chrome (Sonia's screenshot, 23 Nov): hide it fully once faded */
-html[data-review] .topbar-v4-title--away { opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none; transition: opacity 160ms ease, transform 160ms ease, visibility 0s 160ms; }
+/* Switches at once (no fade): a half-faded name read as a second title */
+html[data-review] .topbar-v4-title--away { visibility: hidden; pointer-events: none; }
 @media (max-width: 640px) {
   html[data-review] .v4-ph .v4-eyebrow,
   html[data-review] main.v4-main h1 ~ .v4-eyebrow,
@@ -15,7 +14,6 @@ html[data-review] .topbar-v4-title--away { opacity: 0; visibility: hidden; trans
   html[data-review] main.v4-main div:has(+ h1)[style*="text-transform:uppercase"],
   html[data-review] main.v4-main div:has(+ h1)[style*="text-transform: uppercase"] { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { html[data-review] .topbar-v4-title { transition: none; } }
 
 /* ─── 2. Six text sizes, five roles ────────────────────────────────────────
    Title 40 (phone 32) · Heading 24 · Card title 18 · Body 15 · Meta 13 · Label 11 capitals.

@@ -1,6 +1,7 @@
 'use client'
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { Button, Icon, PageHeader, StatusPill } from '@/core/components/v4'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -105,7 +106,7 @@ export default function MeetingsList({ meetings, taskCounts, myCircles, canManag
     <div className={DESIGN === 'v4' ? 'v4-page' : undefined} style={DESIGN === 'v4' ? { maxWidth: 940 } : { maxWidth: 860, margin: '0 auto', padding: '48px 20px 80px' }}>
 {DESIGN === 'v4' ? (
         <PageHeader eyebrow="Working together" title="Meetings"
-          subtitle="Every meeting the community has recorded. The assistant reads each one, chooses its circle, and puts its tasks on the board as drafts for the leads to confirm."
+          subtitle={DESIGN_REVIEW ? 'Every recorded meeting, by circle. Its tasks become drafts for the leads to confirm.' : 'Every meeting the community has recorded. The assistant reads each one, chooses its circle, and puts its tasks on the board as drafts for the leads to confirm.'}
           actions={<Button href="/meetings/upload" icon="upload">Upload recording</Button>} />
       ) : (<>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 22, flexWrap: 'wrap' }}>
@@ -279,7 +280,10 @@ function V4Rows({ shown, taskCounts }: { shown: MeetingListItem[]; taskCounts: R
                   <span className="v4-row__main">
                     <span className="mt4-circle">
                       {meta
-                        ? <span className="mt4-ctag"><i className="mt4-dot" aria-hidden />{cap(meta.label)}</span>
+                        ? (DESIGN_REVIEW
+                          // Design review (#7): a circle is its seal, never a coloured dot
+                          ? <span className="mt4-ctag mt4-ctag--seal"><CircleSeal slug={m.circle} size={16} />{cap(meta.label)}</span>
+                          : <span className="mt4-ctag"><i className="mt4-dot" aria-hidden />{cap(meta.label)}</span>)
                         : <span className="mt4-ctag mt4-ctag--none">{m.processed_at ? 'Community-wide' : 'No circle yet'}</span>}
                       {m.visibility === 'circle' && <span className="mt4-lock"><Icon name="lock" size={12} />Circle only</span>}
                       {pill && <span className="mt4-pill-phone">{pill}</span>}

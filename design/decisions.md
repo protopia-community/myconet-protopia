@@ -8,7 +8,7 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 |---|---|---|---|---|
 | 1 | 2026-11-18 | Oscar | Minimal and modern, like Apple: calm, plenty of space, one clear action | "lets keep with the styling of everything minimal modern like apple" |
 | 2 | 2026-11-18 | Sonia | One word per idea everywhere (`LEXICON.md`); change the lexicon first, then screens | People and agents read the second brain outside the portal too |
-| 3 | 2026-11-19 | Sonia | v4 look: one next step per screen in soft green; black main buttons; colour shows status, never a module | Screens were loud and every module had its own colour |
+| 3 | 2026-11-19 | Sonia | v4 look: one next step per screen in soft green; black main buttons (*buttons replaced by #30*); colour shows status, never a module | Screens were loud and every module had its own colour |
 | 4 | 2026-11-19 | Sonia | v4 menu: You · Community · Working together · Admin (`core/lib/nav.ts`) | Group by what people do, not by module number |
 | 5 | 2026-11-19 | Oscar | The board keeps its Paused column, after Done, for tasks with subtasks | Paused work shouldn't look like To do |
 | 6 | 2026-11-20 | Sonia | Teams are subcircles; projects are parked: work is tasks with subtasks | Fewer layers than the community uses |
@@ -34,3 +34,6 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 27 | 2026-11-22 | Sonia | A visitor's first action is Create account everywhere (About's hero too) | Two different first actions for one person |
 | 28 | 2026-11-22 | Sonia | My dashboard keeps all five task tabs (they scroll on a phone) | Leads use the review and in-progress views |
 | 29 | 2026-11-22 | Sonia | Operations opening on the List on phones waits on Oscar; the board stays the default | Operations is Oscar's area |
+| 30 | 2026-11-20 (confirmed 2026-11-22) | Sonia | Main buttons are dark green (`.v4-btn--primary`), not black; the one next step stays soft green. Replaces the button part of #3 | "The action should be most prominent" |
+| 31 | 2026-11-22 | Sonia | A selected chip, segment or tab is filled black on every page. Replaces the soft blue of 20 Nov | Soft blue is also the To do status colour |
+| 32 | 2026-11-22 | Sonia | Circle seals: explore more options in the "Of this land" style (plants and fire from Protopia) before drawing all 13 | Today's seals look generic; Of this land fits best |

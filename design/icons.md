@@ -182,6 +182,10 @@ size in text units (`<InlineIcon>`, 1.1em) follows the text and stays. Map pins 
 
 Because the snapping is in the shared `<Icon>`, Operations' icons snap too, with no Operations file changed.
 
+The colour and icon audit of the same day (the v4-icons session) proposed four sizes, 14, 16, 18 and 24. The
+review settles on the three above: 14 and 16 read as one size beside text, and 18 in the menu becomes 20 with
+the other controls. One list, used by `<Icon>`, the old lucide names and `/design`.
+
 ## Decorative colour: what went neutral
 
 All behind `html[data-review]` (the block "Icons and decorative colour" in `app/v4-review.css`), so other
@@ -230,6 +234,51 @@ then rename them to those.
 | Operations | "Task of its own", "N tasks on the go · N open subtasks · N done", "31 late" as words | see Operations below | open (Operations) |
 | Calendar | the legend with counts that is also a filter | see "Not changed here" | open (Calendar session) |
 
+## One set of rules for every visual mark
+
+Every icon, seal, selected state and decorative colour is decided here, so the page-by-page review sessions
+don't each invent their own. What a session finds goes into this file; screens only use what's written here.
+
+| Mark | Rule | Where it lives | State |
+|---|---|---|---|
+| Interface icons | One set, ink lines, never coloured, one meaning each (the table above) | `core/components/v4/icons.ts`, `icon-meanings.ts` | Done here |
+| Icon sizes | 16 inline, 20 controls and rows, 24 tiles and headers | `core/components/v4/icon-size.ts` | Done here |
+| Typed marks | ✓ × › ▾ ✗ become `check`, `x`, `right`, `down`; arrows inside button words stay | screens | Open: 98 left, most in About, Calendar, Home, Governance and Operations |
+| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-glyphs.ts`, `CircleSeal.tsx` | Direction: Of this land (decision #32); variants below, waiting on Sonia's pick per circle |
+| Icon tiles | Grey; coloured only when the tile repeats a row's status (`v4-tile--result`); dashed when off | `v4-review.css` | Done here |
+| Map pins | White with the kind's icon in ink; the chosen pin black | `v4-review.css` | Done here |
+| Selected chip, segment, tab | Filled black, on every page (decision #31; replaces the soft blue of 20 Nov, which is also To do) | `v4-review.css` | Done here; Calendar (#176) and Governance (#179) can drop their own copies |
+| Person without a photo | Initial on grey, hairline (violet is In progress) | `v4-review.css` | Done here |
+| Count | Black number badge (`Count`) | `v4-review.css` § 3, the review branch | Done (#174) |
+| Main button | Dark green (decision #30); the one next step soft green | `globals.css` (`.v4-btn--primary`), `--rv-primary` | Done |
+| Status colours | Pastel pills mean task status only; results use good, bad, attention, neutral | `--rv-*` tokens here; `Result` in #174 | `--rv-good`/`--rv-bad`/`--rv-attn` are the same colours as `--green-ink`/`--red-ink`/`--yellow-ink`, so Governance's dots already match |
+| Calendar colours | The one named exception: its own colours to tell calendars apart, with a legend | `m14-events` | For the Calendar session |
+| A colour check | Fail the build when a screen writes a colour outside the palette, like `icon-check` | `web/scripts/` | Open |
+
+## Circle seals: Of this land (decision #32)
+
+The 13 seals are cream stamps on each circle's colour (`circle-glyphs.ts`). Today's look generic mostly because
+of what they show (a hammer, a pot, a key). The v4-icons session drew three directions on five circles,
+side by side at the sizes the app uses (40, 24 and 16 inside a tag):
+
+![Three directions for the circle seals](seals/2026-11-22-circle-seal-directions.png)
+
+- **A · Signals:** no objects, a pattern per circle (rings, furrows, bowls, a doorway, people round a fire).
+  Clearest at 16px; would suit any community.
+- **B · Of this land:** plants and fire from Protopia itself (fern curl, leaf, papaya, hibiscus, bonfire).
+  Recommended: it fixes what makes today's set generic. Check each at 16px on a member card before drawing
+  all 13, since this branch shows seals at 16 (Members) and 20 (My dashboard).
+- **C · Badges:** a two-tone scene like a sewn patch. Richest large, mush at 16; would need a second, simpler
+  drawing for small sizes.
+
+Sonia chose to explore **B · Of this land** further (decision #32: "try other ones like off this land"). A second
+sheet has three Of-this-land variants for each of the same five circles, at 40, 24 and 16:
+
+![Of this land: three variants per circle](seals/2026-11-22-of-this-land-variants.png)
+
+Once a variant is picked per circle, all 13 are drawn in `circle-glyphs.ts` with the same stroke and fill rules as the interface icons,
+and shown on `/design` next to them.
+
 ## What Operations would need (not changed here)
 
 Oscar is working on Operations, so no `m07-ops` file changed. What the review would do there:
@@ -259,6 +308,7 @@ Oscar is working on Operations, so no `m07-ops` file changed. What the review wo
   `CalendarFeedsModal.tsx:91`; event types painted with the status pastels.
 - `globals.css`: the `.v4-tile--*` and `.v4-pin--*` tones themselves (overridden in v4-review.css instead).
 - Governance's check pills and Agreements' status colours (`${meta.color}20`): pills, for the Result family.
+- `globals.css` § "Actions green, toggles soft": left as is; the review's selected rule overrides the toggles.
 - The arrow rule: MenuV4 says arrows mean "go somewhere" only on the next-step card, yet list rows on Circles,
   My dashboard, Meetings and Members end in `right`. Decide whether rows lose the arrow (they are links
   already) and write it in `design/decisions.md`.

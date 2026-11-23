@@ -18,7 +18,7 @@ A community turns it on with `"design": "v4"` in `instance/config.jsonc`; everyo
 in the rest of this file until v4 is finished and becomes the default. Words follow `LEXICON.md`.
 
 **Rules.** (1) One next step per screen, in the soft green action colour (`--action`, text `--action-ink`).
-(2) Main buttons are black pills; secondary buttons are white with a hairline. (3) Colour shows status, never a
+(2) Main buttons are dark green pills (Sonia, 20 Nov: "the action should be most prominent"; decisions #30); secondary buttons are white with a hairline. A selected chip, segment or tab is filled black (#31). (3) Colour shows status, never a
 module: To do blue, In progress violet, Review red, Done green, Paused yellow, Ideas grey (`--st-*`). The module
 colours (`--m*`) are black in v4. (4) Labels above headings (eyebrows) are light sans capitals, wide letter-spacing,
 `--ink-4`; no mono font. (5) A faintly blue page (`--bg`, half the first v4 wash; hairlines neutral grey) with white cards, no shadows; three radii: pill, card 20px,

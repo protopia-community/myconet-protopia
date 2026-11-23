@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-22 — Design review: The space on a branch (Sonia, via Claude)
+- Decision #23: `/amenities` and `/map` headed "The space", one row (Places · Map · My bookings · Manage, search, Filter), kinds and tags in Filter in plain words. Branch `claude/review-space-d5c969` (built on the review branch and the icons branch). **Not merged, not deployed.** No migration, no new secret.
+- First place card on a 390px phone: 575 → 235px (visitor), 604 → 225px (signed in); map 480 → 225px.
+- Open: Sonia's review of the PR. Local check only (read-only on the live database, no bookings made).
+
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:

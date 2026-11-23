@@ -11,6 +11,9 @@ import { CATEGORY_META, STATUS_META, canManageItem, fmtBookingRange, personName 
 import AmenitiesMap from './AmenitiesMap'
 import { KIND_META, isKind } from '@/modules/m19-map/lib/places'
 import { SpaceTabs } from '@/core/components/SpaceTabs'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
+import { tagLabel } from './lib/tag-labels'
+import { SPACE_PURPOSE, SPACE_TITLE, SpaceBar, SpaceNote, type FilterGroup, type SpaceView } from './SpaceReview'
 
 /**
  * Amenities & tools and Admin › Bookings in the v4 look (Sonia's prototype, 19 Nov). Same data, rules and
@@ -73,6 +76,8 @@ export type BookingsV4Model = {
 export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
   const [adminView, setAdminView] = useState<'calendar' | 'requests' | 'inventory' | 'map'>(vm.pending.length ? 'requests' : 'calendar')
   const counts = vm.categories.map(c => `${vm.activeItems.filter(i => i.category === c).length} ${CATEGORY_META[c].label.toLowerCase()}`).join(' · ')
+  // The design review (decision #23): heading "The space", one toolbar row, kinds and tags inside Filter
+  if (DESIGN_REVIEW && !vm.admin) return <SpaceReviewPage vm={vm} modals={modals} />
 
   return (
     <div className="v4-page">
@@ -116,6 +121,84 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
           {vm.tab === 'manage' && vm.isManager && <><Requests vm={vm} /><Inventory vm={vm} /></>}
         </>
       )}
+
+      {modals}
+      {vm.toast && <div role="status" className="v4-toast">{vm.toast}</div>}
+    </div>
+  )
+}
+
+/* ─── The space under the design review (decision #23) ───────────── */
+
+/**
+ * Heading "The space" and its purpose line; one row: Places · Map · My bookings (· Manage), search and Filter;
+ * kinds and tags inside Filter in plain words. Same data, cards, booking flow and Manage as the v4 page.
+ */
+function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
+  const kindCount = (c: BookingCategory) => vm.activeItems.filter(i => i.category === c).length + (c === 'spaces' ? vm.around.length : 0)
+  const inKind = (c: BookingCategory | null) => vm.activeItems.filter(i => !c || i.category === c)
+  const on: SpaceView = vm.tab === 'mine' ? 'mine' : vm.tab === 'manage' ? 'manage' : 'places'
+  const views: SpaceView[] = vm.userId ? ['places', 'map', 'mine', ...(vm.isManager ? ['manage' as const] : [])] : ['places', 'map']
+  const tagCount = (t: string) => inKind(vm.category).filter(i => i.tags.includes(t)).length
+
+  const groups: FilterGroup[] = []
+  if (vm.categories.length > 1) {
+    groups.push({
+      legend: 'Kind',
+      options: [
+        { value: null, label: 'All', count: vm.categories.reduce((n, c) => n + kindCount(c), 0) },
+        ...vm.categories.map(c => ({ value: c, label: CATEGORY_META[c].label, count: kindCount(c) })),
+      ],
+      value: vm.category,
+      onPick: v => {
+        const c = v as BookingCategory | null
+        vm.setCategory(c)
+        // Keep the tag when the new kind still has it
+        if (vm.tag && !inKind(c).some(i => i.tags.includes(vm.tag!))) vm.setTag(null)
+      },
+    })
+  }
+  if (vm.tagsHere.length > 0) {
+    groups.push({
+      legend: 'Tag',
+      options: [
+        { value: null, label: 'Any' },
+        ...[...vm.tagsHere].sort((a, b) => tagLabel(a).localeCompare(tagLabel(b))).map(t => ({ value: t, label: tagLabel(t), count: tagCount(t) })),
+      ],
+      value: vm.tag,
+      onPick: v => vm.setTag(v),
+    })
+  }
+
+  return (
+    <div className="v4-page">
+      <div className="spr-head">
+        <PageHeader
+          eyebrow="Community"
+          title={SPACE_TITLE}
+          subtitle={<>{SPACE_PURPOSE}<span className="spr-counts">{vm.categories.map(c => `${CATEGORY_META[c].label} ${kindCount(c)}`).join(' · ')}</span></>}
+          actions={vm.isManager ? <Button icon="plus" onClick={vm.add}>Add item</Button> : undefined}
+        />
+      </div>
+
+      <SpaceBar
+        on={on}
+        views={views}
+        onPick={{ places: () => vm.setTab('browse'), mine: () => vm.setTab('mine'), manage: () => vm.setTab('manage') }}
+        counts={{ mine: vm.myUpcoming.length, manage: vm.pending.length }}
+        search={vm.tab === 'browse' ? { value: vm.query, onChange: vm.setQuery, placeholder: 'Search places and tools', label: 'Search places and tools' } : undefined}
+        filter={vm.tab === 'browse' && groups.length ? {
+          groups, label: 'Filter places and tools',
+          onClear: () => { vm.setCategory(null); vm.setTag(null) },
+        } : undefined}
+      />
+
+      {vm.tab === 'browse' && !vm.userId && <SpaceNote><Link href="/auth/login">Sign in</Link>&nbsp;to book</SpaceNote>}
+      {vm.tab === 'browse' && vm.userId && !vm.canBookHere && <SpaceNote>Booking opens when you join ·&nbsp;<Link href="/join">Start joining</Link></SpaceNote>}
+
+      {vm.tab === 'browse' && <Browse vm={vm} review />}
+      {vm.tab === 'mine' && vm.userId && <Mine vm={vm} />}
+      {vm.tab === 'manage' && vm.isManager && <><Requests vm={vm} /><Inventory vm={vm} /></>}
 
       {modals}
       {vm.toast && <div role="status" className="v4-toast">{vm.toast}</div>}
@@ -206,7 +289,7 @@ function GroupCard({ vm, group }: { vm: BookingsV4Model; group: GroupEntry }) {
   )
 }
 
-function Browse({ vm }: { vm: BookingsV4Model }) {
+function Browse({ vm, review = false }: { vm: BookingsV4Model; review?: boolean }) {
   // Places with nothing to book sit under Spaces, after the bookable things
   const q = vm.query.trim().toLowerCase()
   const around = (vm.category === null || vm.category === 'spaces') && !vm.tag
@@ -230,7 +313,7 @@ function Browse({ vm }: { vm: BookingsV4Model }) {
           {(item.tags.length > 0 || item.requires_approval) && (
             <span className="v4-tags">
               {item.requires_approval && <Tag icon="hand">Needs approval</Tag>}
-              {item.tags.slice(0, 3).map(t => <Tag key={t}>{t}</Tag>)}
+              {item.tags.slice(0, 3).map(t => <Tag key={t}>{DESIGN_REVIEW ? tagLabel(t) : t}</Tag>)}
             </span>
           )}
         </span>
@@ -256,7 +339,7 @@ function Browse({ vm }: { vm: BookingsV4Model }) {
   }
   return (
     <>
-      <div className="v4-toolbar">
+      {!review && <div className="v4-toolbar">
         {vm.categories.length > 1 && (
           <ChipRow>
             <Chip on={vm.category === null} onClick={() => { vm.setCategory(null); vm.setTag(null) }}>All</Chip>
@@ -272,8 +355,8 @@ function Browse({ vm }: { vm: BookingsV4Model }) {
             <input value={vm.query} onChange={e => vm.setQuery(e.target.value)} placeholder="Search" aria-label="Search the inventory" />
           </label>
         </span>
-      </div>
-      {vm.tagsHere.length > 0 && (
+      </div>}
+      {!review && vm.tagsHere.length > 0 && (
         <div className="v4-tags v4-tags--filter">
           {vm.tagsHere.map(t => (
             <button key={t} type="button" className={`v4-tag${vm.tag === t ? ' v4-tag--on' : ''}`} aria-pressed={vm.tag === t} onClick={() => vm.setTag(vm.tag === t ? null : t)}>{t}</button>
@@ -287,7 +370,7 @@ function Browse({ vm }: { vm: BookingsV4Model }) {
           title={vm.activeItems.length === 0 ? 'The inventory is empty' : 'Nothing matches that filter'}
           text={vm.activeItems.length === 0
             ? vm.isManager ? 'Add the first room, tool or space with “Add item”.' : 'Admins and circle leads add rooms, tools and spaces here.'
-            : 'Try another category or clear the search.'}
+            : DESIGN_REVIEW ? 'Try another kind or tag in Filter, or clear the search.' : 'Try another category or clear the search.'}
         />
       ) : (
         <div className="v4-grid v4-grid--gallery">
@@ -324,7 +407,7 @@ function Mine({ vm }: { vm: BookingsV4Model }) {
     <>
       <SectionHead title="Upcoming" />
       {vm.myUpcoming.length === 0 ? (
-        <EmptyState icon="calendar" title="No upcoming bookings" text="Book a room, a tool or a space from Browse." />
+        <EmptyState icon="calendar" title="No upcoming bookings" text={`Book a room, a tool or a space from ${DESIGN_REVIEW ? 'Places' : 'Browse'}.`} />
       ) : (
         <List>
           {vm.myUpcoming.map(b => (
@@ -383,7 +466,7 @@ function Inventory({ vm }: { vm: BookingsV4Model }) {
               <ListRow key={i.id}
                 lead={<IconTile name={ci.icon} tone={i.is_active ? ci.tone : 'grey'} off={!i.is_active} />}
                 title={i.name}
-                meta={[CATEGORY_META[i.category].label, i.is_active ? null : 'Archived', ...i.tags].filter(Boolean).join(' · ')}
+                meta={[CATEGORY_META[i.category].label, i.is_active ? null : 'Archived', ...(DESIGN_REVIEW ? i.tags.map(tagLabel) : i.tags)].filter(Boolean).join(' · ')}
                 trail={<>
                   <Button size="sm" variant="quiet" onClick={() => vm.open(i.id)}>Open</Button>
                   <Button size="sm" variant="secondary" onClick={() => vm.edit(i)}>Edit</Button>

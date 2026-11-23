@@ -42,6 +42,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files (core): `web/src/core/components/v4/{icon-size.ts,icon-meanings.ts,icons.ts,index.tsx,lucide-compat.tsx,SiteMap.tsx}`, `web/src/app/v4-review.css` (block "Icons and decorative colour"), `web/src/app/design/page.tsx`, shell `TabBarV4.tsx`, `TopBarSearch.tsx`, `AppSideNav.tsx`, `SpaceTabs.tsx`, `DraftBadge.tsx`, and screens in admin, assistant, home, m00, m01, m04, m06, m09, m15, m17, m19, login and profiles. Not touched: `m07-ops`, `m05-join`, `m14-events`, `AppTopBar.tsx`, `globals.css`.
 - Core later? Yes: upstream with the rest of the design review once Sonia is happy with it on Protopia.
 
+## 2026-11-22 — Design review: The space, one row of controls (Sonia, via Claude) · **core exception**
+- What: decision #23 behind `"designReview": true`. `/amenities` and `/map` are both headed **The space** with one purpose line; one toolbar row: Places · Map · My bookings (· Manage for those who manage things today), search (an icon that opens over the row on phones) and one Filter button (pop-over on a computer, bottom sheet on a phone, black count when on). Kinds and tags moved into Filter; tags show in plain words ("Women only", "Dorm bed") on the Filter, cards, item page and inventory, and search matches those words. The visitor and explorer banners became one quiet line. The map's kind chips moved into its Filter, and it gained a search. Nothing removed: every item, booking flow, Manage, the map and pins, "Photos first" order and free/booked states stay.
+- Measured on a 390px phone (top third = 281px): first place card at 575px → 235px as a visitor, 604px → 225px signed in (admin); the map at 480px → 225px.
+- Why only here: Sonia chose to try the review on Protopia first; other communities see nothing until they turn it on.
+- Files (core): new `web/src/modules/m15-bookings/{SpaceReview.tsx,space-review.css,lib/tag-labels.ts}`; `m15-bookings/{BookingsV4.tsx,BookingsClient.tsx,ItemModal.tsx}`, `m19-map/MapV4.tsx`; `LEXICON.md` (Places and things). Screenshots: `design/screenshots/review-space-2026-11-22/`.
+- Core later? Yes: upstream with the rest of the design review.
+
 ## 2026-11-20 — Only admins edit the Blueprint (Sonia)
 - What: `"blueprintEditors": "admins"` in `instance/config.jsonc` (core v4.66.0 `canEditBlueprint`: only admins see Edit Blueprint and can edit the wizard), and `instance/migrations/20261210100000_blueprint_admins_only.sql`: the `blueprints` insert/update, `community_values` write and `community_documents` insert/update/delete policies narrowed from circle leads + admins to admins. Reading is unchanged.
 - Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.

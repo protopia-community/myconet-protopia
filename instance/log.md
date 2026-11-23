@@ -778,6 +778,7 @@
 - Waiting on Sonia: applying `20261217900200_protopia_shared_areas.sql` (restrooms text "2 showers and 2 toilets", Art house restroom stand-in illustration, Waterfall 1 photo, one more Play House photo).
 
 ## 2026-11-23 — Link preview wording (Sonia)
-- The link preview image now says "Connect, live and build together." (was "Connect, plan and build together.").
-  Same layout and photo. Uploaded to `branding` as `share_image-1795453083.jpg` and set as
+- The link preview image now says "Live, work and build together." (was "Connect, plan and build together.";
+  "Connect, live and build together." was live for a few minutes first). Same layout and photo. Uploaded to
+  `branding` as `share_image-1795453171.jpg` and set as
   `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

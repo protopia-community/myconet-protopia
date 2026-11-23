@@ -169,3 +169,11 @@ html[data-review] body .mt4-ctag { background: var(--ctl); box-shadow: none; bor
 html[data-review] body .mt4-ctag--seal { display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; }
 /* Avatars without a photo: initial on grey everywhere, never a pastel (those are status colours) */
 html[data-review] body .v4-avatar:not(:has(img)) { background: var(--ctl) !important; color: var(--ink-2, #3a3f4a) !important; }
+
+/* ─── 11. Parts shown only with the switch on, in files where importing DESIGN_REVIEW would clash ─────────
+   .rv-only shows only with designReview; .rv-hide hides with it. My dashboard's cards get a small label (#47). */
+.rv-only { display: none !important; }
+html[data-review] .rv-only { display: revert !important; }
+html[data-review] .rv-hide { display: none !important; }
+html[data-review] .rv-cardlabel { display: block !important; margin: 18px 4px 8px; }
+html[data-review] .v4-next + .rv-cardlabel { margin-top: 4px; }

@@ -779,6 +779,6 @@
 
 ## 2026-11-23 — Link preview wording (Sonia)
 - The link preview image now says "Live, work and build together." (was "Connect, plan and build together.";
-  "Connect, live and build together." was live for a few minutes first). Same layout and photo. Uploaded to
-  `branding` as `share_image-1795453171.jpg` and set as
+  "Connect, live and build together." was live for a few minutes first), and the label above the name now says
+  "MyCoNet · Member portal". Same layout and photo. Uploaded to `branding` as `share_image-1795453225.jpg` and set as
   `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

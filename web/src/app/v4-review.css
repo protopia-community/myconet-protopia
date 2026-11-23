@@ -96,3 +96,8 @@ html[data-review] .v4-st::before { opacity: 1; }
 .v4-tag--seal { padding-left: 4px; }
 
 /* ─── 4. Phone tab bar: Menu keeps its name; the page you're on shows by the bold label ── */
+
+/* ─── 5. Two-column pages never grow wider than a phone ──────────────────────
+   Below the split, .v4-split had an auto column that grew to its widest card (My dashboard was 413px on a
+   375px phone). One shrinkable column instead. */
+@media (max-width: 899px) { html[data-review] .v4-split { grid-template-columns: minmax(0, 1fr); } }

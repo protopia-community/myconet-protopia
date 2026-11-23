@@ -1,7 +1,7 @@
 'use client'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
@@ -411,15 +411,7 @@ export default function OpsClient({
   const circles = useCircles()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<OpsTab>(initialTab)
-  // Design review: on a phone the board shows one column at a time, so Operations opens on the List
-  // (the same tasks and filters) unless the address asks for something else. The board is one tap away.
-  useEffect(() => {
-    if (!DESIGN_REVIEW || initialTab !== 'board') return
-    const q = new URLSearchParams(window.location.search)
-    if (q.has('tab') || q.has('view') || q.has('task') || !window.matchMedia('(max-width: 640px)').matches) return
-    const id = requestAnimationFrame(() => setActiveTab('tasks'))
-    return () => cancelAnimationFrame(id)
-  }, [initialTab])
+  // Phones opening on the List (design review) waits on Oscar (handoff note, 2026-11-22); the board stays the default.
   const [notice, setNotice] = useState<PermissionNotice | null>(null)
   const [boardProjects, setBoardProjects] = useState<Project[]>(projects)
   const [draggingId, setDraggingId] = useState<string | null>(null)

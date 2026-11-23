@@ -572,17 +572,17 @@ function ImportModal({ onClose, onApply, currentValues, scope, canSetBranding = 
                 {scope?.circles ? '' : ` · ${foundList.length} CIRCLE${foundList.length === 1 ? '' : 'S'} FOUND`} · REVIEW BELOW
               </div>
               {fromSite && siteCapped && (
-                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-attn, #f59e0b)', background: 'var(--rv-attn-bg, #f59e0b15)', border: '1px solid var(--rv-attn-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
+                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-neutral, #f59e0b)', background: 'var(--rv-neutral-bg, #f59e0b15)', border: '1px solid var(--rv-neutral-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
                   <InlineIcon name="alert" />Big site: we read {pageUrls.length} pages (the most useful first) and stopped there, to keep the scan to a few minutes. Import a document for anything it missed.
                 </div>
               )}
               {wasTruncated && (
-                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-attn, #f59e0b)', background: 'var(--rv-attn-bg, #f59e0b15)', border: '1px solid var(--rv-attn-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
+                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-neutral, #f59e0b)', background: 'var(--rv-neutral-bg, #f59e0b15)', border: '1px solid var(--rv-neutral-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
                   <InlineIcon name="alert" />Large document — read the first 1,200,000 characters (about 400 pages). If key content comes later, import the rest separately.
                 </div>
               )}
               {failedParts > 0 && (
-                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-attn, #f59e0b)', background: 'var(--rv-attn-bg, #f59e0b15)', border: '1px solid var(--rv-attn-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
+                <div style={{ marginTop: 10, fontSize: 12, color: 'var(--rv-neutral, #f59e0b)', background: 'var(--rv-neutral-bg, #f59e0b15)', border: '1px solid var(--rv-neutral-line, #f59e0b40)', borderRadius: 'var(--radius)', padding: '6px 10px' }}>
                   <InlineIcon name="alert" />{failedParts} part{failedParts === 1 ? '' : 's'} of the scan didn&rsquo;t come back, so some answers may be missing. You can run the import again later; it only proposes, nothing is overwritten.
                 </div>
               )}

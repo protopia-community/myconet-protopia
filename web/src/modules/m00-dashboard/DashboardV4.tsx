@@ -3,6 +3,7 @@ import {
   Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, Result, SectionHead, StatusPill, Tag, statusFromDb,
 } from '@/core/components/v4'
 import { roleAtLeast } from '@/core/lib/roles'
+import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import YourTasks, { type DashTask } from './YourTasks'
@@ -30,7 +31,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
       ? supabase.from('deliverables').select('id, title, status, due_date, project_id, circle, projects(id, title)')
           .eq('assignee_id', userId).order('due_date', { ascending: true, nullsFirst: false }).limit(60)
       : Promise.resolve({ data: [] as any[] }),
-    supabase.from('proposals').select('id, title, closes_at').eq('status', 'open').order('closes_at', { ascending: true }).limit(4),
+    supabase.from('proposals').select('id, title, closes_at, votes:proposal_votes(vote, user_id, layer)').eq('status', 'open').order('closes_at', { ascending: true }).limit(20),
     userId ? supabase.from('proposal_votes').select('proposal_id').eq('user_id', userId) : Promise.resolve({ data: [] as any[] }),
     userId ? supabase.from('org_unit_members').select('org_units(kind, circle)').eq('user_id', userId) : Promise.resolve({ data: [] as any[] }),
     loadCircleRows(supabase),
@@ -44,7 +45,12 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   }))
   const open = tasks.filter(t => t.status !== 'done')
   const voted = new Set(((votesRes.data ?? []) as any[]).map(v => v.proposal_id))
-  const proposals = (proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null }[]
+  // The same rule as Governance's Voting list: not yet approved by its checks, voting time not over. Before, the
+  // dashboard listed four "Voting" proposals while Governance showed one (newcomer check, 23 Nov).
+  const now = Date.now()
+  const proposals = ((proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null; votes: Vote[] | null }[])
+    .filter(p => (!p.closes_at || new Date(p.closes_at).getTime() >= now) && !evalLayers({ votes: p.votes ?? [] }).isLive)
+    .slice(0, 4)
   const toVote = proposals.find(p => !voted.has(p.id))
   const circleByslug = new Map(circles.map(c => [c.slug, c]))
   const myCircleSlugs = [...new Set(((unitsRes.data ?? []) as any[])

@@ -32,6 +32,7 @@
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
 ## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
+- Later: all visual marks aligned on this branch (PR #177): selected = black everywhere, initials on grey, one rules table and the circle-seal choice in `design/icons.md`. Not merged or deployed.
 - Branch `claude/review-icons-e747bb`, a pull request on this repo; not merged, not upstreamed, not deployed. Core exception logged in `LOCAL-CHANGES.md`. No migration, no new secret.
 - Every icon reviewed in `design/icons.md` (84 icons: meaning, where used, verdict; two meanings per icon, two icons per meaning, missing icons), and `/design` shows each icon's meaning when the review is on.
 - With `"designReview": true`: three icon sizes; decorative colour neutral (About tiles, "Start here" tiles, member cards, map pins); circles as seals on member cards; empty values hidden; hex colours in modules now tokens. Screenshots at 390 and 1280, before and after, in `design/screenshots/review-icons-2026-11-22/`.

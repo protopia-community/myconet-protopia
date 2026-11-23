@@ -153,3 +153,12 @@ html[data-review] .v4-cf__row .v4-icon { color: var(--ink-2, #3a3f4a); }
 /* Meetings: the second-brain link and what the assistant said were violet for decoration */
 html[data-review] :is(.mt4-brain, .mt4-said) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); }
 html[data-review] :is(.mt4-said svg, .mt4-path) { color: var(--ink-2, #3a3f4a); }
+
+/* Selected means filled black, on every page (design review § Pills, family D). globals.css made the chosen
+   chip and segment soft blue on 20 Nov, which is also the To do colour. Calendar (#176) and Governance (#179)
+   had their own copies of this rule; this one covers them. The green next-step button is not changed. */
+html[data-review] :is(.v4-chip--on, .v4-chip--on:hover, .v4-seg button.on, .v4-seg--links a.on) { background: var(--ink, #111317); color: #fff; }
+html[data-review] .v4-chip--on .v4-chip__count { color: #fff; opacity: .7; }
+
+/* A person without a photo: their initial on grey. Violet is the In progress colour. */
+html[data-review] .v4-avatar:not(img) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.1)); }

@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 

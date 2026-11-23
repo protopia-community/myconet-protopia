@@ -34,6 +34,20 @@
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
+## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
+- Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
+  only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).
+- One home per role (`/`, `/home`, `/dashboard` → About for a visitor, My dashboard once signed in); the menu's next step per
+  person, shown on My dashboard too; visitor banners → one line where it matters; locked menu items explain themselves;
+  Join as "Start joining" in three steps. New instance setting `"description"`. No migration, no new secret, no deploy.
+- Checked locally (live database, read only): signed out at 390 and 1280; signed in as a circle lead at 1280 (no screenshot:
+  real data). The explorer, joining-member and member next steps were checked with a fake database, not on screen:
+  **waiting on Sonia** for two test accounts, and for the word for who reviews applications.
+- Later the same day: Sonia chose **steward** (an admin who welcomes new people; for Protopia, Alban). Screens say "A steward reads your application"; LEXICON.md › Joining.
+- Then Sonia's decisions #20 and #27 (design/decisions.md): a lead's next step is one draft, "Decide: <oldest draft's title>",
+  with "N waiting · oldest from …" under it, opening that draft's pop-up (Oscar's to-decide list unchanged); and a visitor's
+  first action is Create account everywhere, About's buttons and the locked menu items' note too (signed-in explorers still see Start joining). On the branch only.
+
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
 - Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.

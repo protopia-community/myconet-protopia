@@ -1,11 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, Result, SectionHead, StatusPill, Tag, statusFromDb,
+  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, PageHeader, Result, SectionHead, StatusPill, Tag, statusFromDb,
 } from '@/core/components/v4'
 import { roleAtLeast } from '@/core/lib/roles'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import YourTasks, { type DashTask } from './YourTasks'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
+import { loadMenuState } from '@/core/lib/menu-server'
+import { loadJoinPath } from '@/core/lib/join-path'
+import { JoinPathView } from '@/modules/m05-join/JoinPathView'
 
 /**
  * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). Shown instead of the
@@ -61,7 +65,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const nextEvent = events[0] ?? null
 
   // The one next step, by role (the green box). Words: LEXICON.md
-  const next = !userId
+  let next = !userId
     ? { title: 'Create account', text: `Join ${communityName} by invitation.`, href: '/auth/signup' }
     : !isJoining
       ? application
@@ -77,13 +81,40 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
               ? { title: open[0].title, text: `Your task${open[0].projectTitle ? ` on ${open[0].projectTitle}` : ''}${open[0].due ? ` · due ${day(open[0].due)}` : ''}`, href: taskHref(open[0]) }
               : { title: 'Find a task to help on', text: 'Offer what you can give.', href: '/operations' }
 
+  // Design review: the page is named as in the menu, the greeting says where you stand, and the next step is the
+  // menu's own (core/lib/menu-server.ts), so the two never disagree. Explorers see their three join steps first.
+  const review = DESIGN_REVIEW && userId
+    ? await Promise.all([loadMenuState(supabase, userId, role), !isJoining ? loadJoinPath(supabase, userId, role) : null])
+    : null
+  if (review?.[0].next) next = { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href }
+  const joinPath = review?.[1] ?? null
+  const standing = !isJoining ? `You’re exploring ${communityName}.` : !isMember ? 'You’re a joining member.' : null
+  const startHere = !isJoining && (
+    <>
+      <SectionHead title="Start here" />
+      <List>
+        <ListRow href={DESIGN_REVIEW ? '/about' : '/blueprint'} lead={<IconTile name="book" tone={DESIGN_REVIEW ? 'grey' : undefined} />} title={`About ${communityName}`} meta="What we're building and how we live" trail={<Icon name="right" />} />
+        <ListRow href="/members" lead={<IconTile name="users" tone={DESIGN_REVIEW ? 'grey' : 'red'} />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
+        {!DESIGN_REVIEW && <ListRow href="/join" lead={<IconTile name="sprout" tone="yellow" />} title="Start joining" meta="Three short steps" trail={<Icon name="right" />} />}
+      </List>
+    </>
+  )
+
   return (
     <div className="v4-page">
-      <h1 className="v4-hello">Hey <em>{firstName},</em><br />welcome home</h1>
+      {DESIGN_REVIEW
+        ? <PageHeader title="My dashboard" subtitle={<>Welcome, {firstName}.{standing ? ` ${standing}` : ''}</>} />
+        : <h1 className="v4-hello">Hey <em>{firstName},</em><br />welcome home</h1>}
 
       <div className="v4-split">
         <div>
           <NextStep title={next.title} text={next.text} href={next.href} />
+          {joinPath && (
+            <div className="v4-card jr-dash">
+              <JoinPathView path={joinPath} hrefs={{ values: '/join?step=values', profile: '/profile/edit', application: '/join?step=application' }} />
+            </div>
+          )}
+          {DESIGN_REVIEW && startHere}
 
           {featured && (<>
             {/* Design review (#47): a small label says what each card is; shown only with the switch on (rv-only) */}
@@ -118,16 +149,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             </Card>
           </>)}
 
-          {!isJoining && (
-            <>
-              <SectionHead title="Start here" />
-              <List>
-                <ListRow href="/blueprint" lead={<IconTile name="book" />} title={`About ${communityName}`} meta="What we're building and how we live" trail={<Icon name="right" />} />
-                <ListRow href="/members" lead={<IconTile name="users" tone="red" />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
-                <ListRow href="/join" lead={<IconTile name="sprout" tone="yellow" />} title="Start joining" meta="Three short steps" trail={<Icon name="right" />} />
-              </List>
-            </>
-          )}
+          {!DESIGN_REVIEW && startHere}
         </div>
 
         <div>

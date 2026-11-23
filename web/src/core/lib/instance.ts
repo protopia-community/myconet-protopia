@@ -6,6 +6,9 @@
 /** Short name, e.g. "Regen Hood 0". Used for login, headers and branding. */
 export const COMMUNITY_NAME = process.env.NEXT_PUBLIC_COMMUNITY_NAME || 'Our community'
 
+/** One sentence that describes the community (instance config "description"); empty = use the Blueprint's line. */
+export const COMMUNITY_DESCRIPTION = process.env.NEXT_PUBLIC_COMMUNITY_DESCRIPTION || ''
+
 /** Which look the portal uses: 'v4' turns on the redesign (DESIGN-SYSTEM.md › v4), '' keeps the current one. */
 export const DESIGN = process.env.NEXT_PUBLIC_DESIGN === 'v4' ? 'v4' : ''
 

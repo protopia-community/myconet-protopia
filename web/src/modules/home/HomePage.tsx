@@ -1,10 +1,11 @@
 import { createClient } from '@/core/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import { computeOverallReadiness, computeGatesPassed, computePhaseProgress, type Values } from '@/modules/m04-blueprint/lib/blueprint-compute'
 import { computeMatch } from '@/modules/m01-network/lib/match-score'
 import HomeClient from '@/modules/home/HomeClient'
 import { buildGlanceTiles } from '@/modules/home/lib/at-a-glance'
 import { loadModulePreviews } from '@/modules/home/lib/preview-data'
-import { communityName as getCommunityName, DESIGN } from '@/core/lib/instance'
+import { communityName as getCommunityName, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { EVENT_SELECT, toEvent } from '@/modules/m14-events/lib/queries'
 import { isFullMember as checkFullMember, isJoiningOrAbove } from '@/core/lib/roles'
@@ -14,6 +15,11 @@ import HomeV4 from './HomeV4'
 export default async function HomePage(props: { searchParams?: Promise<{ tour?: string }> }) {
   // The v4 look has a calm Home (HomeV4) for everyone (Sonia, 21 Nov); the long module-by-module tour stays at /home?tour=1
   const sp = (await props?.searchParams) ?? {}
+  // One home per role (design review): About for a visitor, My dashboard once signed in. The long tour stays.
+  if (DESIGN_REVIEW && !sp.tour) {
+    const { data: { user } } = await (await createClient()).auth.getUser()
+    redirect(user ? '/dashboard' : '/about')
+  }
   if (DESIGN === 'v4' && !sp.tour) return <HomeV4 />
 
   const supabase = await createClient()

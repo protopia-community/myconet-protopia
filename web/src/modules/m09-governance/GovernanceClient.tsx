@@ -1,7 +1,7 @@
 'use client'
 import { Button, Icon, InlineIcon, PageHeader, StatusPill as V4Pill, Tag, type IconName } from '@/core/components/v4'
 import { ModalShell } from '@/core/components/ModalShell'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/core/lib/supabase/client'
 import { layerVotes, evalLayers, RULE, PEOPLE_CHECKS, APPROVE_AT, type Vote } from '@/core/lib/proposal-checks'
@@ -257,7 +257,15 @@ export default function GovernanceClient({
       )
     }
     const sel = selected
-    const access = !isFullMember && (
+    // Design review: no banner on the list; one line where you'd vote, saying what opens it
+    const accessLine = !isFullMember && (
+      <p className="v4-hint gv4-accessline"><InlineIcon name="lock" />{' '}
+        {!isLoggedIn ? <><a href="/auth/login">Sign in</a> to vote.</>
+          : role === 'joining' ? <>You vote once you’re a member: your first accepted agreement makes you one.</>
+          : <>Members vote. <a href="/join">Start joining</a></>}
+      </p>
+    )
+    const access = DESIGN_REVIEW ? null : !isFullMember && (
       <div className="v4-card v4-note gv4-access">
         <Icon name="lock" />
         <span><b>{!isLoggedIn ? 'Members vote' : role === 'joining' ? 'You’ll vote once you’re a member' : 'Start joining to take part'}</b>{' '}
@@ -333,6 +341,7 @@ export default function GovernanceClient({
                   {sel.description && <p className="gv4-prose gv4-desc">{sel.description}</p>}
                   {isLive && <div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div>}
                   {access}
+                  {DESIGN_REVIEW && accessLine}
 
                   {isFullMember && (
                     <div className="v4-card gv4-yourvote">

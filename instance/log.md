@@ -6,6 +6,7 @@
 ## 2026-11-23 — Design review: sign in and Create account pages, on a branch (Sonia's review brief; Claude)
 - Sign in, Create account, Reset your password and Set a new password in the review look, behind `designReview` (decisions #65–#68).
   `/auth/signup` opens Create account; a confirmed new account lands on My dashboard (Start joining).
+- Welcome screen (#69): visitors land on About (the old landing page isn't reachable with the switch on); About's hero has Create account with Sign in beside it.
 - Branch `claude/review-auth-cb7bfc` (includes the onboarding branch, PR #175). **Not merged, not deployed.** No migration, no new secret.
 - Checked locally (signed out) at 390px and 1280px; signing up, signing in and the email links were not exercised end to end.
 

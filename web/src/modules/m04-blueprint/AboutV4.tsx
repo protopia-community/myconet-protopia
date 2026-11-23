@@ -190,8 +190,9 @@ export default async function AboutV4({ supabase, communityName, role, canEdit, 
   const whyFacts = factsIn('why'), landFacts = factsIn('land'), liveFacts = factsIn('live')
   const explorer = !roleAtLeast(role, 'joining')
   // A visitor's first action is Create account everywhere (same link as the menu's card); signed-in explorers: Start joining
+  // with Sign in beside it, as on the sign-in pages (design/decisions.md #69)
   const firstAct = DESIGN_REVIEW && !signedIn
-    ? <Button variant="next" href="/auth/signup">Create account</Button>
+    ? <><Button variant="next" href="/auth/signup">Create account</Button><a className="ab-signin" href="/auth/login">Sign in</a></>
     : explorer ? <Button variant="next" href="/join">Start joining</Button> : null
 
   // Chapters, each only when the Blueprint has something for it

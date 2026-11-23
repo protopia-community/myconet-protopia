@@ -80,4 +80,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/app/auth/AuthReview.tsx` and `auth-review.css` (new), `web/src/app/auth/login/page.tsx`,
   `signup/page.tsx`, `reset-password/page.tsx`, `callback/route.ts`; `design/decisions.md` #65–#68;
   screenshots in `design/screenshots/2026-11-23-auth/`.
+- Welcome screen (#69): with the switch on, `/` and `/home` already send visitors to About (PR #175), so `LandingClient.tsx`
+  is unreachable and unchanged. About's hero now has a quiet Sign in beside Create account for visitors
+  (`web/src/modules/m04-blueprint/AboutV4.tsx`, `about-v4.css`).
 - Core later? Yes, with the rest of the review (switch off for other communities).

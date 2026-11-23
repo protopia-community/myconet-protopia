@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { computeMatch } from '@/modules/m01-network/lib/match-score'
 import MatchesTabs from '@/modules/m01-network/MatchesTabs'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import MembersViews from '@/modules/m01-network/MembersViews'
 import { Button, Card, IconTile, NextStep, PageHeader } from '@/core/components/v4'
 import { MATCH_DIMENSIONS } from '@/modules/m01-network/lib/match-dimensions'
 import MatchesV4 from '@/modules/m01-network/MatchesV4'
@@ -19,6 +20,7 @@ export default async function MatchesPage() {
     return (
       <div className="v4-page">
         <PageHeader eyebrow="Members" title="Your matches" subtitle="We compare values, skills, personality, place and travel plans to find the people you’d work well with." />
+        {DESIGN_REVIEW && <MembersViews signedIn={false} className="mbv--page" />}
         <Card className="v4-note"><IconTile name="users" tone="red" /><span>Sign in to see your matches.</span></Card>
         <div style={{ display: 'flex', gap: 8, margin: '4px 0 18px' }}><Button href="/auth/signup">Create an account</Button><Button variant="secondary" href="/auth/login">Sign in</Button></div>
         <HowMatchingWorks open />
@@ -101,6 +103,7 @@ export default async function MatchesPage() {
       <div className="v4-page">
         <PageHeader eyebrow="Members" title="Your matches"
           subtitle={matches.length ? <><b>{topCount} top</b>, {goodCount} good and {potentialCount} potential matches, best first.</> : 'When other members fill in their profiles, they show up here, best match first.'} />
+        {DESIGN_REVIEW && <MembersViews signedIn={true} className="mbv--page" />}
         {!myBio && <div style={{ marginBottom: 16 }}><NextStep eyebrow="Unlock match scores" title="Fill in your profile" text="Your values, skills, personality and travel plans find your best matches." href="/profile/edit" /></div>}
         <MatchesV4 people={people} />
         <div style={{ marginTop: 22 }}><HowMatchingWorks /></div>

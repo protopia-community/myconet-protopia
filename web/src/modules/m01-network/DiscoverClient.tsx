@@ -9,7 +9,8 @@ import {
 } from '@/core/components/ui/select'
 import { Search, Filter, X } from '@/core/components/v4/lucide-compat'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import MembersViews from './MembersViews'
 import { Button as V4Button, Card, Chip, ChipRow, EmptyState, Icon as V4Icon, IconTile, PageHeader, InlineIcon } from '@/core/components/v4'
 import { PersonCardV4 } from './PersonCardV4'
 
@@ -84,6 +85,7 @@ export default function DiscoverClient({ profiles, bioMap, myBio, isLoggedIn }: 
   if (DESIGN === 'v4') return (
     <div className="v4-page">
       <PageHeader eyebrow="Members" title="Discover" subtitle="Find people by name, skill, interest, place or what kind of member they are." />
+      {DESIGN_REVIEW && <MembersViews signedIn={isLoggedIn} className="mbv--page" />}
       {!isLoggedIn && <Card className="v4-note"><IconTile name="users" tone="red" /><span>Sign in to see each person’s skills and how well you match.</span></Card>}
       <div className="mb4-find">
         <label className="mb4-search">

@@ -70,14 +70,16 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
 const LOCK_WHY = 'Opens when you’re a joining member'
 
 /**
- * Design review: a locked item says what opens it, on hover or tap, and links to Join ("Opens when you're a
- * joining member · Start joining"). A tap opens the note; a second tap (or the link in it) goes to Join.
+ * Design review: a locked item says what opens it, on hover or tap, and links to the first action: Join for a
+ * signed-in explorer ("Opens when you're a joining member · Start joining"), Create account for a visitor
+ * (Sonia, design/decisions.md #27: a visitor's first action is Create account everywhere).
  */
-function LockedItem({ item, onClose, collapsed }: { item: MenuItem; onClose?: () => void; collapsed: boolean }) {
+function LockedItem({ item, onClose, collapsed, signedIn }: { item: MenuItem; onClose?: () => void; collapsed: boolean; signedIn: boolean }) {
   const [open, setOpen] = useState(false)
+  const act = signedIn ? { label: 'Start joining', href: '/join' } : { label: 'Create account', href: '/auth/signup' }
   if (collapsed) {
     return (
-      <Link href="/join" onClick={onClose} className="mv4-item locked" data-tip={`${item.name} · ${LOCK_WHY}`} aria-label={`${item.name}: ${LOCK_WHY}. Start joining`}>
+      <Link href={act.href} onClick={onClose} className="mv4-item locked" data-tip={`${item.name} · ${LOCK_WHY}`} aria-label={`${item.name}: ${LOCK_WHY}. ${act.label}`}>
         <span className="mv4-ic"><Icon name={item.icon} /></span>
       </Link>
     )
@@ -90,17 +92,17 @@ function LockedItem({ item, onClose, collapsed }: { item: MenuItem; onClose?: ()
         <span className="mv4-note"><Icon name="lock" size={13} /></span>
       </button>
       <span className="mv4-lockwhy">
-        {LOCK_WHY} · <Link href="/join" onClick={onClose}>Start joining</Link>
+        {LOCK_WHY} · <Link href={act.href} onClick={onClose}>{act.label}</Link>
       </span>
     </div>
   )
 }
 
-function Item({ item, active, locked, count, onClose, collapsed }: {
-  item: MenuItem; active: boolean; locked: boolean; count?: number; onClose?: () => void; collapsed: boolean
+function Item({ item, active, locked, count, onClose, collapsed, signedIn = true }: {
+  item: MenuItem; active: boolean; locked: boolean; count?: number; onClose?: () => void; collapsed: boolean; signedIn?: boolean
 }) {
   const cls = `mv4-item${active ? ' on' : ''}${locked ? ' locked' : ''}`
-  if (locked && DESIGN_REVIEW) return <LockedItem item={item} onClose={onClose} collapsed={collapsed} />
+  if (locked && DESIGN_REVIEW) return <LockedItem item={item} onClose={onClose} collapsed={collapsed} signedIn={signedIn} />
   if (locked) {
     // Locked items say why (O5); they aren't links, since the page would turn the person away
     const why = 'Opens when you’re a joining member'
@@ -202,7 +204,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
               <div className="mv4-label">{g.label}</div>
               {newcomer && g.line && !rail && <div className="mv4-line">{g.line}</div>}
               {items.map(i => (
-                <Item key={i.key} item={i} active={isMenuActive(i.href, pathname)} locked={!!i.joiningUp && !joined}
+                <Item key={i.key} item={i} active={isMenuActive(i.href, pathname)} locked={!!i.joiningUp && !joined} signedIn={isLoggedIn}
                   count={countFor(i.key)} onClose={onClose} collapsed={rail} />
               ))}
             </div>

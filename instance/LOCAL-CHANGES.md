@@ -42,9 +42,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   (explorer: the three join steps; joining member: profile, then the first agreement; lead/admin: the oldest
   application or booking request, or one draft to decide, "Decide: <title>", that opens it; member: something due within two days, else a profile under 70%,
   else a vote or a task), and My dashboard shows the same one; visitor banners on Members, Discover and Governance
-  become one line where it matters; locked menu items say what opens them and link to Join; Join rebuilt as
+  become one line where it matters; locked menu items say what opens them and link to Join (Create account for a visitor); Join rebuilt as
   "Start joining" with three steps (Values · Profile · Application). New instance setting `"description"` (one
-  sentence about Protopia, on About and sign in). About's buttons say "Create account" to a visitor, as the menu does.
+  sentence about Protopia, on About and sign in). About's buttons and the locked menu items' note say "Create account" to a visitor, as the menu does.
 - Why only here: Protopia tries the design review first (Sonia, 2026-11-22); other communities turn it on later.
 - Files (core, all behind the switch): `core/lib/{menu-server,join-path,profile-completion,instance}.ts`,
   `core/components/shell/{MenuV4,TabBarV4,AppShell}.tsx`, `core/components/shell/menu-review.css`,

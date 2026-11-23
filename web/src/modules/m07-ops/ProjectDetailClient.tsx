@@ -8,10 +8,15 @@ import { fmtTaskWhen, isTaskOverdue } from '@/core/lib/tasks'
 import { isJoiningOrAbove } from '@/core/lib/roles'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { DESIGN } from '@/core/lib/instance'
-import { Icon as V4Icon, StatusPill as V4Pill, Tag as V4Tag, statusFromDb, InlineIcon } from '@/core/components/v4'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { Icon as V4Icon, StatusPill as V4Pill, Tag as V4Tag, Result as V4Result, type Tone, statusFromDb, InlineIcon } from '@/core/components/v4'
+import './ops-v4.css'
 
 const V4 = (DESIGN as string) === 'v4'
+// The design review (decisions #55–#58): same information and flows, only the look and the phone layout
+const RV = DESIGN_REVIEW
+/** With the review on, a class (styled in ops-v4.css); without it, the old inline style */
+const rv = (className: string, legacy?: React.CSSProperties) => (RV ? { className } : { style: legacy })
 import type { Project, Deliverable, ProjectUpdate, CollaborationAgreement, MyProposal, SubscriberProfile } from './types'
 import { useCircles } from '@/core/components/CirclesProvider'
 import type { CircleSlug } from '@/core/lib/circles'
@@ -37,6 +42,14 @@ const PROPOSAL_STATUS_INFO: Record<string, { label: string; color: string; note:
   active:    { label: 'Active',         color: '#3b82f6', note: 'Your collaboration is underway.' },
   completed: { label: 'Completed',      color: '#94a3b8', note: 'This collaboration has been marked complete.' },
   rejected:  { label: 'Not accepted',   color: '#ef4444', note: 'Your last offer to help wasn’t accepted. You can send a new one.' },
+}
+// The review shows an offer's state as a Result badge (square, an icon), never a status colour; words as in LEXICON.md
+const PROPOSAL_RESULT: Record<string, { label: string; tone: Tone }> = {
+  pending:   { label: 'Waiting',   tone: 'attention' },
+  accepted:  { label: 'Accepted',             tone: 'good' },
+  active:    { label: 'Under way',            tone: 'neutral' },
+  completed: { label: 'Completed',            tone: 'neutral' },
+  rejected:  { label: 'Declined',             tone: 'bad' },
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -352,7 +365,23 @@ export default function ProjectDetailClient({
     <div className={V4 ? 'ops-detail-root v4-page pj4' : 'ops-detail-root'} style={V4 ? { maxWidth: 1040 } : { maxWidth: 920, margin: '0 auto', padding: '48px 20px 80px' }}>
 
       {/* Back */}
-      {V4 ? (
+      {V4 && RV ? (
+        // Review: the top bar already has ‹ Operations (#41), and the circle shows as its seal, not a coloured
+        // banner (#7). The banner's circle, lead and calendar stay, in one quiet row with Watch (#55).
+        <div className="pj5-top">
+          {circles.has(project.circle) && (
+            <V4Tag seal={<CircleSeal slug={project.circle} size={16} />}>{circles.meta(project.circle).label} circle{teams.find(t => t.id === project.team_id) ? ` · ${teams.find(t => t.id === project.team_id)!.name}` : ''}</V4Tag>
+          )}
+          <span className="pj5-round">
+            <button type="button" onClick={toggleProjectSubscription} disabled={togglingProjectSub} aria-pressed={subscribedToProject}
+              title={subscribedToProject ? 'Stop watching this task' : 'Watch this task'} className={`pj5-watch${subscribedToProject ? ' on' : ''}`}>
+              <V4Icon name="bell" size={16} />{subscribedToProject ? 'Watching' : 'Watch'}
+            </button>
+            {leadProfile?.username && <Link href={`/u/${leadProfile.username}`} aria-label="The task lead" title="The task lead" className="pj5-rbtn"><V4Icon name="user" /></Link>}
+            <Link href="/calendar" aria-label="Calendar" title="Calendar" className="pj5-rbtn"><V4Icon name="calendar" /></Link>
+          </span>
+        </div>
+      ) : V4 ? (
         <>
           <Link href="/operations" className="v4-back"><V4Icon name="left" size={14} />Operations</Link>
           {/* The prototype's project hero: the circle's colour, its name, the lead and the calendar at hand */}
@@ -386,7 +415,10 @@ export default function ProjectDetailClient({
                   {creatorProfile && creatorProfile.username !== leadProfile?.username && <V4Tag>Proposed by {creatorProfile.first_name ?? creatorProfile.username ?? 'Unknown'}</V4Tag>}
                   <V4Tag>{deliverables.length} {deliverables.length === 1 ? 'subtask' : 'subtasks'}</V4Tag>
                   {project.deadline && (!['done', 'review'].includes(project.status) && isTaskOverdue(project.deadline, null, project.status)
-                    ? <V4Pill status="no" label={`Overdue · was due ${fmtTaskWhen(project.deadline)}`} />
+                    ? (RV
+                      // Late needs attention (yellow, as "31 late" on the board); red only means Declined (#34)
+                      ? <V4Result tone="attention">Late · was due {fmtTaskWhen(project.deadline)}</V4Result>
+                      : <V4Pill status="no" label={`Overdue · was due ${fmtTaskWhen(project.deadline)}`} />)
                     : <V4Tag icon="calendar">Due {fmtTaskWhen(project.deadline)}</V4Tag>)}
                 </div>
               </>
@@ -463,8 +495,8 @@ export default function ProjectDetailClient({
             )}
           </div>
 
-          {/* Subscribe button */}
-          <button
+          {/* Subscribe button (with the review on, Watch sits in the top row) */}
+          {!(V4 && RV) && <button
             onClick={toggleProjectSubscription}
             disabled={togglingProjectSub}
             title={subscribedToProject ? 'Stop watching this task' : 'Watch this task'}
@@ -481,14 +513,14 @@ export default function ProjectDetailClient({
           >
             <BellIcon filled={subscribedToProject} />
             {subscribedToProject ? 'Subscribed' : 'Subscribe'}
-          </button>
+          </button>}
         </div>
 
         {/* Project subscribers */}
         {projectSubsList.length > 0 && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 11, color: 'var(--ink-4)', fontFamily: 'var(--mono)', marginBottom: 5 }}>
-              {projectSubsList.length} subscriber{projectSubsList.length !== 1 ? 's' : ''}
+            <div {...rv('pj5-label', { fontSize: 11, color: 'var(--ink-4)', fontFamily: 'var(--mono)', marginBottom: 5 })}>
+              {RV ? `${projectSubsList.length} watching` : `${projectSubsList.length} subscriber${projectSubsList.length !== 1 ? 's' : ''}`}
             </div>
             <SubscriberNames subs={projectSubsList} />
           </div>
@@ -510,6 +542,13 @@ export default function ProjectDetailClient({
         )}
         {canPropose && hasBlockingProposal && myProposal && (() => {
           const info = PROPOSAL_STATUS_INFO[myProposal.status]
+          const result = PROPOSAL_RESULT[myProposal.status]
+          if (RV && result) return (
+            <div className="pj5-offerstate">
+              <V4Result tone={result.tone}>{result.label}</V4Result>
+              <span>{info.note}</span>
+            </div>
+          )
           return (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, background: `${info.color}12`, border: `1px solid ${info.color}40`, borderRadius: 'var(--radius)', padding: '8px 14px' }}>
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: info.color }}>{info.label}</span>
@@ -521,37 +560,37 @@ export default function ProjectDetailClient({
 
       {/* ── Inline proposal form ─────────────────────────────────────────────── */}
       {showProposalForm && canPropose && (
-        <div style={{
+        <div {...rv('pj5-panel pj5-offerform', {
           background: 'color-mix(in srgb, #3b82f6 5%, var(--surface))',
           border: '1px solid color-mix(in srgb, #3b82f6 30%, var(--rule))',
           borderRadius: 12, padding: '22px 24px', marginBottom: 32,
-        }}>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#3b82f6', marginBottom: 18 }}>
+        })}>
+          <div {...rv('pj5-label', { fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#3b82f6', marginBottom: 18 })}>
             Offer to help
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>
-                What will you contribute? <span style={{ color: '#ef4444' }}>*</span>
+                What will you contribute? <span {...rv('pj5-req', { color: '#ef4444' })}>*</span>
               </label>
               <textarea
                 value={workDesc}
                 onChange={e => setWorkDesc(e.target.value)}
                 placeholder="Describe what you'll do, deliver, or create for this task…"
                 rows={3}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' }}
+                {...rv('v4-input pj5-field', { width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' })}
               />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>
-                What do you expect in return? <span style={{ color: '#ef4444' }}>*</span>
+                What do you expect in return? <span {...rv('pj5-req', { color: '#ef4444' })}>*</span>
               </label>
               <textarea
                 value={reward}
                 onChange={e => setReward(e.target.value)}
                 placeholder="Mentorship, credits, revenue share, recognition…"
                 rows={2}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' }}
+                {...rv('v4-input pj5-field', { width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' })}
               />
             </div>
             <div>
@@ -563,23 +602,23 @@ export default function ProjectDetailClient({
                 onChange={e => setConditions(e.target.value)}
                 placeholder="Timing constraints, availability, dependencies…"
                 rows={2}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' }}
+                {...rv('v4-input pj5-field', { width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', fontSize: 14, resize: 'vertical', lineHeight: 1.6, fontFamily: 'inherit', outline: 'none' })}
               />
             </div>
             {submitError && (
-              <p style={{ fontSize: 12, color: '#ef4444', margin: 0 }}>{submitError}</p>
+              <p {...rv('pj5-error', { fontSize: 12, color: '#ef4444', margin: 0 })}>{submitError}</p>
             )}
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <button
                 onClick={submitProposal}
                 disabled={submitting || !workDesc.trim() || !reward.trim()}
-                style={{ background: '#3b82f6', color: '#fff', fontSize: 13, fontWeight: 600, padding: '9px 22px', borderRadius: 'var(--radius)', border: 'none', cursor: submitting || !workDesc.trim() || !reward.trim() ? 'not-allowed' : 'pointer', opacity: submitting || !workDesc.trim() || !reward.trim() ? 0.6 : 1 }}
+                {...rv('v4-btn v4-btn--primary', { background: '#3b82f6', color: '#fff', fontSize: 13, fontWeight: 600, padding: '9px 22px', borderRadius: 'var(--radius)', border: 'none', cursor: submitting || !workDesc.trim() || !reward.trim() ? 'not-allowed' : 'pointer', opacity: submitting || !workDesc.trim() || !reward.trim() ? 0.6 : 1 })}
               >
                 {submitting ? 'Sending…' : 'Send offer to help'}
               </button>
               <button
                 onClick={() => setShowProposalForm(false)}
-                style={{ background: 'none', border: 'none', fontSize: 13, color: 'var(--ink-4)', cursor: 'pointer', padding: '9px 4px' }}
+                {...rv('v4-btn v4-btn--secondary', { background: 'none', border: 'none', fontSize: 13, color: 'var(--ink-4)', cursor: 'pointer', padding: '9px 4px' })}
               >
                 Cancel
               </button>
@@ -603,15 +642,17 @@ export default function ProjectDetailClient({
             </div>
 
             {canManage && (
-              <div style={{ background: 'var(--bg-2)', border: '1px solid var(--rule)', borderRadius: 10, padding: '14px 16px', marginBottom: 14 }}>
-                <div className="ops-subtask-form" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <div {...rv('pj5-add', { background: 'var(--bg-2)', border: '1px solid var(--rule)', borderRadius: 10, padding: '14px 16px', marginBottom: 14 })}>
+                {/* Review: one row on phones too (#38: controls in one row), so the subtasks start higher */}
+                <div {...(RV ? { className: 'pj5-addrow' } : { className: 'ops-subtask-form', style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' } })}>
                   <input
                     type="text"
                     value={newTaskTitle}
                     onChange={e => setNewTaskTitle(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && addSubtask()}
                     placeholder="New subtask…"
-                    style={{ ...inputStyle, flex: '1 1 200px', padding: '8px 12px', fontSize: 13 }}
+                    aria-label="New subtask"
+                    {...rv('v4-input pj5-field pj5-addtitle', { ...inputStyle, flex: '1 1 200px', padding: '8px 12px', fontSize: 13 })}
                   />
                   <div style={{ flexShrink: 0 }}>
                     <CalendarPicker
@@ -628,24 +669,24 @@ export default function ProjectDetailClient({
                       onChange={e => setNewTaskTime(e.target.value)}
                       aria-label="Time (optional)"
                       title="Time (optional)"
-                      style={{ ...inputStyle, width: 120, flexShrink: 0, padding: '8px 10px', fontSize: 13 }}
+                      {...rv('v4-input pj5-field pj5-time', { ...inputStyle, width: 120, flexShrink: 0, padding: '8px 10px', fontSize: 13 })}
                     />
                   )}
                   <button
                     onClick={addSubtask}
                     disabled={addingTask || !newTaskTitle.trim()}
-                    style={{
+                    {...rv('v4-btn v4-btn--primary pj5-addbtn', {
                       background: 'var(--m7)', color: '#fff', fontSize: 13, fontWeight: 600,
                       padding: '8px 18px', borderRadius: 8, border: 'none', whiteSpace: 'nowrap',
                       cursor: addingTask || !newTaskTitle.trim() ? 'not-allowed' : 'pointer',
                       opacity: addingTask || !newTaskTitle.trim() ? 0.55 : 1,
                       flexShrink: 0,
-                    }}
+                    })}
                   >
-                    {addingTask ? 'Adding…' : '+ Add'}
+                    {RV ? <><V4Icon name="plus" size={16} />{addingTask ? 'Adding…' : 'Add'}</> : addingTask ? 'Adding…' : '+ Add'}
                   </button>
                 </div>
-                {taskError && <p style={{ fontSize: 12, color: '#ef4444', marginTop: 8, marginBottom: 0 }}>{taskError}</p>}
+                {taskError && <p {...rv('pj5-error', { fontSize: 12, color: '#ef4444', marginTop: 8, marginBottom: 0 })}>{taskError}</p>}
               </div>
             )}
 

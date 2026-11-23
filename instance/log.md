@@ -7,6 +7,7 @@
 - Branch `claude/review-members-0d7824` (from PR #174, with the icons branch #177 merged in): decision #22 on `/members`, behind `designReview`. Title, one toolbar row (views, search, Filter), then the people; matches are their own view; the profile card goes; "New this week" under the people. The other Members pages show the views under their heading.
 - 390px phone, signed in: first person card at 929px before, 240px after.
 - **Not merged, not deployed.** No migration, no new secret. Read-only against the live database (one extra read: `user_bio.skills` for the Filter, signed in only).
+- 2026-11-23: merged #174 (decisions up to #46, which includes newest main) into the branch for PR #181. The Members toolbar takes #37's soft control fill with no outlines (a black Filter shows a white count). Fixed a double import in `CirclesV4.tsx` left by the merge.
 - Open: Sonia's review of the PR; Matches and Discover keep their own chip rows (a follow-up pass).
 
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)

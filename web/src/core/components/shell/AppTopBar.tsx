@@ -137,6 +137,10 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
       watched = h
       if (!h) { setHeadingVisible(false); return }
       const top = headerRef.current?.offsetHeight ?? 60
+      // Measure once now, so the name is right even before the observer's first report (it waits for a visible tab)
+      const r = h.getBoundingClientRect()
+      const onScreen = r.bottom > top && r.top < window.innerHeight
+      queueMicrotask(() => setHeadingVisible(onScreen))
       io = new IntersectionObserver(([e]) => setHeadingVisible(e.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` })
       io.observe(h)
     }

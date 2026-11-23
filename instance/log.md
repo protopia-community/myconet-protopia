@@ -3,6 +3,13 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Design review: sign in and Create account pages, on a branch (Sonia's review brief; Claude)
+- Sign in, Create account, Reset your password and Set a new password in the review look, behind `designReview` (decisions #65–#68).
+  `/auth/signup` opens Create account; a confirmed new account lands on My dashboard (Start joining).
+- Branch `claude/review-auth-cb7bfc` (includes the onboarding branch, PR #175). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (signed out) at 390px and 1280px; signing up, signing in and the email links were not exercised end to end.
+
+
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:

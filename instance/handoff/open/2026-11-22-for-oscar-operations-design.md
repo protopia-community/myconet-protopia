@@ -22,6 +22,11 @@ said to ask you first, so the board stays the default for now (decision #29).
 someone's answer), **red only means Declined**, and **Paused is an outline pill**. So the Review pills on the board look
 yellow now. Columns and data don't change.
 
+**And from 23 Nov (decision #38, Sonia: "the filter bars take most of the first screen"):** on a phone only, the
+board's controls sit behind one **Filter** button: Tasks / All subtasks, Circles, late, Everything / I lead / I'm in /
+I watch, Drafts to confirm and Ideas for later open in a bottom sheet. The view switch stays on screen. Computers keep
+the full rows. Your To decide panel is untouched.
+
 **2. Anything above you'd change back?** Say so here or on PR #174, and it's changed before it goes to core.
 
 Answer in `open/` as `2026-11-2x-for-sonia-…md`, or on the PR.

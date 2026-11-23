@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Design review: The space without a Manage tab (Sonia, via Claude)
+- Decision #43 on branch `claude/review-space-d5c969` (PR #182): the view switch is Places · Map · My bookings; whoever can manage a thing edits it from a round Edit button on its photo. Requests and the inventory are in Admin › Bookings (same people). Merged the review branch (#37 no outlines, #41 page name in the top bar). **Not merged, not deployed.** No migration, no new secret.
+- Local check only (read-only on the live database, no bookings or edits saved).
+
 ## 2026-11-22 — Design review: The space on a branch (Sonia, via Claude)
 - Decision #23: `/amenities` and `/map` headed "The space", one row (Places · Map · My bookings · Manage, search, Filter), kinds and tags in Filter in plain words. Branch `claude/review-space-d5c969` (built on the review branch and the icons branch). **Not merged, not deployed.** No migration, no new secret.
 - First place card on a 390px phone: 575 → 235px (visitor), 604 → 225px (signed in); map 480 → 225px.

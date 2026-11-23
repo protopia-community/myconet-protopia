@@ -10,7 +10,6 @@ import SiteMap, { type SitePin } from '@/core/components/v4/SiteMap'
 import { canEditPlace, KIND_META, KINDS, near, PLACE_SELECT, type Place, type PlaceKind } from './lib/places'
 import PlaceFormModal, { type PlacePayload } from './PlaceFormModal'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
-import { canAddItems } from '@/modules/m15-bookings/lib/inventory'
 import { SPACE_PURPOSE, SPACE_TITLE, SpaceBar, type SpaceView } from '@/modules/m15-bookings/SpaceReview'
 
 /** A bookable thing with a pin on the Amenities map (booking_items) */
@@ -182,7 +181,8 @@ export default function MapV4({ communityName, mapUrl, initialPlaces, bookables,
       ? <><Button variant="secondary" onClick={() => setForm('new')} icon="plus">Add a place</Button><Button onClick={() => { setEditing(false); setPlacingId(null) }}>Done</Button></>
       : <Button variant="secondary" onClick={() => setEditing(true)} icon="pencil">Edit places</Button>
   )
-  const views: SpaceView[] = ['places', 'map', 'mine', ...(canAddItems(role) ? ['manage' as const] : [])]
+  // Requests and the inventory live in Admin › Bookings; a place's Edit button is on its photo (decision #43)
+  const views: SpaceView[] = ['places', 'map', 'mine']
 
   return (
     <div className={`v4-page v4-page--wide${DESIGN_REVIEW ? ' spr-map' : ''}`}>

@@ -4,7 +4,8 @@
  * DESIGN_REVIEW is on (core/lib/instance.ts); styles in ./space-review.css, all under html[data-review].
  *
  * Both pages of The space (/amenities and /map) share one toolbar row:
- *   Places · Map · My bookings (· Manage for those who manage things), search, and one Filter button.
+ *   Places · Map · My bookings, search, and one Filter button. There is no Manage tab (decision #43): whoever can
+ *   manage a thing has an Edit button on its photo (PhotoEdit), and requests and the inventory are in Admin › Bookings.
  * Filter is a pop-over on a computer and a bottom sheet on a phone; the button carries a black count when on.
  * On a phone the search is an icon that opens over the row while you type.
  */
@@ -20,10 +21,10 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 export const SPACE_TITLE = 'The space'
 export const SPACE_PURPOSE = 'Places to stay, spaces and tools to share, and the map.'
 
-export type SpaceView = 'places' | 'map' | 'mine' | 'manage'
+export type SpaceView = 'places' | 'map' | 'mine'
 
-const VIEW_LABEL: Record<SpaceView, string> = { places: 'Places', map: 'Map', mine: 'My bookings', manage: 'Manage' }
-const VIEW_HREF: Record<SpaceView, string> = { places: '/amenities', map: '/map', mine: '/amenities?tab=mine', manage: '/amenities?tab=manage' }
+const VIEW_LABEL: Record<SpaceView, string> = { places: 'Places', map: 'Map', mine: 'My bookings' }
+const VIEW_HREF: Record<SpaceView, string> = { places: '/amenities', map: '/map', mine: '/amenities?tab=mine' }
 
 /** Phone width (the review's phone breakpoint). False until mounted, so the server and first paint agree. */
 function usePhone(): boolean {
@@ -49,7 +50,7 @@ function SpaceViews({ on, views, onPick, counts }: {
     <nav className="spr-seg" aria-label={SPACE_TITLE}>
       {views.map(v => {
         const n = counts?.[v] ?? 0
-        const inner = <>{VIEW_LABEL[v]}{n > 0 && <Count n={n} label={`${n} ${v === 'manage' ? 'waiting' : 'upcoming'}`} />}</>
+        const inner = <>{VIEW_LABEL[v]}{n > 0 && <Count n={n} label={`${n} upcoming`} />}</>
         const pick = onPick?.[v]
         return pick
           ? <button key={v} type="button" className={cx(v === on && 'on')} aria-current={v === on ? 'page' : undefined} onClick={pick}>{inner}</button>
@@ -122,7 +123,7 @@ function FilterButton({ groups, onClear, label }: { groups: FilterGroup[]; onCle
 }
 
 /**
- * The one toolbar row. `search` and `filter` are left out on views they don't apply to (My bookings, Manage),
+ * The one toolbar row. `search` and `filter` are left out on views they don't apply to (My bookings),
  * so the row is then just the views.
  */
 export function SpaceBar({ on, views, onPick, counts, search, filter }: {
@@ -138,7 +139,7 @@ export function SpaceBar({ on, views, onPick, counts, search, filter }: {
   // On a phone the search opens over the row; it stays open while it holds words
   const open = searching || !!search?.value
   const seg = useRef<HTMLDivElement>(null)
-  // A view further along the switch (Manage on a narrow phone) scrolls into sight when it's the one shown
+  // A view further along the switch scrolls into sight when it's the one shown (a narrow phone)
   useEffect(() => { seg.current?.querySelector<HTMLElement>('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [on])
 
   return (
@@ -169,4 +170,41 @@ export function SpaceBar({ on, views, onPick, counts, search, filter }: {
 /** One quiet line at the point of use, instead of a banner (visitor: sign in to book; explorer: opens when you join) */
 export function SpaceNote({ children }: { children: React.ReactNode }) {
   return <p className="spr-note"><Icon name="lock" size={16} /><span>{children}</span></p>
+}
+
+/**
+ * The round Edit button on a card's photo, for whoever can manage that thing (decision #43, in place of a Manage
+ * tab). One thing: it opens its edit form. A card that groups several (Dorm 1's beds): it lists them to pick from.
+ * It sits beside the card, not inside it, because the card is itself a button or a link.
+ */
+export function PhotoEdit<T extends { id: string; name: string }>({ items, label, onEdit }: { items: T[]; label: string; onEdit: (item: T) => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const id = useId()
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDown) }
+  }, [open])
+  if (items.length === 0) return null
+  const one = items.length === 1
+  return (
+    <div ref={box} className="spr-edit">
+      <button type="button" className="spr-edit__btn" aria-label={`Edit ${label}`} title={`Edit ${label}`}
+        aria-haspopup={one ? undefined : 'menu'} aria-expanded={one ? undefined : open} aria-controls={!one && open ? id : undefined}
+        onClick={() => (one ? onEdit(items[0]) : setOpen(o => !o))}>
+        <Icon name="pencil" size={16} />
+      </button>
+      {!one && open && (
+        <div id={id} role="menu" className="spr-edit__menu" aria-label={`Edit ${label}`}>
+          {items.map(i => (
+            <button key={i.id} type="button" role="menuitem" onClick={() => { setOpen(false); onEdit(i) }}>{i.name}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }

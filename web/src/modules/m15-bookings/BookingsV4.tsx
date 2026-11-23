@@ -1,7 +1,8 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   Button, Card, Chip, ChipRow, EmptyState, Icon, IconTile, List, ListRow, PageHeader, SectionHead, StatusPill, Tag,
   type IconName, type Status,
@@ -13,7 +14,7 @@ import { KIND_META, isKind } from '@/modules/m19-map/lib/places'
 import { SpaceTabs } from '@/core/components/SpaceTabs'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { tagLabel } from './lib/tag-labels'
-import { SPACE_PURPOSE, SPACE_TITLE, SpaceBar, SpaceNote, type FilterGroup, type SpaceView } from './SpaceReview'
+import { PhotoEdit, SPACE_PURPOSE, SPACE_TITLE, SpaceBar, SpaceNote, type FilterGroup, type SpaceView } from './SpaceReview'
 
 /**
  * Amenities & tools and Admin › Bookings in the v4 look (Sonia's prototype, 19 Nov). Same data, rules and
@@ -131,14 +132,18 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
 /* ─── The space under the design review (decision #23) ───────────── */
 
 /**
- * Heading "The space" and its purpose line; one row: Places · Map · My bookings (· Manage), search and Filter;
- * kinds and tags inside Filter in plain words. Same data, cards, booking flow and Manage as the v4 page.
+ * Heading "The space" and its purpose line; one row: Places · Map · My bookings, search and Filter; kinds and tags
+ * inside Filter in plain words. Same data, cards and booking flow as the v4 page. No Manage tab (decision #43): whoever
+ * can manage a thing edits it from the Edit button on its photo; requests and the inventory are in Admin › Bookings.
  */
 function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
+  const router = useRouter()
+  // An old link to /amenities?tab=manage opens Admin › Bookings, where requests and the inventory now live
+  useEffect(() => { if (vm.tab === 'manage') router.replace('/admin/bookings') }, [vm.tab, router])
   const kindCount = (c: BookingCategory) => vm.activeItems.filter(i => i.category === c).length + (c === 'spaces' ? vm.around.length : 0)
   const inKind = (c: BookingCategory | null) => vm.activeItems.filter(i => !c || i.category === c)
-  const on: SpaceView = vm.tab === 'mine' ? 'mine' : vm.tab === 'manage' ? 'manage' : 'places'
-  const views: SpaceView[] = vm.userId ? ['places', 'map', 'mine', ...(vm.isManager ? ['manage' as const] : [])] : ['places', 'map']
+  const on: SpaceView = vm.tab === 'mine' ? 'mine' : 'places'
+  const views: SpaceView[] = vm.userId ? ['places', 'map', 'mine'] : ['places', 'map']
   const tagCount = (t: string) => inKind(vm.category).filter(i => i.tags.includes(t)).length
 
   const groups: FilterGroup[] = []
@@ -184,8 +189,8 @@ function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.Re
       <SpaceBar
         on={on}
         views={views}
-        onPick={{ places: () => vm.setTab('browse'), mine: () => vm.setTab('mine'), manage: () => vm.setTab('manage') }}
-        counts={{ mine: vm.myUpcoming.length, manage: vm.pending.length }}
+        onPick={{ places: () => vm.setTab('browse'), mine: () => vm.setTab('mine') }}
+        counts={{ mine: vm.myUpcoming.length }}
         search={vm.tab === 'browse' ? { value: vm.query, onChange: vm.setQuery, placeholder: 'Search places and tools', label: 'Search places and tools' } : undefined}
         filter={vm.tab === 'browse' && groups.length ? {
           groups, label: 'Filter places and tools',
@@ -198,7 +203,6 @@ function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.Re
 
       {vm.tab === 'browse' && <Browse vm={vm} review />}
       {vm.tab === 'mine' && vm.userId && <Mine vm={vm} />}
-      {vm.tab === 'manage' && vm.isManager && <><Requests vm={vm} /><Inventory vm={vm} /></>}
 
       {modals}
       {vm.toast && <div role="status" className="v4-toast">{vm.toast}</div>}
@@ -300,11 +304,16 @@ function Browse({ vm, review = false }: { vm: BookingsV4Model; review?: boolean 
   const real = (e: BrowseEntry) => e.kind === 'group'
     ? e.items.some(i => shownPhoto(i) && !i.photo_drawn)
     : !!shownPhoto(e.item) && !e.item.photo_drawn
+  // Under the review, whoever can manage a thing has an Edit button on its photo (decision #43)
+  const withEdit = (key: string, card: React.ReactNode, items: BookingItem[], label: string) => {
+    const mine = review ? items.filter(vm.canManage) : []
+    return mine.length ? <div key={key} className="spr-cardwrap">{card}<PhotoEdit items={mine} label={label} onEdit={vm.edit} /></div> : card
+  }
   const itemCard = (entry: BrowseEntry) => {
-    if (entry.kind === 'group') return <GroupCard key={entry.key} vm={vm} group={entry} />
+    if (entry.kind === 'group') return withEdit(entry.key, <GroupCard key={entry.key} vm={vm} group={entry} />, entry.items, entry.title)
     const item = entry.item
     const avail = vm.availability(item)
-    return (
+    return withEdit(item.id, (
       <button key={item.id} type="button" className="v4-card v4-card--link v4-item" onClick={() => vm.open(item.id)}>
         <ItemMedia photo={shownPhoto(item)} category={item.category} badge={avail?.text} busy={avail?.text.startsWith('In use')} />
         <span className="v4-item__body">
@@ -318,7 +327,7 @@ function Browse({ vm, review = false }: { vm: BookingsV4Model; review?: boolean 
           )}
         </span>
       </button>
-    )
+    ), [item], item.name)
   }
   const placeCard = (p: AroundPlace) => {
     const meta = KIND_META[isKind(p.kind) ? p.kind : 'other']

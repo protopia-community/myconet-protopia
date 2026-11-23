@@ -179,15 +179,17 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
 
   // Circle leads and admins: the oldest thing waiting on them (Oscar's "to decide" list stays in Operations; this links to it)
   if (lead) {
-    let drafts: { count: number; oldest: string | null } = { count: 0, oldest: null }
-    let q = supabase.from('deliverables').select('created_at, circle', { count: 'exact' }).eq('needs_review', true).order('created_at').limit(1)
+    // One draft at a time, the oldest they may decide (Sonia, design/decisions.md #20): a pile of 80 isn't a step
+    let drafts: { count: number; oldest: string | null; first: { id: string; title: string; project_id: string | null } | null } = { count: 0, oldest: null, first: null }
+    let q = supabase.from('deliverables').select('id, title, project_id, created_at, circle', { count: 'exact' }).eq('needs_review', true).order('created_at').limit(1)
     if (!admin) {
       const { data: me } = await supabase.from('user_profiles').select('lead_circles').eq('id', userId).maybeSingle()
       const mine = ((me?.lead_circles ?? []) as string[])
       q = mine.length ? q.in('circle', mine) : q.eq('id', '00000000-0000-0000-0000-000000000000')
     }
     const { data, count } = await q
-    drafts = { count: count ?? 0, oldest: (data?.[0]?.created_at as string | undefined) ?? null }
+    const d0 = data?.[0] as { id: string; title: string; project_id: string | null; created_at: string } | undefined
+    drafts = { count: count ?? 0, oldest: d0?.created_at ?? null, first: d0 ? { id: d0.id, title: d0.title, project_id: d0.project_id } : null }
     const waiting = ([
       ['application', counts.applications, (appsRes.data?.[0]?.created_at as string | undefined) ?? null],
       ['booking', counts.bookings, (bookingsRes.data?.[0]?.created_at as string | undefined) ?? null],
@@ -196,7 +198,15 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     const [kind, n, at] = waiting[0] ?? []
     if (kind === 'application') return { next: { title: plural(n!, 'join application'), line: `Oldest from ${ago(at!)}`, href: '/admin/applications' }, journey: 2, counts }
     if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest from ${ago(at!)}`, href: '/admin/bookings' }, journey: 2, counts }
-    if (kind === 'draft') return { next: { title: plural(n!, 'draft') + ' to decide', line: `In Operations · oldest from ${ago(at!)}`, href: '/operations?tab=tasks' }, journey: 2, counts }
+    if (kind === 'draft') {
+      // The arrow opens that draft's pop-up (same address as the task pop-up's own link); Oscar's to-decide list is untouched
+      const d = drafts.first!
+      return { next: {
+        title: `Decide: ${d.title}`,
+        line: `${n} waiting · oldest from ${ago(at!)}`,
+        href: d.project_id ? `/operations/${d.project_id}?task=${d.id}` : `/operations?task=${d.id}`,
+      }, journey: 2, counts }
+    }
   }
 
   // Members: what's due soonest, else the profile, else a vote or a task

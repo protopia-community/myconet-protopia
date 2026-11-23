@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-23 — Calendar keeps its colour per event type (Sonia, decision #44) — **core exception**
+- What: under `designReview`, events get main's colours back: daily green, core violet, community hosted pink, tasks orange, and the Focus hours / Food / Movement colours. Week and month grids show them exactly as main does; phone agenda cards get a pale tint and a left stripe in the type's colour; type and category tags are tinted to match (they win over the one control fill of #37). The legend is inside Filter: each type with its colour, count and description, each category with its colour dot. Circle seals stay. Everything else from the 22 Nov entry below stays.
+- Why: Sonia on PR #176, "we had color coding for specific types of events before - let's keep it as such". Calendar is the one named exception to "colour = status" (#44 replaces #24).
+- Files (core, behind the switch): `web/src/modules/m14-events/lib/colors.ts` (new: `eventColor`, `categoryColor` moved out of `CalendarViews.tsx`, which re-exports them), `CalendarReview.tsx`, `EventDetailModal.tsx`, `calendar-review.css`.
+- Core later? Yes, with the rest of the review.
+
 ## 2026-11-22 — Calendar, design review: calm on a phone (Sonia) — **core exception**
 - What: `/calendar` behind core's `DESIGN_REVIEW` switch (`"designReview": true`, Protopia only). Heading "Calendar" with "What’s on, and what you can join" (no total); one toolbar row (‹ Today ›, the date, Week · Month · List on a computer or Agenda · Month on a phone, one Filter button with a black count); kinds of event, categories and circles moved into the Filter pop-over (computer) or bottom sheet (phone); phones open on an agenda (Today, Tomorrow, This week, See all); events are neutral cards with the circle's seal and outline tags, no status colours (board tasks keep their status pill); the week grid and month are neutral too (daily rhythm pale, tasks dashed). Visitors: no banner and no "Sign in for member events" button; "Sign in to RSVP" in the event, and the public-events note inside Filter. Every event and fact shown before is still shown.
 - Why only here: Sonia's 22 Nov design review (`design/ux-review-2026-11-22.html`) is tried on Protopia first. With the switch off, other communities see no change.

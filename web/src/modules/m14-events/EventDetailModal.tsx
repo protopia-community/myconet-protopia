@@ -12,6 +12,7 @@ import { ModalShell } from '@/core/components/ModalShell'
 import { EventComments } from './EventComments'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { kindTagStyle } from './CalendarReview'
 
 const sectionLabel: React.CSSProperties = {
   fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
@@ -138,11 +139,11 @@ export function EventDetailModal({
     <ModalShell title={event.title} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         {DESIGN_REVIEW ? (
-          // The design review: outline tags; the circle's seal is the only colour
+          // The design review: soft tags; the event type and category keep their colours (#44), a circle shows its seal
           <div className="evr-tags">
             {circles.has(event.circle) && <span className="evr-tag"><CircleSeal slug={event.circle} size={16} />{circles.meta(event.circle).label}</span>}
-            <span className="evr-tag" title={kindMeta.blurb}>{kindMeta.label}</span>
-            {event.category && <span className="evr-tag">{event.category}</span>}
+            <span className="evr-tag evr-tag--kind" style={kindTagStyle(color)} title={kindMeta.blurb}>{kindMeta.label}</span>
+            {event.category && <span className="evr-tag evr-tag--kind" style={kindTagStyle(categoryColor(event.category))}>{event.category}</span>}
             <span className="evr-tag">{event.is_public ? <><InlineIcon name="globe" />Public</> : <><InlineIcon name="lock" />Members only</>}</span>
           </div>
         ) : (

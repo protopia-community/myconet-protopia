@@ -10,7 +10,7 @@
  * - Events are neutral cards: time, title, place, the circle's seal. Kinds and categories are outline tags.
  *   Colour on an event only ever means its circle (the seal) or, for a board task, the task's status.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useCircles } from '@/core/components/CirclesProvider'
@@ -19,6 +19,12 @@ import { Icon, StatusPill, statusFromDb } from '@/core/components/v4'
 import type { CalendarEvent, EventKind, EventRsvp, EventsView } from './types'
 import { addDays, dayKey, fmtDayLong, fmtMonthTitle, fmtTime, fmtWeekTitle, groupByDay, isPast, sameDay, startOfDay } from './lib/calendar'
 import { EVENT_KINDS, KIND_META } from './lib/permissions'
+import { categoryColor, eventColor } from './lib/colors'
+
+/** A tag in an event type's colour (#44: Calendar keeps its colour per event type) */
+export function kindTagStyle(color: string): CSSProperties {
+  return { '--evc': color } as CSSProperties
+}
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -141,6 +147,7 @@ export function FilterButton({ phone, count, signedIn, kinds, kindCounts, onKind
           {EVENT_KINDS.map(k => (
             <label key={k} className={cx('evr-row', kinds.includes(k) && 'evr-row--on')}>
               <input type="checkbox" checked={kinds.includes(k)} onChange={() => onKind(k)} />
+              <span aria-hidden className="evr-swatch" style={{ background: KIND_META[k].color }} />
               <span className="evr-row__name">{KIND_META[k].label}<small>{KIND_META[k].blurb}</small></span>
               {kindCounts[k] > 0 && <span className="evr-row__count">{kindCounts[k]}</span>}
             </label>
@@ -154,6 +161,7 @@ export function FilterButton({ phone, count, signedIn, kinds, kindCounts, onKind
               return (
                 <label key={c} className={cx('evr-row', on && 'evr-row--on')}>
                   <input type="checkbox" checked={on} onChange={() => onCategory(c)} />
+                  <span aria-hidden className="evr-swatch evr-swatch--dot" style={{ background: categoryColor(c) }} />
                   <span className="evr-row__name">{c}</span>
                 </label>
               )
@@ -208,7 +216,7 @@ export function FilterButton({ phone, count, signedIn, kinds, kindCounts, onKind
   )
 }
 
-// ─── One event: a neutral card ─────────────────────────────────────────────
+// ─── One event: a card in its type's colour (#44) ─────────────────────────────────────────────
 
 export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDay = false }: {
   event: CalendarEvent; rsvps: EventRsvp[]; userId: string | null; onOpen: (id: string) => void
@@ -221,7 +229,7 @@ export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDa
   const mine = userId ? rsvps.find(r => r.event_id === e.id && r.user_id === userId) : null
   const hasCircle = circles.has(e.circle)
   return (
-    <button type="button" className={cx('evr-card', `evr-card--${e.kind}`, dim && 'evr-card--dim')} onClick={() => onOpen(e.id)}>
+    <button type="button" className={cx('evr-card', 'evr-card--kind', `evr-card--${e.kind}`, dim && 'evr-card--dim')} style={kindTagStyle(eventColor(e))} onClick={() => onOpen(e.id)}>
       <span className="evr-card__time">
         {showDay && <small>{new Date(e.starts_at).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' })}</small>}
         {e.all_day ? 'All day' : fmtTime(e.starts_at)}
@@ -238,8 +246,8 @@ export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDa
         <span className="evr-tags">
           {hasCircle && e.circle && <span className="evr-tag"><CircleSeal slug={e.circle} size={16} />{circles.meta(e.circle).label}</span>}
           {/* A board task's status pill already says it is a task */}
-          {!e.board && <span className="evr-tag">{KIND_META[e.kind].short}</span>}
-          {e.category && <span className="evr-tag">{e.category}</span>}
+          {!e.board && <span className="evr-tag evr-tag--kind" style={kindTagStyle(eventColor(e))}>{KIND_META[e.kind].short}</span>}
+          {e.category && <span className="evr-tag evr-tag--kind" style={kindTagStyle(categoryColor(e.category))}>{e.category}</span>}
           {e.project && <span className="evr-tag evr-tag--long" title={e.project.title}><Icon name="board" size={12} /><span>{e.project.title}</span></span>}
           {e.is_public && <span className="evr-tag"><Icon name="globe" size={12} />Public</span>}
         </span>

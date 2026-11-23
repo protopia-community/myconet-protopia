@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Governance pass follows decisions #30, #34, #37 and #40, on the branch (Sonia)
+- PR #179 (`claude/review-governance-e990e6`): a proposal in voting is yellow ("Voting · N days left", waiting on votes); approved stays green, not approved red. **+ New proposal** is the dark green main button. The selected tab uses the shared black chip rule from `v4-review.css`; Governance adds no outline of its own.
+- Merged the newest `origin/main` and `origin/claude/ui-ux-design-review-09d08b` (#174); every log and decisions row kept.
+- The test-looking proposals stay as they are (decision #19). **Not merged, not deployed.** No migration, no new secret.
+
 ## 2026-11-22 — Governance review pass, on a branch (Sonia)
 - Governance gets its own design-review pass (tabs Voting · Decided, result badges, who · how check names, Decline, no visitor banner): branch `claude/review-governance-e990e6`. **Not merged, not deployed.** No migration, no new secret.
 - Checked locally against the live database, read-only (no votes, no proposals), signed out and signed in, at 390px and 1280px.

@@ -53,7 +53,7 @@ function timeLeft(closes_at: string | null): string {
   return `${days}d left`
 }
 
-/** Design review: "Voting · 3 days left" for the neutral Result. */
+/** Design review: "Voting · 3 days left" for the yellow (waiting) Result. */
 function votingLabel(closes_at: string | null): string {
   if (!closes_at) return 'Voting'
   const days = Math.floor((new Date(closes_at).getTime() - Date.now()) / 86400000)
@@ -279,7 +279,7 @@ export default function GovernanceClient({
       'not-approved': { tone: 'bad', label: 'Not approved' },
     }
     const outcomeResult = (p: Proposal, o: Outcome) => o === 'voting'
-      ? <Result tone="neutral">{votingLabel(p.closes_at)}</Result>
+      ? <Result tone="attention" icon="clock">{votingLabel(p.closes_at)}</Result>
       : <Result tone={OUTCOME[o].tone}>{OUTCOME[o].label}</Result>
     /** Four dots, one per check: filled green = passed, red = objected or didn't pass, hollow = waiting.
      *  The fourth (AI) is dashed: it's advice and doesn't count. */
@@ -350,7 +350,7 @@ export default function GovernanceClient({
           <>
             <PageHeader eyebrow="Working together" title="Governance"
               subtitle={<>Every proposal gets 4 checks; approved when {APPROVE_AT} of the {PEOPLE_CHECKS} people checks pass.</>}
-              actions={isFullMember ? <Button variant="next" onClick={() => setShowNew(true)}>+ New proposal</Button> : undefined} />
+              actions={isFullMember ? <Button variant="primary" icon="plus" onClick={() => setShowNew(true)}>New proposal</Button> : undefined} />
             <div className="v4-chiprow">
               <Chip on={tab === 'voting'} onClick={() => setTab('voting')}>Voting <Count n={votingList.length} label={`${votingList.length} voting`} /></Chip>
               <Chip on={tab === 'decided'} onClick={() => setTab('decided')}>Decided <Count n={decidedList.length} label={`${decidedList.length} decided`} /></Chip>

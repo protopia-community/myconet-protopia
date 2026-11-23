@@ -1,12 +1,11 @@
 /* Governance on the design review layer (design/ux-review-2026-11-22.html › Screens › Governance).
    Only under html[data-review] (core/lib/instance.ts › DESIGN_REVIEW). Colours here mean a result only:
-   green = passed / approved, red = objected / not approved, outline = waiting. No violet, blue or task-status
+   green = passed / approved, red = objected / not approved, yellow = still voting (decision #40), hollow dot = a check waiting. No violet, blue or task-status
    pastels. Text sizes are the review's six: 18 card title · 15 body · 13 meta · 11 label. */
 
-/* Voting · Decided: the chosen tab is black; its count turns white so it still reads */
+/* Voting · Decided: the chosen tab is black and borderless (v4-review.css, #31 / #37); its count turns white so
+   it still reads. Nothing here adds an outline to a card, tab or chip. */
 html[data-review] .gv4r .v4-chip { display: inline-flex; align-items: center; gap: 6px; }
-html[data-review] .gv4r .v4-chip--on,
-html[data-review] .gv4r .v4-chip--on:hover { background: var(--ink, #111317); color: #fff; }
 html[data-review] .gv4r .v4-chip--on .v4-count { background: #fff; color: var(--ink, #111317); }
 
 /* The state line on a card and on a proposal: Result, the 4-dot mark, "You voted" */

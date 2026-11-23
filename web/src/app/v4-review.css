@@ -131,3 +131,13 @@ html[data-review] .v4-cf__btn:hover { background: var(--ctl-hover); }
 html[data-review] .v4-cf__btn--on { background: var(--ink, #111317); color: #fff; }
 html[data-review] .v4-chip.ops4-latechip { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
 html[data-review] .v4-chip.ops4-latechip.v4-chip--on { background: var(--yellow-ink, #7a5b00); color: #fff; }
+
+/* ─── 8. The same fill on every page's own toolbar (#37) ───────────────────────
+   Members (mbv/mbr), Calendar (evr) and The space (spr) built their toolbars in their own PRs; they get the one
+   control fill here, no outline, and black when chosen. `body` raises the weight above each module's file. */
+html[data-review] body :is(.mbv, .mbv__morebtn, .mbr-search, .mbr-iconbtn, .mbr-filterbtn, .mbr-chip, .evr-seg, .evr-filterbtn, .spr-seg, .spr-search, .spr-iconbtn, .spr-filterbtn, .v4-unit) {
+  background: var(--ctl); box-shadow: none; border: 0;
+}
+html[data-review] body :is(.mbr-iconbtn, .mbr-filterbtn, .mbr-chip, .evr-filterbtn, .spr-iconbtn, .spr-filterbtn, .v4-unit):hover { background: var(--ctl-hover); }
+html[data-review] body :is(.mbr-filterbtn.on, .mbr-iconbtn.on, .mbr-chip.on, .evr-filterbtn--on, .spr-filterbtn--on) { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] body :is(.mbv__tab:not(.on), .evr-seg button:not(.on), .spr-seg button:not(.on)) { background: none; }

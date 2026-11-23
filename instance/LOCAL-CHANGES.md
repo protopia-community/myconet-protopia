@@ -40,17 +40,17 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: behind core's `DESIGN_REVIEW` (`"designReview": true`, on for Protopia only): one home per role (`/`, `/home` and
   `/dashboard` send a visitor to About and a signed-in person to My dashboard); the menu's next step chosen per person
   (explorer: the three join steps; joining member: profile, then the first agreement; lead/admin: the oldest
-  application, booking request or draft waiting; member: something due within two days, else a profile under 70%,
+  application or booking request, or one draft to decide, "Decide: <title>", that opens it; member: something due within two days, else a profile under 70%,
   else a vote or a task), and My dashboard shows the same one; visitor banners on Members, Discover and Governance
   become one line where it matters; locked menu items say what opens them and link to Join; Join rebuilt as
   "Start joining" with three steps (Values · Profile · Application). New instance setting `"description"` (one
-  sentence about Protopia, on About and sign in).
+  sentence about Protopia, on About and sign in). About's buttons say "Create account" to a visitor, as the menu does.
 - Why only here: Protopia tries the design review first (Sonia, 2026-11-22); other communities turn it on later.
 - Files (core, all behind the switch): `core/lib/{menu-server,join-path,profile-completion,instance}.ts`,
   `core/components/shell/{MenuV4,TabBarV4,AppShell}.tsx`, `core/components/shell/menu-review.css`,
   `modules/m05-join/{JoinReview,JoinPathView}.tsx`, `join-review.css`, `app/join/page.tsx`, `app/page.tsx`,
   `modules/home/HomePage.tsx`, `modules/m00-dashboard/{DashboardPage,DashboardV4}.tsx`, `modules/m01-network/{MembersV4,DiscoverClient}.tsx`,
-  `modules/m09-governance/GovernanceClient.tsx`, `modules/m04-blueprint/AboutV4.tsx`, `app/auth/login/page.tsx`,
+  `modules/m09-governance/GovernanceClient.tsx`, `modules/m04-blueprint/AboutV4.tsx`, `app/about/page.tsx`, `app/auth/login/page.tsx`,
   `web/scripts/instance.mjs`, `LEXICON.md` (Joining). Instance: `instance/config.jsonc` (`description`).
 - Core later? Yes, with the rest of the design review (`npm run upstream`), once Sonia has looked at it.
 

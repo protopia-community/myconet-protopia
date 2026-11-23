@@ -155,8 +155,10 @@ function Short({ text, max = 260, lead }: { text: string | null; max?: number; l
   )
 }
 
-export default async function AboutV4({ supabase, communityName, role, canEdit }: {
+export default async function AboutV4({ supabase, communityName, role, canEdit, signedIn = true }: {
   supabase: SupabaseClient; communityName: string; role: string; canEdit: boolean
+  /** Signed out: with the design review the first action is Create account, as in the menu (design/decisions.md #27) */
+  signedIn?: boolean
 }) {
   const [{ data: bp }, branding, { data: values }, directory, circles] = await Promise.all([
     supabase.from('blueprints').select('answers').eq('is_community', true).maybeSingle(),
@@ -187,6 +189,10 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
   const factsIn = (ch: string): Topic[] => factRows.filter(f => f.ch === ch).map(f => ({ id: `fact-${f.k}`, icon: FACT_ICON[f.k] ?? 'star', title: f.label, text: f.full }))
   const whyFacts = factsIn('why'), landFacts = factsIn('land'), liveFacts = factsIn('live')
   const explorer = !roleAtLeast(role, 'joining')
+  // A visitor's first action is Create account everywhere (same link as the menu's card); signed-in explorers: Start joining
+  const firstAct = DESIGN_REVIEW && !signedIn
+    ? <Button variant="next" href="/auth/signup">Create account</Button>
+    : explorer ? <Button variant="next" href="/join">Start joining</Button> : null
 
   // Chapters, each only when the Blueprint has something for it
   const [whyQuote, whyRest] = headline(s('purpose'), 320)
@@ -253,7 +259,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
           <h1>{name}</h1>
           {heroLine && <p>{heroLine}</p>}
           <div className="ab-hero-acts">
-            {explorer && <Button variant="next" href="/join">Start joining</Button>}
+            {firstAct}
             <AskAboutButton name={name} />
             {canEdit && <Button variant="secondary" href="/about?edit=1" icon="pencil">Edit Blueprint</Button>}
           </div>
@@ -360,7 +366,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit }
 
       {(s('ideal_archetypes') || ways.length > 0 || staying.length > 0 || joinSteps.length > 0 || liveFacts.length > 0) && (
         <Chapter id="live" eyebrow="Living here" title="Who we’re looking for, and how to stay" lead={s('ideal_archetypes')} photo={photoOf('private-rooms-and-dorms', 'bamboo-house')}
-          side={explorer ? <div className="v4-mt"><Button variant="next" href="/join">Start joining</Button></div> : null}>
+          side={firstAct ? <div className="v4-mt">{firstAct}</div> : null}>
           <Topics title="Staying here" tone="green" topics={[
             ...liveFacts,
             ...ways.map(([title, text], i) => ({ icon: (['home', 'building', 'gift'] as IconName[])[i] ?? 'home', title, text })),

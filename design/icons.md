@@ -244,14 +244,14 @@ don't each invent their own. What a session finds goes into this file; screens o
 | Interface icons | One set, ink lines, never coloured, one meaning each (the table above) | `core/components/v4/icons.ts`, `icon-meanings.ts` | Done here |
 | Icon sizes | 16 inline, 20 controls and rows, 24 tiles and headers | `core/components/v4/icon-size.ts` | Done here |
 | Typed marks | ✓ × › ▾ ✗ become `check`, `x`, `right`, `down`; arrows inside button words stay | screens | Open: 98 left, most in About, Calendar, Home, Governance and Operations |
-| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-land.ts` (drawn while the review is on), `circle-glyphs.ts`, `CircleSeal.tsx` | Of this land, all 13 drawn (decision #33); the 8 new ones wait on Sonia's check |
+| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-land.ts` (drawn while the review is on), `circle-glyphs.ts`, `CircleSeal.tsx` | Of this land, all 13 drawn (#33) and approved (#35). Done |
 | Icon tiles | Grey; coloured only when the tile repeats a row's status (`v4-tile--result`); dashed when off | `v4-review.css` | Done here |
 | Map pins | White with the kind's icon in ink; the chosen pin black | `v4-review.css` | Done here |
 | Selected chip, segment, tab | Filled black, on every page (decision #31; replaces the soft blue of 20 Nov, which is also To do) | `v4-review.css` | Done here; Calendar (#176) and Governance (#179) can drop their own copies |
 | Person without a photo | Initial on grey, hairline (violet is In progress) | `v4-review.css` | Done here |
 | Count | Black number badge (`Count`) | `v4-review.css` § 3, the review branch | Done (#174) |
 | Main button | Dark green (decision #30); the one next step soft green | `globals.css` (`.v4-btn--primary`), `--rv-primary` | Done |
-| Status colours | Yellow = waiting on someone's answer (Review, pending, awaiting approval); red = only "no" (Declined); Paused is an outline pill (decision #34). Results use good, bad, attention, neutral | `v4-review.css` § 6 (#174); `--rv-*` tokens here | `--rv-good`/`--rv-bad`/`--rv-attn` equal `--green-ink`/`--red-ink`/`--yellow-ink`. Two `--rv-attn` uses don't mean waiting (below) |
+| Status colours | Yellow = waiting on someone's answer (Review, pending, awaiting approval); red = only "no" (Declined); Paused is an outline pill (decision #34). Results use good, bad, attention, neutral | `v4-review.css` § 6 (#174); `--rv-*` tokens here | `--rv-good`/`--rv-bad`/`--rv-attn` equal `--green-ink`/`--red-ink`/`--yellow-ink`. One exception: a Governance vote's concern stays yellow (decision #36, below) |
 | Calendar colours | The one named exception: its own colours to tell calendars apart, with a legend | `m14-events` | For the Calendar session |
 | A colour check | Fail the build when a screen writes a colour outside the palette, like `icon-check` | `web/scripts/` | Open |
 
@@ -259,7 +259,8 @@ don't each invent their own. What a session finds goes into this file; screens o
 
 Sonia chose **Of this land**: plants, fire and water from Protopia instead of everyday objects (#32), and for the
 five sketched circles the first drawing (#33): Vision fern curl, Farming torn leaf, Kitchen papaya, Hospitality
-hibiscus, Community Hosting bonfire. The other eight are drawn in the same style:
+hibiscus, Community Hosting bonfire. The other eight are drawn in the same style, and Sonia approved all 13 as
+drawn (#35, "All 8 are good"). **Done.**
 
 ![All 13 circle seals, of this land](seals/2026-11-23-of-this-land-13.png)
 
@@ -270,14 +271,14 @@ hibiscus, Community Hosting bonfire. The other eight are drawn in the same style
 | Kitchen | `pot` | Papaya | Picked (#33) |
 | Hospitality | `key` | Hibiscus | Picked (#33) |
 | Community Hosting | `fire` | Bonfire | Picked (#33) |
-| Infrastructure | `hammer` | Bamboo | What Protopia builds with. **New** |
-| Marketing and communications | `megaphone` | Trumpet flower (floripondio) | The land's own horn. **New** |
-| Finance | `coins` | Cacao pod | Cacao beans were money here. **New** |
-| Cleaning | `broom` | Water drop | Clean water. **New** |
-| Art | `brush` | Feather | Narrow and leaning left, so it isn't Farming's leaf. **New** |
-| Community management | `ring` | Ceiba tree | The tree people gather under. **New** |
-| Incubator | `egg` | Seed opening | **New** |
-| Shop | `bag` | Basket of fruit | **New** |
+| Infrastructure | `hammer` | Bamboo | What Protopia builds with. Approved (#35) |
+| Marketing and communications | `megaphone` | Trumpet flower (floripondio) | The land's own horn. Approved (#35) |
+| Finance | `coins` | Cacao pod | Cacao beans were money here. Approved (#35) |
+| Cleaning | `broom` | Water drop | Clean water. Approved (#35) |
+| Art | `brush` | Feather | Narrow and leaning left, so it isn't Farming's leaf. Approved (#35) |
+| Community management | `ring` | Ceiba tree | The tree people gather under. Approved (#35) |
+| Incubator | `egg` | Seed opening | Approved (#35) |
+| Shop | `bag` | Basket of fruit | Approved (#35) |
 
 - **Where:** `core/components/v4/circle-land.ts`, keyed like `circle-glyphs.ts`, so no circle changes its saved
   key and no migration is needed. `CircleSeal.tsx` draws these while `designReview` is on, clipped to the seal;
@@ -290,16 +291,15 @@ hibiscus, Community Hosting bonfire. The other eight are drawn in the same style
   `seals/2026-11-22-circle-seal-directions.png`, and three more Of-this-land drawings per circle,
   `seals/2026-11-22-of-this-land-variants.png` (none chosen).
 
-## Yellow means waiting (decision #34): where `--rv-attn` is used
+## Yellow means waiting (decisions #34, #36): where `--rv-attn` is used
 
-| Where | What it marks | Fits #34? |
+| Where | What it marks | Now |
 |---|---|---|
-| `DraftBadge` | A draft task waiting for a lead to approve or decline it | Yes |
-| Admin › Questions, "No answer" | A question no one has answered | Yes |
-| Blueprint scan notes (big site, long document, parts that failed) | A warning about the scan, nobody's answer | **No**: should be neutral with the `alert` icon |
-| Home, the governance result bar | The "concern" share of a vote | **No**: a vote answer, not a wait. Governance (#179) decides its vote colours |
-
-Home's "not passed yet" pill beside that bar is still a raw `#f59e0b`; as "waiting" it would take `--rv-attn`.
+| `DraftBadge` | A draft task waiting for a lead to approve or decline it | Yellow: waiting |
+| Admin › Questions, "No answer" | A question no one has answered | Yellow: waiting |
+| Home, "Voting" pill beside the governance result | A proposal still waiting for votes | Yellow (`--rv-attn`, was a raw `#f59e0b`) |
+| Home, the governance result bar | The "concern" share of a vote | **Yellow, the one exception** (#36): votes keep green / yellow / red, consent / concern / object, like a traffic light |
+| Blueprint scan notes (big site, long document, parts that failed) | A warning about the scan, nobody's answer | Neutral grey with the `alert` icon (`--rv-neutral…`, #36) |
 
 ## What Operations would need (not changed here)
 

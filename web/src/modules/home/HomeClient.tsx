@@ -1360,7 +1360,7 @@ export default function HomeClient({
                   </div>
                   {democPassed
                     ? <span style={{ fontSize: 10, fontWeight: 700, color: '#16a34a', background: 'color-mix(in srgb, #22c55e 12%, transparent)', padding: '2px 8px', borderRadius: 20, flexShrink: 0 }}>✓ Passed</span>
-                    : <span style={{ fontSize: 10, fontWeight: 700, color: '#f59e0b', background: 'color-mix(in srgb, #f59e0b 12%, transparent)', padding: '2px 8px', borderRadius: 20, flexShrink: 0 }}>Voting</span>
+                    : <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--rv-attn, #f59e0b)', background: 'var(--rv-attn-bg, color-mix(in srgb, #f59e0b 12%, transparent))', padding: '2px 8px', borderRadius: 20, flexShrink: 0 }}>Voting</span>
                   }
                 </div>
                 <div style={{ display: 'flex', height: 18, borderRadius: 4, overflow: 'hidden', gap: 1, marginBottom: 8 }}>

@@ -31,6 +31,11 @@
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
+## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
+- Branch `claude/review-icons-e747bb`, a pull request on this repo; not merged, not upstreamed, not deployed. Core exception logged in `LOCAL-CHANGES.md`. No migration, no new secret.
+- Every icon reviewed in `design/icons.md` (84 icons: meaning, where used, verdict; two meanings per icon, two icons per meaning, missing icons), and `/design` shows each icon's meaning when the review is on.
+- With `"designReview": true`: three icon sizes; decorative colour neutral (About tiles, "Start here" tiles, member cards, map pins); circles as seals on member cards; empty values hidden; hex colours in modules now tokens. Screenshots at 390 and 1280, before and after, in `design/screenshots/review-icons-2026-11-22/`.
+- **Waiting on Sonia:** look at the screenshots and merge. **Open for Oscar:** what Operations would need is listed in `design/icons.md` › Operations (nothing in `m07-ops` changed).
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
 - Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.

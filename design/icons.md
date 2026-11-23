@@ -207,7 +207,7 @@ communities see no change.
 - **Icons are ink:** the circle filter's yellow star, the profile's coloured pins and locks, a yellow party
   icon on the old Home.
 - **Hard-coded hex colours** in modules became tokens with the old colour as fallback,
-  `var(--rv-bad, #b91c1c)`: errors (`--rv-bad`), warnings and drafts (`--rv-attn`), live dots and yes bars
+  `var(--rv-bad, #b91c1c)`: errors (`--rv-bad`), warnings and drafts (`--rv-attn`, see decision #34 below), live dots and yes bars
   (`--rv-good`), count badges (`--rv-count`, black), coloured eyebrows (`--rv-neutral`), the odd blue or
   orange button (`--rv-primary`, ink), coloured icons (`--rv-icon`). 21 files: AssistantChat, HomeClient,
   BookingsClient, AgreementsClient, AgreementFormClient, AgreementsAdminClient, BlueprintClient, BrandingStep,
@@ -244,40 +244,62 @@ don't each invent their own. What a session finds goes into this file; screens o
 | Interface icons | One set, ink lines, never coloured, one meaning each (the table above) | `core/components/v4/icons.ts`, `icon-meanings.ts` | Done here |
 | Icon sizes | 16 inline, 20 controls and rows, 24 tiles and headers | `core/components/v4/icon-size.ts` | Done here |
 | Typed marks | ✓ × › ▾ ✗ become `check`, `x`, `right`, `down`; arrows inside button words stay | screens | Open: 98 left, most in About, Calendar, Home, Governance and Operations |
-| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-glyphs.ts`, `CircleSeal.tsx` | Direction: Of this land (decision #32); variants below, waiting on Sonia's pick per circle |
+| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-land.ts` (drawn while the review is on), `circle-glyphs.ts`, `CircleSeal.tsx` | Of this land, all 13 drawn (decision #33); the 8 new ones wait on Sonia's check |
 | Icon tiles | Grey; coloured only when the tile repeats a row's status (`v4-tile--result`); dashed when off | `v4-review.css` | Done here |
 | Map pins | White with the kind's icon in ink; the chosen pin black | `v4-review.css` | Done here |
 | Selected chip, segment, tab | Filled black, on every page (decision #31; replaces the soft blue of 20 Nov, which is also To do) | `v4-review.css` | Done here; Calendar (#176) and Governance (#179) can drop their own copies |
 | Person without a photo | Initial on grey, hairline (violet is In progress) | `v4-review.css` | Done here |
 | Count | Black number badge (`Count`) | `v4-review.css` § 3, the review branch | Done (#174) |
 | Main button | Dark green (decision #30); the one next step soft green | `globals.css` (`.v4-btn--primary`), `--rv-primary` | Done |
-| Status colours | Pastel pills mean task status only; results use good, bad, attention, neutral | `--rv-*` tokens here; `Result` in #174 | `--rv-good`/`--rv-bad`/`--rv-attn` are the same colours as `--green-ink`/`--red-ink`/`--yellow-ink`, so Governance's dots already match |
+| Status colours | Yellow = waiting on someone's answer (Review, pending, awaiting approval); red = only "no" (Declined); Paused is an outline pill (decision #34). Results use good, bad, attention, neutral | `v4-review.css` § 6 (#174); `--rv-*` tokens here | `--rv-good`/`--rv-bad`/`--rv-attn` equal `--green-ink`/`--red-ink`/`--yellow-ink`. Two `--rv-attn` uses don't mean waiting (below) |
 | Calendar colours | The one named exception: its own colours to tell calendars apart, with a legend | `m14-events` | For the Calendar session |
 | A colour check | Fail the build when a screen writes a colour outside the palette, like `icon-check` | `web/scripts/` | Open |
 
-## Circle seals: Of this land (decision #32)
+## Circle seals: Of this land (decisions #32–#33)
 
-The 13 seals are cream stamps on each circle's colour (`circle-glyphs.ts`). Today's look generic mostly because
-of what they show (a hammer, a pot, a key). The v4-icons session drew three directions on five circles,
-side by side at the sizes the app uses (40, 24 and 16 inside a tag):
+Sonia chose **Of this land**: plants, fire and water from Protopia instead of everyday objects (#32), and for the
+five sketched circles the first drawing (#33): Vision fern curl, Farming torn leaf, Kitchen papaya, Hospitality
+hibiscus, Community Hosting bonfire. The other eight are drawn in the same style:
 
-![Three directions for the circle seals](seals/2026-11-22-circle-seal-directions.png)
+![All 13 circle seals, of this land](seals/2026-11-23-of-this-land-13.png)
 
-- **A · Signals:** no objects, a pattern per circle (rings, furrows, bowls, a doorway, people round a fire).
-  Clearest at 16px; would suit any community.
-- **B · Of this land:** plants and fire from Protopia itself (fern curl, leaf, papaya, hibiscus, bonfire).
-  Recommended: it fixes what makes today's set generic. Check each at 16px on a member card before drawing
-  all 13, since this branch shows seals at 16 (Members) and 20 (My dashboard).
-- **C · Badges:** a two-tone scene like a sewn patch. Richest large, mush at 16; would need a second, simpler
-  drawing for small sizes.
+| Circle | Key (`circles.icon`) | Seal | Why |
+|---|---|---|---|
+| Vision / Strategy | `spiral` | Fern unrolling | Picked (#33) |
+| Farming | `wheat` | Torn leaf | Picked (#33) |
+| Kitchen | `pot` | Papaya | Picked (#33) |
+| Hospitality | `key` | Hibiscus | Picked (#33) |
+| Community Hosting | `fire` | Bonfire | Picked (#33) |
+| Infrastructure | `hammer` | Bamboo | What Protopia builds with. **New** |
+| Marketing and communications | `megaphone` | Trumpet flower (floripondio) | The land's own horn. **New** |
+| Finance | `coins` | Cacao pod | Cacao beans were money here. **New** |
+| Cleaning | `broom` | Water drop | Clean water. **New** |
+| Art | `brush` | Feather | Narrow and leaning left, so it isn't Farming's leaf. **New** |
+| Community management | `ring` | Ceiba tree | The tree people gather under. **New** |
+| Incubator | `egg` | Seed opening | **New** |
+| Shop | `bag` | Basket of fruit | **New** |
 
-Sonia chose to explore **B · Of this land** further (decision #32: "try other ones like off this land"). A second
-sheet has three Of-this-land variants for each of the same five circles, at 40, 24 and 16:
+- **Where:** `core/components/v4/circle-land.ts`, keyed like `circle-glyphs.ts`, so no circle changes its saved
+  key and no migration is needed. `CircleSeal.tsx` draws these while `designReview` is on, clipped to the seal;
+  without it, the old stamps. The pickers and `/design` name each by what it draws (`glyphLabel`).
+- **Rules:** 100×100 art, centre 50 50, the seal clips the edge. Solid cream shapes; cuts in the circle's colour as
+  a fill or a 2.2–3 line; cream lines 4–7.5 wide. Each is checked at 16px inside a tag.
+- **The sheet:** `node design/seals/land-sheet.mjs out.html`, then Chrome headless `--screenshot` (1410×940 at
+  1.5×). It reads `circle-land.ts` directly, so the sheet and the app always match.
+- Earlier sheets, for the record: the three directions (A Signals, B Of this land, C Badges),
+  `seals/2026-11-22-circle-seal-directions.png`, and three more Of-this-land drawings per circle,
+  `seals/2026-11-22-of-this-land-variants.png` (none chosen).
 
-![Of this land: three variants per circle](seals/2026-11-22-of-this-land-variants.png)
+## Yellow means waiting (decision #34): where `--rv-attn` is used
 
-Once a variant is picked per circle, all 13 are drawn in `circle-glyphs.ts` with the same stroke and fill rules as the interface icons,
-and shown on `/design` next to them.
+| Where | What it marks | Fits #34? |
+|---|---|---|
+| `DraftBadge` | A draft task waiting for a lead to approve or decline it | Yes |
+| Admin › Questions, "No answer" | A question no one has answered | Yes |
+| Blueprint scan notes (big site, long document, parts that failed) | A warning about the scan, nobody's answer | **No**: should be neutral with the `alert` icon |
+| Home, the governance result bar | The "concern" share of a vote | **No**: a vote answer, not a wait. Governance (#179) decides its vote colours |
+
+Home's "not passed yet" pill beside that bar is still a raw `#f59e0b`; as "waiting" it would take `--rv-attn`.
 
 ## What Operations would need (not changed here)
 

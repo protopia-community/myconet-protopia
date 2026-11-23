@@ -8,7 +8,7 @@ import { ICON_MEANING } from '@/core/components/v4/icon-meanings'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { Seal } from '@/core/components/v4/CircleSeal'
 import { GlyphPickerDemo } from './GlyphPickerDemo'
-import { CIRCLE_GLYPHS, CIRCLE_GLYPH_LABEL, type CircleGlyph } from '@/core/components/v4/circle-glyphs'
+import { CIRCLE_GLYPHS, glyphLabel, type CircleGlyph } from '@/core/components/v4/circle-glyphs'
 
 export const metadata: Metadata = { title: 'Design · MyCoNet', robots: { index: false } }
 
@@ -82,17 +82,20 @@ export default function DesignPage() {
       <SectionHead title={`Circle seals · ${GLYPHS.length}`} />
       <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--ink-3)', maxWidth: 720 }}>
         A circle&apos;s mark: its colour with a cream stamp. Solid shapes, so a seal never looks like an interface icon.
-        The only coloured icons in the app. Shown at 16, 24 and 40px, then at 64px.
+        The only coloured icons in the app. Shown at {SIZES.join(', ')}px, then at 64px.
+        {DESIGN_REVIEW && <>{' '}With the design review on: &ldquo;Of this land&rdquo;, plants, fire and water from Protopia (decision #33),
+          each also at 16px inside a tag, the size on member cards. Under each: what it draws, then the key a circle saves.</>}
       </p>
       <Card>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))', gap: 8 }}>
           {GLYPHS.map((g, i) => (
             <div key={g} style={cell}>
-              <Seal color={SEAL_COLORS[i % SEAL_COLORS.length]} glyph={g} size={64} name={CIRCLE_GLYPH_LABEL[g]} title />
+              <Seal color={SEAL_COLORS[i % SEAL_COLORS.length]} glyph={g} size={64} name={glyphLabel(g)} title />
               <div style={sizesRow}>
                 {SIZES.map(s => <Seal key={s} color={SEAL_COLORS[i % SEAL_COLORS.length]} glyph={g} size={s} />)}
               </div>
-              <span>{g}</span>
+              {DESIGN_REVIEW && <Tag seal={<Seal color={SEAL_COLORS[i % SEAL_COLORS.length]} glyph={g} size={16} />}>{glyphLabel(g)}</Tag>}
+              <span>{DESIGN_REVIEW ? `${glyphLabel(g)} · ${g}` : g}</span>
             </div>
           ))}
           <div style={cell}>

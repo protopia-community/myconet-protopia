@@ -443,6 +443,9 @@ export default function OpsClient({
   const [ideasOnly, setIdeasOnly] = useState(false)
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
   const draftCount = initialDeliverables.filter(d => d.needs_review).length
+  // Design review (#45): only the drafts this person may confirm (circle leads: their circles; admins: all), and only
+  // people with something to confirm see the button. Everyone else never sees drafts as a count.
+  const myDraftCount = decisions.filter(r => r.can_decide).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
   // Who may change a task: its project's leads, or for a task with no project the same rule by its circle
   // (core/lib/ops-permissions.ts; the database checks it again)
@@ -683,9 +686,9 @@ export default function OpsClient({
               {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
             </button>
           )}
-          {draftCount > 0 && (
+          {myDraftCount > 0 && (
             <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need ops5-need--wait${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
-              Drafts to confirm <Count n={draftCount} />
+              Drafts to confirm <Count n={myDraftCount} label={`${myDraftCount} drafts you can confirm`} />
             </button>
           )}
           {ideas.length > 0 && (
@@ -769,9 +772,9 @@ export default function OpsClient({
                 ))}
               </span>
             )}
-            {DESIGN_REVIEW && (draftCount > 0 || ideas.length > 0) && (
+            {DESIGN_REVIEW && (myDraftCount > 0 || ideas.length > 0) && (
               <div className="ops5-sheet__lists">
-                {draftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={draftCount} /></button>}
+                {myDraftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={myDraftCount} /></button>}
                 {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
               </div>
             )}
@@ -844,7 +847,9 @@ export default function OpsClient({
           </div>
 </>)}
 
-        <ToDecidePanel rows={decisions} actions={pmActions} options={{ people, projectOptions, teams }} canDecide={canDecide} circle={selectedCircles} />
+        {(!DESIGN_REVIEW || decisions.some(r => r.can_decide || r.can_edit) || pmActions.some(a => canDecide(a.circle))) && (
+          <ToDecidePanel rows={decisions} actions={pmActions} options={{ people, projectOptions, teams }} canDecide={canDecide} circle={selectedCircles} />
+        )}
         <div className={DESIGN === 'v4' ? 'ops4-board' : undefined} style={DESIGN === 'v4' ? undefined : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           {columns.map(col => {
             const cards = grouped[col.key] ?? []

@@ -68,8 +68,8 @@ On top of v4. Protopia tries it first; other communities turn it on once it's re
 `core/lib/instance.ts`, `data-review` on `<html>`, styles in `web/src/app/v4-review.css` (everything scoped under
 `html[data-review]`). Every screen is checked against these:
 
-1. **One title per screen.** The page heading is the menu name. On phones the top bar shows the name only once
-   the heading has scrolled away; the group eyebrow is hidden on phones.
+1. **One title per screen, in the top bar** (decision #41): ‹ Back and the page name, on every page and screen
+   size. A page heading that repeats it is hidden; an inner page's own title (a task, a person) stays.
 2. **The line under the title says what the page is for**, in plain words. The first content is the thing the
    page is named after (people on Members, tasks on Operations).
 3. **One next step**, in the action green, chosen per person (visitor → Create account, explorer → Start joining,

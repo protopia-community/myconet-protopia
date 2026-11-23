@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, SectionHead, StatusPill, Tag, statusFromDb,
+  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, Result, SectionHead, StatusPill, Tag, statusFromDb,
 } from '@/core/components/v4'
 import { roleAtLeast } from '@/core/lib/roles'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
@@ -85,7 +85,9 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
         <div>
           <NextStep title={next.title} text={next.text} href={next.href} />
 
-          {featured && (
+          {featured && (<>
+            {/* Design review (#47): a small label says what each card is; shown only with the switch on (rv-only) */}
+            <div className="v4-eyebrow rv-only rv-cardlabel">{mineByProject.get(featured.id) ? 'Your main task' : 'In progress now'}</div>
             <Card href={`/operations/${featured.id}`}>
               <div className="v4-card-head">
                 <IconTile name="board" />
@@ -100,9 +102,10 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                 {featured.sprint_name ? <Tag>Sprint · {featured.sprint_name}</Tag> : null}
               </div>
             </Card>
-          )}
+          </>)}
 
-          {nextEvent && (
+          {nextEvent && (<>
+            <div className="v4-eyebrow rv-only rv-cardlabel">Next event</div>
             <Card href="/calendar" className="v4-mt">
               <div className="v4-card-head">
                 <IconTile name="calendar" tone="red" />
@@ -113,7 +116,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
               </div>
               <div className="v4-tags"><Tag icon="right">Open Calendar</Tag></div>
             </Card>
-          )}
+          </>)}
 
           {!isJoining && (
             <>
@@ -135,7 +138,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             <List>
               {proposals.map(p => (
                 <ListRow key={p.id} href="/governance" lead={<IconTile name="scale" tone="yellow" />} title={p.title} meta={closesIn(p.closes_at)}
-                  trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <StatusPill status="doing" label="Open" />} />
+                  trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <><span className="rv-hide"><StatusPill status="doing" label="Open" /></span><span className="rv-only"><Result tone="attention" icon="clock">Voting</Result></span></>} />
               ))}
             </List>
           ) : <EmptyState title="No open proposals" text="When someone proposes something, you'll vote here." icon="scale" />}

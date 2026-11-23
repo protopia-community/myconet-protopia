@@ -27,6 +27,12 @@ board's controls sit behind one **Filter** button: Tasks / All subtasks, Circles
 I watch, Drafts to confirm and Ideas for later open in a bottom sheet. The view switch stays on screen. Computers keep
 the full rows. Your To decide panel is untouched.
 
+**And decision #45 (Sonia, 23 Nov): your "To decide" panel is now called "Drafts to confirm"**, the same name as
+the drafts button, because "decide" means Governance in the lexicon. With the switch on, only people who can confirm
+drafts see the button and the panel (circle leads for their circles, admins for all). The count is your own drafts
+(`can_decide`), not every draft in the community. The panel turns yellow, because it's waiting on you. Nothing inside
+it changed. "draft" is now in LEXICON.md.
+
 **2. Anything above you'd change back?** Say so here or on PR #174, and it's changed before it goes to core.
 
 Answer in `open/` as `2026-11-2x-for-sonia-…md`, or on the PR.

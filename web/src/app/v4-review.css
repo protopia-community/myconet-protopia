@@ -127,3 +127,9 @@ html[data-review] :is(.v4-chip--on, .v4-chip--on:hover, .v4-seg button.on, .ops5
 html[data-review] .v4-seg button:not(.on) { background: none; }
 html[data-review] .v4-tag { background: var(--ctl); box-shadow: none; }
 html[data-review] .v4-result--neutral { background: var(--ctl); box-shadow: none; }
+/* The circle picker is a control too; "late" keeps its waiting yellow over the control fill */
+html[data-review] .v4-cf__btn { background: var(--ctl); box-shadow: none; }
+html[data-review] .v4-cf__btn:hover { background: var(--ctl-hover); }
+html[data-review] .v4-cf__btn--on { background: var(--ink, #111317); color: #fff; }
+html[data-review] .v4-chip.ops4-latechip { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] .v4-chip.ops4-latechip.v4-chip--on { background: var(--yellow-ink, #7a5b00); color: #fff; }

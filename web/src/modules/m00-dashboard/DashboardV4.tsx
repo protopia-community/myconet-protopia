@@ -26,7 +26,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const isMember = roleAtLeast(role, 'member')
   const isLead = roleAtLeast(role, 'circle_lead') || role === 'admin'
 
-  const [tasksRes, proposalsRes, votesRes, unitsRes, circles, pendingAppsRes, projectsRes] = await Promise.all([
+  const [tasksRes, proposalsRes, votesRes, unitsRes, circles, pendingAppsRes, projectsRes, voterRolesRes] = await Promise.all([
     userId
       ? supabase.from('deliverables').select('id, title, status, due_date, project_id, circle, projects(id, title)')
           .eq('assignee_id', userId).order('due_date', { ascending: true, nullsFirst: false }).limit(60)
@@ -37,6 +37,8 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
     loadCircleRows(supabase),
     isLead ? supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'pending') : Promise.resolve({ count: 0 }),
     supabase.from('projects').select('id, title, status, circle, sprint_name').in('status', [...ACTIVE_PROJECT_STATUSES]).limit(60),
+    // Each voter's role, as Governance reads it (app/governance/page.tsx): the checks count circle leads and advisors
+    supabase.rpc('open_proposal_voter_roles'),
   ])
 
   const tasks: DashTask[] = ((tasksRes.data ?? []) as any[]).map(t => ({
@@ -45,11 +47,17 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   }))
   const open = tasks.filter(t => t.status !== 'done')
   const voted = new Set(((votesRes.data ?? []) as any[]).map(v => v.proposal_id))
+  const voterRole = new Map(((voterRolesRes.data ?? []) as { proposal_id: string; user_id: string; role: string }[])
+    .map(r => [`${r.proposal_id}:${r.user_id}`, r.role]))
   // The same rule as Governance's Voting list: not yet approved by its checks, voting time not over. Before, the
   // dashboard listed four "Voting" proposals while Governance showed one (newcomer check, 23 Nov).
   const now = Date.now()
   const proposals = ((proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null; votes: Vote[] | null }[])
-    .filter(p => (!p.closes_at || new Date(p.closes_at).getTime() >= now) && !evalLayers({ votes: p.votes ?? [] }).isLive)
+    .filter(p => {
+      if (p.closes_at && new Date(p.closes_at).getTime() < now) return false
+      const votes = (p.votes ?? []).map(v => ({ ...v, voter: { role: voterRole.get(`${p.id}:${v.user_id}`) ?? '' } }))
+      return !evalLayers({ votes }).isLive
+    })
     .slice(0, 4)
   const toVote = proposals.find(p => !voted.has(p.id))
   const circleByslug = new Map(circles.map(c => [c.slug, c]))

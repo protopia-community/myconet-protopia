@@ -151,4 +151,5 @@ Words parked until the community needs the extra layer (Sonia, 2026-11-20: "for 
 | Word | Why it's parked | Until then |
 |---|---|---|
 | **project** | A bundle of tasks with its own page, lead and team was more structure than the community uses | a **task** with **subtasks** |
+| **Agreements** (the module) | No agreements yet; parked from the menu in the design review (Sonia, 2026-11-22). The word **agreement** keeps its meaning | /agreements still works by its address |
 

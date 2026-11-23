@@ -34,7 +34,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   - Drafts to confirm and Ideas for later have counts on the right;
   - late is a yellow result badge, priority is a quiet badge (High = attention);
   - the Paused note became an info hint;
-  - phones open on the List.
+  - phones still open on the board (opening on the List waits on Oscar).
+- Agreements is parked in the menu (no agreements yet); /agreements still works.
+- Sonia's 22 Nov decisions are in `design/decisions.md` (#18–#29).
 - `DESIGN-SYSTEM.md` is v4 only (the old look moved to `archive/DESIGN-SYSTEM-v3.md`); `design/decisions.md` started; `CLAUDE.md` points to both.
 - Why only here: Sonia: "let's work on protopia for now, then we can apply to the rest later".
 - Files: see the PR. All core edits are behind the switch and meant for core: **core exception until upstreamed**.

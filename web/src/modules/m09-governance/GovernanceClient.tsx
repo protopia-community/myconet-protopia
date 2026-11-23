@@ -3,7 +3,8 @@ import { Button, Chip, Count, Icon, InlineIcon, PageHeader, Result, StatusPill a
 import { ModalShell } from '@/core/components/ModalShell'
 import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import './governance-review.css'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
 import { layerVotes, evalLayers, RULE, PEOPLE_CHECKS, APPROVE_AT, type Vote } from '@/core/lib/proposal-checks'
 
@@ -51,6 +52,19 @@ function timeLeft(closes_at: string | null): string {
   if (days === 0) return 'Today'
   if (days === 1) return '1d left'
   return `${days}d left`
+}
+
+/** Design review: the Governance list's tab, kept for this visit (sessionStorage; Voting when it can't be read) */
+const noSubscribe = () => () => {}
+function readSavedTab(): 'voting' | 'decided' {
+  if (!DESIGN_REVIEW) return 'voting'
+  try { return sessionStorage.getItem('gov-tab') === 'decided' ? 'decided' : 'voting' } catch { return 'voting' }
+}
+
+/** Design review: one part of a proposal's page. On a phone the parts are reordered (the vote and the 4 checks
+ *  before the long description); on a computer the two columns stay. Without the review it adds nothing. */
+function Part({ a, children }: { a: 'head' | 'live' | 'desc' | 'vote' | 'talk' | 'checks'; children: React.ReactNode }) {
+  return DESIGN_REVIEW ? <div className={`gv4r-a gv4r-a--${a}`}>{children}</div> : <>{children}</>
 }
 
 /** Design review: "Voting · 3 days left" for the yellow (waiting) Result. */
@@ -132,7 +146,13 @@ export default function GovernanceClient({
   const [newComment, setNewComment] = useState('')
   const [postingComment, setPostingComment] = useState(false)
   const [showNew, setShowNew] = useState(false)
-  const [tab, setTab] = useState<'voting' | 'decided'>('voting')
+  const router = useRouter()
+  // Design review: a proposal opens at /governance?p=<id>, so the top bar's ‹ Back and the browser's back return
+  // to the list. The list remembers its tab for this visit (it opens again after the page reloads).
+  const savedTab = useSyncExternalStore(noSubscribe, readSavedTab, () => 'voting' as const)
+  const [pickedTab, setPickedTab] = useState<'voting' | 'decided' | null>(null)
+  const tab = pickedTab ?? savedTab
+  const setTab = (t: 'voting' | 'decided') => { setPickedTab(t); try { sessionStorage.setItem('gov-tab', t) } catch { /* private window */ } }
   const [newTitle, setNewTitle] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [newDays, setNewDays] = useState('7')
@@ -319,9 +339,10 @@ export default function GovernanceClient({
       const mine = (myVotes[p.id] ?? {})[layer]
       return (
         <div className="gv4-vote">
-          {opts.map((o, i) => (
-            <Button key={o.vote} size="sm" variant={mine === o.vote ? 'primary' : 'secondary'} icon={mine === o.vote ? 'check' : undefined}
-              onClick={() => castVote(p.id, o.vote, layer)} disabled={voting} aria-pressed={mine === o.vote} className={i === 0 ? undefined : undefined}>{o.label}</Button>
+          {opts.map(o => (
+            <Button key={o.vote} size="sm" variant={mine === o.vote && !DESIGN_REVIEW ? 'primary' : 'secondary'} icon={mine === o.vote ? 'check' : undefined}
+              onClick={() => castVote(p.id, o.vote, layer)} disabled={voting} aria-pressed={mine === o.vote}
+              className={DESIGN_REVIEW && mine === o.vote ? 'gv4r-chosen' : undefined}>{o.label}</Button>
           ))}
           {mine && <span className="v4-hint">Tap your answer again to take it back.</span>}
         </div>
@@ -333,7 +354,7 @@ export default function GovernanceClient({
       <div className="v4-card gv4-yourvote gv4r-gate">
         <b>Your vote</b>
         {!isLoggedIn ? (
-          <div className="gv4-vote"><Button size="sm" variant="secondary" icon="lock" href="/auth/login">Sign in to vote</Button></div>
+          <div className="gv4-vote"><Button size="sm" variant="primary" icon="lock" href="/auth/login">Sign in to vote</Button></div>
         ) : role === 'joining' ? (
           <p className="v4-hint"><InlineIcon name="lock" /> You vote once you’re a member: your first accepted agreement makes you one. <a href="/achievements">See your contributions →</a></p>
         ) : (
@@ -382,7 +403,7 @@ export default function GovernanceClient({
                   const tones = checkTones(p)
                   const voted = Object.keys(myVotes[p.id] ?? {}).length > 0
                   return (
-                    <button key={p.id} type="button" className="v4-card v4-card--link gv4-card" onClick={() => { setSelectedId(p.id); window.scrollTo(0, 0) }}>
+                    <button key={p.id} type="button" className="v4-card v4-card--link gv4-card" onClick={() => router.push(`/governance?p=${p.id}`)}>
                       <div className="v4-tags gv4-gap gv4r-head">
                         {outcomeResult(p, o)}
                         {dots(tones, e.passed)}
@@ -459,9 +480,11 @@ export default function GovernanceClient({
           ]
           return (
             <>
-              <button type="button" className="v4-back no-min-height gv4-back" onClick={() => setSelectedId(null)}><Icon name="left" size={14} />Governance</button>
+              {/* Design review: the top bar says ‹ Governance (decision #41), so no second back link here */}
+              {!DESIGN_REVIEW && <button type="button" className="v4-back no-min-height gv4-back" onClick={() => setSelectedId(null)}><Icon name="left" size={14} />Governance</button>}
               <div className="gv4-split">
                 <div>
+                  <Part a="head">
                   {DESIGN_REVIEW ? (
                     <div className="v4-tags gv4-gap gv4r-head">
                       {outcomeResult(sel, outcome)}
@@ -479,8 +502,10 @@ export default function GovernanceClient({
                     <small>{isLive ? 'Approved' : `Approved at ${APPROVE_AT} of ${PEOPLE_CHECKS}`}</small>
                   </div>
                   <p className="gv4-prose">Proposed by {displayName(sel.proposer)} · {new Date(sel.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.</p>
-                  {sel.description && <p className="gv4-prose gv4-desc">{sel.description}</p>}
-                  {isLive && <div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div>}
+                  </Part>
+                  {sel.description && <Part a="desc">{DESIGN_REVIEW && <div className="v4-sec gv4r-deshead"><h2>The proposal</h2></div>}<p className="gv4-prose gv4-desc">{sel.description}</p></Part>}
+                  {isLive && <Part a="live"><div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div></Part>}
+                  <Part a="vote">
                   {access}
                   {voteGate}
 
@@ -490,7 +515,9 @@ export default function GovernanceClient({
                       {voteOpts('democracy', [{ vote: 'yes', label: 'Vote yes' }, { vote: 'no', label: 'Vote no' }], sel)}
                     </div>
                   )}
+                  </Part>
 
+                  <Part a="talk">
                   <div className="v4-sec"><h2>Discussion · {list.length}</h2></div>
                   {loadingComments ? <p className="v4-hint">Loading…</p> : list.length === 0 ? <p className="v4-hint">No comments yet.</p> : (
                     <div className="v4-list">
@@ -508,9 +535,11 @@ export default function GovernanceClient({
                       <Button onClick={postComment} disabled={postingComment || !newComment.trim()}>{postingComment ? 'Sending…' : 'Send'}</Button>
                     </div>
                   )}
+                  </Part>
                 </div>
 
                 <div>
+                  <Part a="checks">
                   <div className="v4-sec"><h2>4 checks</h2></div>
                   <div className="v4-list gv4-checklist">
                     {CHECKS.map((c, i) => (
@@ -532,6 +561,7 @@ export default function GovernanceClient({
                     ))}
                   </div>
                   <p className="v4-hint v4-mt">{RULE}</p>
+                  </Part>
                 </div>
               </div>
             </>

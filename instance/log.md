@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Governance: a proposal's page against decisions #1–#49, on the branch (Sonia)
+- PR #179: a proposal opens at `/governance?p=<id>`; the top bar's ‹ Governance replaces the page's own back link; the title stays the heading. On phones: state, vote, the 4 checks, then the description and the discussion. Chosen vote black, "Sign in to vote" dark green, no row lines. Before/after shots at 390 and 1280 in `design/review-2026-11-22/governance/` (names masked).
+- **Found, not fixed (not this branch's file):** the top bar's ‹ Back (`AppTopBar.tsx`, #174) goes to My dashboard instead of the last page whenever the site was first opened from outside (it checks `document.referrer`, which in-app navigation never changes). Tested locally: from a proposal it lands on /dashboard; the browser's back returns to the list. Outlines remain on the top bar's search and Sign in and on the selected menu item (#174's files).
+
 ## 2026-11-23 — Governance checks say their result in words (decision #49), on the branch (Sonia)
 - PR #179: Sonia found "✕ Circle leads" unclear. Each check now reads who · result, in the words of how it decides: Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, "waiting" until then, AI · advice (on the proposal page its fit: fits well / fits partly / doesn't fit). The proposal page uses the same words. On a phone the checks wrap to two lines. The 4 dots, the yellow Voting and the dark green New proposal stay.
 - Checked locally at 390px, signed out, read-only. Merged the newest `origin/claude/ui-ux-design-review-09d08b` and `origin/main`; every log row kept. **Not merged, not deployed.**

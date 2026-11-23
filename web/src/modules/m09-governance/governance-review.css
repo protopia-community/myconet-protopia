@@ -42,3 +42,29 @@ html[data-review] .gv4r .gv4-progress small { font-size: 13px; }
 
 /* Signed out or not yet a member: one line where the vote buttons would be */
 html[data-review] .gv4r-gate .v4-hint { margin: 0; }
+
+/* A proposal's page (decisions #37, #41): the chosen answer is black like every chosen control; the 4 checks
+   have no row lines between them. */
+html[data-review] .gv4r .v4-btn.gv4r-chosen,
+html[data-review] .gv4r .v4-btn.gv4r-chosen:hover { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] .gv4r .gv4-check + .gv4-check { box-shadow: none; }
+html[data-review] .gv4r-a--checks > .v4-sec:first-child { margin-top: 0; }
+
+/* On a phone the vote and the 4 checks come before the long description; the discussion stays last.
+   On a computer the two columns stay as they are. */
+@media (max-width: 959px) {
+  html[data-review] .gv4r .gv4-split { gap: 18px; }
+  html[data-review] .gv4r .gv4-split > div { display: contents; }
+  html[data-review] .gv4r-a > .v4-sec:first-child { margin-top: 0; }
+  html[data-review] .gv4r-a--head { order: 1; }
+  html[data-review] .gv4r-a--live { order: 2; }
+  html[data-review] .gv4r-a--vote { order: 3; }
+  html[data-review] .gv4r-a--checks { order: 4; }
+  html[data-review] .gv4r-a--desc { order: 5; }
+  html[data-review] .gv4r-a--talk { order: 6; }
+  html[data-review] .gv4r-a :is(.gv4-live, .gv4-access, .gv4-yourvote) { margin: 0; }
+  html[data-review] .gv4r-a--head .gv4-prose:last-child,
+  html[data-review] .gv4r-a--desc .gv4-prose { margin-bottom: 0; }
+}
+/* "The proposal" names the description only where it moves below the checks (phones) */
+@media (min-width: 960px) { html[data-review] .gv4r-deshead { display: none; } }

@@ -1,4 +1,5 @@
 'use client'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
 import { useEffect, useState } from 'react'
@@ -18,7 +19,6 @@ import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
-import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { isActiveProject } from '@/core/lib/project-status'
 import './circles-v4.css'
 
@@ -160,7 +160,7 @@ function CircleCards(p: Props) {
       <PageHeader
         eyebrow="Community"
         title="Circles"
-        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
+        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{!DESIGN_REVIEW && mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
         actions={p.role === 'admin' ? <AddCircleButton /> : undefined}
       />
 

@@ -591,8 +591,8 @@ export default function OpsClient({
           subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
             {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
-            {isAdmin && <Button variant="next" href="/operations/new">New task</Button>}
-            {canPropose && !isAdmin && <Button variant="next" href="/operations/new">Suggest a task</Button>}
+            {isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">New task</Button>}
+            {canPropose && !isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">Suggest a task</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -684,7 +684,7 @@ export default function OpsClient({
             </button>
           )}
           {draftCount > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
+            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need ops5-need--wait${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
               Drafts to confirm <Count n={draftCount} />
             </button>
           )}
@@ -771,7 +771,7 @@ export default function OpsClient({
             )}
             {DESIGN_REVIEW && (draftCount > 0 || ideas.length > 0) && (
               <div className="ops5-sheet__lists">
-                {draftCount > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={draftCount} /></button>}
+                {draftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={draftCount} /></button>}
                 {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
               </div>
             )}

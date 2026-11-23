@@ -143,3 +143,9 @@ html[data-review] body :is(.mbr-filterbtn.on, .mbr-iconbtn.on, .mbr-chip.on, .ev
 html[data-review] body :is(.mbv__tab:not(.on), .evr-seg button:not(.on), .spr-seg button:not(.on)) { background: none; }
 html[data-review] body .evr-card, html[data-review] body .evr-card:hover { box-shadow: none; border: 0; }
 html[data-review] body .evr-tag { background: var(--ctl); box-shadow: none; border: 0; }
+
+/* ─── 9. Waiting things are yellow (#34): Operations' drafts and the panel of drafts waiting on a lead ─── */
+html[data-review] body .ops5-need--wait { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] body .ops5-need--wait.on { background: var(--yellow-ink, #7a5b00); color: #fff; }
+html[data-review] body .dl4-panel { background: var(--yellow, #fff0b3); box-shadow: none; }
+html[data-review] body .dl4-panel .dl4-panel__head :is(b, small) { color: var(--yellow-ink, #7a5b00); }

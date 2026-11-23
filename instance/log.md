@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Design review: a person's profile and Edit profile, on a branch (Sonia, via Claude)
+- Branch `claude/review-profiles-90a3a6` (PR #174's branch with Members #181 merged in): decisions #60–#64 on `/u/<name>` and `/profile/edit`, behind `designReview`. The profile is one page (no tabs), offers and requests right after who the person is; Edit profile has the completion meter with "Still to add" links to each field.
+- One list of profile checks for the profile page and Edit profile: `web/src/modules/m01-network/lib/profile-missing.ts` (the same eleven as the old top bar and #175's `core/lib/profile-completion.ts`; merge the two when both land).
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database; no edits saved.
+- Open: Sonia's review of the PR; the top bar names `/profile/edit` "Protopia" (it has no menu item; AppTopBar's job, left for its owner).
+
 ## 2026-11-22 — Design review: Members shows people first, on a branch (Sonia, via Claude)
 - Branch `claude/review-members-0d7824` (from PR #174, with the icons branch #177 merged in): decision #22 on `/members`, behind `designReview`. Title, one toolbar row (views, search, Filter), then the people; matches are their own view; the profile card goes; "New this week" under the people. The other Members pages show the views under their heading.
 - 390px phone, signed in: first person card at 929px before, 240px after.

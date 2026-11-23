@@ -123,20 +123,27 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   // heading has scrolled away (as iPhone large titles do); a page without a heading keeps the name.
   const [headingVisible, setHeadingVisible] = useState(false)
   useEffect(() => {
-    if (!DESIGN_REVIEW || typeof IntersectionObserver === 'undefined') return
+    if (!DESIGN_REVIEW || typeof IntersectionObserver === 'undefined' || typeof MutationObserver === 'undefined') return
+    const main = document.querySelector('main')
+    if (!main) return
+    let watched: Element | null = null
     let io: IntersectionObserver | null = null
-    // The page renders after the shell; look for its heading on the next frames
-    let tries = 0
-    let raf = 0
-    const find = () => {
-      const h = document.querySelector('main h1')
-      if (!h) { if (tries++ < 30) raf = requestAnimationFrame(find); return }
+    // Pages render their heading after the shell, often after data loads, and may replace it: follow the
+    // first heading in <main> for as long as the page is open.
+    const attach = () => {
+      const h = main.querySelector('h1')
+      if (h === watched) return
+      io?.disconnect()
+      watched = h
+      if (!h) { setHeadingVisible(false); return }
       const top = headerRef.current?.offsetHeight ?? 60
       io = new IntersectionObserver(([e]) => setHeadingVisible(e.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` })
       io.observe(h)
     }
-    find()
-    return () => { cancelAnimationFrame(raf); io?.disconnect() }
+    attach()
+    const mo = new MutationObserver(attach)
+    mo.observe(main, { childList: true, subtree: true })
+    return () => { mo.disconnect(); io?.disconnect() }
   }, [pathname])
 
   function toggleTheme() {

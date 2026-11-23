@@ -9,20 +9,6 @@
 - **Waiting on Sonia:** proposals that look like test data and that visitors can see: "start a cigaret selling business", "rescue a new dog" (shown as Approved), "movie night". Nothing deleted. Keep, close or delete?
 - Expect merge conflicts in `GovernanceClient.tsx` with the onboarding branch (its visitor line) and the icons branch (colour tokens and the check tiles).
 
-## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
-- On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
-- Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
-- Then the 17 placeholder profiles were set to waiting (`approved = false`). Profiles: 15 listed, 17 waiting. Their 27 stays are unchanged in the calendar.
-- To approve someone: Admin › Permissions › "Waiting for approval" › Approve.
-- Checked: `/api/version` shows v4.118.0 at 83ea3b6; `/home` and `/members` answer 200; the Members page as a visitor lists approved people and none of the waiting ones. **Not checked:** signed-in pages, Admin › Permissions and its Approve button, phones, and the rule that non-admins can't approve (no local database harness).
-- This entry supersedes the "waiting on Sonia" line in the entry below.
-
-## 2026-11-22 — Alban is an admin (Sonia)
-- On Sonia's "make alban admin" / "Set it in the database": `user_profiles.role` for @albangeci changed from `circle_lead` to `admin` through the Management API (Protopia's PAT from Bitwarden). Dry run first, rolled back, then applied. He still leads all 12 circles. Admins now: 2 (protopia admin, Alban).
-- Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
-- Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
-- Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
-
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:
@@ -37,6 +23,19 @@
   - a signed-in pass of Agreements and Meetings;
   - whether Governance gets its own pass;
   - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
+- On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
+- Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
+- Then the 17 placeholder profiles were set to waiting (`approved = false`). Profiles: 15 listed, 17 waiting. Their 27 stays are unchanged in the calendar.
+- To approve someone: Admin › Permissions › "Waiting for approval" › Approve.
+- Checked: `/api/version` shows v4.118.0 at 83ea3b6; `/home` and `/members` answer 200; the Members page as a visitor lists approved people and none of the waiting ones. **Not checked:** signed-in pages, Admin › Permissions and its Approve button, phones, and the rule that non-admins can't approve (no local database harness).
+- This entry supersedes the "waiting on Sonia" line in the entry below.
+
+## 2026-11-22 — Alban is an admin (Sonia)
+- On Sonia's "make alban admin" / "Set it in the database": `user_profiles.role` for @albangeci changed from `circle_lead` to `admin` through the Management API (Protopia's PAT from Bitwarden). Dry run first, rolled back, then applied. He still leads all 12 circles. Admins now: 2 (protopia admin, Alban).
+- Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
+- Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
+- Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.

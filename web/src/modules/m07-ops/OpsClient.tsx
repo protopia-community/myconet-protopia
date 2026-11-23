@@ -1,7 +1,7 @@
 'use client'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
@@ -411,15 +411,7 @@ export default function OpsClient({
   const circles = useCircles()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<OpsTab>(initialTab)
-  // Design review: on a phone the board shows one column at a time, so Operations opens on the List
-  // (the same tasks and filters) unless the address asks for something else. The board is one tap away.
-  useEffect(() => {
-    if (!DESIGN_REVIEW || initialTab !== 'board') return
-    const q = new URLSearchParams(window.location.search)
-    if (q.has('tab') || q.has('view') || q.has('task') || !window.matchMedia('(max-width: 640px)').matches) return
-    const id = requestAnimationFrame(() => setActiveTab('tasks'))
-    return () => cancelAnimationFrame(id)
-  }, [initialTab])
+  // Phones opening on the List (design review) waits on Oscar (handoff note, 2026-11-22); the board stays the default.
   const [notice, setNotice] = useState<PermissionNotice | null>(null)
   const [boardProjects, setBoardProjects] = useState<Project[]>(projects)
   const [draggingId, setDraggingId] = useState<string | null>(null)
@@ -435,6 +427,8 @@ export default function OpsClient({
   for (const sg of pmSuggestions) if (canDecide(sg.circle)) pmCounts[sg.circle] = (pmCounts[sg.circle] ?? 0) + 1
   const [myRole, setMyRole] = useState<'all' | 'lead' | 'member' | 'subscriber'>('all')
   const [overdueOnly, setOverdueOnly] = useState(false)
+  // Design review, phones: the board's filters live in one sheet behind a Filter button (Sonia, 23 Nov)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   // The board shows projects (with the tasks that have no project), or every task on its own (v4.38.0, ?view=tasks)
   const [view, setView] = useState<'projects' | 'tasks'>(initialView)
   function pickView(v: 'projects' | 'tasks') {
@@ -597,8 +591,8 @@ export default function OpsClient({
           subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
             {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
-            {isAdmin && <Button variant="next" href="/operations/new">New task</Button>}
-            {canPropose && !isAdmin && <Button variant="next" href="/operations/new">Suggest a task</Button>}
+            {isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">New task</Button>}
+            {canPropose && !isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">Suggest a task</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -683,8 +677,14 @@ export default function OpsClient({
             <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
           </span>
           <span className="ops4-spacer" />
+          {activeTab === 'board' && (
+            <button type="button" className="ops5-filterbtn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
+              <Icon name="filter" size={16} />Filter
+              {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
+            </button>
+          )}
           {draftCount > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
+            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need ops5-need--wait${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
               Drafts to confirm <Count n={draftCount} />
             </button>
           )}
@@ -740,7 +740,10 @@ export default function OpsClient({
             </div>
           )}
 {DESIGN === 'v4' ? (
-          <div className="v4-opsfilters ops4-filters">
+          <>
+          {DESIGN_REVIEW && filtersOpen && <div className="ops5-backdrop" onClick={() => setFiltersOpen(false)} aria-hidden="true" />}
+          <div className={`v4-opsfilters ops4-filters${DESIGN_REVIEW ? ' ops5-sheet' : ''}${filtersOpen ? ' ops5-sheet--open' : ''}`} role={DESIGN_REVIEW && filtersOpen ? 'dialog' : undefined} aria-label={DESIGN_REVIEW ? 'Filter the board' : undefined}>
+            {DESIGN_REVIEW && <div className="ops5-sheet__head"><b>Filter the board</b><button type="button" className="v4-btn v4-btn--primary v4-btn--sm" onClick={() => setFiltersOpen(false)}>Done</button></div>}
             {DESIGN_REVIEW && (
               <span className="v4-seg ops5-cards" role="group" aria-label="Cards on the board">
                 <button type="button" aria-pressed={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => pickView('projects')}>Tasks</button>
@@ -766,7 +769,14 @@ export default function OpsClient({
                 ))}
               </span>
             )}
+            {DESIGN_REVIEW && (draftCount > 0 || ideas.length > 0) && (
+              <div className="ops5-sheet__lists">
+                {draftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={draftCount} /></button>}
+                {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
+              </div>
+            )}
           </div>
+          </>
 ) : (<>
           {/* Filters */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>

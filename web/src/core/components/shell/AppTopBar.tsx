@@ -257,7 +257,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           <button type="button" className="topbar-v4-menu" onClick={onMobileNavToggle} aria-label="Open the menu" aria-expanded={mobileNavOpen}>
             <Icon name="menu" size={18} />
           </button>
-          {DESIGN_REVIEW && (
+          {/* My dashboard is home: nothing to go back to */}
+          {DESIGN_REVIEW && pathname !== '/dashboard' && (
             <button type="button" className="topbar-v4-back" onClick={goBack} aria-label="Back to the last page">
               <Icon name="left" size={20} />
             </button>

@@ -776,3 +776,8 @@
 - v4.113.0 (#137, update PR #169): Amenities & tools lists, under Spaces, the Map's places that have a photo and nothing to book (restrooms, gardens, waterfalls, tree net). Signed-out visitors don't see them.
 - Gotcha: the deploy check refused to deploy because `instance/migrations/20261217000200_protopia_shared_areas.sql` used a core number (new rule, v4.109.0: community migrations use HH 90–99). It was not applied yet, so it was renamed to `20261217900200_…` (c57b9ab) and the deploy went through. `myconet-ship` had reported only "live version not yet".
 - Waiting on Sonia: applying `20261217900200_protopia_shared_areas.sql` (restrooms text "2 showers and 2 toilets", Art house restroom stand-in illustration, Waterfall 1 photo, one more Play House photo).
+
+## 2026-11-23 — Link preview wording (Sonia)
+- The link preview image now says "Connect, live and build together." (was "Connect, plan and build together.").
+  Same layout and photo. Uploaded to `branding` as `share_image-1795453083.jpg` and set as
+  `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

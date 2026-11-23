@@ -39,6 +39,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
       taskCounts={taskCounts}
       myCircles={myCircles}
       canManage={isOpsAdmin(profile?.role ?? '')}
+      decider={{ role: profile?.role ?? '', leadCircles: profile?.lead_circles ?? [] }}
       initialCircle={sp.circle ?? null}
       initialQuery={sp.q ?? ''}
     />

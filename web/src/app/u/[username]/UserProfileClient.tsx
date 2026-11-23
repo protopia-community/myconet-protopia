@@ -87,7 +87,7 @@ function SectionCard({ stripe, children, style }: { stripe?: string; children: R
 function SectionTitle({ icon: Icon, children }: { icon?: any; children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 12 }}>
-      {Icon && <Icon style={{ width: 15, height: 15, color: 'var(--m1)', flexShrink: 0 }} />}
+      {Icon && <Icon style={{ width: 15, height: 15, color: 'var(--rv-icon, var(--m1))', flexShrink: 0 }} />}
       <span style={{ fontFamily: 'var(--display)', fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{children}</span>
     </div>
   )
@@ -314,7 +314,7 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
                       display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: 'var(--ink-2)',
                       textDecoration: 'none', border: '1px solid var(--rule)', borderRadius: 20, padding: '4px 10px', background: 'var(--bg-2)',
                     }}>
-                      <Icon style={{ width: 13, height: 13, color: 'var(--m1)' }} />{l.label}
+                      <Icon style={{ width: 13, height: 13, color: 'var(--rv-icon, var(--m1))' }} />{l.label}
                     </a>
                   )
                 })}
@@ -357,7 +357,7 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
           </div>
           <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 16 }}>
             <div style={{ textAlign: 'center', background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 12, padding: '20px 22px', maxWidth: 360, boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}>
-              <Lock style={{ width: 22, height: 22, color: 'var(--m1)', margin: '0 auto 8px' }} />
+              <Lock style={{ width: 22, height: 22, color: 'var(--rv-icon, var(--m1))', margin: '0 auto 8px' }} />
               <div style={{ fontFamily: 'var(--display)', fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
                 See more of {p.first_name || 'this member'}’s profile
               </div>
@@ -616,7 +616,7 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
                     background: 'color-mix(in srgb, var(--m1) 12%, var(--surface))',
                     display: 'grid', placeItems: 'center',
                   }}>
-                    <MapPin style={{ width: 18, height: 18, color: 'var(--m1)' }} />
+                    <MapPin style={{ width: 18, height: 18, color: 'var(--rv-icon, var(--m1))' }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: 'var(--display)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginBottom: 3 }}>{t.location}</div>

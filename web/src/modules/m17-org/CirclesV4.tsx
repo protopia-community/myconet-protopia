@@ -222,7 +222,8 @@ function CircleCards(p: Props) {
                 {(() => {
                   const label = <><Icon name="circles" size={15} /><b>{teams.length}</b> {teams.length === 1 ? 'subcircle' : 'subcircles'}</>
                   const mayAdd = canLeadCircle(c, p.role, p.leadCircles)
-                  if (!teams.length && !mayAdd) return <span className="cv4-stat">{label}</span>
+                  // Design review: "0 subcircles" on every card says nothing; leave it out
+                  if (!teams.length && !mayAdd) return DESIGN_REVIEW ? null : <span className="cv4-stat">{label}</span>
                   // Inside the card's link: these are buttons that stop the card from opening, and go where they say
                   const goTo = (e: React.MouseEvent, href: string) => { e.preventDefault(); e.stopPropagation(); setSubsOf(null); router.push(href) }
                   const base = `/circles?c=${encodeURIComponent(c)}&tab=subcircles`

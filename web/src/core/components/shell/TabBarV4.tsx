@@ -38,7 +38,7 @@ export default function TabBarV4({ newcomer, menuOpen, onMenu }: { newcomer: boo
         )
       })}
       <button type="button" onClick={onMenu} aria-expanded={menuOpen} style={cell(menuOpen || !!here)}>
-        <Icon name="grid" size={22} />
+        <Icon name={DESIGN_REVIEW ? 'menu' : 'grid'} size={22} />
         {/* Design review: Menu keeps its name; the bold label shows you're in one of its pages */}
         <span style={label}>{here && !menuOpen && !DESIGN_REVIEW ? short(here.name) : 'Menu'}</span>
       </button>

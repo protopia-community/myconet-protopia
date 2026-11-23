@@ -2,6 +2,15 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-23 — Design review: one task's page, on a branch (Sonia, via Claude)
+- Branch `claude/review-task-page-0fcb4e`, stacked on #174 (needs its `ops-v4.css` and review layer). **Not merged, not deployed.**
+  No migration, no new secret. Decisions #55–#58; screenshots in `design/screenshots/review-task-page-2026-11-23/`.
+- Visual only (`ProjectDetailClient`, `TaskModal`, `DraftSwipe`, `CalendarPicker`, `ops-v4.css`), behind `designReview`.
+  The pop-up is shared with the board, so it changes there too.
+- Checked locally with Sonia's account, which manages this task (read only, nothing saved): lint, type check, icon-check;
+  the page and the pop-up at 390px and 1280px. **Not checked:** a member's view (the offer-to-help form, no Task
+  settings), a task with updates or offers to help, dragging a subtask, and the page with the switch off.
+
 
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.

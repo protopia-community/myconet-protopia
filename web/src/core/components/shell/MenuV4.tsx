@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isCircleAdmin, isJoiningOrAbove, ROLE_LABELS } from '@/core/lib/roles'
 import { isMenuActive, menuGroups, type MenuItem } from '@/core/lib/nav'
@@ -143,6 +143,14 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
   const joined = isLoggedIn && isJoiningOrAbove(role)
   // Explorers, joining members and visitors get a line under each group (O7)
   const newcomer = state.journey !== 2
+  // A newcomer's next step moves as they sign values or fill their profile, but the layout loads it once.
+  // Reload it on each new page for newcomers only (members' next step changes rarely).
+  const router = useRouter()
+  const firstPage = useRef(true)
+  useEffect(() => {
+    if (firstPage.current) { firstPage.current = false; return }
+    if (isLoggedIn && newcomer) router.refresh()
+  }, [pathname, isLoggedIn, newcomer, router])
   // On a phone the menu opens full, whatever the desktop setting
   const rail = collapsed && !mobileOpen
 

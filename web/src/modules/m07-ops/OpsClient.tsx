@@ -443,9 +443,6 @@ export default function OpsClient({
   const [ideasOnly, setIdeasOnly] = useState(false)
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
   const draftCount = initialDeliverables.filter(d => d.needs_review).length
-  // Design review (#45): only the drafts this person may confirm (circle leads: their circles; admins: all), and only
-  // people with something to confirm see the button. Everyone else never sees drafts as a count.
-  const myDraftCount = decisions.filter(r => r.can_decide).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
   // Who may change a task: its project's leads, or for a task with no project the same rule by its circle
   // (core/lib/ops-permissions.ts; the database checks it again)
@@ -686,11 +683,7 @@ export default function OpsClient({
               {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
             </button>
           )}
-          {myDraftCount > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need ops5-need--wait${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
-              Drafts to confirm <Count n={myDraftCount} label={`${myDraftCount} drafts you can confirm`} />
-            </button>
-          )}
+          {/* Drafts to confirm lives in one place, the yellow panel below the toolbar (decision #48) */}
           {ideas.length > 0 && (
             <button type="button" aria-pressed={activeTab === 'tasks' && ideasOnly} className={`ops5-need${activeTab === 'tasks' && ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>
               Ideas for later <Count n={ideas.length} />
@@ -772,9 +765,8 @@ export default function OpsClient({
                 ))}
               </span>
             )}
-            {DESIGN_REVIEW && (myDraftCount > 0 || ideas.length > 0) && (
+            {DESIGN_REVIEW && ideas.length > 0 && (
               <div className="ops5-sheet__lists">
-                {myDraftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={myDraftCount} /></button>}
                 {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
               </div>
             )}

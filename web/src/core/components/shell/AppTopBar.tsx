@@ -137,9 +137,12 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   }, [pathname, pageTitle])
 
   function goBack() {
-    // The last page in this tab, or My dashboard when the page was opened directly
-    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer.startsWith(window.location.origin)) router.back()
-    else router.push('/dashboard')
+    // The last page in this tab. Opened from outside (a link in an email): one level up, so a proposal goes back
+    // to Governance and a task to Operations; a menu page goes to My dashboard.
+    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer.startsWith(window.location.origin)) { router.back(); return }
+    const section = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))
+    const inner = section && pathname !== section.href || (typeof window !== 'undefined' && window.location.search.length > 1)
+    router.push(inner && section ? section.href : '/dashboard')
   }
 
   function toggleTheme() {
@@ -411,7 +414,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
             )}
           </div>
         ) : (
-          <Link href="/auth/login" style={{
+          <Link href="/auth/login" className="topbar-signin" style={{
             fontSize: 13, color: 'var(--ink-2)', padding: '5px 12px',
             borderRadius: 8, border: '1px solid var(--rule)',
             fontWeight: 500, textDecoration: 'none',

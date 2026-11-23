@@ -18,6 +18,10 @@ switch `"designReview": true` that only Protopia turns on. On Operations, with t
 **1. May phones open on the List instead of the board?** On a phone the board shows one column at a time. Sonia
 said to ask you first, so the board stays the default for now (decision #29).
 
+**Also, from 23 Nov (decision #34):** status pills change colour with the switch on. **Review is yellow** (waiting on
+someone's answer), **red only means Declined**, and **Paused is an outline pill**. So the Review pills on the board look
+yellow now. Columns and data don't change.
+
 **2. Anything above you'd change back?** Say so here or on PR #174, and it's changed before it goes to core.
 
 Answer in `open/` as `2026-11-2x-for-sonia-…md`, or on the PR.

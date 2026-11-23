@@ -167,3 +167,5 @@ html[data-review] body footer { border-top: 0 !important; }
 html[data-review] body footer a { box-shadow: none !important; border: 0 !important; background: var(--ctl); }
 html[data-review] body .mt4-ctag { background: var(--ctl); box-shadow: none; border: 0; color: var(--ink-2, #3a3f4a); }
 html[data-review] body .mt4-ctag--seal { display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; }
+/* Avatars without a photo: initial on grey everywhere, never a pastel (those are status colours) */
+html[data-review] body .v4-avatar:not(:has(img)) { background: var(--ctl); color: var(--ink-2, #3a3f4a); }

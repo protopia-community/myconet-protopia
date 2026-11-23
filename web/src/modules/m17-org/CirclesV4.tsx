@@ -19,7 +19,6 @@ import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
-import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { isActiveProject } from '@/core/lib/project-status'
 import './circles-v4.css'
 

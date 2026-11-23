@@ -19,7 +19,7 @@ in the rest of this file until v4 is finished and becomes the default. Words fol
 
 **Rules.** (1) One next step per screen, in the soft green action colour (`--action`, text `--action-ink`).
 (2) Main buttons are dark green pills (Sonia, 20 Nov: "the action should be most prominent"; decisions #30); secondary buttons are white with a hairline. A selected chip, segment or tab is filled black (#31). (3) Colour shows status, never a
-module: To do blue, In progress violet, Review red, Done green, Paused yellow, Ideas grey (`--st-*`). The module
+module: To do blue, In progress violet, Review yellow (waiting on an answer), Done green, Paused an outline pill, Ideas grey, Declined red (`--st-*`; decision #34). The module
 colours (`--m*`) are black in v4. (4) Labels above headings (eyebrows) are light sans capitals, wide letter-spacing,
 `--ink-4`; no mono font. (5) A faintly blue page (`--bg`, half the first v4 wash; hairlines neutral grey) with white cards, no shadows; three radii: pill, card 20px,
 inner 12px; six text sizes 11/13/15/18/24/40. (6) One hand-drawn icon set (marker line); no emoji in the interface.
@@ -68,8 +68,8 @@ On top of v4. Protopia tries it first; other communities turn it on once it's re
 `core/lib/instance.ts`, `data-review` on `<html>`, styles in `web/src/app/v4-review.css` (everything scoped under
 `html[data-review]`). Every screen is checked against these:
 
-1. **One title per screen.** The page heading is the menu name. On phones the top bar shows the name only once
-   the heading has scrolled away; the group eyebrow is hidden on phones.
+1. **One title per screen, in the top bar** (decision #41): ‹ Back and the page name, on every page and screen
+   size. A page heading that repeats it is hidden; an inner page's own title (a task, a person) stays.
 2. **The line under the title says what the page is for**, in plain words. The first content is the thing the
    page is named after (people on Members, tasks on Operations).
 3. **One next step**, in the action green, chosen per person (visitor → Create account, explorer → Start joining,

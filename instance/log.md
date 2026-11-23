@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Governance checks say their result in words (decision #49), on the branch (Sonia)
+- PR #179: Sonia found "✕ Circle leads" unclear. Each check now reads who · result, in the words of how it decides: Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, "waiting" until then, AI · advice (on the proposal page its fit: fits well / fits partly / doesn't fit). The proposal page uses the same words. On a phone the checks wrap to two lines. The 4 dots, the yellow Voting and the dark green New proposal stay.
+- Checked locally at 390px, signed out, read-only. Merged the newest `origin/claude/ui-ux-design-review-09d08b` and `origin/main`; every log row kept. **Not merged, not deployed.**
+
 ## 2026-11-23 — Governance pass follows decisions #30, #34, #37 and #40, on the branch (Sonia)
 - PR #179 (`claude/review-governance-e990e6`): a proposal in voting is yellow ("Voting · N days left", waiting on votes); approved stays green, not approved red. **+ New proposal** is the dark green main button. The selected tab uses the shared black chip rule from `v4-review.css`; Governance adds no outline of its own.
 - Merged the newest `origin/main` and `origin/claude/ui-ux-design-review-09d08b` (#174); every log and decisions row kept.

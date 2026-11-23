@@ -261,7 +261,7 @@ export default function GovernanceClient({
       { key: 'ai', name: 'Assistant · Blueprint check', short: 'Assistant', icon: 'spark' as const },
     ]
     // Design review: a check's Result is good (passed), bad (objected, declined or didn't pass in time) or
-    // neutral (waiting or still voting). The AI check is advice: good at 80%+ fit, bad under 50%.
+    // neutral (waiting or still voting). The AI check is advice: good at 80%+ fit, bad under 50%. Words: checkWord.
     const checkTones = (p: Proposal, aiRes?: { confidence: number | null; loading: boolean }): Tone[] => {
       const s = layerVotes(p.votes, 'sociocracy'), m = layerVotes(p.votes, 'merit')
       const e = evalLayers(p)
@@ -273,6 +273,21 @@ export default function GovernanceClient({
         t(e.meritPassed, m.expertReject > 0),
         !aiRes || aiRes.loading || aiRes.confidence === null ? 'neutral' : aiRes.confidence >= 80 ? 'good' : aiRes.confidence < 50 ? 'bad' : 'neutral',
       ]
+    }
+    // Design review (decision #49): every check says its result in words, in the words of how it decides.
+    // Consent: consented / objected · majority vote: passed / not passed · expert review: approved / declined.
+    // Waiting is "waiting". The AI check is advice, or its fit when it has one ("fits well").
+    const checkWord = (p: Proposal, i: number, tone: Tone, aiRes?: { confidence: number | null; loading: boolean }): string => {
+      if (i === 3) {
+        if (!aiRes) return 'advice'
+        if (aiRes.loading) return 'checking…'
+        if (aiRes.confidence === null) return 'couldn’t check'
+        return aiRes.confidence >= 80 ? 'fits well' : aiRes.confidence < 50 ? 'doesn’t fit' : 'fits partly'
+      }
+      if (tone === 'neutral') return 'waiting'
+      if (i === 0) return tone === 'good' ? 'consented' : layerVotes(p.votes, 'sociocracy').clObject > 0 ? 'objected' : 'not consented'
+      if (i === 1) return tone === 'good' ? 'passed' : 'not passed'
+      return tone === 'good' ? 'approved' : layerVotes(p.votes, 'merit').expertReject > 0 ? 'declined' : 'not approved'
     }
     const OUTCOME: Record<Exclude<Outcome, 'voting'>, { tone: Tone; label: string }> = {
       approved: { tone: 'good', label: 'Approved' },
@@ -379,7 +394,7 @@ export default function GovernanceClient({
                       <div className="v4-tags gv4-checks">
                         {CHECKS.map((c, i) => (
                           <span key={c.key} title={c.name}>
-                            <Result tone={tones[i]} icon={tones[i] === 'neutral' ? c.icon : undefined}>{c.short}</Result>
+                            <Result tone={tones[i]} icon={tones[i] === 'neutral' ? c.icon : undefined}>{c.short} · {checkWord(p, i, tones[i])}</Result>
                           </span>
                         ))}
                       </div>
@@ -431,14 +446,10 @@ export default function GovernanceClient({
           const list = comments[sel.id] ?? []
           const outcome = outcomeOf(sel, isLive)
           const tones = checkTones(sel, ai)
-          // Design review: each check's Result word (its colour comes from tones)
+          // Design review: each check's result in the same words as on the cards (decision #49)
           const resultWord = (i: number): string => {
-            const t = tones[i]
-            if (i === 3) return !ai || ai.loading ? 'Checking…' : ai.confidence === null ? 'Couldn’t check' : 'Advice'
-            if (t === 'good') return 'Passed'
-            if (t === 'bad') return i === 0 && s.clObject > 0 ? 'Objection' : i === 2 && m.expertReject > 0 ? 'Declined' : 'Didn’t pass'
-            const started = i === 0 ? s.clTotal > 0 : i === 1 ? d.total > 0 : m.expertTotal > 0
-            return started ? 'Voting' : 'Waiting'
+            const w = checkWord(sel, i, tones[i], ai ?? { confidence: null, loading: true })
+            return w.charAt(0).toUpperCase() + w.slice(1)
           }
           const small = [
             s.clTotal === 0 ? 'Waiting for the circle leads' : `${s.clConsent} consent · ${s.clConcern} concern · ${s.clObject} object`,

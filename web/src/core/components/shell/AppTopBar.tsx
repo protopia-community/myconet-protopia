@@ -119,36 +119,28 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     return () => { ro.disconnect(); root.style.removeProperty('--topbar-h') }
   }, [])
 
-  // Design review: one title per screen. The phone top bar names the page only once the page's own
-  // heading has scrolled away (as iPhone large titles do); a page without a heading keeps the name.
-  const [headingVisible, setHeadingVisible] = useState(false)
+  // Design review (#41, Sonia 23 Nov): the page name lives in the top bar, with a back button, on every page.
+  // A page heading that only repeats that name is hidden (kept for screen readers); an inner page's own title
+  // (a task, a person, a meeting) stays. Pages render their heading late, so keep looking while the page is open.
   useEffect(() => {
-    if (!DESIGN_REVIEW || typeof IntersectionObserver === 'undefined' || typeof MutationObserver === 'undefined') return
+    if (!DESIGN_REVIEW || typeof MutationObserver === 'undefined') return
     const main = document.querySelector('main')
     if (!main) return
-    let watched: Element | null = null
-    let io: IntersectionObserver | null = null
-    // Pages render their heading after the shell, often after data loads, and may replace it: follow the
-    // first heading in <main> for as long as the page is open.
-    const attach = () => {
-      const h = main.querySelector('h1')
-      if (h === watched) return
-      io?.disconnect()
-      watched = h
-      if (!h) { setHeadingVisible(false); return }
-      const top = headerRef.current?.offsetHeight ?? 60
-      // Measure once now, so the name is right even before the observer's first report (it waits for a visible tab)
-      const r = h.getBoundingClientRect()
-      const onScreen = r.bottom > top && r.top < window.innerHeight
-      queueMicrotask(() => setHeadingVisible(onScreen))
-      io = new IntersectionObserver(([e]) => setHeadingVisible(e.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` })
-      io.observe(h)
+    const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
+    const mark = () => {
+      main.querySelectorAll('h1').forEach(h => h.classList.toggle('v4-h1--in-bar', norm(h.textContent) === norm(pageTitle)))
     }
-    attach()
-    const mo = new MutationObserver(attach)
-    mo.observe(main, { childList: true, subtree: true })
-    return () => { mo.disconnect(); io?.disconnect() }
-  }, [pathname])
+    mark()
+    const mo = new MutationObserver(mark)
+    mo.observe(main, { childList: true, subtree: true, characterData: true })
+    return () => mo.disconnect()
+  }, [pathname, pageTitle])
+
+  function goBack() {
+    // The last page in this tab, or My dashboard when the page was opened directly
+    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer.startsWith(window.location.origin)) router.back()
+    else router.push('/dashboard')
+  }
 
   function toggleTheme() {
     const next = isDark ? 'light' : 'dark'
@@ -265,7 +257,12 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           <button type="button" className="topbar-v4-menu" onClick={onMobileNavToggle} aria-label="Open the menu" aria-expanded={mobileNavOpen}>
             <Icon name="menu" size={18} />
           </button>
-          <span className={`topbar-v4-title${DESIGN_REVIEW && headingVisible ? ' topbar-v4-title--away' : ''}`} aria-hidden={DESIGN_REVIEW && headingVisible ? true : undefined}>{pageTitle}</span>
+          {DESIGN_REVIEW && (
+            <button type="button" className="topbar-v4-back" onClick={goBack} aria-label="Back to the last page">
+              <Icon name="left" size={20} />
+            </button>
+          )}
+          <span className="topbar-v4-title">{pageTitle}</span>
         </>
       )}
 

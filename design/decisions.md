@@ -15,7 +15,7 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 7 | 2026-11-20 | Sonia | Three visual layers: ink line icons · circle seals (the only coloured marks) · status pills. No emoji | Each look must mean one thing |
 | 8 | 2026-11-21 | Oscar | One list of everything to decide in Operations (v4.114.0): drafts and suggestions, Approve / Decline, ideas for later | Leads decide in one place |
 | 9 | 2026-11-22 | Sonia | Design review layer (`designReview`), Protopia first, others later | Try it on one community before every community |
-| 10 | 2026-11-22 | Sonia | One title per screen: the heading stays; the phone top bar shows the name only after it scrolls away | The name showed twice on phones |
+| 10 | 2026-11-22 | Sonia | One title per screen: the heading stays; the phone top bar shows the name only after it scrolls away (*replaced by #41*) | The name showed twice on phones |
 | 11 | 2026-11-22 | Sonia | The profile completion bar leaves the top bar and becomes the next step when it matters | A bar on every page for one task is noise |
 | 12 | 2026-11-22 | Sonia | Explain with the interface more than words; words clear and short | Long explanations weren't read |
 | 13 | 2026-11-22 | Sonia | Same kind of text, same font and size: six sizes, five roles | 32 sizes in use made screens feel uneven |
@@ -45,3 +45,5 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 38 | 2026-11-23 | Sonia | Operations on phones: one row (the view switch and a Filter button); the board's filters, Drafts to confirm and Ideas for later sit in a bottom sheet. Computers unchanged | "The filter bars take most of the first screen" |
 | 39 | 2026-11-23 | Sonia (bug) | One title per screen also on slow pages: the top bar follows the page heading whenever it appears | The name showed twice on Circles and other pages |
 | 40 | 2026-11-23 | Sonia (applying #30, #34) | Drafts waiting on a lead are yellow (the drafts button and the drafts panel); a proposal in voting is yellow; New task, Suggest a task and New proposal are dark green main buttons, not the soft next-step green | They are waiting things and main actions; Sonia spotted them in the before-and-after |
+| 41 | 2026-11-23 | Sonia | The page name lives only in the top bar, with ‹ Back (to the last page, or My dashboard when opened directly), on every page and every screen size. A page heading that repeats it is hidden (kept for screen readers); an inner page's own title stays. On phones Back replaces the menu button; the Menu tab opens the menu. Replaces #10 | Saves space; "when I open a page the name should stay on the top bar as a heading only, and a back button" |
+| 42 | 2026-11-23 | Sonia | Circles doesn't list which circles you're in under the title (each card says "You're in it") | "Takes too much space" |

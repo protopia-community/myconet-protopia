@@ -23,6 +23,9 @@
   - a signed-in pass of Agreements and Meetings;
   - whether Governance gets its own pass;
   - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
 ## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
 - On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
 - Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
@@ -798,3 +801,9 @@
 - v4.113.0 (#137, update PR #169): Amenities & tools lists, under Spaces, the Map's places that have a photo and nothing to book (restrooms, gardens, waterfalls, tree net). Signed-out visitors don't see them.
 - Gotcha: the deploy check refused to deploy because `instance/migrations/20261217000200_protopia_shared_areas.sql` used a core number (new rule, v4.109.0: community migrations use HH 90–99). It was not applied yet, so it was renamed to `20261217900200_…` (c57b9ab) and the deploy went through. `myconet-ship` had reported only "live version not yet".
 - Waiting on Sonia: applying `20261217900200_protopia_shared_areas.sql` (restrooms text "2 showers and 2 toilets", Art house restroom stand-in illustration, Waterfall 1 photo, one more Play House photo).
+
+## 2026-11-23 — Link preview wording (Sonia)
+- The link preview image now says "Live, work and build together." (was "Connect, plan and build together.";
+  "Connect, live and build together." was live for a few minutes first), and the label above the name now says
+  "MyCoNet · Member portal". Same layout and photo. Uploaded to `branding` as `share_image-1795453225.jpg` and set as
+  `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

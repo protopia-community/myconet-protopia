@@ -8,7 +8,7 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 |---|---|---|---|---|
 | 1 | 2026-11-18 | Oscar | Minimal and modern, like Apple: calm, plenty of space, one clear action | "lets keep with the styling of everything minimal modern like apple" |
 | 2 | 2026-11-18 | Sonia | One word per idea everywhere (`LEXICON.md`); change the lexicon first, then screens | People and agents read the second brain outside the portal too |
-| 3 | 2026-11-19 | Sonia | v4 look: one next step per screen in soft green; black main buttons; colour shows status, never a module | Screens were loud and every module had its own colour |
+| 3 | 2026-11-19 | Sonia | v4 look: one next step per screen in soft green; black main buttons (*buttons replaced by #30*); colour shows status, never a module | Screens were loud and every module had its own colour |
 | 4 | 2026-11-19 | Sonia | v4 menu: You · Community · Working together · Admin (`core/lib/nav.ts`) | Group by what people do, not by module number |
 | 5 | 2026-11-19 | Oscar | The board keeps its Paused column, after Done, for tasks with subtasks | Paused work shouldn't look like To do |
 | 6 | 2026-11-20 | Sonia | Teams are subcircles; projects are parked: work is tasks with subtasks | Fewer layers than the community uses |
@@ -22,3 +22,18 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 14 | 2026-11-22 | Sonia | Four pill families told apart by shape; status colours mean task status only | Pills weren't distinct: the same pastels meant five things |
 | 15 | 2026-11-22 | Sonia | Operations: Oscar's information and flows stay; only the look and simplification change | Oscar is working on it |
 | 16 | 2026-11-22 | Sonia (review) | The phone Menu tab keeps the name Menu; the bold label shows you're inside it (replaces orientation review O9's "Menu shows the page you're on") | The top bar and heading already say where you are; a tab that renames itself loses the way back |
+| 18 | 2026-11-22 | Sonia | The design review reaches Protopia through core, behind `designReview` (off for every other community) | Nothing to redo later; the drift check stays green |
+| 19 | 2026-11-22 | Sonia | Keep the Governance proposals that looked like tests ("start a cigaret selling business", "rescue a new dog", "movie night") | They stay as they are |
+| 20 | 2026-11-22 | Sonia | A lead's next step shows one draft at a time ("Decide: <oldest draft>", with how many wait), not a count | A pile of 80 feels undoable; one item is a step |
+| 21 | 2026-11-22 | Sonia | Agreements is parked: out of the menu until the community uses it; /agreements still works | No agreements yet, and the page still had the old look and words |
+| 22 | 2026-11-22 | Sonia | Members shows people first: title, search and Filter, then people. Matches is its tab; the profile card goes (the next step says it); activity under the people | On a phone no person was visible on the first screen |
+| 23 | 2026-11-22 | Sonia | The space: heading "The space", one row (Places · Map · My bookings, Manage for admins), search and Filter; kinds and tags inside Filter in plain words | Four rows of controls and raw tags before any place |
+| 24 | 2026-11-22 | Sonia | Calendar events are neutral cards with outline tags; no colour per event type | Those colours mean task status elsewhere |
+| 25 | 2026-11-22 | Sonia | One home per role: /home redirects (visitors to About, members to My dashboard); the long tour stays at /home?tour=1 | Three homes confused visitors |
+| 26 | 2026-11-22 | Sonia | Join has three steps (Values · Profile · Application); the buddy step is dropped | It never saved anything |
+| 27 | 2026-11-22 | Sonia | A visitor's first action is Create account everywhere (About's hero too) | Two different first actions for one person |
+| 28 | 2026-11-22 | Sonia | My dashboard keeps all five task tabs (they scroll on a phone) | Leads use the review and in-progress views |
+| 29 | 2026-11-22 | Sonia | Operations opening on the List on phones waits on Oscar; the board stays the default | Operations is Oscar's area |
+| 30 | 2026-11-20 (confirmed 2026-11-22) | Sonia | Main buttons are dark green (`.v4-btn--primary`), not black; the one next step stays soft green. Replaces the button part of #3 | "The action should be most prominent" |
+| 31 | 2026-11-22 | Sonia | A selected chip, segment or tab is filled black on every page. Replaces the soft blue of 20 Nov | Soft blue is also the To do status colour |
+| 32 | 2026-11-22 | Sonia | Circle seals: explore more options in the "Of this land" style (plants and fire from Protopia) before drawing all 13 | Today's seals look generic; Of this land fits best |

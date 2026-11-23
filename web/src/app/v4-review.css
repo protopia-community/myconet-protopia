@@ -97,6 +97,11 @@ html[data-review] .v4-st::before { opacity: 1; }
 
 /* ─── 4. Phone tab bar: Menu keeps its name; the page you're on shows by the bold label ── */
 
+/* ─── 5. Two-column pages never grow wider than a phone ──────────────────────
+   Below the split, .v4-split had an auto column that grew to its widest card (My dashboard was 413px on a
+   375px phone). One shrinkable column instead. */
+@media (max-width: 899px) { html[data-review] .v4-split { grid-template-columns: minmax(0, 1fr); } }
+
 /* ═══ Icons and decorative colour (review-icons, 22 Nov 2026 · design/icons.md) ═════════════════════════════
    Colour means something or it goes. The five status pastels mean task status only; a result (approved, an
    error, a warning) uses the tones below; a circle carries its seal; everything else is ink on white.
@@ -116,7 +121,7 @@ html[data-review] {
   --rv-neutral-bg: var(--bg-2, #f2f3f7);
   --rv-neutral-solid: var(--ink-4, #9aa0ad);
   --rv-count: var(--ink, #111317);      /* a count is a black number badge */
-  --rv-primary: var(--ink, #111317);    /* the v4 primary button */
+  --rv-primary: #2f6b48;                /* the main button: dark green, as .v4-btn--primary (decision #30) */
   --rv-icon: var(--ink-3, #6b7180);     /* icons are ink, never coloured */
 }
 

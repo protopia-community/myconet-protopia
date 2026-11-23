@@ -244,18 +244,18 @@ don't each invent their own. What a session finds goes into this file; screens o
 | Interface icons | One set, ink lines, never coloured, one meaning each (the table above) | `core/components/v4/icons.ts`, `icon-meanings.ts` | Done here |
 | Icon sizes | 16 inline, 20 controls and rows, 24 tiles and headers | `core/components/v4/icon-size.ts` | Done here |
 | Typed marks | ✓ × › ▾ ✗ become `check`, `x`, `right`, `down`; arrows inside button words stay | screens | Open: 98 left, most in About, Calendar, Home, Governance and Operations |
-| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-glyphs.ts`, `CircleSeal.tsx` | Drawing style waiting on Sonia (below) |
+| Circle seals | The only coloured icon. Always the seal, never a bare colour dot | `core/components/v4/circle-glyphs.ts`, `CircleSeal.tsx` | Direction: Of this land (decision #32); variants below, waiting on Sonia's pick per circle |
 | Icon tiles | Grey; coloured only when the tile repeats a row's status (`v4-tile--result`); dashed when off | `v4-review.css` | Done here |
 | Map pins | White with the kind's icon in ink; the chosen pin black | `v4-review.css` | Done here |
-| Selected chip, segment, tab | Filled black, on every page (replaces the soft blue of 20 Nov, which is also To do) | `v4-review.css` | Done here; Calendar (#176) and Governance (#179) can drop their own copies |
+| Selected chip, segment, tab | Filled black, on every page (decision #31; replaces the soft blue of 20 Nov, which is also To do) | `v4-review.css` | Done here; Calendar (#176) and Governance (#179) can drop their own copies |
 | Person without a photo | Initial on grey, hairline (violet is In progress) | `v4-review.css` | Done here |
 | Count | Black number badge (`Count`) | `v4-review.css` § 3, the review branch | Done (#174) |
-| Main button | Black; the one next step soft green | `globals.css` | Unchanged: `.v4-btn--primary` is green there since 20 Nov (decisions.md #3 says black). Sonia's call |
+| Main button | Dark green (decision #30); the one next step soft green | `globals.css` (`.v4-btn--primary`), `--rv-primary` | Done |
 | Status colours | Pastel pills mean task status only; results use good, bad, attention, neutral | `--rv-*` tokens here; `Result` in #174 | `--rv-good`/`--rv-bad`/`--rv-attn` are the same colours as `--green-ink`/`--red-ink`/`--yellow-ink`, so Governance's dots already match |
 | Calendar colours | The one named exception: its own colours to tell calendars apart, with a legend | `m14-events` | For the Calendar session |
 | A colour check | Fail the build when a screen writes a colour outside the palette, like `icon-check` | `web/scripts/` | Open |
 
-## Circle seals: three directions, waiting on a choice
+## Circle seals: Of this land (decision #32)
 
 The 13 seals are cream stamps on each circle's colour (`circle-glyphs.ts`). Today's look generic mostly because
 of what they show (a hammer, a pot, a key). The v4-icons session drew three directions on five circles,
@@ -271,7 +271,12 @@ side by side at the sizes the app uses (40, 24 and 16 inside a tag):
 - **C · Badges:** a two-tone scene like a sewn patch. Richest large, mush at 16; would need a second, simpler
   drawing for small sizes.
 
-Once chosen, all 13 are drawn in `circle-glyphs.ts` with the same stroke and fill rules as the interface icons,
+Sonia chose to explore **B · Of this land** further (decision #32: "try other ones like off this land"). A second
+sheet has three Of-this-land variants for each of the same five circles, at 40, 24 and 16:
+
+![Of this land: three variants per circle](seals/2026-11-22-of-this-land-variants.png)
+
+Once a variant is picked per circle, all 13 are drawn in `circle-glyphs.ts` with the same stroke and fill rules as the interface icons,
 and shown on `/design` next to them.
 
 ## What Operations would need (not changed here)

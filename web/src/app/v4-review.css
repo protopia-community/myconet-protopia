@@ -141,3 +141,5 @@ html[data-review] body :is(.mbv, .mbv__morebtn, .mbr-search, .mbr-iconbtn, .mbr-
 html[data-review] body :is(.mbr-iconbtn, .mbr-filterbtn, .mbr-chip, .evr-filterbtn, .spr-iconbtn, .spr-filterbtn, .v4-unit):hover { background: var(--ctl-hover); }
 html[data-review] body :is(.mbr-filterbtn.on, .mbr-iconbtn.on, .mbr-chip.on, .evr-filterbtn--on, .spr-filterbtn--on) { background: var(--ink, #111317); color: #fff; box-shadow: none; }
 html[data-review] body :is(.mbv__tab:not(.on), .evr-seg button:not(.on), .spr-seg button:not(.on)) { background: none; }
+html[data-review] body .evr-card, html[data-review] body .evr-card:hover { box-shadow: none; border: 0; }
+html[data-review] body .evr-tag { background: var(--ctl); box-shadow: none; border: 0; }

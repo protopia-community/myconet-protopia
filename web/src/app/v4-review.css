@@ -5,8 +5,9 @@
 /* ─── 1. One title per screen ──────────────────────────────────────────────
    The phone top bar names the page only once the heading has scrolled away (AppTopBar adds --away
    while the heading shows). The group eyebrow above a page title is hidden on phones. */
-html[data-review] .topbar-v4-title { transition: opacity 160ms ease, transform 160ms ease; }
-html[data-review] .topbar-v4-title--away { opacity: 0; transform: translateY(4px); pointer-events: none; }
+html[data-review] .topbar-v4-title { transition: opacity 160ms ease, transform 160ms ease, visibility 0s; }
+/* opacity alone left a faint copy on screen in Chrome (Sonia's screenshot, 23 Nov): hide it fully once faded */
+html[data-review] .topbar-v4-title--away { opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none; transition: opacity 160ms ease, transform 160ms ease, visibility 0s 160ms; }
 @media (max-width: 640px) {
   html[data-review] .v4-ph .v4-eyebrow,
   html[data-review] main.v4-main h1 ~ .v4-eyebrow,

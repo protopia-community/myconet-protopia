@@ -1,5 +1,6 @@
 'use client'
 
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { DraftSwipe } from '@/modules/m07-ops/DraftSwipe'
 import { DecisionList } from '@/modules/m07-ops/DecisionList'
 import type { DecisionRow } from '@/modules/m07-ops/lib/decisions'
@@ -12,7 +13,7 @@ import { fmtTaskWhen, taskDate } from '@/core/lib/tasks'
 import NotesText from './NotesText'
 import SummaryCards from './SummaryCards'
 import type { Meeting } from './types'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { Button, Icon, Tag, InlineIcon } from '@/core/components/v4'
 import './meetings-v4.css'
 import { withoutDate } from './lib/title'
@@ -293,7 +294,7 @@ export default function MeetingDetail({ meeting: m, tasks: loaded, taskOptions =
         </div>
         <header className="v4-ph">
           <div className="v4-tags mt4-tags">
-            {meta ? <span className="mt4-ctag" style={{ ['--c' as string]: meta.color }}><i className="mt4-dot" aria-hidden />{meta.label.charAt(0).toUpperCase() + meta.label.slice(1)}{m.circle_source === 'agent' ? <span className="mt4-by"> · chosen by the assistant</span> : null}</span>
+            {meta ? <span className={`mt4-ctag${DESIGN_REVIEW ? ' mt4-ctag--seal' : ''}`} style={{ ['--c' as string]: meta.color }}>{DESIGN_REVIEW ? <CircleSeal slug={m.circle} size={16} /> : <i className="mt4-dot" aria-hidden />}{meta.label.charAt(0).toUpperCase() + meta.label.slice(1)}{m.circle_source === 'agent' ? <span className="mt4-by"> · chosen by the assistant</span> : null}</span>
               : m.processed_at ? <Tag>Community-wide</Tag> : null}
             <Tag icon="calendar">{fmtDay(m.meeting_date ?? m.created_at)}</Tag>
             {m.attendees.length > 0 && <span className="v4-tag" title={m.attendees.join(', ')}><Icon name="users" size={13} />{m.attendees.length} {m.attendees.length === 1 ? 'person' : 'people'}</span>}

@@ -424,6 +424,8 @@ export default function OpsClient({
   for (const sg of pmSuggestions) if (canDecide(sg.circle)) pmCounts[sg.circle] = (pmCounts[sg.circle] ?? 0) + 1
   const [myRole, setMyRole] = useState<'all' | 'lead' | 'member' | 'subscriber'>('all')
   const [overdueOnly, setOverdueOnly] = useState(false)
+  // Design review, phones: the board's filters live in one sheet behind a Filter button (Sonia, 23 Nov)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   // The board shows projects (with the tasks that have no project), or every task on its own (v4.38.0, ?view=tasks)
   const [view, setView] = useState<'projects' | 'tasks'>(initialView)
   function pickView(v: 'projects' | 'tasks') {
@@ -585,8 +587,8 @@ export default function OpsClient({
           subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
             {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
-            {isAdmin && <Button variant="next" href="/operations/new">New task</Button>}
-            {canPropose && !isAdmin && <Button variant="next" href="/operations/new">Suggest a task</Button>}
+            {isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">New task</Button>}
+            {canPropose && !isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">Suggest a task</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -666,21 +668,19 @@ export default function OpsClient({
           {/* Design review: one row. What the page shows (views) on the left; the lists that need someone on the right */}
           <span className="v4-seg" role="group" aria-label="View">
             <button type="button" aria-pressed={activeTab === 'board'} className={activeTab === 'board' ? 'on' : ''} onClick={() => setActiveTab('board')}><Icon name="board" size={16} />Board</button>
-            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly && !ideasOnly} className={activeTab === 'tasks' && !draftsOnly && !ideasOnly ? 'on' : ''} onClick={() => { setIdeasOnly(false); setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
+            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly} className={activeTab === 'tasks' && !draftsOnly ? 'on' : ''} onClick={() => { setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
             <button type="button" aria-pressed={activeTab === 'updates'} className={activeTab === 'updates' ? 'on' : ''} onClick={() => setActiveTab('updates')}><Icon name="chat" size={16} />Updates</button>
             <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
           </span>
           <span className="ops4-spacer" />
-          {draftCount > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
-              Drafts to confirm <Count n={draftCount} />
+          {activeTab === 'board' && (
+            <button type="button" className="ops5-filterbtn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
+              <Icon name="filter" size={16} />Filter
+              {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
             </button>
           )}
-          {ideas.length > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && ideasOnly} className={`ops5-need${activeTab === 'tasks' && ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>
-              Ideas for later <Count n={ideas.length} />
-            </button>
-          )}
+          {/* Drafts to confirm lives in one place, the yellow panel below the toolbar (decision #48) */}
+          {/* Later is a board column since v4.123.0 (Oscar), so no Ideas for later button here */}
         </div>
 ) : DESIGN === 'v4' ? (
         <ChipRow>
@@ -725,7 +725,10 @@ export default function OpsClient({
             </div>
           )}
 {DESIGN === 'v4' ? (
-          <div className="v4-opsfilters ops4-filters">
+          <>
+          {DESIGN_REVIEW && filtersOpen && <div className="ops5-backdrop" onClick={() => setFiltersOpen(false)} aria-hidden="true" />}
+          <div className={`v4-opsfilters ops4-filters${DESIGN_REVIEW ? ' ops5-sheet' : ''}${filtersOpen ? ' ops5-sheet--open' : ''}`} role={DESIGN_REVIEW && filtersOpen ? 'dialog' : undefined} aria-label={DESIGN_REVIEW ? 'Filter the board' : undefined}>
+            {DESIGN_REVIEW && <div className="ops5-sheet__head"><b>Filter the board</b><button type="button" className="v4-btn v4-btn--primary v4-btn--sm" onClick={() => setFiltersOpen(false)}>Done</button></div>}
             {DESIGN_REVIEW && (
               <span className="v4-seg ops5-cards" role="group" aria-label="Cards on the board">
                 <button type="button" aria-pressed={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => pickView('projects')}>Tasks</button>
@@ -752,6 +755,7 @@ export default function OpsClient({
               </span>
             )}
           </div>
+          </>
 ) : (<>
           {/* Filters */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -819,7 +823,9 @@ export default function OpsClient({
           </div>
 </>)}
 
-        <ToDecidePanel rows={decisions} actions={pmActions} options={{ people, projectOptions, teams }} canDecide={canDecide} circle={selectedCircles} />
+        {(!DESIGN_REVIEW || decisions.some(r => r.can_decide || r.can_edit) || pmActions.some(a => canDecide(a.circle))) && (
+          <ToDecidePanel rows={decisions} actions={pmActions} options={{ people, projectOptions, teams }} canDecide={canDecide} circle={selectedCircles} />
+        )}
         <div className={DESIGN === 'v4' ? 'ops4-board' : undefined} style={DESIGN === 'v4' ? undefined : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           {columns.map(col => {
             const cards = grouped[col.key] ?? []

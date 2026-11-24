@@ -2,19 +2,21 @@
    Every rule is scoped under html[data-review], which only communities with "designReview": true get
    (core/lib/instance.ts › DESIGN_REVIEW). Breakpoints: 640 (phone), 960 (tablet), 1280 (wide); no others. */
 
-/* ─── 1. One title per screen ──────────────────────────────────────────────
-   The phone top bar names the page only once the heading has scrolled away (AppTopBar adds --away
-   while the heading shows). The group eyebrow above a page title is hidden on phones. */
-html[data-review] .topbar-v4-title { transition: opacity 160ms ease, transform 160ms ease; }
-html[data-review] .topbar-v4-title--away { opacity: 0; transform: translateY(4px); pointer-events: none; }
-@media (max-width: 640px) {
-  html[data-review] .v4-ph .v4-eyebrow,
-  html[data-review] main.v4-main h1 ~ .v4-eyebrow,
-  html[data-review] main.v4-main .v4-eyebrow:has(+ h1),
-  html[data-review] main.v4-main div:has(+ h1)[style*="text-transform:uppercase"],
-  html[data-review] main.v4-main div:has(+ h1)[style*="text-transform: uppercase"] { display: none !important; }
-}
-@media (prefers-reduced-motion: reduce) { html[data-review] .topbar-v4-title { transition: none; } }
+/* ─── 1. The page name lives in the top bar, with a back button (decision #41, replaces #10) ───────────
+   Every page: ‹ Back and the page name in the top bar, phones and computers. The page heading that only repeats
+   that name is hidden but kept for screen readers (AppTopBar adds .v4-h1--in-bar); so is the group eyebrow above it.
+   On phones the back button takes the menu button's place: the Menu tab opens the menu. */
+html[data-review] .shell-v4 .topbar-v4-menu { display: none !important; }
+html[data-review] .shell-v4 .topbar-v4-back { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ctl, #e3e8f4); color: var(--ink, #111317); cursor: pointer; flex-shrink: 0; }
+html[data-review] .shell-v4 .topbar-v4-back:hover { background: var(--ctl-hover, #d8deee); }
+html[data-review] .shell-v4 .topbar-v4-title { display: block; font-family: var(--display); font-size: 24px; font-weight: 500; letter-spacing: -.02em; color: var(--ink, #111317); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; margin-right: 12px; }
+@media (max-width: 768px) { html[data-review] .shell-v4 .topbar-v4-title { font-size: 18px; font-weight: 600; flex: 1; } }
+html[data-review] main .v4-h1--in-bar { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html[data-review] main .v4-ph:has(.v4-h1--in-bar) .v4-eyebrow,
+html[data-review] main .v4-eyebrow:has(+ .v4-h1--in-bar),
+html[data-review] main div:has(+ .v4-h1--in-bar)[style*="text-transform"] { display: none !important; }
+html[data-review] main .v4-ph:has(.v4-h1--in-bar) .v4-ph__sub { margin-top: 0; }
+html[data-review] main .v4-ph:has(.v4-h1--in-bar) { margin-top: 0; }
 
 /* ─── 2. Six text sizes, five roles ────────────────────────────────────────
    Title 40 (phone 32) · Heading 24 · Card title 18 · Body 15 · Meta 13 · Label 11 capitals.
@@ -101,3 +103,81 @@ html[data-review] .v4-st::before { opacity: 1; }
    Below the split, .v4-split had an auto column that grew to its widest card (My dashboard was 413px on a
    375px phone). One shrinkable column instead. */
 @media (max-width: 899px) { html[data-review] .v4-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* ─── 6. Status colours each mean one thing (decision #34) ────────────────────
+   Yellow = waiting on someone's answer (Review, pending, awaiting approval). Red = only "no" (Declined).
+   Paused is an outline pill, so yellow no longer means two things. */
+html[data-review] { --st-review: var(--yellow, #fff0b3); --st-review-ink: var(--yellow-ink, #7a5b00); }
+html[data-review] .v4-st--review { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] .v4-st--paused { background: transparent; color: var(--ink-2, #3a3f4a); box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.14)); }
+html[data-review] .v4-st--no { background: var(--red, #ffd9d6); color: var(--red-ink, #ae3a35); }
+
+/* ─── 7. No border frames (decision #37) ──────────────────────────────────────
+   Cards and lists are white on the pale page, with no outline and no lines between rows. Every control a
+   person filters or switches with (chips, segments, selects, search, inputs, secondary buttons) has one soft
+   fill, --ctl, and no border; the chosen one is filled black (#31). Tags and neutral results share the fill. */
+html[data-review] { --ctl: #E3E8F4; --ctl-hover: #D8DEEE; }
+html[data-review] :is(.v4-card, .v4-list) { box-shadow: none; }
+html[data-review] .v4-row + .v4-row { box-shadow: none; }
+html[data-review] :is(.v4-chip, .v4-seg, .v4-select, .v4-search, .v4-input, button.v4-tag, .v4-btn--secondary, .ops5-need) {
+  background: var(--ctl); box-shadow: none; border: 0;
+}
+html[data-review] :is(.v4-chip, button.v4-tag, .v4-btn--secondary, .ops5-need):hover { background: var(--ctl-hover); }
+html[data-review] .v4-input:focus { background: var(--surface, #fff); box-shadow: inset 0 0 0 2px var(--ink, #111317); }
+html[data-review] :is(.v4-chip--on, .v4-chip--on:hover, .v4-seg button.on, .ops5-need.on) { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] .v4-seg button:not(.on) { background: none; }
+html[data-review] .v4-tag { background: var(--ctl); box-shadow: none; }
+html[data-review] .v4-result--neutral { background: var(--ctl); box-shadow: none; }
+/* The circle picker is a control too; "late" keeps its waiting yellow over the control fill */
+html[data-review] .v4-cf__btn { background: var(--ctl); box-shadow: none; }
+html[data-review] .v4-cf__btn:hover { background: var(--ctl-hover); }
+html[data-review] .v4-cf__btn--on { background: var(--ink, #111317); color: #fff; }
+html[data-review] .v4-chip.ops4-latechip { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] .v4-chip.ops4-latechip.v4-chip--on { background: var(--yellow-ink, #7a5b00); color: #fff; }
+
+/* ─── 8. The same fill on every page's own toolbar (#37) ───────────────────────
+   Members (mbv/mbr), Calendar (evr) and The space (spr) built their toolbars in their own PRs; they get the one
+   control fill here, no outline, and black when chosen. `body` raises the weight above each module's file. */
+html[data-review] body :is(.mbv, .mbv__morebtn, .mbr-search, .mbr-iconbtn, .mbr-filterbtn, .mbr-chip, .evr-seg, .evr-filterbtn, .spr-seg, .spr-search, .spr-iconbtn, .spr-filterbtn, .v4-unit) {
+  background: var(--ctl); box-shadow: none; border: 0;
+}
+html[data-review] body :is(.mbr-iconbtn, .mbr-filterbtn, .mbr-chip, .evr-filterbtn, .spr-iconbtn, .spr-filterbtn, .v4-unit):hover { background: var(--ctl-hover); }
+html[data-review] body :is(.mbr-filterbtn.on, .mbr-iconbtn.on, .mbr-chip.on, .evr-filterbtn--on, .spr-filterbtn--on) { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] body :is(.mbv__tab:not(.on), .evr-seg button:not(.on), .spr-seg button:not(.on)) { background: none; }
+html[data-review] body .evr-card, html[data-review] body .evr-card:hover { box-shadow: none; border: 0; }
+html[data-review] body .evr-tag { background: var(--ctl); box-shadow: none; border: 0; }
+
+/* ─── 9. Waiting things are yellow (#34): Operations' drafts and the panel of drafts waiting on a lead ─── */
+html[data-review] body .ops5-need--wait { background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] body .ops5-need--wait.on { background: var(--yellow-ink, #7a5b00); color: #fff; }
+html[data-review] body .dl4-panel { background: var(--yellow, #fff0b3); box-shadow: none; }
+html[data-review] body .dl4-panel .dl4-panel__head :is(b, small) { color: var(--yellow-ink, #7a5b00); }
+
+/* ─── 10. Clean-up from the 23 Nov check (#37, #7, icons: "initial on grey") ─────────────────────────────
+   The last outlines: Members' badges and your own card's frame, avatars, Circles' divider and stat buttons, the
+   drafts panel's Show button, the footer. Avatars without a photo are an initial on grey, never violet
+   (violet is In progress). Meetings' circle tags carry the seal. */
+html[data-review] body :is(.mb4-score, .mb4-you, .cv4-stat--btn, .dl4-btn) { background: var(--ctl); box-shadow: none; border: 0; }
+html[data-review] body .mb4-you { background: var(--ink, #111317); color: #fff; }
+html[data-review] body .mb4-card--you { box-shadow: none; }
+html[data-review] body .v4-avatar { box-shadow: none; }
+html[data-review] body .cv4-stats { border: 0; box-shadow: none; }
+html[data-review] body .ops4-av { background: var(--ctl); color: var(--ink-2, #3a3f4a); }
+html[data-review] body footer { border-top: 0 !important; }
+html[data-review] body footer a { box-shadow: none !important; border: 0 !important; background: var(--ctl); }
+html[data-review] body .mt4-ctag { background: var(--ctl); box-shadow: none; border: 0; color: var(--ink-2, #3a3f4a); }
+html[data-review] body .mt4-ctag--seal { display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; }
+/* Avatars without a photo: initial on grey everywhere, never a pastel (those are status colours) */
+html[data-review] body .v4-avatar:not(:has(img)) { background: var(--ctl) !important; color: var(--ink-2, #3a3f4a) !important; }
+
+/* ─── 11. Parts shown only with the switch on, in files where importing DESIGN_REVIEW would clash ─────────
+   .rv-only shows only with designReview; .rv-hide hides with it. My dashboard's cards get a small label (#47). */
+.rv-only { display: none !important; }
+html[data-review] .rv-only { display: revert !important; }
+html[data-review] .rv-hide { display: none !important; }
+html[data-review] .rv-cardlabel { display: block !important; margin: 18px 4px 8px; }
+html[data-review] .v4-next + .rv-cardlabel { margin-top: 4px; }
+
+/* ─── 12. The top bar's Sign in: a control like the others, no outline (#37); Create account stays the one next step ── */
+html[data-review] .topbar-signin { border: 0 !important; background: var(--ctl); border-radius: 999px !important; padding: 8px 14px !important; }
+html[data-review] .topbar-signin:hover { background: var(--ctl-hover); }

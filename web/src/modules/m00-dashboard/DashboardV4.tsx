@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, PageHeader, SectionHead, StatusPill, Tag, statusFromDb,
+  Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, PageHeader, Result, SectionHead, StatusPill, Tag, statusFromDb,
 } from '@/core/components/v4'
 import { roleAtLeast } from '@/core/lib/roles'
+import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import YourTasks, { type DashTask } from './YourTasks'
@@ -29,17 +30,19 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const isMember = roleAtLeast(role, 'member')
   const isLead = roleAtLeast(role, 'circle_lead') || role === 'admin'
 
-  const [tasksRes, proposalsRes, votesRes, unitsRes, circles, pendingAppsRes, projectsRes] = await Promise.all([
+  const [tasksRes, proposalsRes, votesRes, unitsRes, circles, pendingAppsRes, projectsRes, voterRolesRes] = await Promise.all([
     userId
       ? supabase.from('deliverables').select('id, title, status, due_date, project_id, circle, projects(id, title)')
           .eq('assignee_id', userId).order('due_date', { ascending: true, nullsFirst: false }).limit(60)
       : Promise.resolve({ data: [] as any[] }),
-    supabase.from('proposals').select('id, title, closes_at').eq('status', 'open').order('closes_at', { ascending: true }).limit(4),
+    supabase.from('proposals').select('id, title, closes_at, votes:proposal_votes(vote, user_id, layer)').eq('status', 'open').order('closes_at', { ascending: true }).limit(20),
     userId ? supabase.from('proposal_votes').select('proposal_id').eq('user_id', userId) : Promise.resolve({ data: [] as any[] }),
     userId ? supabase.from('org_unit_members').select('org_units(kind, circle)').eq('user_id', userId) : Promise.resolve({ data: [] as any[] }),
     loadCircleRows(supabase),
     isLead ? supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'pending') : Promise.resolve({ count: 0 }),
     supabase.from('projects').select('id, title, status, circle, sprint_name').in('status', [...ACTIVE_PROJECT_STATUSES]).limit(60),
+    // Each voter's role, as Governance reads it (app/governance/page.tsx): the checks count circle leads and advisors
+    supabase.rpc('open_proposal_voter_roles'),
   ])
 
   const tasks: DashTask[] = ((tasksRes.data ?? []) as any[]).map(t => ({
@@ -48,7 +51,18 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   }))
   const open = tasks.filter(t => t.status !== 'done')
   const voted = new Set(((votesRes.data ?? []) as any[]).map(v => v.proposal_id))
-  const proposals = (proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null }[]
+  const voterRole = new Map(((voterRolesRes.data ?? []) as { proposal_id: string; user_id: string; role: string }[])
+    .map(r => [`${r.proposal_id}:${r.user_id}`, r.role]))
+  // The same rule as Governance's Voting list: not yet approved by its checks, voting time not over. Before, the
+  // dashboard listed four "Voting" proposals while Governance showed one (newcomer check, 23 Nov).
+  const now = Date.now()
+  const proposals = ((proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null; votes: Vote[] | null }[])
+    .filter(p => {
+      if (p.closes_at && new Date(p.closes_at).getTime() < now) return false
+      const votes = (p.votes ?? []).map(v => ({ ...v, voter: { role: voterRole.get(`${p.id}:${v.user_id}`) ?? '' } }))
+      return !evalLayers({ votes }).isLive
+    })
+    .slice(0, 4)
   const toVote = proposals.find(p => !voted.has(p.id))
   const circleByslug = new Map(circles.map(c => [c.slug, c]))
   const myCircleSlugs = [...new Set(((unitsRes.data ?? []) as any[])
@@ -116,7 +130,9 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
           )}
           {DESIGN_REVIEW && startHere}
 
-          {featured && (
+          {featured && (<>
+            {/* Design review (#47): a small label says what each card is; shown only with the switch on (rv-only) */}
+            <div className="v4-eyebrow rv-only rv-cardlabel">{mineByProject.get(featured.id) ? 'Your main task' : 'In progress now'}</div>
             <Card href={`/operations/${featured.id}`}>
               <div className="v4-card-head">
                 <IconTile name="board" />
@@ -131,9 +147,10 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                 {featured.sprint_name ? <Tag>Sprint · {featured.sprint_name}</Tag> : null}
               </div>
             </Card>
-          )}
+          </>)}
 
-          {nextEvent && (
+          {nextEvent && (<>
+            <div className="v4-eyebrow rv-only rv-cardlabel">Next event</div>
             <Card href="/calendar" className="v4-mt">
               <div className="v4-card-head">
                 <IconTile name="calendar" tone="red" />
@@ -144,7 +161,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
               </div>
               <div className="v4-tags"><Tag icon="right">Open Calendar</Tag></div>
             </Card>
-          )}
+          </>)}
 
           {!DESIGN_REVIEW && startHere}
         </div>
@@ -157,7 +174,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             <List>
               {proposals.map(p => (
                 <ListRow key={p.id} href="/governance" lead={<IconTile name="scale" tone="yellow" />} title={p.title} meta={closesIn(p.closes_at)}
-                  trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <StatusPill status="doing" label="Open" />} />
+                  trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <><span className="rv-hide"><StatusPill status="doing" label="Open" /></span><span className="rv-only"><Result tone="attention" icon="clock">Voting</Result></span></>} />
               ))}
             </List>
           ) : <EmptyState title="No open proposals" text="When someone proposes something, you'll vote here." icon="scale" />}

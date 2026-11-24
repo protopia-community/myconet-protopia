@@ -1,4 +1,5 @@
 'use client'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
 import { useEffect, useState } from 'react'
@@ -159,7 +160,7 @@ function CircleCards(p: Props) {
       <PageHeader
         eyebrow="Community"
         title="Circles"
-        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
+        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{!DESIGN_REVIEW && mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
         actions={p.role === 'admin' ? <AddCircleButton /> : undefined}
       />
 

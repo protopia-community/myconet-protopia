@@ -15,6 +15,7 @@
 - Open: what a newcomer may see before joining (own session, decisions to `design/decisions.md`); a clearer newcomer path (proposal to Sonia, no change yet). Not merged, not deployed. No migration, no new secret.
 - Later the same day: main (core v4.122.0 Idea, v4.123.0 Later column) merged into all 11 design PRs (#174–#186), each type-checked and linted. Oscar's Later column replaces the review's Ideas for later buttons on Operations, so those went. #186 sits on #181, #181/#184/#185 on #174.
 - Newcomer path proposal, before/after with the walk's screenshots: https://claude.ai/artifact/GsrPoC5Mdvj8aP6dDQ6JuM (four decisions waiting on Sonia).
+- What a newcomer may see before joining: decided, `design/decisions.md` #71–#79 (grid of today's access: https://claude.ai/artifact/7FuRNDgHnBtc6pWYcZkhoR). Not built yet. Found on the way: an explorer's "Offer to help" on a task ends in a database error (fixed by #73), and any account read every member's city, personality, goals and travel plans (#71).
 
 ## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
 - Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.

@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Core v4.129.0 via PR #197 (deployed by Oz's Claude, 1be3fac9): tasks remember when and by whom they last changed
+- Core migration `20261226000000_change_tracking` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
 ## 2026-11-24 — Core v4.128.0 via PR #196 (deployed by Oz's Claude, e079ed9e): each suggestion says what it's based on
 - "Based on" under each project manager suggestion: the meeting link, the line said, who said it. No migration.
 

@@ -3,6 +3,17 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 ## 2026-11-23 — Design review: The space without a Manage tab (Sonia, via Claude)
 - Decision #43 on branch `claude/review-space-d5c969` (PR #182): the view switch is Places · Map · My bookings; whoever can manage a thing edits it from a round Edit button on its photo. Requests and the inventory are in Admin › Bookings (same people). Merged the review branch (#37 no outlines, #41 page name in the top bar). **Not merged, not deployed.** No migration, no new secret.
 - Local check only (read-only on the live database, no bookings or edits saved).
@@ -806,3 +817,9 @@
 - v4.113.0 (#137, update PR #169): Amenities & tools lists, under Spaces, the Map's places that have a photo and nothing to book (restrooms, gardens, waterfalls, tree net). Signed-out visitors don't see them.
 - Gotcha: the deploy check refused to deploy because `instance/migrations/20261217000200_protopia_shared_areas.sql` used a core number (new rule, v4.109.0: community migrations use HH 90–99). It was not applied yet, so it was renamed to `20261217900200_…` (c57b9ab) and the deploy went through. `myconet-ship` had reported only "live version not yet".
 - Waiting on Sonia: applying `20261217900200_protopia_shared_areas.sql` (restrooms text "2 showers and 2 toilets", Art house restroom stand-in illustration, Waterfall 1 photo, one more Play House photo).
+
+## 2026-11-23 — Link preview wording (Sonia)
+- The link preview image now says "Live, work and build together." (was "Connect, plan and build together.";
+  "Connect, live and build together." was live for a few minutes first), and the label above the name now says
+  "MyCoNet · Member portal". Same layout and photo. Uploaded to `branding` as `share_image-1795453225.jpg` and set as
+  `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

@@ -3,6 +3,12 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — About's values are the website's twelve (Sonia)
+- Sonia asked why About didn't use the website's values. It showed the one placeholder row in `community_values` ("care for nature · waste & water conscious"); the website's list was never imported.
+- Migration `instance/migrations/20261225900000_protopia_website_values.sql` applied on Sonia's "Yes, import them" (Management API, dry run rolled back first, recorded in `schema_migrations`): the placeholder removed, the 12 values from https://www.protopia.community/aboutus added in the site's order and words (Protopia … Playful Seriousness; one grammar fix in Creativity).
+- Removing the placeholder removed its 9 signatures (cascade). 7 were from joining members and up (step 1 already done for them). **The 2 explorers who had signed now show step 1 as not done** and sign the twelve again on About.
+- Live check: /about#values lists the twelve. No code change, no deploy, no new secret. Open: the Blueprint's values paragraph (left column) is older wording and could be shortened now that the list is the website's.
+
 ## 2026-11-24 — Core v4.126.0: the phone menu as a sheet, a calmer tab bar, "Dashboard" (Sonia)
 - Design review only (decisions #82–#85): on phones Menu opens a sheet above the tab bar with only what the tabs don't show; a calmer tab bar (soft pill on the page you're on); "My dashboard" is Dashboard; on computers the menu's top row (mark, name) stays put when the menu scrolls. Options compared first: four phone mock-ups, B chosen.
 - Core PR regen-Tribe/myconet#150, tag v4.126.0 (v4.125.0 is held by Oscar's open #149). Update PR #194 merged at 5aad8f4a; Worker version e47ed5a9. Live `/api/version` = v4.126.0. No migration, no new secret.

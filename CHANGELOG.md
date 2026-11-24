@@ -5,6 +5,72 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.123.0 — 2026-11-23 — Later is a status, with its own column
+
+Oscar: "later button moves it to the later column (create the column one position left of idea column) and you can
+set that as the status. lets not longer hide them. its just a new status - later. and the ai should still have access to
+data in there in case it relates to new things coming in".
+- **A Later column** on the board, left of Ideas: Later · Ideas · To do · In progress · Review · Done (· Paused). It's
+  for tasks and for tasks with subtasks, and a task's own page has it for its subtasks too.
+- **Later is in every status picker**: To decide and a meeting's action items, the Tasks list, the task card, and a
+  task's page. Drag a card there, or set it.
+- **The Later button** in To decide sets the status to Later. Undo puts back the status it had.
+- **Nothing is hidden any more.** v4.114.0's "Ideas for later" list and chip are gone; those tasks are simply in
+  the Later column.
+- **The project manager reviews Later and Idea tasks too.** It won't move them into active work on its own, but when a
+  new task clearly relates to one it suggests a merge, a move or a new project with both. The assistant knows "later".
+- A Later task isn't counted as late.
+- **Fixed from v4.122.0:** on a task's own page, the Ideas column now shows subtasks set to Idea, not only proposals
+  waiting for a lead.
+- Migration `20261225000000_later_status.sql`:
+  - `deliverables` and `projects` accept `later`, and `update_my_task` accepts it.
+  - Tasks set aside with `later_at` become status `later`; neither community had any.
+  - `later_at` stays in the database, unused.
+
+## v4.122.0 — 2026-11-23 — A task can be an Idea
+
+Oscar: "in the status drop down of the to decide section on operations… there should be an idea option so it's put in
+their column". Until now only a task with subtasks could sit in the board's Ideas column; a task of its own could not.
+- Every status picker now starts with **Idea**: To decide and a meeting's action items (`TaskQuickEdit`), the Tasks list,
+  and the task card. A task of its own set to Idea sits in the board's **Ideas** column, and can be dragged there and
+  back.
+- The **All subtasks** board shows the Ideas column too.
+- An idea isn't counted as late.
+- The assistant knows it: "make it an idea" sets the status.
+- Migration `20261224000000_task_ideas.sql`: `deliverables.status` accepts `pending`, the same word as for projects.
+  The assignee's own update (`update_my_task`) accepts it too.
+
+Ideas are still on the board. **Later** (v4.114.0) takes a task off the board onto Ideas for later.
+
+## v4.121.0 — 2026-11-23 — Second-brain notes save when two writes meet
+
+The project manager's review of a circle sometimes failed to save its notes to the second brain. On Protopia, Cleaning,
+Art, Kitchen, Space Holding and Vision showed "second brain: GitHub 409 … is at <sha> but expected <sha>". To update a
+file, GitHub needs its current version. MyCoNet read that version just before saving, but GitHub can serve a version a
+few seconds old right after another write: a circle's README and the second brain's map, or two reviews at once. The
+save was then refused, and the circle's board note and README stayed out of date. Its suggestions were unaffected.
+- `saveNote` and `deleteFile` (`m18-meetings/lib/second-brain.ts`) read the file's version past any cache. On a 409
+  they retry, up to three times, with the version GitHub's refusal names, or a fresh read of it.
+
+No migration.
+
+## v4.120.0 — 2026-11-23 — Review again
+
+Oscar: "click a review all pending things and re suggest how to handle it… as the user accepts things, new suggestions
+might become clear for the PM agent… that function will evaluate everything pending taking into account the recent
+things the user has updated".
+- **Review again** in the board's To decide panel (M07), for circle leads and admins. It asks the project manager to
+  review now, without waiting for its 10-minute check, each circle the person may decide (following the circle
+  filter), three at a time with progress. It reads the boards as they are after what was just approved, declined,
+  edited or set aside for later, and replaces each circle's open suggestions. The page then reloads with them, and
+  says how many suggestions and changes it made.
+- **The review builds on recent decisions.** Besides what leads turned down (60 days, with what they wanted
+  instead), it now gets what they **accepted** in the last two weeks and its own changes they **undid**. It's told to
+  build on the first and never redo the second.
+- New route `POST /api/ops/board-review/now` (one circle, the circle's leads and admins), next to the sweep's.
+
+No migration.
+
 ## v4.119.0 — 2026-11-22 — "Part of" offers only the task's own circle or subcircle
 
 Oscar: "tasks with subtasks should usually belong to a circle and sometimes to a sub circle. the drop down options under

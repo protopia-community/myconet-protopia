@@ -3,6 +3,17 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 ## 2026-11-23 — Calendar keeps its colours per event type, on the review branch (Sonia's review session)
 - Decision #44 on PR #176: the colour per event type and category is back in every view, the legend moved into Filter (details in `LOCAL-CHANGES.md`). Merged the newest main and the shared review branch (#174) first. **Not merged, not deployed.** No migration, no new secret.
 - Checked locally, read-only, as a visitor at 390 (agenda, Filter sheet) and 1280 (week). Lint (0 errors), tsc and icon-check pass. The member screenshots in the PR still show the neutral pass from 22 Nov; not refreshed.

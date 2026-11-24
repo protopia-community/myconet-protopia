@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { createClient } from '@/core/lib/supabase/client'
 import { fmtTaskWhen } from '@/core/lib/tasks'
@@ -82,12 +83,18 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
       await reread([p.keep, p.task, ...(p.tasks ?? [])].filter((x): x is string => !!x))
     }
   }
+  // Later is a status (v4.123.0): the task goes to the board's Later column; Undo puts back the status it had
+  const [before, setBefore] = useState<Record<string, { status: string; needs_review: boolean }>>({})
   async function later(t: DecisionRow, on: boolean) {
     setBusy(t.deliverable_id); setMsg(null)
-    const { data, error } = await createClient().from('deliverables').update(on ? { later_at: new Date().toISOString(), needs_review: false } : { later_at: null }).eq('id', t.deliverable_id).select('id')
+    const back = before[t.deliverable_id] ?? { status: 'pending', needs_review: false }
+    const change = on ? { status: 'later', needs_review: false } : back
+    const { data, error } = await createClient().from('deliverables').update(change).eq('id', t.deliverable_id).select('id')
     setBusy(null)
     if (error || !data?.length) { setMsg({ id: t.deliverable_id, text: error?.message ?? 'The database didn’t allow this change for your account.' }); return }
-    set(t.deliverable_id, on ? { later: true, needs_review: false } : { later: false })
+    if (on) setBefore(prev => ({ ...prev, [t.deliverable_id]: { status: t.status, needs_review: t.needs_review } }))
+    set(t.deliverable_id, change)
+    setVersion(prev => ({ ...prev, [t.deliverable_id]: (prev[t.deliverable_id] ?? 0) + 1 }))
   }
 
   const suggestion = (s: AgentSuggestion) => {
@@ -143,14 +150,14 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
           </Link>
           <span className="v4-row__trail">
             {t.status === 'merged' ? <span className="dl4-tag dl4-tag--grey">Merged</span>
-              : t.later ? <span className="dl4-tag dl4-tag--idea"><Icon name="clock" size={12} />Later{decidable && <> · <button type="button" className="dl4-link" onClick={() => later(t, false)}>Undo</button></>}</span>
+              : t.status === 'later' ? <span className="dl4-tag dl4-tag--idea"><Icon name="clock" size={12} />Later{decidable && <> · <button type="button" className="dl4-link" onClick={() => later(t, false)}>Undo</button></>}</span>
               : t.needs_review ? <DraftSwipe keepLabel taskId={t.deliverable_id} canDecide={!!t.can_decide} onApproved={() => set(t.deliverable_id, { needs_review: false })} onUndone={() => set(t.deliverable_id, { needs_review: true })} />
               : t.suggestions.length ? null
               : <StatusPill status={t.status === 'done' ? 'done' : 'todo'} label={t.status === 'done' ? 'Done' : 'On the board'} />}
-            {decidable && !t.later && t.status !== 'merged' && (
-              <button type="button" className="mt4-editbtn" disabled={busy === t.deliverable_id} onClick={() => later(t, true)} title="Set it aside on the Ideas for later list"><Icon name="clock" size={13} />Later</button>
+            {decidable && t.status !== 'later' && t.status !== 'merged' && (
+              <button type="button" className="mt4-editbtn" disabled={busy === t.deliverable_id} onClick={() => later(t, true)} title="Move it to the board's Later column"><Icon name="clock" size={13} />Later</button>
             )}
-            {canEdit && !t.later && (
+            {canEdit && (
               <button type="button" className="mt4-editbtn" aria-expanded={open} onClick={() => toggle(setEditing, t.deliverable_id)}>
                 <Icon name="pencil" size={13} />{open ? 'Done' : 'Edit'}
               </button>
@@ -158,7 +165,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
           </span>
         </div>
         {msg?.id === t.deliverable_id && <div className="mt4-taskedit dl4-err">{msg.text}</div>}
-        {canEdit && open && !t.later && (
+        {canEdit && open && (
           <div className="mt4-taskedit">
             <TaskQuickEdit
               key={version[t.deliverable_id] ?? 0}
@@ -227,7 +234,10 @@ export function ToDecidePanel({ rows, actions, options, canDecide, circle }: {
   circle: string | string[] | null
 }) {
   const circles = useCircles()
+  const router = useRouter()
   const [toggled, setToggled] = useState<boolean | null>(null)
+  // Review again (v4.120.0): the project manager reviews each circle now, seeing what was just decided
+  const [review, setReview] = useState<{ done: number; total: number; suggested: number; changed: number; errors: string[]; finished: boolean } | null>(null)
   const linkedHere = useSyncExternalStore(onHash, atPm, () => false)
   const open = toggled ?? linkedHere
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
@@ -235,7 +245,33 @@ export function ToDecidePanel({ rows, actions, options, canDecide, circle }: {
   const inFilter = (c: string | null | undefined) => !circle || circle.length === 0 || (Array.isArray(circle) ? !!c && circle.includes(c) : c === circle)
   const shown = rows.filter(r => inFilter(r.circle))
   const done = actions.filter(a => inFilter(a.circle) && !undone.has(a.id))
-  if (!shown.length && !done.length) return null
+  const reviewable = circles.slugs.filter(c => canDecide(c) && inFilter(c))
+  if (!shown.length && !done.length && !reviewable.length) return null
+
+  async function reviewAgain() {
+    const list = [...reviewable]
+    const total = list.length
+    let doneN = 0, suggested = 0, changed = 0
+    const errors: string[] = []
+    setReview({ done: 0, total, suggested: 0, changed: 0, errors: [], finished: false })
+    // Three circles at a time: each is one AI read of that circle's whole board
+    const worker = async () => {
+      for (let c = list.shift(); c; c = list.shift()) {
+        try {
+          const res = await fetch('/api/ops/board-review/now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ circle: c }) })
+          const r = await res.json().catch(() => ({})) as { suggested?: number; merged?: number; moved?: number; error?: string }
+          if (!res.ok) errors.push(`${circles.meta(c).label}: ${r.error ?? 'didn’t finish'}`)
+          suggested += r.suggested ?? 0; changed += (r.merged ?? 0) + (r.moved ?? 0)
+        } catch { errors.push(`${circles.meta(c).label}: didn’t finish`) }
+        doneN++
+        setReview({ done: doneN, total, suggested, changed, errors: [...errors], finished: false })
+      }
+    }
+    await Promise.all([worker(), worker(), worker()])
+    setReview({ done: doneN, total, suggested, changed, errors, finished: true })
+    setToggled(true)
+    router.refresh()
+  }
   const drafts = shown.filter(r => r.needs_review).length
   const sugs = shown.filter(r => r.suggestions.length).length
 
@@ -252,8 +288,20 @@ export function ToDecidePanel({ rows, actions, options, canDecide, circle }: {
       <div className="dl4-panel__head">
         <b><InlineIcon name="compass" />To decide</b>
         <small>{[drafts ? `${drafts} draft${drafts === 1 ? '' : 's'}` : null, sugs ? `${sugs} with a suggestion` : null, done.length ? `${done.length} change${done.length === 1 ? '' : 's'} by the assistant` : null].filter(Boolean).join(' · ')}</small>
+        {reviewable.length > 0 && (
+          <button type="button" className="dl4-btn dl4-btn--review" disabled={!!review && !review.finished} onClick={reviewAgain}
+            title="The project manager looks at everything pending again, with what you just decided">
+            <Icon name="spark" size={13} />{review && !review.finished ? `Reviewing… ${review.done} of ${review.total}` : 'Review again'}
+          </button>
+        )}
         <button type="button" className="dl4-btn" onClick={() => setToggled(!open)}>{open ? 'Hide' : 'Show'}</button>
       </div>
+      {review?.finished && (
+        <div className={`dl4-review${review.errors.length ? ' dl4-review--warn' : ''}`}>
+          Reviewed {review.total} circle{review.total === 1 ? '' : 's'}: {review.suggested} suggestion{review.suggested === 1 ? '' : 's'}{review.changed ? `, and ${review.changed} change${review.changed === 1 ? '' : 's'} it made itself (Undo below)` : ''}.
+          {review.errors.length > 0 && <> Not reviewed: {review.errors.join(' · ')}</>}
+        </div>
+      )}
       {open && (
         <>
           {shown.length > 0 && <DecisionList rows={shown} options={options} canDecide={canDecide} grouped />}

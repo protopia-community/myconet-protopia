@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-23 — Design review: a person's profile and Edit profile (Sonia, via Claude) · **core exception**
+- What: decisions #60–#64, behind `"designReview": true`. `/u/<name>` is one page you scroll: photo (or initial on grey), the name, headline and place, circles as seal tags, then Offers and Requests, then skills and long text; no tabs; empty sections hidden. Your own profile has one next step, "Finish your profile · 91%" with "Still to add: …". Edit profile has the completion meter, with each missing item a link to its field (`/profile/edit?add=<key>`), lexicon words (Edit profile, Save, Save & continue →, + Add request) and fields without outlines.
+- Why only here: the design review runs on Protopia first (#9, #18).
+- Files (core, behind the switch): `web/src/modules/m01-network/ProfileReview.tsx`, `profile-review.css`, `lib/profile-missing.ts` (new); `web/src/app/u/[username]/UserProfileClient.tsx` (returns ProfileReview with the switch on); `web/src/app/profile/edit/page.tsx`; `design/decisions.md`.
+- Core later? Yes, with the rest of the review.
+
 ## 2026-11-23 — Design review: Meetings (Sonia, via Claude) · **core exception**
 - What: decisions #50–#53 behind `"designReview": true`, visual only (every meeting, filter, action, summary, transcript and Oscar's v4.107 task flow kept).
   - List: one toolbar row: circle picker (names what is shown), search (an icon on phones), one Filter button with "Needs review" inside (leads and admins), black count when on. Upload sits beside the purpose line on phones. A meeting's state is a Result (yellow = waiting, no task-status colours); "N drafts" only for those who can confirm them.

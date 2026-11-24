@@ -5,7 +5,8 @@ import { MapPin, Heart, Brain, Star, Target, Gift, HelpCircle, Plane, Briefcase,
 import { socialLinks } from '@/core/lib/public-profile'
 import { MyCircles } from '@/modules/m17-org/MyCircles'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import ProfileReview from '@/modules/m01-network/ProfileReview'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { Button, Icon as V4Icon, Tag } from '@/core/components/v4'
 
@@ -146,6 +147,10 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
   const [tab, setTab] = useState('about')
   const circleSet = useCircles()
   const V4 = (DESIGN as string) === 'v4'
+  // Design review (decisions #60–#64): one page you scroll, what matters first at the top
+  if (V4 && DESIGN_REVIEW) {
+    return <ProfileReview profile={p} bio={bio} offers={offers} requests={requests} isOwn={isOwn} signedIn={signedIn} growth={growth} match={match} circles={theirCircles} />
+  }
 
   const displayName = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username
   const initial = displayName[0]?.toUpperCase() ?? '?'

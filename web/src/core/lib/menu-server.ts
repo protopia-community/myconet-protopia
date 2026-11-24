@@ -166,16 +166,17 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
 
   // Joining member: a profile people can recognise, then the first agreement
   if (!member) {
-    const [{ data: me }, { count: waiting }] = await Promise.all([
+    const [{ data: me }, { data: offered }] = await Promise.all([
       supabase.from('user_profiles').select('avatar_url, headline').eq('id', userId).maybeSingle(),
-      supabase.from('collaboration_agreements').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'pending'),
+      // The task they offered to help on: "Waiting for an answer" opens it, not the parked Agreements page (#78)
+      supabase.from('collaboration_agreements').select('project_id').eq('user_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ])
     if (!me?.avatar_url || !me?.headline) {
       return { next: { title: 'Add a photo and a line about you', line: 'So people know who’s offering to help.', href: '/profile/edit' }, journey: 1, counts }
     }
     return {
-      next: waiting
-        ? { title: 'Waiting for an answer', line: 'A task lead is reading your agreement.', href: '/agreements' }
+      next: offered
+        ? { title: 'Waiting for an answer', line: 'A task lead is reading your offer to help.', href: `/operations/${offered.project_id}` }
         : { title: 'Your first agreement', line: 'One accepted agreement makes you a member.', href: '/operations' },
       journey: 1, counts,
     }

@@ -10,6 +10,7 @@
 - Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
 ## 2026-11-23 — Design review: the newcomer path built (decisions #80, #81) (Sonia)
 - Branch `claude/newcomer-path` (PR stacked on #175): step 1 "Get to know us" is signed at the end of About's values ("I share these values"); step 2 "Tell us about you" is a short form in Start joining (photo, a line, what you'd like to offer, what brings you); My dashboard shows a welcome checklist with times, a yellow "With the stewards" card while the application is read, and "Welcome in" with "Join a circle" for a new joining member. Steps renamed Get to know us · About you · Apply (LEXICON.md).
+- Also the join-flow part of #78: the visitor's step says "Join Protopia in three steps" (no "by invitation"), and a joining member's "Waiting for an answer" opens the task they offered to help on, not the parked Agreements page. The rest of #71–#79 is PR #192 (its core migration `20261226000000_newcomer_access.sql` is not applied).
 - Checked in the local preview with the test account (dashboard on desktop and phone, About's signed state, step 2 saving). Not checked: the unsigned About card, the waiting and welcome-in states (sending a test application would reach the stewards). Behind designReview. No migration, no new secret. Not merged, not deployed.
 
 ## 2026-11-23 — Design review: newcomer check with a test account (Sonia)

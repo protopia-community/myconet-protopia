@@ -81,7 +81,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
   // The one next step, by role (the green box). Words: LEXICON.md
   let next = !userId
-    ? { title: 'Create account', text: `Join ${communityName} by invitation.`, href: '/auth/signup' }
+    ? { title: 'Create account', text: DESIGN_REVIEW ? `Join ${communityName} in three steps.` : `Join ${communityName} by invitation.`, href: '/auth/signup' }
     : !isJoining
       ? application
         ? { title: 'Your application is being read', text: 'A circle lead answers within a week.', href: '/join' }

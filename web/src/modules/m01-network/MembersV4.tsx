@@ -5,6 +5,7 @@ import { profileColumns } from '@/core/lib/public-profile'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import MembersGridV4, { type MemberCard } from './MembersGridV4'
+import MembersEveryone from './MembersEveryone'
 import './members-v4.css'
 
 type Match = { profile: { id: string; username: string | null; first_name: string | null; last_name: string | null; avatar_url: string | null }; score: number; reasons: string[] }
@@ -27,12 +28,14 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
   matchScores: Record<string, number>
 }) {
   // Read separately and forgivingly: visitors may not see circles, offers or requests
-  const [peopleRes, unitsRes, offersRes, requestsRes, circles] = await Promise.all([
+  const [peopleRes, unitsRes, offersRes, requestsRes, circles, biosRes] = await Promise.all([
     supabase.from('user_profiles').select(profileColumns(!!userId, 'id, username, first_name, last_name, avatar_url, headline')).eq('approved', true).order('first_name'),
     supabase.from('org_unit_members').select('user_id, org_units(kind, circle)'),
-    supabase.from('user_offers').select('user_id, title').order('created_at', { ascending: false }),
+    supabase.from('user_offers').select('user_id, title, category').order('created_at', { ascending: false }),
     supabase.from('user_requests').select('user_id, title:request_text').order('created_at', { ascending: false }),
     loadCircleRows(supabase),
+    // Design review's Filter (skills): only signed in, where bios are readable
+    DESIGN_REVIEW && userId ? supabase.from('user_bio').select('user_id, skills') : Promise.resolve({ data: [], error: null }),
   ])
   const circleBySlug = new Map(circles.map(c => [c.slug, { slug: c.slug, name: c.name, color: c.color ?? 'var(--ink-4)' }]))
   const circlesOf = new Map<string, string[]>()
@@ -47,17 +50,38 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
   }
   const offers = group(offersRes.error ? [] : offersRes.data as any)
   const requests = group(requestsRes.error ? [] : requestsRes.data as any)
+  const offerKinds = group(offersRes.error ? [] : ((offersRes.data ?? []) as any[]).filter(o => o.category).map(o => ({ user_id: o.user_id, title: o.category })))
+  const skillsOf = new Map<string, string[]>()
+  for (const b of (biosRes.error ? [] : biosRes.data ?? []) as { user_id: string; skills: unknown }[]) {
+    if (Array.isArray(b.skills)) skillsOf.set(b.user_id, [...new Set((b.skills as unknown[]).filter((x): x is string => typeof x === 'string' && x.trim() !== '').map(x => x.trim()))])
+  }
 
   const people: MemberCard[] = ((peopleRes.data ?? []) as any[]).map(p => ({
     id: p.id, username: p.username, avatar: p.avatar_url ?? null, headline: p.headline ?? null, you: p.id === userId,
     name: [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || 'Someone',
     circles: (circlesOf.get(p.id) ?? []).map(s => circleBySlug.get(s)).filter(Boolean) as MemberCard['circles'],
     offers: offers.get(p.id) ?? [], requests: requests.get(p.id) ?? [],
+    offerKinds: [...new Set(offerKinds.get(p.id) ?? [])], skills: skillsOf.get(p.id) ?? [],
     score: p.id === userId ? null : matchScores[p.id] ?? null,
   })).sort((a, b) => Number(b.you) - Number(a.you) || a.name.localeCompare(b.name))
   const missing = (profileSteps ?? []).filter(s => !s.complete).map(s => s.label.toLowerCase())
 
   const youCard = people.find(p => p.you)
+
+  // Design review (decision #22): people first. Title and its line, one toolbar row (views, search, Filter),
+  // the people, then what's new. Best matches are the "Matches for you" view; finishing your profile is the
+  // menu's next step; the visitor banner is the menu's Create account.
+  if (DESIGN_REVIEW) return (
+    <div className="v4-page">
+      <PageHeader
+        eyebrow="Community"
+        title="Members"
+        subtitle={<><b>{memberCount} people</b> live and work here. See what they offer and what they’re looking for.</>}
+      />
+      <MembersEveryone people={people} circles={[...circleBySlug.values()]} signedIn={!!userId} />
+      <NewThisWeek activity={activity} />
+    </div>
+  )
 
   return (
     <div className="v4-page">
@@ -138,6 +162,26 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
 
 function nameOf(p: Match['profile']) {
   return [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || 'Someone'
+}
+
+/** Under the people: who joined, offered or asked lately. "New this week" when there is something from the
+ *  last seven days, else "Lately"; three rows and Show more. Hidden when there is nothing at all. */
+function NewThisWeek({ activity }: { activity: Activity[] }) {
+  if (activity.length === 0) return null
+  const week = activity.filter(a => Date.now() - a.ts < 7 * 864e5)
+  const list = week.length > 0 ? week : activity
+  return (
+    <section className="mbr-new" aria-labelledby="mbr-new-h">
+      <h2 id="mbr-new-h">{week.length > 0 ? 'New this week' : 'Lately'}</h2>
+      <ul className="mb4-lately">{list.slice(0, 3).map(a => <LatelyItem key={a.id} a={a} />)}</ul>
+      {list.length > 3 && (
+        <details className="mb4-lately__all">
+          <summary>Show {list.length - 3} more</summary>
+          <ul className="mb4-lately">{list.slice(3).map(a => <LatelyItem key={a.id} a={a} />)}</ul>
+        </details>
+      )}
+    </section>
+  )
 }
 
 function LatelyTile({ activity, label }: { activity: Activity[]; label: string }) {

@@ -14,6 +14,8 @@ export type MemberCard = {
   circles: { slug: string; name: string; color: string }[]; offers: string[]; requests: string[]; you: boolean
   /** Your match % with them (signed in, with your bio filled in); null otherwise */
   score: number | null
+  /** Design review's Filter: the categories of their offers, and their skills (signed in only; [] otherwise) */
+  offerKinds: string[]; skills: string[]
 }
 
 /** Members in the v4 look (Sonia's prototype): everyone as cards, filtered by circle or searched. */

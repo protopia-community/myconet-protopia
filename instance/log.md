@@ -54,6 +54,13 @@
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 
+## 2026-11-22 — Design review: Members shows people first, on a branch (Sonia, via Claude)
+- Branch `claude/review-members-0d7824` (from PR #174, with the icons branch #177 merged in): decision #22 on `/members`, behind `designReview`. Title, one toolbar row (views, search, Filter), then the people; matches are their own view; the profile card goes; "New this week" under the people. The other Members pages show the views under their heading.
+- 390px phone, signed in: first person card at 929px before, 240px after.
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database (one extra read: `user_bio.skills` for the Filter, signed in only).
+- 2026-11-23: merged #174 (decisions up to #46, which includes newest main) into the branch for PR #181. The Members toolbar takes #37's soft control fill with no outlines (a black Filter shows a white count). Fixed a double import in `CirclesV4.tsx` left by the merge.
+- Open: Sonia's review of the PR; Matches and Discover keep their own chip rows (a follow-up pass).
+
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:

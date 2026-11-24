@@ -62,6 +62,21 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: see the PR. All core edits are behind the switch and meant for core: **core exception until upstreamed**.
 - Core later? Yes, with `npm run upstream` once Sonia is happy with it on Protopia.
 
+## 2026-11-23 — Design review: one task's page (Sonia, via Claude) · **core exception**
+- What: `/operations/[id]` and the task pop-up in the review look, behind `"designReview": true` (decisions #55–#58).
+  Visual only: every piece of information, flow and permission stays (Oscar works on Operations).
+  - No coloured banner: the circle's seal, Watch, the lead and the calendar in one row; no second "‹ Operations".
+  - Subtask columns head with their status pill and count; late is a yellow result; other circles as seals.
+  - Phones: adding a subtask is one row, empty columns are narrow, so subtasks show on the first screen; the pop-up
+    is a bottom sheet.
+  - `--ctl` fields and controls, no outlines, dark green main buttons, seals on Task settings' circle chips, grey
+    watcher chips; v4 icons for the hand-drawn calendar, bell, ‹ › and ×; tokens for the hex colours.
+  - Words: Watch / Watching, Late, and an offer's state as Waiting · Accepted · Under way · Completed · Declined.
+- Why only here: the review is tried on Protopia first (decision #18).
+- Files: `web/src/modules/m07-ops/{ProjectDetailClient,TaskModal,DraftSwipe,CalendarPicker}.tsx`,
+  `web/src/modules/m07-ops/ops-v4.css`, `design/decisions.md`, `LEXICON.md` (watch),
+  `design/screenshots/review-task-page-2026-11-23/`.
+- Core later? Yes, with the other review PRs (switch off for other communities).
 ## 2026-11-22 — Design review: Members shows people first (Sonia, via Claude) · **core exception**
 - What: decision #22, behind `"designReview": true`. `/members` is the title and its line, one toolbar row (the views as a segmented control: Everyone · Matches for you · Discover · More, with My offers, My requests and My profile in More; on a phone Discover moves into More), search (an icon on phones that opens the field) and one Filter button with a black count (circles, offers and requests, kinds of offer, skills; a bottom sheet on phones), then the people. No second "Everyone" heading; "Your best matches" is the Matches view; the green profile card goes (the menu's next step); "Members activity" is "New this week" under the people (3 rows + Show more; "Lately" when nothing is from this week). Cards: photo, name, one line (first offer, else what they do), circle seals at 16; empty values hidden. The other Members pages show the views under their heading; the tabs above the title are gone.
 - Measured on a 390px phone, signed in: the first person card started at 929px (below the 844px screen); now at 240px (the top third ends at 281px). At 1280px: 651px → 252px.

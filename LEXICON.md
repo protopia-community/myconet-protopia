@@ -65,6 +65,7 @@ profiles). My tasks isn't a menu item: your open tasks are counted beside My das
 | **lead** / **assigned to** | A task has a lead; a subtask is assigned to someone | owner |
 | **sprint** | Only where a task has a sprint name set | |
 | **draft** | A task the assistant suggested from a meeting, waiting for a circle lead or admin to confirm or decline it. The list is **Drafts to confirm** | to decide, pending task |
+| **watch** | Follow a task or subtask: its changes reach you. Button **Watch** / **Watching**; "3 watching" | subscribe, subscriber, follow |
 
 **How it maps to the data (for code and agents):** the `projects` table holds tasks (the ones that can have
 subtasks); `deliverables` holds their subtasks, and a deliverable with no project is a task of its own on the

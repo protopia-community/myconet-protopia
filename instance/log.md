@@ -2,6 +2,27 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-23 — Design review: one task's page, on a branch (Sonia, via Claude)
+- Branch `claude/review-task-page-0fcb4e`, stacked on #174 (needs its `ops-v4.css` and review layer). **Not merged, not deployed.**
+  No migration, no new secret. Decisions #55–#58; screenshots in `design/screenshots/review-task-page-2026-11-23/`.
+- Visual only (`ProjectDetailClient`, `TaskModal`, `DraftSwipe`, `CalendarPicker`, `ops-v4.css`), behind `designReview`.
+  The pop-up is shared with the board, so it changes there too.
+- Checked locally with Sonia's account, which manages this task (read only, nothing saved): lint, type check, icon-check;
+  the page and the pop-up at 390px and 1280px. **Not checked:** a member's view (the offer-to-help form, no Task
+  settings), a task with updates or offers to help, dragging a subtask, and the page with the switch off.
+
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
 
 ## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
 - Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.

@@ -3,6 +3,17 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 ## 2026-11-23 — Governance: a proposal's page against decisions #1–#49, on the branch (Sonia)
 - PR #179: a proposal opens at `/governance?p=<id>`; the top bar's ‹ Governance replaces the page's own back link; the title stays the heading. On phones: state, vote, the 4 checks, then the description and the discussion. Chosen vote black, "Sign in to vote" dark green, no row lines. Before/after shots at 390 and 1280 in `design/review-2026-11-22/governance/` (names masked).
 - **Found, not fixed (not this branch's file):** the top bar's ‹ Back (`AppTopBar.tsx`, #174) goes to My dashboard instead of the last page whenever the site was first opened from outside (it checks `document.referrer`, which in-app navigation never changes). Tested locally: from a proposal it lands on /dashboard; the browser's back returns to the list. Outlines remain on the top bar's search and Sign in and on the selected menu item (#174's files).

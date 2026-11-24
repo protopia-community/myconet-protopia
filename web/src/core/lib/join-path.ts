@@ -3,7 +3,8 @@ import type { IconName } from '@/core/components/v4'
 import { isJoiningOrAbove } from './roles'
 
 /**
- * The way in, as three steps (design review 2026-11-22 › Join: "Values · Profile · Application"). One list,
+ * The way in, as three steps: Get to know us · About you · Apply (design/decisions.md #80, #81; it was
+ * "Values · Profile · Application" until 23 Nov). One list,
  * read by the Join page (m05-join/JoinReview.tsx), the menu's next step and My dashboard, so all three always
  * say the same thing. Words: LEXICON.md › Joining.
  */
@@ -17,6 +18,8 @@ export interface JoinStep {
   /** As a next step ("Sign the values") */
   title: string
   icon: IconName
+  /** About how long the step takes, shown on the welcome (decision #80) */
+  minutes: number
   done: boolean
 }
 
@@ -38,10 +41,12 @@ export const JOIN_REVIEWER = 'a steward'
 export function joinSteps(s: { valuesSigned: number; valuesTotal: number; hasPhoto: boolean; hasHeadline: boolean; application: string | null; joined: boolean }): JoinPath {
   const sent = s.joined || (!!s.application && s.application !== 'rejected')
   const steps: JoinStep[] = [
-    // With no values written yet the step can't hold anyone back
-    { key: 'values', label: 'Values', title: 'Sign the values', icon: 'heart', done: s.joined || s.valuesSigned >= s.valuesTotal },
-    { key: 'profile', label: 'Profile', title: 'Add a photo and a line about you', icon: 'user', done: s.joined || (s.hasPhoto && s.hasHeadline) },
-    { key: 'application', label: 'Application', title: s.application === 'rejected' ? 'Send a new application' : 'Send your application', icon: 'mail', done: sent },
+    // Step 1 (#80): read About; its values chapter ends with "I share these values". With no values written yet
+    // the step can't hold anyone back
+    { key: 'values', label: 'Get to know us', title: 'Get to know us', icon: 'book', minutes: 5, done: s.joined || s.valuesSigned >= s.valuesTotal },
+    // Step 2 (#81): a short form inside Start joining. A line about you finishes it; the photo is asked for, not required
+    { key: 'profile', label: 'About you', title: 'Tell us about you', icon: 'user', minutes: 2, done: s.joined || s.hasHeadline },
+    { key: 'application', label: 'Apply', title: s.application === 'rejected' ? 'Send a new application' : 'Send your application', icon: 'mail', minutes: 3, done: sent },
   ]
   // Once someone is in, the way in reads as done (a joining member's profile is the menu's next step instead).
   // The application is the last step even when the profile isn't finished: it can be sent without it

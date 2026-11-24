@@ -76,7 +76,14 @@ export default async function DashboardPage() {
   const [blueprintRes, memberCountRes, projectsRes, recentMembersRes, recentProjectsRes, openProposalsRes, recentProposalsRes, opsUpdatesRes, opsTasksRes, recentOffersRes, recentSeeksRes, newMembersRes, needHelpRes, upcomingEventsRes] = publicFetches
   const newMembersThisWeek = newMembersRes.count ?? 0
   const projectsNeedingHelp = needHelpRes.count ?? 0
-  const upcomingEvents = (upcomingEventsRes.data ?? []).map(toEvent)
+  // The query starts a day back so today's all-day events count; drop the ones already over, or My dashboard's
+  // "Next event" showed last night's dinner (design review newcomer check, 23 Nov)
+  const now = Date.now()
+  const upcomingEvents = (upcomingEventsRes.data ?? []).map(toEvent).filter(e => {
+    const start = new Date(e.starts_at).getTime()
+    const end = e.ends_at ? new Date(e.ends_at).getTime() : start + (e.all_day ? 86400000 : 2 * 3600000)
+    return end > now
+  })
 
   let profile: any = null
   let application: any = null

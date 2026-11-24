@@ -44,7 +44,7 @@ Where its names differ from the table above, these win, and each has its own add
 | **My dashboard** | `/dashboard` | Dashboard (in the menu; "Dashboard" on the phone tab) |
 | **About {community}** | `/about` | Blueprint as the page's name. "The Blueprint" is the document it's built from ("Edit Blueprint") |
 | **Amenities & tools** | `/amenities` | Accommodation and Resources (one page now), Our place |
-| **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name |
+| **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name. Under the design review both pages are headed **The space**, with the views **Places · Map · My bookings** (decision #23). There is no Manage view (decision #43): whoever can manage a thing has an **Edit** button on its photo, and the requests and the inventory are in Admin › **Bookings** |
 | **Applications** | `/admin/applications` | join applications in the menu, Join › admin review |
 | **Bookings** | `/admin/bookings` | Manage (the booking requests and the inventory) |
 | **Permissions** | `/admin/permissions` | Users (admin) |
@@ -132,6 +132,12 @@ Not "Seeks", not "Needs". A booking that needs approval is a **booking request**
 manage view; **space** only for a physical space you book. **place** for anything with a pin on the Map
 (a house, a garden, the spring); its kinds on screen: Accommodation, Shared spaces, Amenities, Food & gardens,
 Water, Forest & trails, Gathering spots.
+
+On screen a bookable thing's kind is **Accommodation**, **Tools** or **Spaces**. Its tags are stored as slugs and
+always shown in plain words (`web/src/modules/m15-bookings/lib/tag-labels.ts`, the only place that maps them):
+`dorm-1` → **Dorm 1**, `dorm-2` → **Dorm 2**, `dorm-bed` → **Dorm bed**, `main-space` → **Main space**,
+`private-room` → **Private room**, `female` → **Women only**, `male` → **Men only**; any other tag is sentence-cased
+(`outdoor` → **Outdoor**). Never show the slug.
 
 ## Knowledge and the assistant
 

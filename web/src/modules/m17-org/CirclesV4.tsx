@@ -1,5 +1,4 @@
 'use client'
-import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
 import { useEffect, useState } from 'react'

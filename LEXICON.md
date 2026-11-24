@@ -64,6 +64,7 @@ profiles). My tasks isn't a menu item: your open tasks are counted beside My das
 | Columns | **Ideas → To do → In progress → Review → Done**, plus **Paused** on the main board for tasks with subtasks (status `backlog` shows as "To do") | Backlog |
 | **lead** / **assigned to** | A task has a lead; a subtask is assigned to someone | owner |
 | **sprint** | Only where a task has a sprint name set | |
+| **draft** | A task the assistant suggested from a meeting, waiting for a circle lead or admin to confirm or decline it. The list is **Drafts to confirm** | to decide, pending task |
 
 **How it maps to the data (for code and agents):** the `projects` table holds tasks (the ones that can have
 subtasks); `deliverables` holds their subtasks, and a deliverable with no project is a task of its own on the

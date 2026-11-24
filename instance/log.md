@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Core v4.127.0 via PR #195 (deployed by Oz's Claude, 65895d16): Done on the far right, a subcircle filter, new subcircles from a task
+- No migration. migrations:check and the deploy check passed.
+
 ## 2026-11-24 — About's values are the website's twelve (Sonia)
 - Sonia asked why About didn't use the website's values. It showed the one placeholder row in `community_values` ("care for nature · waste & water conscious"); the website's list was never imported.
 - Migration `instance/migrations/20261225900000_protopia_website_values.sql` applied on Sonia's "Yes, import them" (Management API, dry run rolled back first, recorded in `schema_migrations`): the placeholder removed, the 12 values from https://www.protopia.community/aboutus added in the site's order and words (Protopia … Playful Seriousness; one grammar fix in Creativity).

@@ -1,6 +1,6 @@
 # Icons: what each one means, and where it's used
 
-The icon review of 22 Nov 2026 (design/ux-review-2026-11-22.html › Principles 5–6; DESIGN-SYSTEM.md › v4: one
+The icon review of 22 Nov 2026 (instance/design/ux-review-2026-11-22.html › Principles 5–6; DESIGN-SYSTEM.md › v4: one
 hand-drawn marker-line set, in ink, never coloured, never an emoji). Built from the code with the TypeScript
 checker: every string typed as an icon name, the menu (`core/lib/nav.ts`) and the old lucide names
 (`lucide-compat.tsx`). The same meanings show on `/design` (from `core/components/v4/icon-meanings.ts`; change

@@ -109,7 +109,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
   return { next: { title: 'Find a task to help on', line: 'Offer what you can give.', href: '/operations' }, journey: 2, counts }
 }
 
-/* ─── The design review's next step (design/ux-review-2026-11-22.html › Onboarding & orientation) ───
+/* ─── The design review's next step (instance/design/ux-review-2026-11-22.html › Onboarding & orientation) ───
  * One most useful action per person, the same one My dashboard shows (DashboardV4 reads this too):
  *   explorer         → Start joining, then the next of the three join steps (core/lib/join-path.ts)
  *   joining member   → finish the profile, then the first agreement (it makes you a member)

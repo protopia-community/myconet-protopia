@@ -1,4 +1,4 @@
-/* Governance on the design review layer (design/ux-review-2026-11-22.html › Screens › Governance).
+/* Governance on the design review layer (instance/design/ux-review-2026-11-22.html › Screens › Governance).
    Only under html[data-review] (core/lib/instance.ts › DESIGN_REVIEW). Colours here mean a result only:
    green = passed / approved, red = objected / not approved, yellow = still voting (decision #40), hollow dot = a check waiting. No violet, blue or task-status
    pastels. Text sizes are the review's six: 18 card title · 15 body · 13 meta · 11 label. */

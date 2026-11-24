@@ -48,12 +48,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 
 ## 2026-11-22 — Calendar, design review: calm on a phone (Sonia) — **core exception**
 - What: `/calendar` behind core's `DESIGN_REVIEW` switch (`"designReview": true`, Protopia only). Heading "Calendar" with "What’s on, and what you can join" (no total); one toolbar row (‹ Today ›, the date, Week · Month · List on a computer or Agenda · Month on a phone, one Filter button with a black count); kinds of event, categories and circles moved into the Filter pop-over (computer) or bottom sheet (phone); phones open on an agenda (Today, Tomorrow, This week, See all); events are neutral cards with the circle's seal and outline tags, no status colours (board tasks keep their status pill); the week grid and month are neutral too (daily rhythm pale, tasks dashed). Visitors: no banner and no "Sign in for member events" button; "Sign in to RSVP" in the event, and the public-events note inside Filter. Every event and fact shown before is still shown.
-- Why only here: Sonia's 22 Nov design review (`design/ux-review-2026-11-22.html`) is tried on Protopia first. With the switch off, other communities see no change.
+- Why only here: Sonia's 22 Nov design review (`instance/design/ux-review-2026-11-22.html`) is tried on Protopia first. With the switch off, other communities see no change.
 - Files (core, behind the switch): `web/src/modules/m14-events/CalendarReview.tsx` (new), `calendar-review.css` (new, all under `html[data-review]`), `EventsClient.tsx`, `CalendarViews.tsx`, `EventDetailModal.tsx`, `types.ts` (`'agenda'` view), `web/src/app/calendar/page.tsx` (accepts `?view=agenda`). Screenshots: `design/review-2026-11-22/calendar/`.
 - Core later? Yes, once Sonia approves the review screens; it goes up with the rest of the review.
 
 ## 2026-11-22 — Design review layer, Protopia first (Sonia)
-- What: the 22 Nov UX review (`design/ux-review-2026-11-22.html`) applied behind a new switch, `"designReview": true` in `instance/config.jsonc`. Core files gain the switch (`DESIGN_REVIEW` in `web/src/core/lib/instance.ts`, `NEXT_PUBLIC_DESIGN_REVIEW` in `web/scripts/instance.mjs`, `data-review` on <html>, `web/src/app/v4-review.css`), so other communities see no change until they turn it on.
+- What: the 22 Nov UX review (`instance/design/ux-review-2026-11-22.html`) applied behind a new switch, `"designReview": true` in `instance/config.jsonc`. Core files gain the switch (`DESIGN_REVIEW` in `web/src/core/lib/instance.ts`, `NEXT_PUBLIC_DESIGN_REVIEW` in `web/scripts/instance.mjs`, `data-review` on <html>, `web/src/app/v4-review.css`), so other communities see no change until they turn it on.
 - With the switch on:
   - one title per screen (the phone top bar shows the name only once the heading scrolls away; no eyebrow on phones);
   - the profile completion bar leaves the top bar;

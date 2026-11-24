@@ -1,4 +1,4 @@
-/* Calendar, the 22 Nov 2026 design review (design/ux-review-2026-11-22.html › Calendar; CalendarReview.tsx).
+/* Calendar, the 22 Nov 2026 design review (instance/design/ux-review-2026-11-22.html › Calendar; CalendarReview.tsx).
    Every rule is scoped under html[data-review] (core/lib/instance.ts › DESIGN_REVIEW).
    Text sizes 11/13/15/18/24/40; breakpoints 640 (phone), 960, 1280. Calendar is the one named exception to
    "colour = status" (decision #44, replaces #24): every event keeps its type's colour (daily, core, community

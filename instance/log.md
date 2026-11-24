@@ -109,7 +109,7 @@
 - Open: Sonia's review of the PR; Matches and Discover keep their own chip rows (a follow-up pass).
 
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
-- Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
 - Sonia's decisions:
   - one title per screen (heading stays; bar on scroll);
   - the profile bar becomes the next step;
@@ -132,7 +132,7 @@
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
-- Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
 - Sonia's decisions:
   - one title per screen (heading stays; bar on scroll);
   - the profile bar becomes the next step;

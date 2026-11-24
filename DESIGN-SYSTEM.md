@@ -7,7 +7,7 @@
 
 Before any UI change, read **`design/decisions.md`** (what was decided, by whom, and why). If your change goes
 against an entry there, add a new entry that replaces it, with the reason; never change it silently.
-Words come from `LEXICON.md`. The full review behind the newest rules: `design/ux-review-2026-11-22.html`.
+Words come from `LEXICON.md`. The full review behind the newest rules: `instance/design/ux-review-2026-11-22.html`.
 
 Reference screens: My dashboard (`m00-dashboard/DashboardV4.tsx`) and Circles (`m17-org/CirclesV4.tsx`).
 Shared parts: `web/src/core/components/v4` (shown on `/design`).

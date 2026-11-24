@@ -1,4 +1,4 @@
-/* The 22 Nov 2026 design review, on top of v4 (design/ux-review-2026-11-22.html).
+/* The 22 Nov 2026 design review, on top of v4 (instance/design/ux-review-2026-11-22.html).
    Every rule is scoped under html[data-review], which only communities with "designReview": true get
    (core/lib/instance.ts › DESIGN_REVIEW). Breakpoints: 640 (phone), 960 (tablet), 1280 (wide); no others. */
 

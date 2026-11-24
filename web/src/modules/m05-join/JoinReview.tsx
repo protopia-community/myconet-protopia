@@ -13,7 +13,7 @@ import { COMMUNITY_NAME } from '@/core/lib/instance'
 import './join-review.css'
 
 /**
- * Join with the design review (design/ux-review-2026-11-22.html › Join): "Start joining" as three steps,
+ * Join with the design review (instance/design/ux-review-2026-11-22.html › Join): "Start joining" as three steps,
  * Get to know us · About you · Apply (#80, #81), with the track on top and the open step under it. The same steps as the
  * menu's next step and My dashboard (core/lib/join-path.ts). No module numbers, no badges; words: LEXICON.md.
  * The old page (JoinClient) stays for communities without "designReview".

@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-23 — Design review: Meetings (Sonia, via Claude) · **core exception**
+- What: decisions #50–#53 behind `"designReview": true`, visual only (every meeting, filter, action, summary, transcript and Oscar's v4.107 task flow kept).
+  - List: one toolbar row: circle picker (names what is shown), search (an icon on phones), one Filter button with "Needs review" inside (leads and admins), black count when on. Upload sits beside the purpose line on phones. A meeting's state is a Result (yellow = waiting, no task-status colours); "N drafts" only for those who can confirm them.
+  - Meeting page: no second back row (circle tag links to its meetings); title stays; seals; "Tasks" with "N drafts to confirm" (yellow, links to the list) for those who can confirm; leads' card counts their own drafts; no violet, no lines between steps; documents as soft-fill tabs; on phones the leads' review sits right after the tasks.
+- Files (core): new `web/src/modules/m18-meetings/MeetingsReview.tsx`; `m18-meetings/{MeetingsList.tsx,MeetingDetail.tsx,SummaryCards.tsx,meetings-v4.css}`; `web/src/app/meetings/page.tsx` (passes role and lead circles); `web/src/core/components/v4/CircleFilter.tsx` (new `compact` option, off by default); `web/src/app/v4-review.css` (§ 7, the circle picker's list). Screenshots: `design/screenshots/review-meetings-2026-11-23/`.
+- Why only here: the design review runs on Protopia first (#9, #18).
+- Core later? Yes, with the rest of the review release (switch off for other communities).
 ## 2026-11-22 — Governance on the design review layer (Sonia)
 - What: Governance (`/governance`) clear at a glance, only with `"designReview": true` (core files, behind `DESIGN_REVIEW`):
   - tabs **Voting · Decided** with black counts; a proposal is decided once approved (2 of 3 people checks) or when its voting time is over, and never shows under Voting;

@@ -2,6 +2,9 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-23 — Design review: Meetings on a branch (Sonia, via Claude)
+- Decisions #50–#53: the list has one row (circle picker, search, Filter with "Needs review"); a meeting's page loses the second back row, counts drafts only for those who can confirm them, and on phones puts the leads' review before the documents. Branch `claude/review-meetings-12af98`, built on the review branch (#174). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (live database, read only) as a circle lead at 390px and 1280px. Not checked: a member's or an admin's view, and the Upload page.
 ## 2026-11-23 — Design review: one task's page, on a branch (Sonia, via Claude)
 - Branch `claude/review-task-page-0fcb4e`, stacked on #174 (needs its `ops-v4.css` and review layer). **Not merged, not deployed.**
   No migration, no new secret. Decisions #55–#58; screenshots in `design/screenshots/review-task-page-2026-11-23/`.

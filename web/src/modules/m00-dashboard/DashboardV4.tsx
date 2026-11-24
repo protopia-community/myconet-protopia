@@ -11,6 +11,7 @@ import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { loadMenuState } from '@/core/lib/menu-server'
 import { loadJoinPath } from '@/core/lib/join-path'
 import { JoinPathView } from '@/modules/m05-join/JoinPathView'
+import { JOIN_REVIEWER } from '@/core/lib/join-path'
 
 /**
  * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). Shown instead of the
@@ -23,7 +24,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   role: string
   firstName: string
   communityName: string
-  application: { status: string } | null
+  application: { status: string; created_at?: string | null } | null
   events: { id: string; title: string; starts_at: string; location: string | null; all_day?: boolean | null }[]
 }) {
   const isJoining = roleAtLeast(role, 'joining')
@@ -103,6 +104,16 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   if (review?.[0].next) next = { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href }
   const joinPath = review?.[1] ?? null
   const standing = !isJoining ? `You’re exploring ${communityName}.` : !isMember ? 'You’re a joining member.' : null
+  // The newcomer path (design/decisions.md #80, #81): one checklist while exploring, a calm yellow card while the
+  // stewards read the application, and a welcome on the first days as a joining member (until they're in a circle)
+  const waiting = !!application && (application.status === 'pending' || application.status === 'reviewing')
+  const newcomerView = !DESIGN_REVIEW || !userId ? null
+    : !isJoining && waiting ? 'waiting'
+    : !isJoining && joinPath ? 'checklist'
+    : isJoining && !isMember && myCircleSlugs.length === 0 ? 'welcome-in'
+    : null
+  const stepHref = (key: string) => (key === 'values' ? '/about#values' : `/join?step=${key}`)
+  const sentOn = application?.created_at ? new Date(application.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null
   const startHere = !isJoining && (
     <>
       <SectionHead title="Start here" />
@@ -122,13 +133,74 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
       <div className="v4-split">
         <div>
-          <NextStep title={next.title} text={next.text} href={next.href} />
-          {joinPath && (
-            <div className="v4-card jr-dash">
-              <JoinPathView path={joinPath} hrefs={{ values: '/join?step=values', profile: '/profile/edit', application: '/join?step=application' }} />
-            </div>
+          {newcomerView === 'checklist' && joinPath ? (
+            <section className="v4-card nc-check" aria-labelledby="nc-check-h">
+              <h2 id="nc-check-h" className="nc-h">{joinPath.doneCount === 0 ? `Welcome to ${communityName}` : 'Start joining'}</h2>
+              <p className="nc-sub">{joinPath.doneCount === 0
+                ? `Joining takes three short steps. ${JOIN_REVIEWER.charAt(0).toUpperCase() + JOIN_REVIEWER.slice(1)} answers within a week.`
+                : `${joinPath.doneCount} of 3 done. ${JOIN_REVIEWER.charAt(0).toUpperCase() + JOIN_REVIEWER.slice(1)} answers within a week of your application.`}</p>
+              <ol className="nc-steps">
+                {joinPath.steps.map((st, i) => {
+                  const now = joinPath.next?.key === st.key
+                  return (
+                    <li key={st.key} className={`${st.done ? 'done' : ''}${now ? ' now' : ''}`}>
+                      <a href={stepHref(st.key)} aria-current={now ? 'step' : undefined}>
+                        <span className="nc-n" aria-hidden="true">{st.done ? <Icon name="check" size={16} /> : i + 1}</span>
+                        <span className="nc-t"><b>{st.title}</b><small>{[
+                          'Read about the land, the people and our values',
+                          'A photo, a line, what you’d like to offer',
+                          `${JOIN_REVIEWER.charAt(0).toUpperCase() + JOIN_REVIEWER.slice(1)} answers within a week`,
+                        ][i]}</small></span>
+                        <span className="nc-min">{st.done ? 'Done' : `${st.minutes} min`}</span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ol>
+              {joinPath.next && (
+                <a className="v4-btn v4-btn--primary nc-go" href={stepHref(joinPath.next.key)}>
+                  {joinPath.doneCount === 0 ? 'Start with step 1' : `Go to step ${joinPath.steps.indexOf(joinPath.next) + 1}`}
+                </a>
+              )}
+              <p className="nc-foot">Or look around first: <a href="/members">Members</a>, <a href="/calendar">Calendar</a> and <a href="/amenities">The space</a> are open to you.</p>
+            </section>
+          ) : newcomerView === 'waiting' ? (
+            <>
+              <section className="nc-wait" aria-labelledby="nc-wait-h">
+                <small>Your application</small>
+                <h2 id="nc-wait-h">With the stewards</h2>
+                <p>{sentOn ? `Sent on ${sentOn}. ` : ''}{JOIN_REVIEWER.charAt(0).toUpperCase() + JOIN_REVIEWER.slice(1)} answers within a week.</p>
+              </section>
+              <div className="v4-eyebrow rv-cardlabel">Meanwhile</div>
+              <List>
+                <ListRow href="/members" lead={<IconTile name="users" tone="grey" />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
+                <ListRow href="/calendar" lead={<IconTile name="calendar" tone="grey" />} title="What’s on" meta="Events you can come to" trail={<Icon name="right" />} />
+                <ListRow href="/amenities" lead={<IconTile name="home" tone="grey" />} title="The space" meta="Where people live and work" trail={<Icon name="right" />} />
+              </List>
+            </>
+          ) : newcomerView === 'welcome-in' ? (
+            <>
+              <section className="nc-in" aria-labelledby="nc-in-h">
+                <h2 id="nc-in-h">Welcome in, {firstName}</h2>
+                <p>The stewards said yes. You’re a joining member of {communityName}.</p>
+              </section>
+              <NextStep title="Join a circle" text="Pick the part of community life you’d like to help with." href="/circles" />
+              <div className="v4-eyebrow rv-cardlabel">Now open to you</div>
+              <div className="v4-tags nc-open">
+                <Tag icon="handshake">Offer help on tasks</Tag><Tag icon="chat">Meeting notes</Tag><Tag icon="calendar">Post events</Tag><Tag icon="bed">Book a bed</Tag>
+              </div>
+            </>
+          ) : (
+            <>
+              <NextStep title={next.title} text={next.text} href={next.href} />
+              {joinPath && (
+                <div className="v4-card jr-dash">
+                  <JoinPathView path={joinPath} hrefs={{ values: stepHref('values'), profile: stepHref('profile'), application: stepHref('application') }} />
+                </div>
+              )}
+              {DESIGN_REVIEW && startHere}
+            </>
           )}
-          {DESIGN_REVIEW && startHere}
 
           {featured && (<>
             {/* Design review (#47): a small label says what each card is; shown only with the switch on (rv-only) */}

@@ -144,7 +144,11 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
   ])
   const counts = { tasks: tasksRes.count ?? 0, applications: appsRes.count ?? 0, bookings: bookingsRes.count ?? 0 }
 
-  // Explorer: the three join steps
+  // Explorer: the three join steps. With the design review, step 1 is read on About and step 2 is a short form
+  // inside Start joining (#80, #81); without it, the values are signed on Join and the profile in Edit profile
+  const stepHref = (key: string) => DESIGN_REVIEW
+    ? (key === 'values' ? '/about#values' : `/join?step=${key}`)
+    : (key === 'profile' ? '/profile/edit' : `/join?step=${key}`)
   if (!isJoiningOrAbove(role)) {
     const path = await loadJoinPath(supabase, userId, role)
     const progress = path.steps.map(x => ({ label: x.label, done: x.done }))
@@ -155,7 +159,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     return {
       next: path.doneCount === 0 && path.application !== 'rejected'
         ? { title: 'Start joining', line: 'Three short steps.', href: '/join' }
-        : { title: path.next.title, line: `Start joining · step ${at + 1} of 3`, href: path.next.key === 'profile' ? '/profile/edit' : `/join?step=${path.next.key}` },
+        : { title: path.next.title, line: `Start joining · step ${at + 1} of 3`, href: stepHref(path.next.key) },
       journey: 0, progress, counts,
     }
   }

@@ -10,6 +10,7 @@ import {
 import { AvatarCropper } from '@/core/components/AvatarCropper'
 import { uploadAvatarBlob } from '@/core/lib/avatar'
 import { modLabel } from '@/core/lib/module-label'
+import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf } from '@/core/lib/public-profile'
 
 const OCEAN_LABELS = [
   { key: 'openness',          label: 'Openness' },
@@ -106,13 +107,13 @@ export default function NetworkProfilePage() {
       if (!user) { router.push('/auth/login'); return }
 
       const [p, b, o, s] = await Promise.all([
-        supabase.from('user_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('user_profiles').select(SIGNED_IN_PROFILE_COLUMNS).eq('id', user.id).single(),
         supabase.from('user_bio').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('user_offers').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('user_requests').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       ])
 
-      setProfile(p.data)
+      setProfile(p.data ? { ...(p.data as Record<string, any>), ...(await profileDetailsOf(supabase, user.id)) } as any : null)
       setAvatarUrl(p.data?.avatar_url ?? null)
       setBio(b.data)
       setOffers(o.data ?? [])

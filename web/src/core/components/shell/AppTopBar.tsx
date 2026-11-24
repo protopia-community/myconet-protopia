@@ -12,6 +12,7 @@ import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
+import { profileDetailsOf } from '@/core/lib/public-profile'
 
 // Design review (#70): the pages visited in this tab, so ‹ Back goes to the last one. document.referrer can't tell:
 // it stays the page the tab first loaded from while the app moves between pages without reloading.
@@ -78,8 +79,9 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
       if (data.user) {
         Promise.all([
           supabase.from('user_profiles')
-            .select('first_name, last_name, avatar_url, headline, city, user_types, username')
+            .select('first_name, last_name, avatar_url, headline, username')
             .eq('id', data.user.id).single(),
+          profileDetailsOf(supabase, data.user.id),
           supabase.from('user_bio')
             .select('values_principles, skills, goals, places_traveling')
             .eq('user_id', data.user.id).maybeSingle(),
@@ -89,8 +91,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           supabase.from('user_requests')
             .select('id', { count: 'exact', head: true })
             .eq('user_id', data.user.id).eq('is_active', true),
-        ]).then(([profileRes, bioRes, offersRes, requestsRes]) => {
-          const p = profileRes.data
+        ]).then(([profileRes, details, bioRes, offersRes, requestsRes]) => {
+          const p = profileRes.data ? { ...profileRes.data, ...details } : null
           if (p) {
             setDisplayName([p.first_name, p.last_name].filter(Boolean).join(' ') || 'Member')
             setAvatarUrl(p.avatar_url ?? null)

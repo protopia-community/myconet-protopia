@@ -19,7 +19,7 @@ import { EventFormModal, type EventDraft, type EventPayload } from './EventFormM
 import { CalendarFeedsModal } from './CalendarFeedsModal'
 import { PhotoImportModal } from './PhotoImportModal'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { Button, Card, Icon, PageHeader, InlineIcon } from '@/core/components/v4'
 
 const VIEWS: { id: EventsView; label: string }[] = [
@@ -74,6 +74,8 @@ export default function EventsClient({
     initialDraft ? { existing: null, draft: initialDraft } : null,
   )
   const [toast, setToast] = useState<string | null>(null)
+  // A visitor tapped Add event: say how to get an account (decision #72)
+  const [askAccount, setAskAccount] = useState(false)
   const [showFeeds, setShowFeeds] = useState(false)
   const [showPhoto, setShowPhoto] = useState(false)
 
@@ -254,11 +256,16 @@ export default function EventsClient({
               {initialFeeds && <Button variant="secondary" icon="link" onClick={() => setShowFeeds(true)}>Linked calendars{initialFeeds.length > 0 ? ` · ${initialFeeds.length}` : ''}</Button>}
               {canAddFromPhoto && userId && <Button variant="secondary" icon="camera" onClick={() => setShowPhoto(true)}>Add from a photo</Button>}
               {canPostCommunity ? <Button variant="next" className="ev4-add" onClick={() => openNew()}>+ Add event</Button>
+                : DESIGN_REVIEW && userId ? <Button variant="quiet" href="/join">Add events once you’ve joined · Start joining</Button>
+                : DESIGN_REVIEW ? <Button variant="next" className="ev4-add" onClick={() => setAskAccount(true)}>+ Add event</Button>
                 : userId ? <Button variant="quiet" href="/join">Joining members can post events →</Button>
                 : <Button variant="secondary" href="/auth/login">Sign in for member events</Button>}
             </>}
           />
-          {!userId && (
+          {DESIGN_REVIEW && !userId && askAccount && (
+            <p className="v4-hint" role="status"><Link href="/auth/signup">Create account</Link> to add events and RSVP · <Link href="/auth/login">Sign in</Link>. Adding events opens once you’ve joined {COMMUNITY_NAME}.</p>
+          )}
+          {!DESIGN_REVIEW && !userId && (
             <Card className="v4-note"><Icon name="lock" /><span>You’re seeing public events. <Link href="/auth/login">Sign in</Link> to see member events and RSVP.</span></Card>
           )}
 

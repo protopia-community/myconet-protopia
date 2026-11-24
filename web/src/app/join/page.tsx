@@ -1,6 +1,7 @@
 import { createClient } from '@/core/lib/supabase/server'
 import JoinClient from '@/modules/m05-join/JoinClient'
 import JoinAdminClient from '@/modules/m05-join/JoinAdminClient'
+import { profileDetailsOf, withProfileDetails } from '@/core/lib/public-profile'
 import { isAdmin, isCircleAdmin } from '@/core/lib/roles'
 import { DESIGN } from '@/core/lib/instance'
 import { loadApplications, loadJoinQuestions } from '@/modules/m05-join/applications-server'
@@ -32,10 +33,11 @@ export default async function JoinPage() {
   const communityValues = (valuesData ?? []) as { id: string; title: string; description: string; sort_order: number }[]
 
   const buddiesQuery = user
-    ? supabase.from('user_profiles').select('id, first_name, headline, city').eq('approved', true).neq('id', user.id).limit(3)
+    ? supabase.from('user_profiles').select('id, first_name, headline').eq('approved', true).neq('id', user.id).limit(3)
     : supabase.from('user_profiles').select('id, first_name, headline').eq('approved', true).limit(3)
   const { data: buddiesData } = await buddiesQuery
-  const buddyProfiles = (buddiesData ?? []) as any
+  // City opens at joining member (decision #71): withProfileDetails leaves it empty for explorers
+  const buddyProfiles = (user ? await withProfileDetails(supabase, buddiesData as { id: string }[]) : buddiesData ?? []) as any
 
   let existingApplication: { status: string; answers: Record<string, string>; created_at: string } | null = null
   let userProfile: { first_name: string | null; last_name: string | null; headline: string | null; city: string | null; country: string | null } | null = null
@@ -52,7 +54,7 @@ export default async function JoinPage() {
         .maybeSingle(),
       supabase
         .from('user_profiles')
-        .select('first_name, last_name, headline, city, country')
+        .select('first_name, last_name, headline')
         .eq('id', user.id)
         .maybeSingle(),
       supabase
@@ -73,7 +75,7 @@ export default async function JoinPage() {
     ])
 
     existingApplication = appRes.data as any
-    userProfile = profileRes.data as any
+    userProfile = profileRes.data ? { ...profileRes.data, ...(await profileDetailsOf(supabase, user.id)) } as any : null
     signedValueIds = (signaturesRes.data ?? []).map((s: any) => s.value_id)
     hasContribution = (contributionRes.data?.length ?? 0) > 0
     hasOwnProject = (ownProjectRes.data?.length ?? 0) > 0

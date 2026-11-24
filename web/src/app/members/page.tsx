@@ -103,7 +103,8 @@ export default async function NetworkDashboard() {
       })
       .sort((a, b) => b.score - a.score)
     // Everyone's score with you, for the v4 member cards (only when you've told us about yourself)
-    if (myBio) for (const m of scored) matchScores[m.profile.id] = m.score
+    // Matches open at joining (#71): before that the cards show no score
+    if (myBio && joined) for (const m of scored) matchScores[m.profile.id] = m.score
     topMatches = scored.slice(0, 4)
 
     if (myBio) {

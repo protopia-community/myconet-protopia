@@ -15,6 +15,7 @@ import { Button, Icon, NextStep, Result, Tag } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { socialLinks } from '@/core/lib/public-profile'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { MyCircles } from '@/modules/m17-org/MyCircles'
 import { factsFromRows, missingWords, profileMissing } from './lib/profile-missing'
 import './profile-review.css'
@@ -40,6 +41,8 @@ export interface ReviewProfileProps {
   requests: { id: string; category: string | null; request_text: string; urgency: string | null }[]
   isOwn: boolean
   signedIn: boolean
+  /** False for an explorer (#71): the public card and offers, then one line on what opens at joining */
+  full?: boolean
   growth: { fears: string | null; traumas: string | null; visibility: string } | null
   match?: { score: number; reasons: string[] } | null
   circles: { slug: string; lead: boolean }[]
@@ -72,7 +75,9 @@ function monthYear(d?: string) {
   return d ? new Date(d).toLocaleDateString('en', { month: 'short', year: 'numeric' }) : ''
 }
 
-export default function ProfileReview({ profile: p, bio, offers, requests, isOwn, signedIn, growth, match, circles }: ReviewProfileProps) {
+export default function ProfileReview({ profile: p, bio, offers, requests, isOwn, signedIn, full = true, growth, match, circles }: ReviewProfileProps) {
+  // Before joining (#71): the public card and what they offer; city, matches, circles and the rest open at joining
+  const limited = signedIn && !isOwn && !full
   const circleSet = useCircles()
   const displayName = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username
   const initial = displayName[0]?.toUpperCase() ?? '?'
@@ -101,8 +106,8 @@ export default function ProfileReview({ profile: p, bio, offers, requests, isOwn
         <h1 className="v4-ph__title pfr-name">{displayName}</h1>
         {p.headline && <p className="pfr-headline">{p.headline}</p>}
         <p className="pfr-meta">
-          {location && <span><Icon name="pin" size={16} />{location}</span>}
-          {!isOwn && match && <span><Icon name="spark" size={16} />{match.score}% match{match.reasons[0] ? ` · ${match.reasons[0]}` : ''}</span>}
+          {location && !limited && <span><Icon name="pin" size={16} />{location}</span>}
+          {!isOwn && match && !limited && <span><Icon name="spark" size={16} />{match.score}% match{match.reasons[0] ? ` · ${match.reasons[0]}` : ''}</span>}
         </p>
       </div>
       {isOwn && <div className="pfr-acts"><Button variant="secondary" icon="pencil" href="/profile/edit">Edit profile</Button></div>}
@@ -164,6 +169,22 @@ export default function ProfileReview({ profile: p, bio, offers, requests, isOwn
       )}
     </section>
   )
+
+  if (limited) {
+    return (
+      <div className="v4-page v4-page--wide pfr">
+        {head}
+        {p.public_bio?.trim() && <section className="v4-card pfr-card"><p className="pfr-prose">{p.public_bio}</p></section>}
+        {links.length > 0 && <Links links={links} />}
+        {offersBlock}
+        <div className="pfr-locked">
+          <Icon name="lock" size={20} />
+          <span>More about {p.first_name || 'this person'} opens once you’ve joined {COMMUNITY_NAME}.</span>
+          <div className="pfr-locked__acts"><Button href="/join">Start joining</Button></div>
+        </div>
+      </div>
+    )
+  }
 
   const requestsBlock = (requests.length > 0 || isOwn) && (
     <section className="pfr-sec" aria-labelledby="pfr-requests">

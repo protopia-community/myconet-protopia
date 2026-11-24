@@ -152,7 +152,7 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
   const V4 = (DESIGN as string) === 'v4'
   // Design review (decisions #60–#64): one page you scroll, what matters first at the top
   if (V4 && DESIGN_REVIEW) {
-    return <ProfileReview profile={p} bio={bio} offers={offers} requests={requests} isOwn={isOwn} signedIn={signedIn} growth={growth} match={match} circles={theirCircles} />
+    return <ProfileReview profile={p} bio={bio} offers={offers} requests={requests} isOwn={isOwn} signedIn={signedIn} full={full} growth={growth} match={match} circles={theirCircles} />
   }
 
   const displayName = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username

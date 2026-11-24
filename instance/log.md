@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Core v4.128.0 via PR #196 (deployed by Oz's Claude, e079ed9e): each suggestion says what it's based on
+- "Based on" under each project manager suggestion: the meeting link, the line said, who said it. No migration.
+
 ## 2026-11-24 — Core v4.127.0 via PR #195 (deployed by Oz's Claude, 65895d16): Done on the far right, a subcircle filter, new subcircles from a task
 - No migration. migrations:check and the deploy check passed.
 

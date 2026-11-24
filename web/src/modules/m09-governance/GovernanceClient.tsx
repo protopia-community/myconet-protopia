@@ -69,7 +69,7 @@ function displayName(u: { first_name: string | null; last_name: string | null; u
 function StatusPill({ isLive }: { isLive: boolean }) {
   return isLive ? (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'color-mix(in srgb, #22c55e 10%, var(--surface))', border: '1px solid color-mix(in srgb, #22c55e 35%, var(--rule))', borderRadius: 20, padding: '4px 12px' }}>
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--rv-good, #22c55e)', flexShrink: 0 }} />
       <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a' }}>Approved</span>
     </div>
   ) : (
@@ -375,7 +375,7 @@ export default function GovernanceClient({
                     {CHECKS.map((c, i) => (
                       <div key={c.key} className="gv4-check">
                         <div className="gv4-checkrow">
-                          <span className={`v4-tile ${st[i] === 'done' ? 'v4-tile--green' : st[i] === 'no' ? 'v4-tile--red' : 'v4-tile--grey'}`}><Icon name={st[i] === 'done' ? 'check' : c.icon} /></span>
+                          <span className={`v4-tile v4-tile--result ${st[i] === 'done' ? 'v4-tile--green' : st[i] === 'no' ? 'v4-tile--red' : 'v4-tile--grey'}`}><Icon name={st[i] === 'done' ? 'check' : c.icon} /></span>
                           <span className="v4-row__main"><b>{c.name}</b><small>{small[i]}</small>
                             {i === 1 && <span className="gv4-bar"><i style={{ width: `${pct}%` }} /></span>}
                           </span>
@@ -476,9 +476,9 @@ export default function GovernanceClient({
               <><a href="/auth/signup" style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--m9)', padding: '5px 14px', borderRadius: 7, textDecoration: 'none' }}>Create account</a>
               <a href="/auth/login" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--m9)', padding: '5px 4px', textDecoration: 'none' }}>Sign in</a></>
             ) : role === 'joining' ? (
-              <a href="/achievements" style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', background: '#d97706', padding: '5px 14px', borderRadius: 7, textDecoration: 'none' }}>View contributions →</a>
+              <a href="/achievements" style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--rv-primary, #d97706)', padding: '5px 14px', borderRadius: 7, textDecoration: 'none' }}>View contributions →</a>
             ) : (
-              <a href="/join" style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', background: '#d97706', padding: '5px 14px', borderRadius: 7, textDecoration: 'none' }}>Go to M05 Join →</a>
+              <a href="/join" style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--rv-primary, #d97706)', padding: '5px 14px', borderRadius: 7, textDecoration: 'none' }}>Go to M05 Join →</a>
             )}
           </div>
         </div>
@@ -563,7 +563,7 @@ export default function GovernanceClient({
                   </div>
                   <div style={{ position: 'relative', height: 8, background: 'var(--rule)', borderRadius: 4, overflow: 'visible' }}>
                     <div style={{ height: '100%', borderRadius: 4, transition: 'width 500ms ease, background 400ms', background: isLive ? '#22c55e' : 'var(--m9)', width: `${(passed / PEOPLE_CHECKS) * 100}%` }} />
-                    <div style={{ position: 'absolute', top: -3, left: `calc(${(APPROVE_AT / PEOPLE_CHECKS) * 100}% - 1px)`, width: 2, height: 14, background: '#22c55e', borderRadius: 1, opacity: 0.7 }} />
+                    <div style={{ position: 'absolute', top: -3, left: `calc(${(APPROVE_AT / PEOPLE_CHECKS) * 100}% - 1px)`, width: 2, height: 14, background: 'var(--rv-good, #22c55e)', borderRadius: 1, opacity: 0.7 }} />
                     <div style={{ position: 'absolute', top: 14, left: `calc(${(APPROVE_AT / PEOPLE_CHECKS) * 100}% - 16px)`, fontFamily: 'var(--mono)', fontSize: 9, color: '#16a34a', whiteSpace: 'nowrap' }}>Approved ↑</div>
                   </div>
                 </div>
@@ -638,8 +638,8 @@ export default function GovernanceClient({
                     {d.total > 0 && (
                       <>
                         <div style={{ display: 'flex', height: 22, borderRadius: 5, overflow: 'hidden', gap: 1, marginBottom: 8 }}>
-                          {d.yes > 0 && <div style={{ flex: d.yes, background: '#22c55e', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff' }}>{d.yes}</div>}
-                          {d.no  > 0 && <div style={{ flex: d.no,  background: '#ef4444', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff' }}>{d.no}</div>}
+                          {d.yes > 0 && <div style={{ flex: d.yes, background: 'var(--rv-good, #22c55e)', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff' }}>{d.yes}</div>}
+                          {d.no  > 0 && <div style={{ flex: d.no,  background: 'var(--rv-bad, #ef4444)', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#fff' }}>{d.no}</div>}
                         </div>
                         <div style={{ fontSize: 11, color: 'var(--ink-3)', lineHeight: 1.5 }}>
                           {d.yes} yes · {d.no} no<br />
@@ -733,7 +733,7 @@ export default function GovernanceClient({
                 {/* Live banner */}
                 {isLive && (
                   <div style={{ marginBottom: 20, padding: '12px 16px', borderRadius: 10, background: 'color-mix(in srgb, #22c55e 7%, var(--surface))', border: '1px solid color-mix(in srgb, #22c55e 25%, var(--rule))', display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--rv-good, #22c55e)', flexShrink: 0 }} />
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#15803d' }}>Approved: this proposal is now a decision. Work can begin.</span>
                   </div>
                 )}

@@ -214,7 +214,7 @@ export default function MapV4({ communityName, mapUrl, initialPlaces, bookables,
                     const on = p.map_x != null
                     return (
                       <ListRow key={p.id}
-                        lead={<IconTile name={KIND_META[p.kind].icon} tone={on ? KIND_META[p.kind].tone : 'grey'} />}
+                        lead={<IconTile name={KIND_META[p.kind].icon} tone={on ? KIND_META[p.kind].tone : 'grey'} off={!on} />}
                         title={p.name}
                         meta={[KIND_META[p.kind].label, on ? null : 'not on the map', p.photo_url ? null : 'no photo'].filter(Boolean).join(' · ')}
                         trail={<>

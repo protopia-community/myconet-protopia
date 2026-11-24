@@ -170,6 +170,73 @@ html[data-review] body .mt4-ctag--seal { display: inline-flex; align-items: cent
 /* Avatars without a photo: initial on grey everywhere, never a pastel (those are status colours) */
 html[data-review] body .v4-avatar:not(:has(img)) { background: var(--ctl) !important; color: var(--ink-2, #3a3f4a) !important; }
 
+/* ═══ Icons and decorative colour (review-icons, 22 Nov 2026 · design/icons.md) ═════════════════════════════
+   Colour means something or it goes. The five status pastels mean task status only; a result (approved, an
+   error, a warning) uses the tones below; a circle carries its seal; everything else is ink on white.
+   Icon sizes (16 / 20 / 24) are set in core/components/v4/icon-size.ts, not here.
+   Screens write `var(--rv-…, #old)`, so communities without the review keep their old colour. */
+html[data-review] {
+  --rv-good: var(--green-ink, #2e7a4a);
+  --rv-good-bg: color-mix(in srgb, var(--green-ink, #2e7a4a) 9%, var(--surface, #fff));
+  --rv-good-line: color-mix(in srgb, var(--green-ink, #2e7a4a) 30%, transparent);
+  --rv-bad: var(--red-ink, #ae3a35);
+  --rv-bad-bg: color-mix(in srgb, var(--red-ink, #ae3a35) 8%, var(--surface, #fff));
+  --rv-bad-line: color-mix(in srgb, var(--red-ink, #ae3a35) 30%, transparent);
+  --rv-attn: var(--yellow-ink, #7a5b00);
+  --rv-attn-bg: color-mix(in srgb, var(--yellow-ink, #7a5b00) 9%, var(--surface, #fff));
+  --rv-attn-line: color-mix(in srgb, var(--yellow-ink, #7a5b00) 30%, transparent);
+  --rv-neutral: var(--ink-3, #6b7180);
+  --rv-neutral-bg: var(--bg-2, #f2f3f7);
+  --rv-neutral-solid: var(--ink-4, #9aa0ad);
+  --rv-neutral-line: var(--rule, rgba(17,19,23,.14));
+  --rv-count: var(--ink, #111317);      /* a count is a black number badge */
+  --rv-primary: #2f6b48;                /* the main button: dark green, as .v4-btn--primary (decision #30) */
+  --rv-icon: var(--ink-3, #6b7180);     /* icons are ink, never coloured */
+}
+
+/* Icon tiles: neutral whatever tone a screen asks for. A result tile (a governance check passed or objected)
+   keeps its tone; an "off" tile (archived, not on the map) is dashed and faded. Photo placeholders too. */
+html[data-review] :is(.v4-tile, [class*="v4-tile--"]):not(.v4-tile--result) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); }
+html[data-review] .v4-tile.v4-tile--off { background: transparent; color: var(--ink-4, #9aa0ad); outline: 1.5px dashed var(--ink-4, #9aa0ad); outline-offset: -1.5px; }
+
+/* Map pins: a kind of place is a tag, not a status. White pins with the kind's icon in ink. */
+html[data-review] .v4-pin:not(.v4-pin--on) { background: var(--surface, #fff); color: var(--ink, #111317); }
+html[data-review] .v4-pin--on { background: var(--ink, #111317); color: #fff; }
+
+/* About: the "At a glance" tiles, the numbered values, the three ways and the steps were six pastels that
+   meant nothing. Ink numbers on white; the chapter you're reading is a selected filter (filled black). */
+html[data-review] .ab-fact[class*="ab-fact--"] { background: var(--surface, #fff); --tone-ink: var(--ink-3, #6b7180); }
+html[data-review] .ab-val[class] { background: var(--surface, #fff); }
+html[data-review] .ab-val[class] .n { color: var(--ink, #111317); }
+html[data-review] .ab-ways .v4-card[class] { box-shadow: none; }
+html[data-review] .ab-steps li[class] span, html[data-review] .ab-steps li span { background: var(--ink, #111317); }
+html[data-review] .ab-nav .v4-chip[aria-current] { background: var(--ink, #111317); color: #fff; }
+html[data-review] .ab-day .t { color: var(--ink, #111317); }
+
+/* Member cards: offers and requests are told apart by their icon (gift, hand), not by green and yellow;
+   the match % and "you" are counts and labels, not status. */
+html[data-review] :is(.mb4-line--offer, .mb4-line--need) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); }
+html[data-review] :is(.mb4-score, .mb4-you) { background: var(--surface, #fff); color: var(--ink-2, #3a3f4a); box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.14)); }
+html[data-review] .mb4-card--you { box-shadow: inset 0 0 0 2px var(--ink, #111317); }
+html[data-review] .mb4-circles .v4-seal { flex-shrink: 0; }
+html[data-review] .pe4-bar i { background: var(--ink, #111317); }
+
+/* The circle filter's "My circles" star is ink like every icon */
+html[data-review] .v4-cf__row .v4-icon { color: var(--ink-2, #3a3f4a); }
+
+/* Meetings: the second-brain link and what the assistant said were violet for decoration */
+html[data-review] :is(.mt4-brain, .mt4-said) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); }
+html[data-review] :is(.mt4-said svg, .mt4-path) { color: var(--ink-2, #3a3f4a); }
+
+/* Selected means filled black, on every page (design review § Pills, family D). globals.css made the chosen
+   chip and segment soft blue on 20 Nov, which is also the To do colour. Calendar (#176) and Governance (#179)
+   had their own copies of this rule; this one covers them. The green next-step button is not changed. */
+html[data-review] :is(.v4-chip--on, .v4-chip--on:hover, .v4-seg button.on, .v4-seg--links a.on) { background: var(--ink, #111317); color: #fff; }
+html[data-review] .v4-chip--on .v4-chip__count { color: #fff; opacity: .7; }
+
+/* A person without a photo: their initial on grey. Violet is the In progress colour. */
+html[data-review] .v4-avatar:not(img) { background: var(--bg-2, #f2f3f7); color: var(--ink-2, #3a3f4a); box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.1)); }
+
 /* ─── 11. Parts shown only with the switch on, in files where importing DESIGN_REVIEW would clash ─────────
    .rv-only shows only with designReview; .rv-hide hides with it. My dashboard's cards get a small label (#47). */
 .rv-only { display: none !important; }

@@ -6,6 +6,8 @@ import { roleAtLeast } from '@/core/lib/roles'
 import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import YourTasks, { type DashTask } from './YourTasks'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { loadMenuState } from '@/core/lib/menu-server'
@@ -259,7 +261,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                   const c = circleByslug.get(slug)
                   return (
                     <ListRow key={slug} href="/circles"
-                      lead={<span className="v4-dot" style={{ background: c?.color ?? 'var(--ink-4)' }} />}
+                      lead={DESIGN_REVIEW ? <CircleSeal slug={slug} size={20} /> : <span className="v4-dot" style={{ background: c?.color ?? 'var(--ink-4)' }} />}
                       title={c?.name ?? slug} trail={<Icon name="right" />} />
                   )
                 })}

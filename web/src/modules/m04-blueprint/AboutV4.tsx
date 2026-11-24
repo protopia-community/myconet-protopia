@@ -13,6 +13,7 @@ import { fact, glance, splitName } from './lib/about-text'
 import AboutFacts from './AboutFacts'
 import SignValues from './SignValues'
 import './about-v4.css'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 
 /**
  * About {community} in the v4 look, laid out as Sonia's prototype (design/redesign-prototype/app.js › pAbout):
@@ -209,7 +210,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit, 
   const [storyTitle, storyText] = headline(s('dream_origin') ?? s('why_personal'))
   const [landTitle, landText] = headline(s('location_setting') ?? s('eco_assessment'))
   const systems = ([
-    ['sprout', 'Food', s('food_systems'), s('c_food_note')], ['globe', 'Water', s('water_fresh'), s('c_water_note')], ['spark', 'Energy', s('energy_source'), s('c_energy_note')], ['building', 'Shared spaces', s('amenities'), s('c_buildings_note')],
+    ['sprout', 'Food', s('food_systems'), s('c_food_note')], [DESIGN_REVIEW ? 'drop' : 'globe', 'Water', s('water_fresh'), s('c_water_note')], [DESIGN_REVIEW ? 'sun' : 'spark', 'Energy', s('energy_source'), s('c_energy_note')], ['building', 'Shared spaces', s('amenities'), s('c_buildings_note')],
   ] as [IconName, string, string | null, string | null][]).filter(([, , t, n]) => t || n)
   // Day to day on the land (the Blueprint's checklist notes): getting here, internet, waste
   const practical = ([
@@ -322,7 +323,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit, 
           side={mapUrl && photoOf('waterfall-1') ? <p className="ab-links"><Button variant="quiet" href="/map" icon="map">Open the map</Button></p> : null}>
           <Topics title="The place" tone="green" topics={[
             ...landFacts,
-            { icon: 'search', title: 'What the land is like', text: s('location_setting') ? s('eco_assessment') : null },
+            { icon: DESIGN_REVIEW ? 'map' : 'search', title: 'What the land is like', text: s('location_setting') ? s('eco_assessment') : null },
             { icon: 'sprout', title: 'How we care for it', text: s('ecological_philosophy') },
           ]} />
           <Topics title="What sustains us" tone="green" topics={systems.map(([icon, title, text, note]) => ({ icon, title, text, note }))} />

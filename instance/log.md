@@ -27,6 +27,9 @@
 ## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:
@@ -76,6 +79,14 @@
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
+## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
+- Later: all visual marks aligned on this branch (PR #177): selected = black everywhere, initials on grey, one rules table and the circle-seal choice in `design/icons.md`. Not merged or deployed.
+- 2026-11-23: all 13 circle seals drawn "Of this land" on PR #177 (decision #33); the 8 new ones wait on Sonia's check. Not merged or deployed.
+- 2026-11-23, later: seals approved (#35); Blueprint warnings neutral, Home "Voting" pill waiting yellow (#36), on PR #177. Not merged or deployed.
+- Branch `claude/review-icons-e747bb`, a pull request on this repo; not merged, not upstreamed, not deployed. Core exception logged in `LOCAL-CHANGES.md`. No migration, no new secret.
+- Every icon reviewed in `design/icons.md` (84 icons: meaning, where used, verdict; two meanings per icon, two icons per meaning, missing icons), and `/design` shows each icon's meaning when the review is on.
+- With `"designReview": true`: three icon sizes; decorative colour neutral (About tiles, "Start here" tiles, member cards, map pins); circles as seals on member cards; empty values hidden; hex colours in modules now tokens. Screenshots at 390 and 1280, before and after, in `design/screenshots/review-icons-2026-11-22/`.
+- **Waiting on Sonia:** look at the screenshots and merge. **Open for Oscar:** what Operations would need is listed in `design/icons.md` › Operations (nothing in `m07-ops` changed).
 ## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
 - Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
   only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).

@@ -57,7 +57,7 @@ function SectionCard({ stripe, children, style }: { stripe?: string; children: R
 function SectionTitle({ icon: Icon, children }: { icon?: any; children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 12 }}>
-      {Icon && <Icon style={{ width: 15, height: 15, color: 'var(--m1)', flexShrink: 0 }} />}
+      {Icon && <Icon style={{ width: 15, height: 15, color: 'var(--rv-icon, var(--m1))', flexShrink: 0 }} />}
       <span style={{ fontFamily: 'var(--display)', fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{children}</span>
     </div>
   )
@@ -497,7 +497,7 @@ export default function NetworkProfilePage() {
                     background: 'color-mix(in srgb, var(--m1) 12%, var(--surface))',
                     display: 'grid', placeItems: 'center',
                   }}>
-                    <MapPin style={{ width: 18, height: 18, color: 'var(--m1)' }} />
+                    <MapPin style={{ width: 18, height: 18, color: 'var(--rv-icon, var(--m1))' }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: 'var(--display)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginBottom: 3 }}>{t.location}</div>

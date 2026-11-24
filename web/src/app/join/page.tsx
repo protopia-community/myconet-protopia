@@ -2,10 +2,12 @@ import { createClient } from '@/core/lib/supabase/server'
 import JoinClient from '@/modules/m05-join/JoinClient'
 import JoinAdminClient from '@/modules/m05-join/JoinAdminClient'
 import { isAdmin, isCircleAdmin } from '@/core/lib/roles'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import JoinReview from '@/modules/m05-join/JoinReview'
+import type { JoinStepKey } from '@/core/lib/join-path'
 import { loadApplications, loadJoinQuestions } from '@/modules/m05-join/applications-server'
 
-export default async function JoinPage() {
+export default async function JoinPage(props: { searchParams?: Promise<{ step?: string }> }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -38,7 +40,7 @@ export default async function JoinPage() {
   const buddyProfiles = (buddiesData ?? []) as any
 
   let existingApplication: { status: string; answers: Record<string, string>; created_at: string } | null = null
-  let userProfile: { first_name: string | null; last_name: string | null; headline: string | null; city: string | null; country: string | null } | null = null
+  let userProfile: { first_name: string | null; last_name: string | null; headline: string | null; city: string | null; country: string | null; avatar_url?: string | null } | null = null
   let signedValueIds: string[] = []
   let hasContribution = false
   let hasOwnProject = false
@@ -52,7 +54,7 @@ export default async function JoinPage() {
         .maybeSingle(),
       supabase
         .from('user_profiles')
-        .select('first_name, last_name, headline, city, country')
+        .select('first_name, last_name, headline, city, country, avatar_url')
         .eq('id', user.id)
         .maybeSingle(),
       supabase
@@ -77,6 +79,16 @@ export default async function JoinPage() {
     signedValueIds = (signaturesRes.data ?? []).map((s: any) => s.value_id)
     hasContribution = (contributionRes.data?.length ?? 0) > 0
     hasOwnProject = (ownProjectRes.data?.length ?? 0) > 0
+  }
+
+  // The design review's Join: three steps (Values · Profile · Application), the same as the menu's next step
+  if (DESIGN_REVIEW) {
+    const step = (await props.searchParams)?.step
+    return (
+      <JoinReview userId={user?.id ?? null} role={role} values={communityValues} initialSigned={signedValueIds} questions={questions}
+        profile={userProfile} application={existingApplication}
+        initialStep={(['values', 'profile', 'application'] as const).find(k => k === step) as JoinStepKey | undefined ?? null} />
+    )
   }
 
   const isProfileComplete = !!(userProfile?.first_name && userProfile?.headline)

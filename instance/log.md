@@ -39,6 +39,24 @@
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+
 ## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
 - On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
 - Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
@@ -52,6 +70,20 @@
 - Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
+
+## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
+- Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
+  only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).
+- One home per role (`/`, `/home`, `/dashboard` → About for a visitor, My dashboard once signed in); the menu's next step per
+  person, shown on My dashboard too; visitor banners → one line where it matters; locked menu items explain themselves;
+  Join as "Start joining" in three steps. New instance setting `"description"`. No migration, no new secret, no deploy.
+- Checked locally (live database, read only): signed out at 390 and 1280; signed in as a circle lead at 1280 (no screenshot:
+  real data). The explorer, joining-member and member next steps were checked with a fake database, not on screen:
+  **waiting on Sonia** for two test accounts, and for the word for who reviews applications.
+- Later the same day: Sonia chose **steward** (an admin who welcomes new people; for Protopia, Alban). Screens say "A steward reads your application"; LEXICON.md › Joining.
+- Then Sonia's decisions #20 and #27 (design/decisions.md): a lead's next step is one draft, "Decide: <oldest draft's title>",
+  with "N waiting · oldest from …" under it, opening that draft's pop-up (Oscar's to-decide list unchanged); and a visitor's
+  first action is Create account everywhere, About's buttons and the locked menu items' note too (signed-in explorers still see Start joining). On the branch only.
 
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.

@@ -3,10 +3,14 @@ import { Icon, InlineIcon, type IconName } from '@/core/components/v4'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/core/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { COMMUNITY_NAME, DESIGN } from '@/core/lib/instance'
+import { COMMUNITY_DESCRIPTION, COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 
 type Mode = 'login' | 'register' | 'forgot'
+
+// Design review: one description of the community, set once in instance config ("description")
+const ABOUT = DESIGN_REVIEW && COMMUNITY_DESCRIPTION ? COMMUNITY_DESCRIPTION : null
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export default function AuthPage() {
   const { logo_url } = useBranding()
@@ -207,7 +211,9 @@ export default function AuthPage() {
                 <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent-color)', marginBottom: 8 }}>{COMMUNITY_NAME}</div>
                 <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>New here? You're welcome.</div>
                 <p style={{ fontSize: 12.5, color: 'var(--ink-3)', margin: '0 0 12px', lineHeight: 1.65 }}>
-                  This is the member portal for a <strong style={{ color: 'var(--ink-2)' }}>regenerative neighborhood</strong> being formed together — meet the people involved, read the community documentation, join if you align with the values, contribute to projects, and help make decisions.
+                  {ABOUT
+                    ? <><strong style={{ color: 'var(--ink-2)' }}>{COMMUNITY_NAME}</strong> is {lower(ABOUT)}. Meet the people, read about the community, and join if you share its values.</>
+                    : <>This is the member portal for a <strong style={{ color: 'var(--ink-2)' }}>regenerative neighborhood</strong> being formed together — meet the people involved, read the community documentation, join if you align with the values, contribute to projects, and help make decisions.</>}
                 </p>
                 <button type="button" onClick={() => setMode('register')} style={{ width: '100%', padding: '10px', borderRadius: 9, fontSize: 13, fontWeight: 600, background: 'var(--accent-color)', color: '#fff', border: 'none', cursor: 'pointer' }}>
                   Create account
@@ -241,7 +247,7 @@ export default function AuthPage() {
               <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent-color)', marginBottom: 10 }}>{COMMUNITY_NAME}</div>
               <h1 style={{ fontFamily: 'var(--display)', fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 10px' }}>Join the community</h1>
               <p style={{ fontSize: 13.5, color: 'var(--ink-3)', margin: '0 0 10px', lineHeight: 1.65 }}>
-                This portal is for <strong style={{ color: 'var(--ink-2)' }}>{COMMUNITY_NAME}</strong> — a regenerative neighborhood being built together. Here you can:
+                This portal is for <strong style={{ color: 'var(--ink-2)' }}>{COMMUNITY_NAME}</strong>{ABOUT ? `: ${lower(ABOUT)}` : ' — a regenerative neighborhood being built together'}. Here you can:
               </p>
               {/* Mobile-only compact tagline (bullets are hidden on small screens) */}
               <p className="auth-reg-tagline" style={{ display: 'none', fontSize: 13, color: 'var(--ink-3)', margin: '0 0 18px', lineHeight: 1.6 }}>
@@ -344,7 +350,7 @@ export default function AuthPage() {
             {COMMUNITY_NAME}
           </div>
           <h2 style={{ fontFamily: 'var(--display)', fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 700, color: '#fff', lineHeight: 1.15, letterSpacing: '-0.02em', margin: '0 0 20px', maxWidth: '16ch' }}>
-            A regenerative neighborhood, built together.
+            {ABOUT ? `${ABOUT}.` : 'A regenerative neighborhood, built together.'}
           </h2>
           <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, margin: '0 0 40px', maxWidth: '38ch' }}>
             Meet the people, read the shared plan, join if you align with the values, contribute to projects, and help decide what happens next.

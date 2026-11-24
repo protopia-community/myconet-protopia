@@ -19,6 +19,23 @@
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 
 
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+## 2026-11-23 — Design review: newcomer check with a test account (Sonia)
+- Walked the newcomer journey (Welcome → My dashboard → Start joining → Edit profile → every menu page) as an explorer, on the local preview of all design PRs. Test account `+explorer`, made by Sonia; delete it when the check is over.
+- Fixed on PR #174: ‹ Back goes to the last page visited (it used the page the tab first loaded); pages outside the menu (Start joining, Edit profile) are named in the top bar instead of "Protopia"; My dashboard's Next event no longer shows an event that's over, and its open proposals follow Governance's Voting rule (with voter roles).
+- Fixed on PR #175: the menu's next step moves as a newcomer signs values or fills their profile (it stayed at "0 of 3").
+- Open: what a newcomer may see before joining (own session, decisions to `design/decisions.md`); a clearer newcomer path (proposal to Sonia, no change yet). Not merged, not deployed. No migration, no new secret.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
 ## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
 - Full UX review of the live site (signed out, desktop and phone) plus the code: `design/ux-review-2026-11-22.html`.
 - Sonia's decisions:

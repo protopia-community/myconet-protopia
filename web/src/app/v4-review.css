@@ -188,3 +188,7 @@ html[data-review] .rv-only { display: revert !important; }
 html[data-review] .rv-hide { display: none !important; }
 html[data-review] .rv-cardlabel { display: block !important; margin: 18px 4px 8px; }
 html[data-review] .v4-next + .rv-cardlabel { margin-top: 4px; }
+
+/* ─── 12. The top bar's Sign in: a control like the others, no outline (#37); Create account stays the one next step ── */
+html[data-review] .topbar-signin { border: 0 !important; background: var(--ctl); border-radius: 999px !important; padding: 8px 14px !important; }
+html[data-review] .topbar-signin:hover { background: var(--ctl-hover); }

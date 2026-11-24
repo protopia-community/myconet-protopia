@@ -438,9 +438,6 @@ export default function OpsClient({
   const [draftsOnly, setDraftsOnly] = useState(false)
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
   const draftCount = initialDeliverables.filter(d => d.needs_review).length
-  // Design review (#45): only the drafts this person may confirm (circle leads: their circles; admins: all), and only
-  // people with something to confirm see the button. Everyone else never sees drafts as a count.
-  const myDraftCount = decisions.filter(r => r.can_decide).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
   // Who may change a task: its project's leads, or for a task with no project the same rule by its circle
   // (core/lib/ops-permissions.ts; the database checks it again)
@@ -671,7 +668,7 @@ export default function OpsClient({
           {/* Design review: one row. What the page shows (views) on the left; the lists that need someone on the right */}
           <span className="v4-seg" role="group" aria-label="View">
             <button type="button" aria-pressed={activeTab === 'board'} className={activeTab === 'board' ? 'on' : ''} onClick={() => setActiveTab('board')}><Icon name="board" size={16} />Board</button>
-            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly && !ideasOnly} className={activeTab === 'tasks' && !draftsOnly && !ideasOnly ? 'on' : ''} onClick={() => { setIdeasOnly(false); setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
+            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly} className={activeTab === 'tasks' && !draftsOnly ? 'on' : ''} onClick={() => { setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
             <button type="button" aria-pressed={activeTab === 'updates'} className={activeTab === 'updates' ? 'on' : ''} onClick={() => setActiveTab('updates')}><Icon name="chat" size={16} />Updates</button>
             <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
           </span>
@@ -682,16 +679,8 @@ export default function OpsClient({
               {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
             </button>
           )}
-          {myDraftCount > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && draftsOnly && !ideasOnly} className={`ops5-need ops5-need--wait${activeTab === 'tasks' && draftsOnly && !ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>
-              Drafts to confirm <Count n={myDraftCount} label={`${myDraftCount} drafts you can confirm`} />
-            </button>
-          )}
-          {ideas.length > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && ideasOnly} className={`ops5-need${activeTab === 'tasks' && ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>
-              Ideas for later <Count n={ideas.length} />
-            </button>
-          )}
+          {/* Drafts to confirm lives in one place, the yellow panel below the toolbar (decision #48) */}
+          {/* Later is a board column since v4.123.0 (Oscar), so no Ideas for later button here */}
         </div>
 ) : DESIGN === 'v4' ? (
         <ChipRow>
@@ -764,12 +753,6 @@ export default function OpsClient({
                   </button>
                 ))}
               </span>
-            )}
-            {DESIGN_REVIEW && (myDraftCount > 0 || ideas.length > 0) && (
-              <div className="ops5-sheet__lists">
-                {myDraftCount > 0 && <button type="button" className="ops5-need ops5-need--wait" onClick={() => { setFiltersOpen(false); setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm <Count n={myDraftCount} /></button>}
-                {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
-              </div>
             )}
           </div>
           </>

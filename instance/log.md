@@ -3,6 +3,11 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Core v4.126.0: the phone menu as a sheet, a calmer tab bar, "Dashboard" (Sonia)
+- Design review only (decisions #82–#85): on phones Menu opens a sheet above the tab bar with only what the tabs don't show; a calmer tab bar (soft pill on the page you're on); "My dashboard" is Dashboard; on computers the menu's top row (mark, name) stays put when the menu scrolls. Options compared first: four phone mock-ups, B chosen.
+- Core PR regen-Tribe/myconet#150, tag v4.126.0 (v4.125.0 is held by Oscar's open #149). Update PR #194 merged at 5aad8f4a; Worker version e47ed5a9. Live `/api/version` = v4.126.0. No migration, no new secret.
+- Checked: locally signed in at 375px and 1280px, and on live signed out at 375px (sheet lists Circles, The space, Operations, Meetings, Governance; tabs About, Calendar, Members, Menu). **Not checked:** pulling the sheet down on a real phone.
+
 ## 2026-11-24 — Design review goes live: core v4.124.0 (regen-Tribe/myconet#148), `designReview` on (Sonia)
 - All design-review PRs (#174–#186, #191, #192) combined on `claude/design-review-release` and shipped as core v4.124.0, switch off for other communities (decision #18). Protopia turns it on here (`"designReview": true`).
 - Protopia's review pages moved to `instance/design/` (ux review, checklist, seal sheets). The before/after screenshots stay on the PR branches only (they show members).

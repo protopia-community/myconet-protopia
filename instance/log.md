@@ -8,6 +8,10 @@
 
 ## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
 - Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+## 2026-11-23 — Design review: the newcomer path built (decisions #80, #81) (Sonia)
+- Branch `claude/newcomer-path` (PR stacked on #175): step 1 "Get to know us" is signed at the end of About's values ("I share these values"); step 2 "Tell us about you" is a short form in Start joining (photo, a line, what you'd like to offer, what brings you); My dashboard shows a welcome checklist with times, a yellow "With the stewards" card while the application is read, and "Welcome in" with "Join a circle" for a new joining member. Steps renamed Get to know us · About you · Apply (LEXICON.md).
+- Checked in the local preview with the test account (dashboard on desktop and phone, About's signed state, step 2 saving). Not checked: the unsigned About card, the waiting and welcome-in states (sending a test application would reach the stewards). Behind designReview. No migration, no new secret. Not merged, not deployed.
+
 ## 2026-11-23 — Design review: newcomer check with a test account (Sonia)
 - Walked the newcomer journey (Welcome → My dashboard → Start joining → Edit profile → every menu page) as an explorer, on the local preview of all design PRs. Test account `+explorer`, made by Sonia; delete it when the check is over.
 - Fixed on PR #174: ‹ Back goes to the last page visited (it used the page the tab first loaded); pages outside the menu (Start joining, Edit profile) are named in the top bar instead of "Protopia"; My dashboard's Next event no longer shows an event that's over, and its open proposals follow Governance's Voting rule (with voter roles).

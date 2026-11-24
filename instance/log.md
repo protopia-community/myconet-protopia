@@ -13,6 +13,8 @@
 - Fixed on PR #174: ‹ Back goes to the last page visited (it used the page the tab first loaded); pages outside the menu (Start joining, Edit profile) are named in the top bar instead of "Protopia"; My dashboard's Next event no longer shows an event that's over, and its open proposals follow Governance's Voting rule (with voter roles).
 - Fixed on PR #175: the menu's next step moves as a newcomer signs values or fills their profile (it stayed at "0 of 3").
 - Open: what a newcomer may see before joining (own session, decisions to `design/decisions.md`); a clearer newcomer path (proposal to Sonia, no change yet). Not merged, not deployed. No migration, no new secret.
+- Later the same day: main (core v4.122.0 Idea, v4.123.0 Later column) merged into all 11 design PRs (#174–#186), each type-checked and linted. Oscar's Later column replaces the review's Ideas for later buttons on Operations, so those went. #186 sits on #181, #181/#184/#185 on #174.
+- Newcomer path proposal, before/after with the walk's screenshots: https://claude.ai/artifact/GsrPoC5Mdvj8aP6dDQ6JuM. All four questions decided: #80 (About before values, a welcome), #81 (short profile form in joining); the dashboard and membership questions follow #78 and #79 (newcomer-access branch `claude/newcomer-access-8f20bd`). Not built yet.
 
 ## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
 - Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.

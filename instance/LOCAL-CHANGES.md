@@ -117,3 +117,19 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Protopia's own land, rooms and photos.
 - Files: `instance/migrations/20261212000000_protopia_places_from_brain.sql`, `instance/places-photos/*.jpg`, `instance/scripts/upload-place-photos.sh`
 - Core later? No.
+
+## 2026-11-23 — Design review: sign in, Create account and the password pages (Sonia's review brief; built by Claude) — **core exception**
+- What: behind core's `DESIGN_REVIEW` (on for Protopia only), the auth pages get the review look (decisions #65–#68):
+  one job per page in a white card; the community's mark, name and one sentence (instance `description`) around it;
+  no feature list, side panel or eyebrow; `--ctl` fields, dark green button. `/auth/signup` opens Create account
+  (without the switch it still redirects to sign in). After confirming the email a new account lands on My dashboard
+  (Start joining) instead of the profile editor. Every other behaviour (password, magic and reset links, resend,
+  "already has an account", callbacks) is unchanged: same handlers and messages.
+- Why only here: part of the design review, Protopia first.
+- Files: `web/src/app/auth/AuthReview.tsx` and `auth-review.css` (new), `web/src/app/auth/login/page.tsx`,
+  `signup/page.tsx`, `reset-password/page.tsx`, `callback/route.ts`; `design/decisions.md` #65–#68;
+  screenshots in `design/screenshots/2026-11-23-auth/`.
+- Welcome screen (#69): with the switch on, `/` and `/home` already send visitors to About (PR #175), so `LandingClient.tsx`
+  is unreachable and unchanged. About's hero now has a quiet Sign in beside Create account for visitors
+  (`web/src/modules/m04-blueprint/AboutV4.tsx`, `about-v4.css`).
+- Core later? Yes, with the rest of the review (switch off for other communities).

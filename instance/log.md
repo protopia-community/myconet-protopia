@@ -26,6 +26,14 @@
 
 ## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
+## 2026-11-23 — Design review: sign in and Create account pages, on a branch (Sonia's review brief; Claude)
+- Sign in, Create account, Reset your password and Set a new password in the review look, behind `designReview` (decisions #65–#68).
+  `/auth/signup` opens Create account; a confirmed new account lands on My dashboard (Start joining).
+- Welcome screen (#69): visitors land on About (the old landing page isn't reachable with the switch on); About's hero has Create account with Sign in beside it.
+- Branch `claude/review-auth-cb7bfc` (includes the onboarding branch, PR #175). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (signed out) at 390px and 1280px; signing up, signing in and the email links were not exercised end to end.
+
 ## 2026-11-23 — Design review: The space without a Manage tab (Sonia, via Claude)
 - Decision #43 on branch `claude/review-space-d5c969` (PR #182): the view switch is Places · Map · My bookings; whoever can manage a thing edits it from a round Edit button on its photo. Requests and the inventory are in Admin › Bookings (same people). Merged the review branch (#37 no outlines, #41 page name in the top bar). **Not merged, not deployed.** No migration, no new secret.
 - Local check only (read-only on the live database, no bookings or edits saved).
@@ -83,6 +91,8 @@
   - a signed-in pass of Agreements and Meetings;
   - whether Governance gets its own pass;
   - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.

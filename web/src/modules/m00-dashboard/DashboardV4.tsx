@@ -7,6 +7,8 @@ import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import YourTasks, { type DashTask } from './YourTasks'
+import Link from 'next/link'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 
 /**
  * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). Shown instead of the
@@ -148,6 +150,11 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
           {userId && isJoining && <YourTasks tasks={tasks} />}
 
           <SectionHead title="Open proposals" action={{ href: '/governance', label: 'Open Governance →' }} />
+          {/* Before membership: say when you vote, never "you'll vote here" (decisions #74, #78) */}
+          {DESIGN_REVIEW && !userId ? (
+            <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to read proposals · <Link href="/auth/signup">Create account</Link></p>
+          ) : <>
+          {DESIGN_REVIEW && !isMember && <p className="v4-hint">You’ll vote once you’re a member.</p>}
           {proposals.length ? (
             <List>
               {proposals.map(p => (
@@ -155,7 +162,8 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                   trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <><span className="rv-hide"><StatusPill status="doing" label="Open" /></span><span className="rv-only"><Result tone="attention" icon="clock">Voting</Result></span></>} />
               ))}
             </List>
-          ) : <EmptyState title="No open proposals" text="When someone proposes something, you'll vote here." icon="scale" />}
+          ) : <EmptyState title="No open proposals" text={DESIGN_REVIEW && !isMember ? 'When someone proposes something, it shows here.' : "When someone proposes something, you'll vote here."} icon="scale" />}
+          </>}
 
           {myCircleSlugs.length > 0 && (
             <>

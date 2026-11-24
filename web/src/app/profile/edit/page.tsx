@@ -21,6 +21,7 @@ import {
   ArrowLeft, ArrowRight, Save, Loader2, User, Heart, Brain,
   Star, Target, Gift, HelpCircle, MapPin, X, Plus, Check, Camera,
 } from '@/core/components/v4/lucide-compat'
+import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf } from '@/core/lib/public-profile'
 
 const STEPS = [
   { id: 1, title: 'Basic Info',        icon: User,       description: 'Your public identity' },
@@ -280,14 +281,15 @@ export default function ProfileWizard() {
       setUserId(user.id)
 
       const [profileRes, bioRes, offersRes, requestsRes, growthRes] = await Promise.all([
-        supabase.from('user_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('user_profiles').select(SIGNED_IN_PROFILE_COLUMNS).eq('id', user.id).single(),
         supabase.from('user_bio').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('user_offers').select('*').eq('user_id', user.id).order('created_at'),
         supabase.from('user_requests').select('*').eq('user_id', user.id).order('created_at'),
         supabase.from('user_growth').select('fears, traumas, visibility').eq('user_id', user.id).maybeSingle(),
       ])
 
-      const p = profileRes.data
+      // City, country and kinds of people come from profile_details() (decision #71)
+      const p = profileRes.data ? { ...(profileRes.data as Record<string, any>), ...(await profileDetailsOf(supabase, user.id)) } as any : null
       if (p?.avatar_url) setAvatarUrl(p.avatar_url)
       const b = bioRes.data
       const pd = b?.personality_details as any

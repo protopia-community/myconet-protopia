@@ -7,7 +7,7 @@
 - Sonia, on the live site: visitors landing on About "gives no indicator of what the portal is for"; the join flow "sends people to
   another place and there's a lot of stuff around"; Apply's Send stayed grey (values unsigned, step 1 lived on About) under a long
   bold "question"; the sign-in logo looked cut. Decisions #86–#88 in `design/decisions.md` (replace #69 and #80's "sign on About").
-- Branch `claude/welcome-focused-join`, sent to core with `npm run upstream` (PR link in the PR on this repo). No migration, no new secret, not deployed.
+- Branch `claude/welcome-focused-join`, sent to core as regen-Tribe/myconet#152 (`npm run upstream`). No migration, no new secret, not deployed.
 - Sign-up email: Supabase sent the confirmation for sonia@regentribe.co through Protopia's Gmail SMTP at 18:15 UTC; it landed in spam.
   "Too many emails" = a resend within `smtp_max_frequency` (60 s). **Open:** a sender on a domain Protopia owns would keep these out of spam.
 - **Open, waiting on Sonia:** the Blueprint's `join_application_questions` holds a paragraph describing Protopia's three forms, not

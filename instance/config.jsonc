@@ -7,6 +7,9 @@
   "id": "protopia",
   // Shown where the portal names the community until the Blueprint has a name
   "displayName": "Protopia",
+  // One sentence that describes the community, used wherever the portal says what it is (About, sign in).
+  // Empty = the Blueprint's own line. The design review: one description, set once (Sonia, 2026-11-22).
+  "description": "An arts and activist co-living community in a regenerative farm",
 
   // Where the portal will live (no trailing slash)
   "appUrl": "https://myconet-protopia.protopiaregenhood.workers.dev",
@@ -29,6 +32,10 @@
 
   // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
   "design": "v4",
+
+  // The 22 Nov design review on top of v4 (design/ux-review-2026-11-22.html, core DESIGN_REVIEW).
+  // Protopia tries it first; other communities turn it on once it's ready (Sonia, 2026-11-22).
+  "designReview": true,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql

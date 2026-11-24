@@ -3,6 +3,24 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Design review goes live: core v4.124.0 (regen-Tribe/myconet#148), `designReview` on (Sonia)
+- All design-review PRs (#174–#186, #191, #192) combined on `claude/design-review-release` and shipped as core v4.124.0, switch off for other communities (decision #18). Protopia turns it on here (`"designReview": true`).
+- Protopia's review pages moved to `instance/design/` (ux review, checklist, seal sheets). The before/after screenshots stay on the PR branches only (they show members).
+- Not in it: migration `newcomer_access` (database side of #71/#73/#74), waiting for Oz's OK. The screens work without it.
+- RTRN: Oz asked for the switch on RTRN too; for Oz's Claude to set after this release.
+
+## 2026-11-23 — Design review: Meetings on a branch (Sonia, via Claude)
+- Decisions #50–#53: the list has one row (circle picker, search, Filter with "Needs review"); a meeting's page loses the second back row, counts drafts only for those who can confirm them, and on phones puts the leads' review before the documents. Branch `claude/review-meetings-12af98`, built on the review branch (#174). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (live database, read only) as a circle lead at 390px and 1280px. Not checked: a member's or an admin's view, and the Upload page.
+## 2026-11-23 — Design review: one task's page, on a branch (Sonia, via Claude)
+- Branch `claude/review-task-page-0fcb4e`, stacked on #174 (needs its `ops-v4.css` and review layer). **Not merged, not deployed.**
+  No migration, no new secret. Decisions #55–#58; screenshots in `design/screenshots/review-task-page-2026-11-23/`.
+- Visual only (`ProjectDetailClient`, `TaskModal`, `DraftSwipe`, `CalendarPicker`, `ops-v4.css`), behind `designReview`.
+  The pop-up is shared with the board, so it changes there too.
+- Checked locally with Sonia's account, which manages this task (read only, nothing saved): lint, type check, icon-check;
+  the page and the pop-up at 390px and 1280px. **Not checked:** a member's view (the offer-to-help form, no Task
+  settings), a task with updates or offers to help, dragging a subtask, and the page with the switch off.
+
 ## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
 - Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
 
@@ -15,8 +33,125 @@
 ## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
 
+
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+## 2026-11-23 — Design review: the newcomer path built (decisions #80, #81) (Sonia)
+- Branch `claude/newcomer-path` (PR stacked on #175): step 1 "Get to know us" is signed at the end of About's values ("I share these values"); step 2 "Tell us about you" is a short form in Start joining (photo, a line, what you'd like to offer, what brings you); My dashboard shows a welcome checklist with times, a yellow "With the stewards" card while the application is read, and "Welcome in" with "Join a circle" for a new joining member. Steps renamed Get to know us · About you · Apply (LEXICON.md).
+- Also the join-flow part of #78: the visitor's step says "Join Protopia in three steps" (no "by invitation"), and a joining member's "Waiting for an answer" opens the task they offered to help on, not the parked Agreements page. The rest of #71–#79 is PR #192 (its core migration `20261226000000_newcomer_access.sql` is not applied).
+- Checked in the local preview with the test account (dashboard on desktop and phone, About's signed state, step 2 saving). Not checked: the unsigned About card, the waiting and welcome-in states (sending a test application would reach the stewards). Behind designReview. No migration, no new secret. Not merged, not deployed.
+
+## 2026-11-23 — Design review: newcomer check with a test account (Sonia)
+- Walked the newcomer journey (Welcome → My dashboard → Start joining → Edit profile → every menu page) as an explorer, on the local preview of all design PRs. Test account `+explorer`, made by Sonia; delete it when the check is over.
+- Fixed on PR #174: ‹ Back goes to the last page visited (it used the page the tab first loaded); pages outside the menu (Start joining, Edit profile) are named in the top bar instead of "Protopia"; My dashboard's Next event no longer shows an event that's over, and its open proposals follow Governance's Voting rule (with voter roles).
+- Fixed on PR #175: the menu's next step moves as a newcomer signs values or fills their profile (it stayed at "0 of 3").
+- Open: what a newcomer may see before joining (own session, decisions to `design/decisions.md`); a clearer newcomer path (proposal to Sonia, no change yet). Not merged, not deployed. No migration, no new secret.
+- Later the same day: main (core v4.122.0 Idea, v4.123.0 Later column) merged into all 11 design PRs (#174–#186), each type-checked and linted. Oscar's Later column replaces the review's Ideas for later buttons on Operations, so those went. #186 sits on #181, #181/#184/#185 on #174.
+- Newcomer path proposal, before/after with the walk's screenshots: https://claude.ai/artifact/GsrPoC5Mdvj8aP6dDQ6JuM. All four questions decided: #80 (About before values, a welcome), #81 (short profile form in joining); the dashboard and membership questions follow #78 and #79 (newcomer-access branch `claude/newcomer-access-8f20bd`). Not built yet.
+- What a newcomer may see before joining: decided, `design/decisions.md` #71–#79 (grid of today's access: https://claude.ai/artifact/7FuRNDgHnBtc6pWYcZkhoR). Not built yet. Found on the way: an explorer's "Offer to help" on a task ends in a database error (fixed by #73), and any account read every member's city, personality, goals and travel plans (#71).
+- Built #71–#79 on `claude/newcomer-access-8f20bd` (PR below, stacked on #174). **New core migration `20261226000000_newcomer_access`: not applied anywhere.** It changes data rules for every community (RLS can't sit behind `designReview`): explorers lose city, country and kinds of people (now via `profile_details()`), bios and requests (joining and up); offers and every event become public; proposals, votes and comments are signed-in only, comments from joining; asking to join a circle from joining. After it is applied, `select('*')` on `user_profiles` fails for signed-in people: name the columns (`SIGNED_IN_PROFILE_COLUMNS`). The code works before and after it. No new secret. Local database boundary check not run (no Docker here).
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
+## 2026-11-23 — Design review: a person's profile and Edit profile, on a branch (Sonia, via Claude)
+- Branch `claude/review-profiles-90a3a6` (PR #174's branch with Members #181 merged in): decisions #60–#64 on `/u/<name>` and `/profile/edit`, behind `designReview`. The profile is one page (no tabs), offers and requests right after who the person is; Edit profile has the completion meter with "Still to add" links to each field.
+- One list of profile checks for the profile page and Edit profile: `web/src/modules/m01-network/lib/profile-missing.ts` (the same eleven as the old top bar and #175's `core/lib/profile-completion.ts`; merge the two when both land).
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database; no edits saved.
+- PR #186 (base: Members #181). Open: Sonia's review; the top bar names `/profile/edit` "Protopia" (it has no menu item; AppTopBar's job, left for its owner).
+## 2026-11-23 — Design review: sign in and Create account pages, on a branch (Sonia's review brief; Claude)
+- Sign in, Create account, Reset your password and Set a new password in the review look, behind `designReview` (decisions #65–#68).
+  `/auth/signup` opens Create account; a confirmed new account lands on My dashboard (Start joining).
+- Welcome screen (#69): visitors land on About (the old landing page isn't reachable with the switch on); About's hero has Create account with Sign in beside it.
+- Branch `claude/review-auth-cb7bfc` (includes the onboarding branch, PR #175). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (signed out) at 390px and 1280px; signing up, signing in and the email links were not exercised end to end.
+
+## 2026-11-23 — Design review: The space without a Manage tab (Sonia, via Claude)
+- Decision #43 on branch `claude/review-space-d5c969` (PR #182): the view switch is Places · Map · My bookings; whoever can manage a thing edits it from a round Edit button on its photo. Requests and the inventory are in Admin › Bookings (same people). Merged the review branch (#37 no outlines, #41 page name in the top bar). **Not merged, not deployed.** No migration, no new secret.
+- Local check only (read-only on the live database, no bookings or edits saved).
+
+## 2026-11-22 — Design review: The space on a branch (Sonia, via Claude)
+- Decision #23: `/amenities` and `/map` headed "The space", one row (Places · Map · My bookings · Manage, search, Filter), kinds and tags in Filter in plain words. Branch `claude/review-space-d5c969` (built on the review branch and the icons branch). **Not merged, not deployed.** No migration, no new secret.
+- First place card on a 390px phone: 575 → 235px (visitor), 604 → 225px (signed in); map 480 → 225px.
+- Open: Sonia's review of the PR. Local check only (read-only on the live database, no bookings made).
+## 2026-11-23 — Governance: a proposal's page against decisions #1–#49, on the branch (Sonia)
+- PR #179: a proposal opens at `/governance?p=<id>`; the top bar's ‹ Governance replaces the page's own back link; the title stays the heading. On phones: state, vote, the 4 checks, then the description and the discussion. Chosen vote black, "Sign in to vote" dark green, no row lines. Before/after shots at 390 and 1280 in `design/review-2026-11-22/governance/` (names masked).
+- **Found, not fixed (not this branch's file):** the top bar's ‹ Back (`AppTopBar.tsx`, #174) goes to My dashboard instead of the last page whenever the site was first opened from outside (it checks `document.referrer`, which in-app navigation never changes). Tested locally: from a proposal it lands on /dashboard; the browser's back returns to the list. Outlines remain on the top bar's search and Sign in and on the selected menu item (#174's files).
+
+## 2026-11-23 — Governance checks say their result in words (decision #49), on the branch (Sonia)
+- PR #179: Sonia found "✕ Circle leads" unclear. Each check now reads who · result, in the words of how it decides: Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, "waiting" until then, AI · advice (on the proposal page its fit: fits well / fits partly / doesn't fit). The proposal page uses the same words. On a phone the checks wrap to two lines. The 4 dots, the yellow Voting and the dark green New proposal stay.
+- Checked locally at 390px, signed out, read-only. Merged the newest `origin/claude/ui-ux-design-review-09d08b` and `origin/main`; every log row kept. **Not merged, not deployed.**
+
+## 2026-11-23 — Governance pass follows decisions #30, #34, #37 and #40, on the branch (Sonia)
+- PR #179 (`claude/review-governance-e990e6`): a proposal in voting is yellow ("Voting · N days left", waiting on votes); approved stays green, not approved red. **+ New proposal** is the dark green main button. The selected tab uses the shared black chip rule from `v4-review.css`; Governance adds no outline of its own.
+- Merged the newest `origin/main` and `origin/claude/ui-ux-design-review-09d08b` (#174); every log and decisions row kept.
+- The test-looking proposals stay as they are (decision #19). **Not merged, not deployed.** No migration, no new secret.
+
+## 2026-11-22 — Governance review pass, on a branch (Sonia)
+- Governance gets its own design-review pass (tabs Voting · Decided, result badges, who · how check names, Decline, no visitor banner): branch `claude/review-governance-e990e6`. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally against the live database, read-only (no votes, no proposals), signed out and signed in, at 390px and 1280px.
+- **Waiting on Sonia:** proposals that look like test data and that visitors can see: "start a cigaret selling business", "rescue a new dog" (shown as Approved), "movie night". Nothing deleted. Keep, close or delete?
+- Expect merge conflicts in `GovernanceClient.tsx` with the onboarding branch (its visitor line) and the icons branch (colour tokens and the check tiles).
+## 2026-11-23 — Calendar keeps its colours per event type, on the review branch (Sonia's review session)
+- Decision #44 on PR #176: the colour per event type and category is back in every view, the legend moved into Filter (details in `LOCAL-CHANGES.md`). Merged the newest main and the shared review branch (#174) first. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally, read-only, as a visitor at 390 (agenda, Filter sheet) and 1280 (week). Lint (0 errors), tsc and icon-check pass. The member screenshots in the PR still show the neutral pass from 22 Nov; not refreshed.
+
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Design review: Members shows people first, on a branch (Sonia, via Claude)
+- Branch `claude/review-members-0d7824` (from PR #174, with the icons branch #177 merged in): decision #22 on `/members`, behind `designReview`. Title, one toolbar row (views, search, Filter), then the people; matches are their own view; the profile card goes; "New this week" under the people. The other Members pages show the views under their heading.
+- 390px phone, signed in: first person card at 929px before, 240px after.
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database (one extra read: `user_bio.skills` for the Filter, signed in only).
+- 2026-11-23: merged #174 (decisions up to #46, which includes newest main) into the branch for PR #181. The Members toolbar takes #37's soft control fill with no outlines (a black Filter shows a white count). Fixed a double import in `CirclesV4.tsx` left by the merge.
+- Open: Sonia's review of the PR; Matches and Discover keep their own chip rows (a follow-up pass).
+
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
 
 ## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
 - On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
@@ -31,6 +166,31 @@
 - Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
+
+## 2026-11-22 — Calendar design-review pass on a branch (Sonia's review session)
+- `/calendar` made calm on a phone behind `designReview` (details in `LOCAL-CHANGES.md`, core exception). Branch `claude/review-calendar-4e66a4`, pull request on the protopia repo with before/after screenshots at 390 and 1280, visitor and member. **Not merged, not deployed, no migration, no new secret.**
+- Checked locally against the live database, read-only (nothing created): phone agenda, Filter sheet and badge, See all, Month; computer Week, List, Filter pop-over, event pop-up; 768px. On a 390px phone the first event now starts about 30% down the screen for a visitor (was about 60%).
+## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
+- Later: all visual marks aligned on this branch (PR #177): selected = black everywhere, initials on grey, one rules table and the circle-seal choice in `design/icons.md`. Not merged or deployed.
+- 2026-11-23: all 13 circle seals drawn "Of this land" on PR #177 (decision #33); the 8 new ones wait on Sonia's check. Not merged or deployed.
+- 2026-11-23, later: seals approved (#35); Blueprint warnings neutral, Home "Voting" pill waiting yellow (#36), on PR #177. Not merged or deployed.
+- Branch `claude/review-icons-e747bb`, a pull request on this repo; not merged, not upstreamed, not deployed. Core exception logged in `LOCAL-CHANGES.md`. No migration, no new secret.
+- Every icon reviewed in `design/icons.md` (84 icons: meaning, where used, verdict; two meanings per icon, two icons per meaning, missing icons), and `/design` shows each icon's meaning when the review is on.
+- With `"designReview": true`: three icon sizes; decorative colour neutral (About tiles, "Start here" tiles, member cards, map pins); circles as seals on member cards; empty values hidden; hex colours in modules now tokens. Screenshots at 390 and 1280, before and after, in `design/screenshots/review-icons-2026-11-22/`.
+- **Waiting on Sonia:** look at the screenshots and merge. **Open for Oscar:** what Operations would need is listed in `design/icons.md` › Operations (nothing in `m07-ops` changed).
+## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
+- Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
+  only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).
+- One home per role (`/`, `/home`, `/dashboard` → About for a visitor, My dashboard once signed in); the menu's next step per
+  person, shown on My dashboard too; visitor banners → one line where it matters; locked menu items explain themselves;
+  Join as "Start joining" in three steps. New instance setting `"description"`. No migration, no new secret, no deploy.
+- Checked locally (live database, read only): signed out at 390 and 1280; signed in as a circle lead at 1280 (no screenshot:
+  real data). The explorer, joining-member and member next steps were checked with a fake database, not on screen:
+  **waiting on Sonia** for two test accounts, and for the word for who reviews applications.
+- Later the same day: Sonia chose **steward** (an admin who welcomes new people; for Protopia, Alban). Screens say "A steward reads your application"; LEXICON.md › Joining.
+- Then Sonia's decisions #20 and #27 (design/decisions.md): a lead's next step is one draft, "Decide: <oldest draft's title>",
+  with "N waiting · oldest from …" under it, opening that draft's pop-up (Oscar's to-decide list unchanged); and a visitor's
+  first action is Create account everywhere, About's buttons and the locked menu items' note too (signed-in explorers still see Start joining). On the branch only.
 
 ## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
 - Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.

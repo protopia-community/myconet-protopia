@@ -13,6 +13,124 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-23 — Design review: a person's profile and Edit profile (Sonia, via Claude) · **core exception**
+- What: decisions #60–#64, behind `"designReview": true`. `/u/<name>` is one page you scroll: photo (or initial on grey), the name, headline and place, circles as seal tags, then Offers and Requests, then skills and long text; no tabs; empty sections hidden. Your own profile has one next step, "Finish your profile · 91%" with "Still to add: …". Edit profile has the completion meter, with each missing item a link to its field (`/profile/edit?add=<key>`), lexicon words (Edit profile, Save, Save & continue →, + Add request) and fields without outlines.
+- Why only here: the design review runs on Protopia first (#9, #18).
+- Files (core, behind the switch): `web/src/modules/m01-network/ProfileReview.tsx`, `profile-review.css`, `lib/profile-missing.ts` (new); `web/src/app/u/[username]/UserProfileClient.tsx` (returns ProfileReview with the switch on); `web/src/app/profile/edit/page.tsx`; `design/decisions.md`.
+- Core later? Yes, with the rest of the review.
+
+## 2026-11-23 — Design review: Meetings (Sonia, via Claude) · **core exception**
+- What: decisions #50–#53 behind `"designReview": true`, visual only (every meeting, filter, action, summary, transcript and Oscar's v4.107 task flow kept).
+  - List: one toolbar row: circle picker (names what is shown), search (an icon on phones), one Filter button with "Needs review" inside (leads and admins), black count when on. Upload sits beside the purpose line on phones. A meeting's state is a Result (yellow = waiting, no task-status colours); "N drafts" only for those who can confirm them.
+  - Meeting page: no second back row (circle tag links to its meetings); title stays; seals; "Tasks" with "N drafts to confirm" (yellow, links to the list) for those who can confirm; leads' card counts their own drafts; no violet, no lines between steps; documents as soft-fill tabs; on phones the leads' review sits right after the tasks.
+- Files (core): new `web/src/modules/m18-meetings/MeetingsReview.tsx`; `m18-meetings/{MeetingsList.tsx,MeetingDetail.tsx,SummaryCards.tsx,meetings-v4.css}`; `web/src/app/meetings/page.tsx` (passes role and lead circles); `web/src/core/components/v4/CircleFilter.tsx` (new `compact` option, off by default); `web/src/app/v4-review.css` (§ 7, the circle picker's list). Screenshots: `design/screenshots/review-meetings-2026-11-23/`.
+- Why only here: the design review runs on Protopia first (#9, #18).
+- Core later? Yes, with the rest of the review release (switch off for other communities).
+## 2026-11-22 — Governance on the design review layer (Sonia)
+- What: Governance (`/governance`) clear at a glance, only with `"designReview": true` (core files, behind `DESIGN_REVIEW`):
+  - tabs **Voting · Decided** with black counts; a proposal is decided once approved (2 of 3 people checks) or when its voting time is over, and never shows under Voting;
+  - each proposal's state is a `Result`: Approved (good), Not approved (bad), Voting · N days left (yellow `attention` with a clock: waiting on votes, decision #40);
+  - **+ New proposal** is the dark green main button (`primary`, #30 / #40), not the soft next-step green; no outlines on cards, tabs or chips (#37);
+  - a proposal's page (checked against decisions #1–#49): it opens at `/governance?p=<id>`, so the top bar's ‹ Governance and the browser's back return to the list (the list keeps its tab for the visit); no second back link on the page; the proposal title stays the heading; on phones the vote and the 4 checks come before the description ("The proposal") and the discussion; the chosen vote is black; "Sign in to vote" is the dark green main button; no row lines between the checks;
+  - each check on a card says its result in words (decision #49): Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, waiting while nobody decided, AI · advice (or its fit on the proposal page: fits well / fits partly / doesn't fit); the proposal page shows the same words beside each check;
+  - the 4 checks are `Result`s named who · how (Circle leads · consent, All members · majority vote, Admins & advisors · expert review, AI · Blueprint check): green passed, red objected / declined / didn't pass in time, outline waiting. No violet, blue or task-status pastels left on the page;
+  - a 4-dot mark per proposal (the AI dot set apart, dashed while it has said nothing); the progress track on a proposal is hidden under the review because the dots and "N of 3 people checks passed · approved at 2" say the same;
+  - the expert review button says **Decline** (the stored vote stays `reject`); the intro is one line;
+  - visitors: no banner; "Sign in to vote" where the vote buttons are (joining / explorer get one line each there).
+- Why only here: the review is tried on Protopia first; other communities get it when they turn the switch on.
+- Files (core): `web/src/modules/m09-governance/GovernanceClient.tsx`, new `web/src/modules/m09-governance/governance-review.css`. Screenshots: `design/review-2026-11-22/governance/`.
+- Core later? yes, with the rest of the review.
+## 2026-11-23 — Calendar keeps its colour per event type (Sonia, decision #44) — **core exception**
+- What: under `designReview`, events get main's colours back: daily green, core violet, community hosted pink, tasks orange, and the Focus hours / Food / Movement colours. Week and month grids show them exactly as main does; phone agenda cards get a pale tint and a left stripe in the type's colour; type and category tags are tinted to match (they win over the one control fill of #37). The legend is inside Filter: each type with its colour, count and description, each category with its colour dot. Circle seals stay. Everything else from the 22 Nov entry below stays.
+- Why: Sonia on PR #176, "we had color coding for specific types of events before - let's keep it as such". Calendar is the one named exception to "colour = status" (#44 replaces #24).
+- Files (core, behind the switch): `web/src/modules/m14-events/lib/colors.ts` (new: `eventColor`, `categoryColor` moved out of `CalendarViews.tsx`, which re-exports them), `CalendarReview.tsx`, `EventDetailModal.tsx`, `calendar-review.css`.
+- Core later? Yes, with the rest of the review.
+
+## 2026-11-22 — Calendar, design review: calm on a phone (Sonia) — **core exception**
+- What: `/calendar` behind core's `DESIGN_REVIEW` switch (`"designReview": true`, Protopia only). Heading "Calendar" with "What’s on, and what you can join" (no total); one toolbar row (‹ Today ›, the date, Week · Month · List on a computer or Agenda · Month on a phone, one Filter button with a black count); kinds of event, categories and circles moved into the Filter pop-over (computer) or bottom sheet (phone); phones open on an agenda (Today, Tomorrow, This week, See all); events are neutral cards with the circle's seal and outline tags, no status colours (board tasks keep their status pill); the week grid and month are neutral too (daily rhythm pale, tasks dashed). Visitors: no banner and no "Sign in for member events" button; "Sign in to RSVP" in the event, and the public-events note inside Filter. Every event and fact shown before is still shown.
+- Why only here: Sonia's 22 Nov design review (`instance/design/ux-review-2026-11-22.html`) is tried on Protopia first. With the switch off, other communities see no change.
+- Files (core, behind the switch): `web/src/modules/m14-events/CalendarReview.tsx` (new), `calendar-review.css` (new, all under `html[data-review]`), `EventsClient.tsx`, `CalendarViews.tsx`, `EventDetailModal.tsx`, `types.ts` (`'agenda'` view), `web/src/app/calendar/page.tsx` (accepts `?view=agenda`). Screenshots: `design/review-2026-11-22/calendar/`.
+- Core later? Yes, once Sonia approves the review screens; it goes up with the rest of the review.
+
+## 2026-11-22 — Design review layer, Protopia first (Sonia)
+- What: the 22 Nov UX review (`instance/design/ux-review-2026-11-22.html`) applied behind a new switch, `"designReview": true` in `instance/config.jsonc`. Core files gain the switch (`DESIGN_REVIEW` in `web/src/core/lib/instance.ts`, `NEXT_PUBLIC_DESIGN_REVIEW` in `web/scripts/instance.mjs`, `data-review` on <html>, `web/src/app/v4-review.css`), so other communities see no change until they turn it on.
+- With the switch on:
+  - one title per screen (the phone top bar shows the name only once the heading scrolls away; no eyebrow on phones);
+  - the profile completion bar leaves the top bar;
+  - the Menu tab keeps its name;
+  - six text sizes (inline sizes snap to their role); one label style; no italics;
+  - new pill parts `Result`, `Count` and seals on `Tag`.
+- Operations, visual only, with Oscar's information and flows kept:
+  - the heading says Operations;
+  - one view switch (Board · List · Updates · Circles);
+  - Tasks / All subtasks sits with the board's filters;
+  - Drafts to confirm and Ideas for later have counts on the right;
+  - late is a yellow result badge, priority is a quiet badge (High = attention);
+  - the Paused note became an info hint;
+  - phones still open on the board (opening on the List waits on Oscar).
+- Agreements is parked in the menu (no agreements yet); /agreements still works.
+- Sonia's 22 Nov decisions are in `design/decisions.md` (#18–#29).
+- `DESIGN-SYSTEM.md` is v4 only (the old look moved to `archive/DESIGN-SYSTEM-v3.md`); `design/decisions.md` started; `CLAUDE.md` points to both.
+- Why only here: Sonia: "let's work on protopia for now, then we can apply to the rest later".
+- Files: see the PR. All core edits are behind the switch and meant for core: **core exception until upstreamed**.
+- Core later? Yes, with `npm run upstream` once Sonia is happy with it on Protopia.
+
+## 2026-11-23 — Design review: one task's page (Sonia, via Claude) · **core exception**
+- What: `/operations/[id]` and the task pop-up in the review look, behind `"designReview": true` (decisions #55–#58).
+  Visual only: every piece of information, flow and permission stays (Oscar works on Operations).
+  - No coloured banner: the circle's seal, Watch, the lead and the calendar in one row; no second "‹ Operations".
+  - Subtask columns head with their status pill and count; late is a yellow result; other circles as seals.
+  - Phones: adding a subtask is one row, empty columns are narrow, so subtasks show on the first screen; the pop-up
+    is a bottom sheet.
+  - `--ctl` fields and controls, no outlines, dark green main buttons, seals on Task settings' circle chips, grey
+    watcher chips; v4 icons for the hand-drawn calendar, bell, ‹ › and ×; tokens for the hex colours.
+  - Words: Watch / Watching, Late, and an offer's state as Waiting · Accepted · Under way · Completed · Declined.
+- Why only here: the review is tried on Protopia first (decision #18).
+- Files: `web/src/modules/m07-ops/{ProjectDetailClient,TaskModal,DraftSwipe,CalendarPicker}.tsx`,
+  `web/src/modules/m07-ops/ops-v4.css`, `design/decisions.md`, `LEXICON.md` (watch),
+  `design/screenshots/review-task-page-2026-11-23/`.
+- Core later? Yes, with the other review PRs (switch off for other communities).
+## 2026-11-22 — Design review: Members shows people first (Sonia, via Claude) · **core exception**
+- What: decision #22, behind `"designReview": true`. `/members` is the title and its line, one toolbar row (the views as a segmented control: Everyone · Matches for you · Discover · More, with My offers, My requests and My profile in More; on a phone Discover moves into More), search (an icon on phones that opens the field) and one Filter button with a black count (circles, offers and requests, kinds of offer, skills; a bottom sheet on phones), then the people. No second "Everyone" heading; "Your best matches" is the Matches view; the green profile card goes (the menu's next step); "Members activity" is "New this week" under the people (3 rows + Show more; "Lately" when nothing is from this week). Cards: photo, name, one line (first offer, else what they do), circle seals at 16; empty values hidden. The other Members pages show the views under their heading; the tabs above the title are gone.
+- Measured on a 390px phone, signed in: the first person card started at 929px (below the 844px screen); now at 240px (the top third ends at 281px). At 1280px: 651px → 252px.
+- Why only here: Sonia chose to try the review on Protopia first; nothing changes for communities without the switch.
+- Files (core): `web/src/modules/m01-network/{MembersV4.tsx,MembersEveryone.tsx (new),MembersViews.tsx (new),MembersGridV4.tsx (type only),OffersPage.tsx,SeeksPage.tsx,DiscoverClient.tsx,members-v4.css,README.md}`, `web/src/app/members/{layout.tsx,matches/page.tsx}`.
+- Core later? Yes: upstream with the rest of the design review.
+
+## 2026-11-22 — Design review: icons and decorative colour (Sonia, via Claude) · **core exception**
+- What: the icon and decorative-colour part of the 22 Nov design review, behind `"designReview": true` (core `DESIGN_REVIEW`, `html[data-review]`). Icons snap to three sizes (16 / 20 / 24); icon tiles, About's tiles, member-card lines, map pins and meetings' violet go neutral; circles on member cards and My dashboard show their seal; empty values ("No circle yet", "0 subcircles", "No offers yet") are left out; ~45 hard-coded hex colours in modules became `var(--rv-…, #old)` tokens; a few icons that meant two things were swapped (tab bar Menu, Amenities & tools, map zoom, About's Water and Energy); new `list` icon, `share` renamed `external` (unused). The full review: `design/icons.md`.
+- Later the same day, all visual marks in one place: a selected chip, segment or tab is filled black on every page (the soft blue was also To do; Calendar #176 and Governance #179 had their own copies), a person without a photo shows their initial on grey instead of violet, and `design/icons.md` gained "One set of rules for every visual mark" and the three circle-seal directions (`design/seals/`), waiting on Sonia's choice.
+- 23 Nov, circle seals "Of this land" (decision #33): all 13 drawn in the new file `core/components/v4/circle-land.ts` (the five Sonia picked plus eight new ones: bamboo, trumpet flower, cacao pod, water, feather, ceiba, seed opening, basket of fruit). `CircleSeal.tsx` draws them while the review is on, clipped to the seal; the pickers and `/design` name them by what they draw. Same keys in `circles.icon`, so no migration. **Core exception**, files: `circle-land.ts`, `CircleSeal.tsx`, `circle-glyphs.ts`, `GlyphPicker.tsx`, `app/design/page.tsx`. Sheet: `design/seals/2026-11-23-of-this-land-13.png`. `design/icons.md` cites decision #34 (yellow = waiting) and lists the two `--rv-attn` uses that don't mean waiting.
+- 23 Nov, later: Sonia approved all 13 seals (decision #35). Decision #36: Blueprint scan warnings are neutral grey with the alert icon (`BlueprintClient.tsx`, new token `--rv-neutral-line` in `v4-review.css`); Home's "Voting" pill uses the waiting yellow (`HomeClient.tsx`); a vote's concern stays yellow, the one exception, noted in `design/icons.md`. **Core exception**, same as above.
+- Why only here: Sonia chose to try the review on Protopia first. Every change is behind the switch, so other communities see nothing until they turn it on.
+- Files (core): `web/src/core/components/v4/{icon-size.ts,icon-meanings.ts,icons.ts,index.tsx,lucide-compat.tsx,SiteMap.tsx}`, `web/src/app/v4-review.css` (block "Icons and decorative colour"), `web/src/app/design/page.tsx`, shell `TabBarV4.tsx`, `TopBarSearch.tsx`, `AppSideNav.tsx`, `SpaceTabs.tsx`, `DraftBadge.tsx`, and screens in admin, assistant, home, m00, m01, m04, m06, m09, m15, m17, m19, login and profiles. Not touched: `m07-ops`, `m05-join`, `m14-events`, `AppTopBar.tsx`, `globals.css`.
+- Core later? Yes: upstream with the rest of the design review once Sonia is happy with it on Protopia.
+## 2026-11-22 — Design review: onboarding and orientation (Sonia's review, section 4; built by Claude) — **core exception**
+- What: behind core's `DESIGN_REVIEW` (`"designReview": true`, on for Protopia only): one home per role (`/`, `/home` and
+  `/dashboard` send a visitor to About and a signed-in person to My dashboard); the menu's next step chosen per person
+  (explorer: the three join steps; joining member: profile, then the first agreement; lead/admin: the oldest
+  application or booking request, or one draft to decide, "Decide: <title>", that opens it; member: something due within two days, else a profile under 70%,
+  else a vote or a task), and My dashboard shows the same one; visitor banners on Members, Discover and Governance
+  become one line where it matters; locked menu items say what opens them and link to Join (Create account for a visitor); Join rebuilt as
+  "Start joining" with three steps (Values · Profile · Application). New instance setting `"description"` (one
+  sentence about Protopia, on About and sign in). About's buttons and the locked menu items' note say "Create account" to a visitor, as the menu does.
+- Why only here: Protopia tries the design review first (Sonia, 2026-11-22); other communities turn it on later.
+- Files (core, all behind the switch): `core/lib/{menu-server,join-path,profile-completion,instance}.ts`,
+  `core/components/shell/{MenuV4,TabBarV4,AppShell}.tsx`, `core/components/shell/menu-review.css`,
+  `modules/m05-join/{JoinReview,JoinPathView}.tsx`, `join-review.css`, `app/join/page.tsx`, `app/page.tsx`,
+  `modules/home/HomePage.tsx`, `modules/m00-dashboard/{DashboardPage,DashboardV4}.tsx`, `modules/m01-network/{MembersV4,DiscoverClient}.tsx`,
+  `modules/m09-governance/GovernanceClient.tsx`, `modules/m04-blueprint/AboutV4.tsx`, `app/about/page.tsx`, `app/auth/login/page.tsx`,
+  `web/scripts/instance.mjs`, `LEXICON.md` (Joining). Instance: `instance/config.jsonc` (`description`).
+- Core later? Yes, with the rest of the design review (`npm run upstream`), once Sonia has looked at it.
+
+## 2026-11-22 — Design review: The space, one row of controls (Sonia, via Claude) · **core exception**
+- What: decision #23 behind `"designReview": true`. `/amenities` and `/map` are both headed **The space** with one purpose line; one toolbar row: Places · Map · My bookings (· Manage for those who manage things today), search (an icon that opens over the row on phones) and one Filter button (pop-over on a computer, bottom sheet on a phone, black count when on). Kinds and tags moved into Filter; tags show in plain words ("Women only", "Dorm bed") on the Filter, cards, item page and inventory, and search matches those words. The visitor and explorer banners became one quiet line. The map's kind chips moved into its Filter, and it gained a search. Nothing removed: every item, booking flow, Manage, the map and pins, "Photos first" order and free/booked states stay.
+- Measured on a 390px phone (top third = 281px): first place card at 575px → 235px as a visitor, 604px → 225px signed in (admin); the map at 480px → 225px.
+- Why only here: Sonia chose to try the review on Protopia first; other communities see nothing until they turn it on.
+- Files (core): new `web/src/modules/m15-bookings/{SpaceReview.tsx,space-review.css,lib/tag-labels.ts}`; `m15-bookings/{BookingsV4.tsx,BookingsClient.tsx,ItemModal.tsx}`, `m19-map/MapV4.tsx`; `LEXICON.md` (Places and things). Screenshots: `design/screenshots/review-space-2026-11-22/`.
+- Core later? Yes: upstream with the rest of the design review.
+- 2026-11-23 (decision #43, Sonia): no Manage tab. Whoever can manage a thing (same check as before, `canManageItem`) gets a round Edit button (pencil) on its card's photo that opens its edit form; a grouped card (Dorm 1's beds) lists its units to pick from. Booking requests and the full inventory (archived things too) stay in Admin › Bookings, which is in the menu for the same people (admins and circle leads); an old `/amenities?tab=manage` link opens it. Controls take the one soft fill, no outlines (#37); the heading "The space" is hidden by the top bar (#41). Files: `m15-bookings/{SpaceReview.tsx,space-review.css,BookingsV4.tsx}`, `m19-map/MapV4.tsx`, `LEXICON.md`, `design/decisions.md`.
+
 ## 2026-11-20 — Only admins edit the Blueprint (Sonia)
 - What: `"blueprintEditors": "admins"` in `instance/config.jsonc` (core v4.66.0 `canEditBlueprint`: only admins see Edit Blueprint and can edit the wizard), and `instance/migrations/20261210100000_blueprint_admins_only.sql`: the `blueprints` insert/update, `community_values` write and `community_documents` insert/update/delete policies narrowed from circle leads + admins to admins. Reading is unchanged.
 - Why only here: Sonia chose admins only for Protopia; other communities keep circle leads as Blueprint editors.
@@ -27,3 +145,19 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Protopia's own land, rooms and photos.
 - Files: `instance/migrations/20261212000000_protopia_places_from_brain.sql`, `instance/places-photos/*.jpg`, `instance/scripts/upload-place-photos.sh`
 - Core later? No.
+
+## 2026-11-23 — Design review: sign in, Create account and the password pages (Sonia's review brief; built by Claude) — **core exception**
+- What: behind core's `DESIGN_REVIEW` (on for Protopia only), the auth pages get the review look (decisions #65–#68):
+  one job per page in a white card; the community's mark, name and one sentence (instance `description`) around it;
+  no feature list, side panel or eyebrow; `--ctl` fields, dark green button. `/auth/signup` opens Create account
+  (without the switch it still redirects to sign in). After confirming the email a new account lands on My dashboard
+  (Start joining) instead of the profile editor. Every other behaviour (password, magic and reset links, resend,
+  "already has an account", callbacks) is unchanged: same handlers and messages.
+- Why only here: part of the design review, Protopia first.
+- Files: `web/src/app/auth/AuthReview.tsx` and `auth-review.css` (new), `web/src/app/auth/login/page.tsx`,
+  `signup/page.tsx`, `reset-password/page.tsx`, `callback/route.ts`; `design/decisions.md` #65–#68;
+  screenshots in `design/screenshots/2026-11-23-auth/`.
+- Welcome screen (#69): with the switch on, `/` and `/home` already send visitors to About (PR #175), so `LandingClient.tsx`
+  is unreachable and unchanged. About's hero now has a quiet Sign in beside Create account for visitors
+  (`web/src/modules/m04-blueprint/AboutV4.tsx`, `about-v4.css`).
+- Core later? Yes, with the rest of the review (switch off for other communities).

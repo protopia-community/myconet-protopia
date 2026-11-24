@@ -33,6 +33,11 @@ drafts see the button and the panel (circle leads for their circles, admins for 
 (`can_decide`), not every draft in the community. The panel turns yellow, because it's waiting on you. Nothing inside
 it changed. "draft" is now in LEXICON.md.
 
+**And one task's page (`/operations/[id]`, decisions #55–#58, 23 Nov):** with the switch on, the coloured banner becomes
+one row (circle seal, Watch, lead, calendar), subtask columns head with their status pill, late is yellow, buttons are dark
+green and fields soft grey; on a phone you add a subtask in one row and the subtasks show on the first screen; the task
+pop-up is a bottom sheet on phones. "Subscribe" reads **Watch**. Same data, flows and permissions.
+
 **2. Anything above you'd change back?** Say so here or on PR #174, and it's changed before it goes to core.
 
 Answer in `open/` as `2026-11-2x-for-sonia-…md`, or on the PR.

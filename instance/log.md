@@ -26,6 +26,12 @@
 
 ## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+## 2026-11-23 — Calendar keeps its colours per event type, on the review branch (Sonia's review session)
+- Decision #44 on PR #176: the colour per event type and category is back in every view, the legend moved into Filter (details in `LOCAL-CHANGES.md`). Merged the newest main and the shared review branch (#174) first. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally, read-only, as a visitor at 390 (agenda, Filter sheet) and 1280 (week). Lint (0 errors), tsc and icon-check pass. The member screenshots in the PR still show the neutral pass from 22 Nov; not refreshed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
@@ -79,6 +85,9 @@
 - Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
 - Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
 
+## 2026-11-22 — Calendar design-review pass on a branch (Sonia's review session)
+- `/calendar` made calm on a phone behind `designReview` (details in `LOCAL-CHANGES.md`, core exception). Branch `claude/review-calendar-4e66a4`, pull request on the protopia repo with before/after screenshots at 390 and 1280, visitor and member. **Not merged, not deployed, no migration, no new secret.**
+- Checked locally against the live database, read-only (nothing created): phone agenda, Filter sheet and badge, See all, Month; computer Week, List, Filter pop-over, event pop-up; 768px. On a 390px phone the first event now starts about 30% down the screen for a visitor (was about 60%).
 ## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
 - Later: all visual marks aligned on this branch (PR #177): selected = black everywhere, initials on grey, one rules table and the circle-seal choice in `design/icons.md`. Not merged or deployed.
 - 2026-11-23: all 13 circle seals drawn "Of this land" on PR #177 (decision #33); the 8 new ones wait on Sonia's check. Not merged or deployed.

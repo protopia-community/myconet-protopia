@@ -3,6 +3,9 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Core v4.130.0 via PR #198 (deployed by Oz's Claude, d738c15b): Undo after a decline stays until reload; each draft shows its source
+- No migration. RTRN turned designReview on today too. Note for Sonia: `handoff/open/2026-11-24-for-sonia-aligned.md` (newcomer_access must become 20261227000000).
+
 ## 2026-11-24 — Core PR regen-Tribe/myconet#116 ("Working at the same time") rebased and Oscar's 3 fixes made (Sonia's Claude), not shipped
 - Rebased onto core v4.129.0 and force-pushed (e2126fac); mergeable. Fixes: `core-update.yml` pushes with `CORE_REPO_TOKEN` (falls back to the default token) and prints GitHub's real push error; `ship.mjs` stops before deploying when core added migrations since the community's last core tag (resume: `npm run ship -- --community <version> --migrations-applied`); update PR notes cut under GitHub's 65,536-character limit.
 - **Waiting on Sonia** to ship it. **Before the first ship:** Protopia's `CORE_REPO_TOKEN` secret needs Contents + Workflows (read and write) on this repo, or the update can't push the PR's new `changes.yml`. No deploy, no migration, no new secret.

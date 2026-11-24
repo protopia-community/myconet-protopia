@@ -54,7 +54,7 @@ export default async function JoinPage(props: { searchParams?: Promise<{ step?: 
         .maybeSingle(),
       supabase
         .from('user_profiles')
-        .select('first_name, last_name, headline, city, country, avatar_url')
+        .select('first_name, last_name, headline, city, country, avatar_url, public_bio')
         .eq('id', user.id)
         .maybeSingle(),
       supabase
@@ -81,12 +81,14 @@ export default async function JoinPage(props: { searchParams?: Promise<{ step?: 
     hasOwnProject = (ownProjectRes.data?.length ?? 0) > 0
   }
 
-  // The design review's Join: three steps (Values · Profile · Application), the same as the menu's next step
+  // The design review's Join: three steps (Get to know us · About you · Apply, #80 #81), the same as the menu's next step
   if (DESIGN_REVIEW) {
     const step = (await props.searchParams)?.step
+    // Step 2 shows what the person already offers as chosen (#81)
+    const { data: offerRows } = user ? await supabase.from('user_offers').select('title').eq('user_id', user.id) : { data: null }
     return (
       <JoinReview userId={user?.id ?? null} role={role} values={communityValues} initialSigned={signedValueIds} questions={questions}
-        profile={userProfile} application={existingApplication}
+        profile={userProfile} offers={(offerRows ?? []).map(o => o.title as string)} application={existingApplication}
         initialStep={(['values', 'profile', 'application'] as const).find(k => k === step) as JoinStepKey | undefined ?? null} />
     )
   }

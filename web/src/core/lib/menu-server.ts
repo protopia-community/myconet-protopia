@@ -144,7 +144,11 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
   ])
   const counts = { tasks: tasksRes.count ?? 0, applications: appsRes.count ?? 0, bookings: bookingsRes.count ?? 0 }
 
-  // Explorer: the three join steps
+  // Explorer: the three join steps. With the design review, step 1 is read on About and step 2 is a short form
+  // inside Start joining (#80, #81); without it, the values are signed on Join and the profile in Edit profile
+  const stepHref = (key: string) => DESIGN_REVIEW
+    ? (key === 'values' ? '/about#values' : `/join?step=${key}`)
+    : (key === 'profile' ? '/profile/edit' : `/join?step=${key}`)
   if (!isJoiningOrAbove(role)) {
     const path = await loadJoinPath(supabase, userId, role)
     const progress = path.steps.map(x => ({ label: x.label, done: x.done }))
@@ -155,23 +159,24 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     return {
       next: path.doneCount === 0 && path.application !== 'rejected'
         ? { title: 'Start joining', line: 'Three short steps.', href: '/join' }
-        : { title: path.next.title, line: `Start joining · step ${at + 1} of 3`, href: path.next.key === 'profile' ? '/profile/edit' : `/join?step=${path.next.key}` },
+        : { title: path.next.title, line: `Start joining · step ${at + 1} of 3`, href: stepHref(path.next.key) },
       journey: 0, progress, counts,
     }
   }
 
   // Joining member: a profile people can recognise, then the first agreement
   if (!member) {
-    const [{ data: me }, { count: waiting }] = await Promise.all([
+    const [{ data: me }, { data: offered }] = await Promise.all([
       supabase.from('user_profiles').select('avatar_url, headline').eq('id', userId).maybeSingle(),
-      supabase.from('collaboration_agreements').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'pending'),
+      // The task they offered to help on: "Waiting for an answer" opens it, not the parked Agreements page (#78)
+      supabase.from('collaboration_agreements').select('project_id').eq('user_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ])
     if (!me?.avatar_url || !me?.headline) {
       return { next: { title: 'Add a photo and a line about you', line: 'So people know who’s offering to help.', href: '/profile/edit' }, journey: 1, counts }
     }
     return {
-      next: waiting
-        ? { title: 'Waiting for an answer', line: 'A task lead is reading your agreement.', href: '/agreements' }
+      next: offered
+        ? { title: 'Waiting for an answer', line: 'A task lead is reading your offer to help.', href: `/operations/${offered.project_id}` }
         : { title: 'Your first agreement', line: 'One accepted agreement makes you a member.', href: '/operations' },
       journey: 1, counts,
     }

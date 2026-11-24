@@ -108,7 +108,7 @@ The way in, the same words on Join, the menu's next step and My dashboard (desig
 |---|---|---|
 | **visitor** | Someone looking around who isn't signed in | guest |
 | **Start joining** | The button, and the Join page's heading | Join application, M05 |
-| **Values · Profile · Application** | The three join steps: sign the values, a photo and a line about you, send your application | buddy matching (dropped) |
+| **Get to know us · About you · Apply** | The three join steps (decisions #80, #81): read About and sign its values at the end of the values chapter; a short form in Start joining (a photo, a line about you, what you'd like to offer, what brings you); send your application. As titles: "Get to know us", "Tell us about you", "Send your application" | Values · Profile · Application (until 23 Nov), buddy matching (dropped) |
 | **steward** | An admin who welcomes new people and reviews join applications (Sonia, 2026-11-22). Same family as **Community stewards**. Lowercase on screens: "A steward reads your application". Which admins are stewards is the community's, never named in core | the community team, the team, reviewer |
 | **Send application** / **Your application is in** | Sending it, and the state while it's read | Submit application, Under review |
 

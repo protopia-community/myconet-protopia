@@ -11,6 +11,7 @@ import AskAboutButton from './AskAboutButton'
 import AboutNav from './AboutNav'
 import { fact, glance, splitName } from './lib/about-text'
 import AboutFacts from './AboutFacts'
+import SignValues from './SignValues'
 import './about-v4.css'
 
 /**
@@ -189,6 +190,15 @@ export default async function AboutV4({ supabase, communityName, role, canEdit, 
   const factsIn = (ch: string): Topic[] => factRows.filter(f => f.ch === ch).map(f => ({ id: `fact-${f.k}`, icon: FACT_ICON[f.k] ?? 'star', title: f.label, text: f.full }))
   const whyFacts = factsIn('why'), landFacts = factsIn('land'), liveFacts = factsIn('live')
   const explorer = !roleAtLeast(role, 'joining')
+  // Joining step 1 (#80): a signed-in explorer signs the values at the end of their chapter
+  let signer: { userId: string; signed: string[] } | null = null
+  if (DESIGN_REVIEW && signedIn && explorer && values?.length) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const { data: sig } = await supabase.from('value_signatures').select('value_id').eq('user_id', user.id)
+      signer = { userId: user.id, signed: (sig ?? []).map(r => r.value_id as string) }
+    }
+  }
   // A visitor's first action is Create account everywhere (same link as the menu's card); signed-in explorers: Start joining
   const firstAct = DESIGN_REVIEW && !signedIn
     ? <Button variant="next" href="/auth/signup">Create account</Button>
@@ -301,6 +311,7 @@ export default async function AboutV4({ supabase, communityName, role, canEdit, 
           {valueItems.length > 0 && <ol className="ab-vals">
             {valueItems.map(([t, d], i) => <li key={t + i} className="ab-val"><span className="n">{i + 1}</span><div><b>{t}</b>{d && <p className="v4-prose">{d}</p>}</div></li>)}
           </ol>}
+          {signer && values && <SignValues userId={signer.userId} valueIds={values.map(v => v.id as string)} initialSigned={signer.signed} />}
           <Topics tone="yellow" topics={[{ icon: 'handshake', title: 'Our community agreements', text: s('community_agreements') }]} />
         </Chapter>
       )}

@@ -178,3 +178,12 @@
 .ab-ch .ab-day li { grid-template-columns: 116px minmax(0, 1fr); align-items: baseline; padding: 11px 0; }
 .ab-ch .ab-day .t { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .ab-ch .ab-day li { grid-template-columns: 100px minmax(0, 1fr); } .ab-ch .ab-day .t { font-size: 13px; } }
+
+/* Joining step 1 ends at the values (design/decisions.md #80): the green next-step card, "I share these values" */
+.ab-sign { margin-top: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border-radius: 20px; background: var(--green, #d3f1dc); color: var(--green-ink, #2e7a4a); }
+.ab-sign__text { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.ab-sign__text small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.ab-sign__text b { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; color: var(--ink, #111317); }
+.ab-sign__text span { font-size: 15px; color: var(--ink-2, #3a3f4a); }
+.ab-sign__text .ab-sign__error { color: var(--red-ink, #ae3a35); font-size: 13px; }
+.ab-sign--done .ab-sign__text b { color: var(--green-ink, #2e7a4a); }

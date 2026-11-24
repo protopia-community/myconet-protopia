@@ -10,6 +10,7 @@
 - RTRN: Oz asked for the switch on RTRN too; for Oz's Claude to set after this release.
 - Deployed with `myconet-ship 148 v4.124.0`: core tag v4.124.0, update PR #193 merged at 90150f14, Worker version f7410566. Live `/api/version` = v4.124.0; `data-review` is on, and the main pages answer 200.
 - Checked after: Oscar's v4.120–v4.123 work is all in v4.124.0, and none of his lines are lost (the one changed line is #73: visitors don't see assignees). Design PRs #174–#186 and #191 closed as shipped; #192 stays open for the migration. Handoff note for Oz: `handoff/open/2026-11-24-for-oz.md` (RTRN switch, migration OK).
+- Test account removed: the "Test Explorer" account used for the newcomer walk is deleted from the live database (with its profile, bio, growth, one offer and one values signature; dry-run count first, nothing else named it, no files).
 
 ## 2026-11-23 — Design review: Meetings on a branch (Sonia, via Claude)
 - Decisions #50–#53: the list has one row (circle picker, search, Filter with "Needs review"); a meeting's page loses the second back row, counts drafts only for those who can confirm them, and on phones puts the leads' review before the documents. Branch `claude/review-meetings-12af98`, built on the review branch (#174). **Not merged, not deployed.** No migration, no new secret.

@@ -13,6 +13,10 @@ import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
 
+// Design review (#70): the pages visited in this tab, so ‹ Back goes to the last one. document.referrer can't tell:
+// it stays the page the tab first loaded from while the app moves between pages without reloading.
+const visited: string[] = []
+
 function computeCompletion(
   p: { first_name?: string | null; avatar_url?: string | null; headline?: string | null; city?: string | null; user_types?: string[] | null } | null,
   b: { values_principles?: string | null; skills?: string[] | null; goals?: string | null; places_traveling?: unknown[] | null } | null,
@@ -45,9 +49,10 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 }) {
   const router = useRouter()
   const pathname = usePathname()
-  const pageTitle = DESIGN === 'v4'
-    ? menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))?.name ?? COMMUNITY_NAME
-    : ''
+  const menuTitle = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))?.name
+  // A page outside the menu (Start joining, Edit your profile…) is named by its own page heading, read below
+  const pageTitle = DESIGN === 'v4' ? menuTitle ?? (DESIGN_REVIEW ? '' : COMMUNITY_NAME) : ''
+  const titleRef = useRef<HTMLSpanElement>(null)
   const { logo_url } = useBranding()
   const [user, setUser] = useState<User | null>(null)
   const [displayName, setDisplayName] = useState('')
@@ -128,7 +133,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     if (!main) return
     const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
     const mark = () => {
-      main.querySelectorAll('h1').forEach(h => h.classList.toggle('v4-h1--in-bar', norm(h.textContent) === norm(pageTitle)))
+      // Outside the menu, the page's own heading (PageHeader's h1) names it in the bar
+      const own = pageTitle ? null : main.querySelector<HTMLHeadingElement>('h1.v4-ph__title')
+      const name = pageTitle || own?.textContent?.trim() || COMMUNITY_NAME
+      if (!pageTitle && titleRef.current && titleRef.current.textContent !== name) titleRef.current.textContent = name
+      main.querySelectorAll('h1').forEach(h => h.classList.toggle('v4-h1--in-bar', h === own || (!!pageTitle && norm(h.textContent) === norm(pageTitle))))
     }
     mark()
     const mo = new MutationObserver(mark)
@@ -136,10 +145,19 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     return () => mo.disconnect()
   }, [pathname, pageTitle])
 
+  // Keep the list of pages visited in this tab: a step back removes the last one
+  useEffect(() => {
+    if (visited[visited.length - 2] === pathname) visited.pop()
+    else if (visited[visited.length - 1] !== pathname) visited.push(pathname)
+  }, [pathname])
+
   function goBack() {
-    // The last page in this tab, or My dashboard when the page was opened directly
-    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer.startsWith(window.location.origin)) router.back()
-    else router.push('/dashboard')
+    // The last page in this tab. Opened from outside (a link in an email): one level up, so a proposal goes back
+    // to Governance and a task to Operations; a menu page goes to My dashboard.
+    if (visited.length > 1) { router.back(); return }
+    const section = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))
+    const inner = section && pathname !== section.href || (typeof window !== 'undefined' && window.location.search.length > 1)
+    router.push(inner && section ? section.href : '/dashboard')
   }
 
   function toggleTheme() {
@@ -257,12 +275,13 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           <button type="button" className="topbar-v4-menu" onClick={onMobileNavToggle} aria-label="Open the menu" aria-expanded={mobileNavOpen}>
             <Icon name="menu" size={18} />
           </button>
-          {DESIGN_REVIEW && (
+          {/* My dashboard is home: nothing to go back to */}
+          {DESIGN_REVIEW && pathname !== '/dashboard' && (
             <button type="button" className="topbar-v4-back" onClick={goBack} aria-label="Back to the last page">
               <Icon name="left" size={20} />
             </button>
           )}
-          <span className="topbar-v4-title">{pageTitle}</span>
+          <span className="topbar-v4-title" ref={titleRef}>{pageTitle}</span>
         </>
       )}
 
@@ -410,7 +429,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
             )}
           </div>
         ) : (
-          <Link href="/auth/login" style={{
+          <Link href="/auth/login" className="topbar-signin" style={{
             fontSize: 13, color: 'var(--ink-2)', padding: '5px 12px',
             borderRadius: 8, border: '1px solid var(--rule)',
             fontWeight: 500, textDecoration: 'none',

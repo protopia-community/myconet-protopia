@@ -13,6 +13,20 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-22 — Governance on the design review layer (Sonia)
+- What: Governance (`/governance`) clear at a glance, only with `"designReview": true` (core files, behind `DESIGN_REVIEW`):
+  - tabs **Voting · Decided** with black counts; a proposal is decided once approved (2 of 3 people checks) or when its voting time is over, and never shows under Voting;
+  - each proposal's state is a `Result`: Approved (good), Not approved (bad), Voting · N days left (yellow `attention` with a clock: waiting on votes, decision #40);
+  - **+ New proposal** is the dark green main button (`primary`, #30 / #40), not the soft next-step green; no outlines on cards, tabs or chips (#37);
+  - a proposal's page (checked against decisions #1–#49): it opens at `/governance?p=<id>`, so the top bar's ‹ Governance and the browser's back return to the list (the list keeps its tab for the visit); no second back link on the page; the proposal title stays the heading; on phones the vote and the 4 checks come before the description ("The proposal") and the discussion; the chosen vote is black; "Sign in to vote" is the dark green main button; no row lines between the checks;
+  - each check on a card says its result in words (decision #49): Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, waiting while nobody decided, AI · advice (or its fit on the proposal page: fits well / fits partly / doesn't fit); the proposal page shows the same words beside each check;
+  - the 4 checks are `Result`s named who · how (Circle leads · consent, All members · majority vote, Admins & advisors · expert review, AI · Blueprint check): green passed, red objected / declined / didn't pass in time, outline waiting. No violet, blue or task-status pastels left on the page;
+  - a 4-dot mark per proposal (the AI dot set apart, dashed while it has said nothing); the progress track on a proposal is hidden under the review because the dots and "N of 3 people checks passed · approved at 2" say the same;
+  - the expert review button says **Decline** (the stored vote stays `reject`); the intro is one line;
+  - visitors: no banner; "Sign in to vote" where the vote buttons are (joining / explorer get one line each there).
+- Why only here: the review is tried on Protopia first; other communities get it when they turn the switch on.
+- Files (core): `web/src/modules/m09-governance/GovernanceClient.tsx`, new `web/src/modules/m09-governance/governance-review.css`. Screenshots: `design/review-2026-11-22/governance/`.
+- Core later? yes, with the rest of the review.
 ## 2026-11-23 — Calendar keeps its colour per event type (Sonia, decision #44) — **core exception**
 - What: under `designReview`, events get main's colours back: daily green, core violet, community hosted pink, tasks orange, and the Focus hours / Food / Movement colours. Week and month grids show them exactly as main does; phone agenda cards get a pale tint and a left stripe in the type's colour; type and category tags are tinted to match (they win over the one control fill of #37). The legend is inside Filter: each type with its colour, count and description, each category with its colour dot. Circle seals stay. Everything else from the 22 Nov entry below stays.
 - Why: Sonia on PR #176, "we had color coding for specific types of events before - let's keep it as such". Calendar is the one named exception to "colour = status" (#44 replaces #24).

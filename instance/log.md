@@ -26,6 +26,24 @@
 
 ## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
 - To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+## 2026-11-23 — Governance: a proposal's page against decisions #1–#49, on the branch (Sonia)
+- PR #179: a proposal opens at `/governance?p=<id>`; the top bar's ‹ Governance replaces the page's own back link; the title stays the heading. On phones: state, vote, the 4 checks, then the description and the discussion. Chosen vote black, "Sign in to vote" dark green, no row lines. Before/after shots at 390 and 1280 in `design/review-2026-11-22/governance/` (names masked).
+- **Found, not fixed (not this branch's file):** the top bar's ‹ Back (`AppTopBar.tsx`, #174) goes to My dashboard instead of the last page whenever the site was first opened from outside (it checks `document.referrer`, which in-app navigation never changes). Tested locally: from a proposal it lands on /dashboard; the browser's back returns to the list. Outlines remain on the top bar's search and Sign in and on the selected menu item (#174's files).
+
+## 2026-11-23 — Governance checks say their result in words (decision #49), on the branch (Sonia)
+- PR #179: Sonia found "✕ Circle leads" unclear. Each check now reads who · result, in the words of how it decides: Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, "waiting" until then, AI · advice (on the proposal page its fit: fits well / fits partly / doesn't fit). The proposal page uses the same words. On a phone the checks wrap to two lines. The 4 dots, the yellow Voting and the dark green New proposal stay.
+- Checked locally at 390px, signed out, read-only. Merged the newest `origin/claude/ui-ux-design-review-09d08b` and `origin/main`; every log row kept. **Not merged, not deployed.**
+
+## 2026-11-23 — Governance pass follows decisions #30, #34, #37 and #40, on the branch (Sonia)
+- PR #179 (`claude/review-governance-e990e6`): a proposal in voting is yellow ("Voting · N days left", waiting on votes); approved stays green, not approved red. **+ New proposal** is the dark green main button. The selected tab uses the shared black chip rule from `v4-review.css`; Governance adds no outline of its own.
+- Merged the newest `origin/main` and `origin/claude/ui-ux-design-review-09d08b` (#174); every log and decisions row kept.
+- The test-looking proposals stay as they are (decision #19). **Not merged, not deployed.** No migration, no new secret.
+
+## 2026-11-22 — Governance review pass, on a branch (Sonia)
+- Governance gets its own design-review pass (tabs Voting · Decided, result badges, who · how check names, Decline, no visitor banner): branch `claude/review-governance-e990e6`. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally against the live database, read-only (no votes, no proposals), signed out and signed in, at 390px and 1280px.
+- **Waiting on Sonia:** proposals that look like test data and that visitors can see: "start a cigaret selling business", "rescue a new dog" (shown as Approved), "movie night". Nothing deleted. Keep, close or delete?
+- Expect merge conflicts in `GovernanceClient.tsx` with the onboarding branch (its visitor line) and the icons branch (colour tokens and the check tiles).
 ## 2026-11-23 — Calendar keeps its colours per event type, on the review branch (Sonia's review session)
 - Decision #44 on PR #176: the colour per event type and category is back in every view, the legend moved into Filter (details in `LOCAL-CHANGES.md`). Merged the newest main and the shared review branch (#174) first. **Not merged, not deployed.** No migration, no new secret.
 - Checked locally, read-only, as a visitor at 390 (agenda, Filter sheet) and 1280 (week). Lint (0 errors), tsc and icon-check pass. The member screenshots in the PR still show the neutral pass from 22 Nov; not refreshed.
@@ -50,6 +68,7 @@
   - a signed-in pass of Agreements and Meetings;
   - whether Governance gets its own pass;
   - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+
 ## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
 - No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
 

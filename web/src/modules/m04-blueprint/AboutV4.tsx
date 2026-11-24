@@ -13,7 +13,6 @@ import { fact, glance, splitName } from './lib/about-text'
 import AboutFacts from './AboutFacts'
 import SignValues from './SignValues'
 import './about-v4.css'
-import { DESIGN_REVIEW } from '@/core/lib/instance'
 
 /**
  * About {community} in the v4 look, laid out as Sonia's prototype (design/redesign-prototype/app.js › pAbout):

@@ -22,6 +22,7 @@ silently. Newest at the bottom. The rules themselves are in `DESIGN-SYSTEM.md`; 
 | 14 | 2026-11-22 | Sonia | Four pill families told apart by shape; status colours mean task status only | Pills weren't distinct: the same pastels meant five things |
 | 15 | 2026-11-22 | Sonia | Operations: Oscar's information and flows stay; only the look and simplification change | Oscar is working on it |
 | 16 | 2026-11-22 | Sonia (review) | The phone Menu tab keeps the name Menu; the bold label shows you're inside it (replaces orientation review O9's "Menu shows the page you're on") | The top bar and heading already say where you are; a tab that renames itself loses the way back |
+| 17 | 2026-11-22 | Sonia (review) | Governance: tabs Voting · Decided; decided = approved or voting time over. State and checks are Results (green passed, red objected / didn't pass, outline waiting) plus a 4-dot mark; the AI check is green at 80%+ fit, red under 50% | Approved proposals sat under "Open", and pastels read as task status |
 | 18 | 2026-11-22 | Sonia | The design review reaches Protopia through core, behind `designReview` (off for every other community) | Nothing to redo later; the drift check stays green |
 | 19 | 2026-11-22 | Sonia | Keep the Governance proposals that looked like tests ("start a cigaret selling business", "rescue a new dog", "movie night") | They stay as they are |
 | 20 | 2026-11-22 | Sonia | A lead's next step shows one draft at a time ("Decide: <oldest draft>", with how many wait), not a count | A pile of 80 feels undoable; one item is a step |

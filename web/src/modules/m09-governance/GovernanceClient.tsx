@@ -1,8 +1,10 @@
 'use client'
-import { Button, Icon, InlineIcon, PageHeader, StatusPill as V4Pill, Tag, type IconName } from '@/core/components/v4'
+import { Button, Chip, Count, Icon, InlineIcon, PageHeader, Result, StatusPill as V4Pill, Tag, type IconName, type Tone } from '@/core/components/v4'
 import { ModalShell } from '@/core/components/ModalShell'
 import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
-import { useState, useEffect } from 'react'
+import './governance-review.css'
+import { useState, useEffect, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
 import { layerVotes, evalLayers, RULE, PEOPLE_CHECKS, APPROVE_AT, type Vote } from '@/core/lib/proposal-checks'
 
@@ -50,6 +52,39 @@ function timeLeft(closes_at: string | null): string {
   if (days === 0) return 'Today'
   if (days === 1) return '1d left'
   return `${days}d left`
+}
+
+/** Design review: the Governance list's tab, kept for this visit (sessionStorage; Voting when it can't be read) */
+const noSubscribe = () => () => {}
+function readSavedTab(): 'voting' | 'decided' {
+  if (!DESIGN_REVIEW) return 'voting'
+  try { return sessionStorage.getItem('gov-tab') === 'decided' ? 'decided' : 'voting' } catch { return 'voting' }
+}
+
+/** Design review: one part of a proposal's page. On a phone the parts are reordered (the vote and the 4 checks
+ *  before the long description); on a computer the two columns stay. Without the review it adds nothing. */
+function Part({ a, children }: { a: 'head' | 'live' | 'desc' | 'vote' | 'talk' | 'checks'; children: React.ReactNode }) {
+  return DESIGN_REVIEW ? <div className={`gv4r-a gv4r-a--${a}`}>{children}</div> : <>{children}</>
+}
+
+/** Design review: "Voting · 3 days left" for the yellow (waiting) Result. */
+function votingLabel(closes_at: string | null): string {
+  if (!closes_at) return 'Voting'
+  const days = Math.floor((new Date(closes_at).getTime() - Date.now()) / 86400000)
+  if (days <= 0) return 'Voting · last day'
+  return `Voting · ${days} day${days === 1 ? '' : 's'} left`
+}
+
+/**
+ * Design review: a proposal is decided once it's approved (2 of 3 people checks), when its voting time is over,
+ * or when an admin closed it. Decided proposals sit under Decided, never under Voting.
+ */
+type Outcome = 'approved' | 'not-approved' | 'voting'
+function outcomeOf(p: { status: string; closes_at: string | null }, isLive: boolean): Outcome {
+  if (p.status === 'passed' || isLive) return 'approved'
+  if (p.status === 'rejected') return 'not-approved'
+  if (p.closes_at && new Date(p.closes_at).getTime() < Date.now()) return 'not-approved'
+  return 'voting'
 }
 
 function ago(ts: string): string {
@@ -111,6 +146,13 @@ export default function GovernanceClient({
   const [newComment, setNewComment] = useState('')
   const [postingComment, setPostingComment] = useState(false)
   const [showNew, setShowNew] = useState(false)
+  const router = useRouter()
+  // Design review: a proposal opens at /governance?p=<id>, so the top bar's ‹ Back and the browser's back return
+  // to the list. The list remembers its tab for this visit (it opens again after the page reloads).
+  const savedTab = useSyncExternalStore(noSubscribe, readSavedTab, () => 'voting' as const)
+  const [pickedTab, setPickedTab] = useState<'voting' | 'decided' | null>(null)
+  const tab = pickedTab ?? savedTab
+  const setTab = (t: 'voting' | 'decided') => { setPickedTab(t); try { sessionStorage.setItem('gov-tab', t) } catch { /* private window */ } }
   const [newTitle, setNewTitle] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [newDays, setNewDays] = useState('7')
@@ -226,12 +268,61 @@ export default function GovernanceClient({
 
   // ── The v4 look (Sonia's prototype pGovernance / pProposal): proposal cards, then a page per proposal ──
   if ((DESIGN as string) === 'v4') {
-    const CHECKS = [
-      { key: 'sociocracy', name: 'Circle leads · consent', icon: 'circles' as const },
-      { key: 'democracy', name: 'All members · vote', icon: 'vote' as const },
-      { key: 'merit', name: 'Admins & advisors · review', icon: 'shield' as const },
-      { key: 'ai', name: 'Assistant · Blueprint check', icon: 'spark' as const },
+    // Design review: each check named who · how, as in LEXICON.md › Governance; `short` is the "who" for cards
+    const CHECKS = DESIGN_REVIEW ? [
+      { key: 'sociocracy', name: 'Circle leads · consent', short: 'Circle leads', icon: 'circles' as const },
+      { key: 'democracy', name: 'All members · majority vote', short: 'All members', icon: 'vote' as const },
+      { key: 'merit', name: 'Admins & advisors · expert review', short: 'Admins & advisors', icon: 'shield' as const },
+      { key: 'ai', name: 'AI · Blueprint check', short: 'AI', icon: 'spark' as const },
+    ] : [
+      { key: 'sociocracy', name: 'Circle leads · consent', short: 'Circle leads', icon: 'circles' as const },
+      { key: 'democracy', name: 'All members · vote', short: 'All members', icon: 'vote' as const },
+      { key: 'merit', name: 'Admins & advisors · review', short: 'Admins & advisors', icon: 'shield' as const },
+      { key: 'ai', name: 'Assistant · Blueprint check', short: 'Assistant', icon: 'spark' as const },
     ]
+    // Design review: a check's Result is good (passed), bad (objected, declined or didn't pass in time) or
+    // neutral (waiting or still voting). The AI check is advice: good at 80%+ fit, bad under 50%. Words: checkWord.
+    const checkTones = (p: Proposal, aiRes?: { confidence: number | null; loading: boolean }): Tone[] => {
+      const s = layerVotes(p.votes, 'sociocracy'), m = layerVotes(p.votes, 'merit')
+      const e = evalLayers(p)
+      const over = outcomeOf(p, e.isLive) === 'not-approved'
+      const t = (passed: boolean, against: boolean): Tone => passed ? 'good' : against || over ? 'bad' : 'neutral'
+      return [
+        t(e.sociocracyPassed, s.clObject > 0),
+        t(e.democPassed, false),
+        t(e.meritPassed, m.expertReject > 0),
+        !aiRes || aiRes.loading || aiRes.confidence === null ? 'neutral' : aiRes.confidence >= 80 ? 'good' : aiRes.confidence < 50 ? 'bad' : 'neutral',
+      ]
+    }
+    // Design review (decision #49): every check says its result in words, in the words of how it decides.
+    // Consent: consented / objected · majority vote: passed / not passed · expert review: approved / declined.
+    // Waiting is "waiting". The AI check is advice, or its fit when it has one ("fits well").
+    const checkWord = (p: Proposal, i: number, tone: Tone, aiRes?: { confidence: number | null; loading: boolean }): string => {
+      if (i === 3) {
+        if (!aiRes) return 'advice'
+        if (aiRes.loading) return 'checking…'
+        if (aiRes.confidence === null) return 'couldn’t check'
+        return aiRes.confidence >= 80 ? 'fits well' : aiRes.confidence < 50 ? 'doesn’t fit' : 'fits partly'
+      }
+      if (tone === 'neutral') return 'waiting'
+      if (i === 0) return tone === 'good' ? 'consented' : layerVotes(p.votes, 'sociocracy').clObject > 0 ? 'objected' : 'not consented'
+      if (i === 1) return tone === 'good' ? 'passed' : 'not passed'
+      return tone === 'good' ? 'approved' : layerVotes(p.votes, 'merit').expertReject > 0 ? 'declined' : 'not approved'
+    }
+    const OUTCOME: Record<Exclude<Outcome, 'voting'>, { tone: Tone; label: string }> = {
+      approved: { tone: 'good', label: 'Approved' },
+      'not-approved': { tone: 'bad', label: 'Not approved' },
+    }
+    const outcomeResult = (p: Proposal, o: Outcome) => o === 'voting'
+      ? <Result tone="attention" icon="clock">{votingLabel(p.closes_at)}</Result>
+      : <Result tone={OUTCOME[o].tone}>{OUTCOME[o].label}</Result>
+    /** Four dots, one per check: filled green = passed, red = objected or didn't pass, hollow = waiting.
+     *  The fourth (AI) is dashed: it's advice and doesn't count. */
+    const dots = (tones: Tone[], passed: number) => (
+      <span className="gv4r-dots" role="img" aria-label={`${passed} of ${PEOPLE_CHECKS} people checks passed`}>
+        {tones.map((t, i) => <i key={i} className={`gv4r-dot gv4r-dot--${t}${i === 3 ? ' gv4r-dot--ai' : ''}`} />)}
+      </span>
+    )
     const checkState = (p: Proposal) => {
       const s = layerVotes(p.votes, 'sociocracy'), d = layerVotes(p.votes, 'democracy'), m = layerVotes(p.votes, 'merit')
       const e = evalLayers(p)
@@ -248,24 +339,30 @@ export default function GovernanceClient({
       const mine = (myVotes[p.id] ?? {})[layer]
       return (
         <div className="gv4-vote">
-          {opts.map((o, i) => (
-            <Button key={o.vote} size="sm" variant={mine === o.vote ? 'primary' : 'secondary'} icon={mine === o.vote ? 'check' : undefined}
-              onClick={() => castVote(p.id, o.vote, layer)} disabled={voting} aria-pressed={mine === o.vote} className={i === 0 ? undefined : undefined}>{o.label}</Button>
+          {opts.map(o => (
+            <Button key={o.vote} size="sm" variant={mine === o.vote && !DESIGN_REVIEW ? 'primary' : 'secondary'} icon={mine === o.vote ? 'check' : undefined}
+              onClick={() => castVote(p.id, o.vote, layer)} disabled={voting} aria-pressed={mine === o.vote}
+              className={DESIGN_REVIEW && mine === o.vote ? 'gv4r-chosen' : undefined}>{o.label}</Button>
           ))}
           {mine && <span className="v4-hint">Tap your answer again to take it back.</span>}
         </div>
       )
     }
     const sel = selected
-    // Design review: no banner on the list; one line where you'd vote, saying what opens it
-    const accessLine = !isFullMember && (
-      <p className="v4-hint gv4-accessline"><InlineIcon name="lock" />{' '}
-        {!isLoggedIn ? <><a href="/auth/login">Sign in</a> to vote.</>
-          : role === 'joining' ? <>You vote once you’re a member: your first accepted agreement makes you one.</>
-          : <>Members vote. <a href="/join">Start joining</a></>}
-      </p>
+    // Design review: no banner. Where a member would vote, one line says what opens it.
+    const voteGate = DESIGN_REVIEW && !isFullMember && (
+      <div className="v4-card gv4-yourvote gv4r-gate">
+        <b>Your vote</b>
+        {!isLoggedIn ? (
+          <div className="gv4-vote"><Button size="sm" variant="primary" icon="lock" href="/auth/login">Sign in to vote</Button></div>
+        ) : role === 'joining' ? (
+          <p className="v4-hint"><InlineIcon name="lock" /> You vote once you’re a member: your first accepted agreement makes you one. <a href="/achievements">See your contributions →</a></p>
+        ) : (
+          <p className="v4-hint"><InlineIcon name="lock" /> Members vote. <a href="/join">Start joining →</a></p>
+        )}
+      </div>
     )
-    const access = DESIGN_REVIEW ? null : !isFullMember && (
+    const access = !DESIGN_REVIEW && !isFullMember && (
       <div className="v4-card v4-note gv4-access">
         <Icon name="lock" />
         <span><b>{!isLoggedIn ? 'Members vote' : role === 'joining' ? 'You’ll vote once you’re a member' : 'Start joining to take part'}</b>{' '}
@@ -275,9 +372,60 @@ export default function GovernanceClient({
         </span>
       </div>
     )
+    // Design review: Voting · Decided. A decided proposal (approved, or voting time over) is never under Voting.
+    const withOutcome = proposals.map(p => {
+      const e = evalLayers(p)
+      return { p, e, o: outcomeOf(p, e.isLive) }
+    })
+    const votingList = withOutcome.filter(x => x.o === 'voting')
+    const decidedList = withOutcome.filter(x => x.o !== 'voting')
+    const shown = tab === 'voting' ? votingList : decidedList
     return (
-      <div className="v4-page v4-page--wide v4-gov gv4">
-        {!sel ? (
+      <div className={`v4-page v4-page--wide v4-gov gv4${DESIGN_REVIEW ? ' gv4r' : ''}`}>
+        {!sel && DESIGN_REVIEW ? (
+          <>
+            <PageHeader eyebrow="Working together" title="Governance"
+              subtitle={<>Every proposal gets 4 checks; approved when {APPROVE_AT} of the {PEOPLE_CHECKS} people checks pass.</>}
+              actions={isFullMember ? <Button variant="primary" icon="plus" onClick={() => setShowNew(true)}>New proposal</Button> : undefined} />
+            <div className="v4-chiprow">
+              <Chip on={tab === 'voting'} onClick={() => setTab('voting')}>Voting <Count n={votingList.length} label={`${votingList.length} voting`} /></Chip>
+              <Chip on={tab === 'decided'} onClick={() => setTab('decided')}>Decided <Count n={decidedList.length} label={`${decidedList.length} decided`} /></Chip>
+            </div>
+            {shown.length === 0 ? (
+              <div className="v4-empty"><span className="v4-empty__art"><Icon name="vote" size={30} /></span>
+                {tab === 'voting'
+                  ? <><b>Nothing to vote on</b><p>When someone proposes something, it shows up here for everyone to check.</p></>
+                  : <><b>No decisions yet</b><p>Approved and not approved proposals show up here.</p></>}
+              </div>
+            ) : (
+              <div className="gv4-cards">
+                {shown.map(({ p, e, o }) => {
+                  const tones = checkTones(p)
+                  const voted = Object.keys(myVotes[p.id] ?? {}).length > 0
+                  return (
+                    <button key={p.id} type="button" className="v4-card v4-card--link gv4-card" onClick={() => router.push(`/governance?p=${p.id}`)}>
+                      <div className="v4-tags gv4-gap gv4r-head">
+                        {outcomeResult(p, o)}
+                        {dots(tones, e.passed)}
+                        {voted && <Tag icon="check">You voted</Tag>}
+                      </div>
+                      <b className="gv4-title">{p.title}</b>
+                      <small className="gv4-by">by {displayName(p.proposer)}</small>
+                      {p.description && <p className="gv4-body">{p.description}</p>}
+                      <div className="v4-tags gv4-checks">
+                        {CHECKS.map((c, i) => (
+                          <span key={c.key} title={c.name}>
+                            <Result tone={tones[i]} icon={tones[i] === 'neutral' ? c.icon : undefined}>{c.short} · {checkWord(p, i, tones[i])}</Result>
+                          </span>
+                        ))}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </>
+        ) : !sel ? (
           <>
             <PageHeader eyebrow="Working together" title="Governance"
               subtitle={<>Every proposal gets <b>4 checks</b> at once. {RULE}{memberCount > 0 ? ` ${memberCount} people can vote.` : ''}</>}
@@ -317,6 +465,13 @@ export default function GovernanceClient({
           const pct = d.total ? Math.round((d.yes / d.total) * 100) : 0
           const ai = aiChecks[sel.id]
           const list = comments[sel.id] ?? []
+          const outcome = outcomeOf(sel, isLive)
+          const tones = checkTones(sel, ai)
+          // Design review: each check's result in the same words as on the cards (decision #49)
+          const resultWord = (i: number): string => {
+            const w = checkWord(sel, i, tones[i], ai ?? { confidence: null, loading: true })
+            return w.charAt(0).toUpperCase() + w.slice(1)
+          }
           const small = [
             s.clTotal === 0 ? 'Waiting for the circle leads' : `${s.clConsent} consent · ${s.clConcern} concern · ${s.clObject} object`,
             `${d.total}${memberCount ? ` of ${memberCount}` : ''} voted · ${d.yes} yes · ${d.no} no${d.total ? ` (${pct}%)` : ''}`,
@@ -325,23 +480,34 @@ export default function GovernanceClient({
           ]
           return (
             <>
-              <button type="button" className="v4-back no-min-height gv4-back" onClick={() => setSelectedId(null)}><Icon name="left" size={14} />Governance</button>
+              {/* Design review: the top bar says ‹ Governance (decision #41), so no second back link here */}
+              {!DESIGN_REVIEW && <button type="button" className="v4-back no-min-height gv4-back" onClick={() => setSelectedId(null)}><Icon name="left" size={14} />Governance</button>}
               <div className="gv4-split">
                 <div>
-                  <div className="v4-tags gv4-gap">
-                    {isLive ? <V4Pill status="done" label="Approved" /> : <V4Pill status="doing" label={`Open · ${timeLeft(sel.closes_at)}`} />}
-                    <Tag>{passed} of {PEOPLE_CHECKS} people checks passed</Tag>
-                  </div>
+                  <Part a="head">
+                  {DESIGN_REVIEW ? (
+                    <div className="v4-tags gv4-gap gv4r-head">
+                      {outcomeResult(sel, outcome)}
+                      <span className="gv4r-mark">{dots(tones, passed)}<small>{passed} of {PEOPLE_CHECKS} people checks passed{outcome === 'voting' ? ` · approved at ${APPROVE_AT}` : ''}</small></span>
+                    </div>
+                  ) : (
+                    <div className="v4-tags gv4-gap">
+                      {isLive ? <V4Pill status="done" label="Approved" /> : <V4Pill status="doing" label={`Open · ${timeLeft(sel.closes_at)}`} />}
+                      <Tag>{passed} of {PEOPLE_CHECKS} people checks passed</Tag>
+                    </div>
+                  )}
                   <h1 className="v4-ph__title gv4-h1">{sel.title}</h1>
                   <div className="gv4-progress" aria-label={`${passed} of ${PEOPLE_CHECKS} people checks passed; approved at ${APPROVE_AT}`}>
                     <span className="gv4-track"><i style={{ width: `${(passed / PEOPLE_CHECKS) * 100}%` }} className={isLive ? 'live' : undefined} /><em style={{ left: `${(APPROVE_AT / PEOPLE_CHECKS) * 100}%` }} /></span>
                     <small>{isLive ? 'Approved' : `Approved at ${APPROVE_AT} of ${PEOPLE_CHECKS}`}</small>
                   </div>
                   <p className="gv4-prose">Proposed by {displayName(sel.proposer)} · {new Date(sel.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.</p>
-                  {sel.description && <p className="gv4-prose gv4-desc">{sel.description}</p>}
-                  {isLive && <div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div>}
+                  </Part>
+                  {sel.description && <Part a="desc">{DESIGN_REVIEW && <div className="v4-sec gv4r-deshead"><h2>The proposal</h2></div>}<p className="gv4-prose gv4-desc">{sel.description}</p></Part>}
+                  {isLive && <Part a="live"><div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div></Part>}
+                  <Part a="vote">
                   {access}
-                  {DESIGN_REVIEW && accessLine}
+                  {voteGate}
 
                   {isFullMember && (
                     <div className="v4-card gv4-yourvote">
@@ -349,7 +515,9 @@ export default function GovernanceClient({
                       {voteOpts('democracy', [{ vote: 'yes', label: 'Vote yes' }, { vote: 'no', label: 'Vote no' }], sel)}
                     </div>
                   )}
+                  </Part>
 
+                  <Part a="talk">
                   <div className="v4-sec"><h2>Discussion · {list.length}</h2></div>
                   {loadingComments ? <p className="v4-hint">Loading…</p> : list.length === 0 ? <p className="v4-hint">No comments yet.</p> : (
                     <div className="v4-list">
@@ -367,27 +535,33 @@ export default function GovernanceClient({
                       <Button onClick={postComment} disabled={postingComment || !newComment.trim()}>{postingComment ? 'Sending…' : 'Send'}</Button>
                     </div>
                   )}
+                  </Part>
                 </div>
 
                 <div>
+                  <Part a="checks">
                   <div className="v4-sec"><h2>4 checks</h2></div>
                   <div className="v4-list gv4-checklist">
                     {CHECKS.map((c, i) => (
                       <div key={c.key} className="gv4-check">
                         <div className="gv4-checkrow">
-                          <span className={`v4-tile v4-tile--result ${st[i] === 'done' ? 'v4-tile--green' : st[i] === 'no' ? 'v4-tile--red' : 'v4-tile--grey'}`}><Icon name={st[i] === 'done' ? 'check' : c.icon} /></span>
+                          {DESIGN_REVIEW
+                            ? <span className="v4-tile v4-tile--grey"><Icon name={c.icon} /></span>
+                            : <span className={`v4-tile ${st[i] === 'done' ? 'v4-tile--green' : st[i] === 'no' ? 'v4-tile--red' : 'v4-tile--grey'}`}><Icon name={st[i] === 'done' ? 'check' : c.icon} /></span>}
                           <span className="v4-row__main"><b>{c.name}</b><small>{small[i]}</small>
                             {i === 1 && <span className="gv4-bar"><i style={{ width: `${pct}%` }} /></span>}
                           </span>
-                          {pillFor(st[i])}
+                          {DESIGN_REVIEW ? <Result tone={tones[i]}>{resultWord(i)}</Result> : pillFor(st[i])}
                         </div>
                         {i === 0 && isCircleLead && voteOpts('sociocracy', [{ vote: 'consent', label: 'I consent' }, { vote: 'concern', label: 'I have a concern' }, { vote: 'object', label: 'I object' }], sel)}
-                        {i === 2 && isAdvisorOrAdmin && voteOpts('merit', [{ vote: 'approve', label: 'Approve' }, { vote: 'reject', label: 'Reject' }], sel)}
+                        {/* The vote value stays 'reject' in the database; the button says Decline (LEXICON.md) */}
+                        {i === 2 && isAdvisorOrAdmin && voteOpts('merit', [{ vote: 'approve', label: 'Approve' }, { vote: 'reject', label: DESIGN_REVIEW ? 'Decline' : 'Reject' }], sel)}
                         {i === 3 && ai && !ai.loading && ai.reasoning && <p className="v4-hint gv4-ai">{ai.reasoning}</p>}
                       </div>
                     ))}
                   </div>
                   <p className="v4-hint v4-mt">{RULE}</p>
+                  </Part>
                 </div>
               </div>
             </>
@@ -693,7 +867,7 @@ export default function GovernanceClient({
                         <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)', marginBottom: 2 }}>Expert review {myL.merit && '· click to remove'}</div>
                         {[
                           { vote: 'approve', label: '✓ Approve',  c: '#22c55e', bg: 'color-mix(in srgb, #22c55e 12%, transparent)' },
-                          { vote: 'reject',  label: '✗ Reject',   c: 'var(--m9)', bg: 'color-mix(in srgb, var(--m9) 12%, transparent)' },
+                          { vote: 'reject',  label: DESIGN_REVIEW ? '✗ Decline' : '✗ Reject',   c: 'var(--m9)', bg: 'color-mix(in srgb, var(--m9) 12%, transparent)' },
                         ].map(opt => (
                           <VoteButton key={opt.vote} vote={opt.vote} label={opt.label} active={myL.merit === opt.vote} color={opt.c} bg={opt.bg} onClick={() => castVote(selected.id, opt.vote, 'merit')} disabled={voting} />
                         ))}

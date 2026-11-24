@@ -3,6 +3,18 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-24 — Design review: a Welcome for visitors, Start joining as one focused flow (Claude, for Sonia) — core PR, not shipped
+- Sonia, on the live site: visitors landing on About "gives no indicator of what the portal is for"; the join flow "sends people to
+  another place and there's a lot of stuff around"; Apply's Send stayed grey (values unsigned, step 1 lived on About) under a long
+  bold "question"; the sign-in logo looked cut. Decisions #86–#88 in `design/decisions.md` (replace #69 and #80's "sign on About").
+- Branch `claude/welcome-focused-join`, sent to core with `npm run upstream` (PR link in the PR on this repo). No migration, no new secret, not deployed.
+- Sign-up email: Supabase sent the confirmation for sonia@regentribe.co through Protopia's Gmail SMTP at 18:15 UTC; it landed in spam.
+  "Too many emails" = a resend within `smtp_max_frequency` (60 s). **Open:** a sender on a domain Protopia owns would keep these out of spam.
+- **Open, waiting on Sonia:** the Blueprint's `join_application_questions` holds a paragraph describing Protopia's three forms, not
+  questions; Join shows it as one question. Proposed seven real questions (in the PR).
+- Checked locally (live database) at 390 and 1280: signed out (Welcome, Join, sign-up) and signed in as Sonia's test explorer
+  account (steps 1–3). Test data: that account now has the twelve values signed (done in step 1). No application was sent.
+
 ## 2026-11-24 — About's values are the website's twelve (Sonia)
 - Sonia asked why About didn't use the website's values. It showed the one placeholder row in `community_values` ("care for nature · waste & water conscious"); the website's list was never imported.
 - Migration `instance/migrations/20261225900000_protopia_website_values.sql` applied on Sonia's "Yes, import them" (Management API, dry run rolled back first, recorded in `schema_migrations`): the placeholder removed, the 12 values from https://www.protopia.community/aboutus added in the site's order and words (Protopia … Playful Seriousness; one grammar fix in Creativity).

@@ -141,7 +141,8 @@ export default function JoinReview({ userId, role, values, initialSigned, questi
       </section>
 
       <div className="jf-foot">
-        <ReadMore />
+        {/* Step 1 has its own link to About, next to the values */}
+        {!(userId && !joined && !sent && open === 'values') && <ReadMore />}
         <details className="jf-opens">
           <summary>What joining opens</summary>
           <ul>
@@ -188,7 +189,7 @@ function KnowUsStep({ userId, values, signed, onSigned, onNext }: {
       <small className="jf-eyebrow">Step 1 of 3</small>
       <h2>Get to know us</h2>
       <p className="jf-text">
-        {COMMUNITY_DESCRIPTION ? `${COMMUNITY_NAME}: ${COMMUNITY_DESCRIPTION.replace(/\.$/, '')}. ` : ''}
+        {COMMUNITY_DESCRIPTION ? `${COMMUNITY_NAME} is ${COMMUNITY_DESCRIPTION.charAt(0).toLowerCase()}${COMMUNITY_DESCRIPTION.slice(1).replace(/\.$/, '')}. ` : ''}
         {values.length > 0 ? 'These are the values we live by. If you share them, say so below.' : 'No values written yet; an admin adds them to About.'}
       </p>
       {values.length > 0 && (

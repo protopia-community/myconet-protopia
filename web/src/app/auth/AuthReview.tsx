@@ -6,6 +6,7 @@
  * Styles: ./auth-review.css (scoped under html[data-review]).
  */
 import './auth-review.css'
+import Link from 'next/link'
 import { Icon, type IconName } from '@/core/components/v4'
 import { COMMUNITY_DESCRIPTION, COMMUNITY_NAME } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
@@ -24,14 +25,14 @@ export function AuthFrame({ children, about = true }: { children: React.ReactNod
   return (
     <div className="arv">
       <div className="arv__col">
-        <a href="/" className="arv__brand">
+        <Link href="/" className="arv__brand">
           {BRAND_MARK
             ? <img src={BRAND_MARK} alt="" className="arv__logo arv__logo--mark" />
             : logo_url
             ? <img src={logo_url} alt="" className="arv__logo" />
             : <span className="arv__mark"><Icon name="sprout" size={20} /></span>}
           <span className="arv__name">{COMMUNITY_NAME}</span>
-        </a>
+        </Link>
         <div className="arv__card">{children}</div>
         {about && ABOUT_LINE && <p className="arv__about">{ABOUT_LINE}</p>}
       </div>

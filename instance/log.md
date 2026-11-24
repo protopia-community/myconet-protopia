@@ -8,6 +8,7 @@
 - Protopia's review pages moved to `instance/design/` (ux review, checklist, seal sheets). The before/after screenshots stay on the PR branches only (they show members).
 - Not in it: migration `newcomer_access` (database side of #71/#73/#74), waiting for Oz's OK. The screens work without it.
 - RTRN: Oz asked for the switch on RTRN too; for Oz's Claude to set after this release.
+- Deployed with `myconet-ship 148 v4.124.0`: core tag v4.124.0, update PR #193 merged at 90150f14, Worker version f7410566. Live `/api/version` = v4.124.0; `data-review` is on, and the main pages answer 200.
 
 ## 2026-11-23 — Design review: Meetings on a branch (Sonia, via Claude)
 - Decisions #50–#53: the list has one row (circle picker, search, Filter with "Needs review"); a meeting's page loses the second back row, counts drafts only for those who can confirm them, and on phones puts the leads' review before the documents. Branch `claude/review-meetings-12af98`, built on the review branch (#174). **Not merged, not deployed.** No migration, no new secret.

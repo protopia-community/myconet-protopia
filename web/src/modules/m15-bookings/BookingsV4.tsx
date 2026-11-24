@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { DESIGN_REVIEW } from '@/core/lib/instance'
 import {
   Button, Card, Chip, ChipRow, EmptyState, Icon, IconTile, List, ListRow, PageHeader, SectionHead, StatusPill, Tag,
   type IconName, type Status,
@@ -12,7 +13,6 @@ import { CATEGORY_META, STATUS_META, canManageItem, fmtBookingRange, personName 
 import AmenitiesMap from './AmenitiesMap'
 import { KIND_META, isKind } from '@/modules/m19-map/lib/places'
 import { SpaceTabs } from '@/core/components/SpaceTabs'
-import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { tagLabel } from './lib/tag-labels'
 import { PhotoEdit, SPACE_PURPOSE, SPACE_TITLE, SpaceBar, SpaceNote, type FilterGroup, type SpaceView } from './SpaceReview'
 
@@ -112,9 +112,10 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
         </>
       ) : (
         <>
-          {vm.userId && <ChipRow>
+          {/* My bookings opens with booking, at joining member (decision #76) */}
+          {vm.userId && (!DESIGN_REVIEW || vm.canBookHere || vm.isManager) && <ChipRow>
             <Chip on={vm.tab === 'browse'} onClick={() => vm.setTab('browse')}>Browse</Chip>
-            {vm.userId && <Chip on={vm.tab === 'mine'} onClick={() => vm.setTab('mine')} count={vm.myUpcoming.length || undefined}>My bookings</Chip>}
+            {vm.userId && (!DESIGN_REVIEW || vm.canBookHere) && <Chip on={vm.tab === 'mine'} onClick={() => vm.setTab('mine')} count={vm.myUpcoming.length || undefined}>My bookings</Chip>}
             {vm.isManager && <Chip on={vm.tab === 'manage'} onClick={() => vm.setTab('manage')} count={vm.pending.length || undefined}>Manage</Chip>}
           </ChipRow>}
           {vm.tab === 'browse' && <Browse vm={vm} />}

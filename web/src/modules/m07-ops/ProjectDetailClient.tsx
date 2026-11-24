@@ -8,7 +8,7 @@ import { fmtTaskWhen, isTaskOverdue } from '@/core/lib/tasks'
 import { isJoiningOrAbove } from '@/core/lib/roles'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW, COMMUNITY_NAME } from '@/core/lib/instance'
 import { Icon as V4Icon, StatusPill as V4Pill, Tag as V4Tag, Result as V4Result, type Tone, statusFromDb, InlineIcon } from '@/core/components/v4'
 import './ops-v4.css'
 
@@ -95,7 +95,10 @@ export default function ProjectDetailClient({
   // Settings write to `projects`, whose RLS is stricter than canManage
   const settingsBlock = projectEditBlock(project, userId, userRole, leadCircles, circles)
   const [notice, setNotice] = useState<PermissionNotice | null>(null)
-  const canPropose = !canManage && project.open_for_collaborators && isOpenForProposals(project.status)
+  // Offering help (an agreement) opens at joining member; the database refuses it before (decision #73)
+  const openToHelp = !canManage && project.open_for_collaborators && isOpenForProposals(project.status)
+  // (a visitor's button still leads to Create account outside the design review)
+  const canPropose = openToHelp && (userId ? isJoiningOrAbove(userRole) : !DESIGN_REVIEW)
 
   // ── Kanban state ─────────────────────────────────────────────────────────
   const [deliverables, setDeliverables] = useState<Deliverable[]>(initialDeliverables)
@@ -526,6 +529,13 @@ export default function ProjectDetailClient({
           </div>
         )}
 
+        {openToHelp && !canPropose && (DESIGN_REVIEW || !!userId) && (
+          <p className="v4-hint">
+            {userId
+              ? <>Offer help once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></>
+              : <>Offer help once you’ve joined {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></>}
+          </p>
+        )}
         {canPropose && !hasBlockingProposal && V4 && (
           <button type="button" className={`v4-btn ${showProposalForm ? 'v4-btn--secondary' : 'v4-btn--next'} pj4-offer`} onClick={() => setShowProposalForm(v => !v)}>
             <span>{showProposalForm ? 'Cancel' : 'Offer to help · start an agreement'}</span>

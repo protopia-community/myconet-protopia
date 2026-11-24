@@ -589,6 +589,8 @@ export default function OpsClient({
             {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
             {isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">New task</Button>}
             {canPropose && !isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">Suggest a task</Button>}
+            {/* Read-only before joining, and saying how that changes (decisions #73, #79) */}
+            {DESIGN_REVIEW && !canPropose && !isAdmin && <Button variant="quiet" href={userId ? '/join' : '/auth/signup'}>{userId ? 'Suggest tasks once you’ve joined · Start joining' : 'Create account to help'}</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -745,7 +747,8 @@ export default function OpsClient({
               </button>
             )}
             <span className="ops4-spacer" />
-            {userId && (
+            {/* Everything · I lead · I'm in · I watch: from joining member (decision #73) */}
+            {userId && (!DESIGN_REVIEW || canPropose) && (
               <span className="v4-seg" role="group" aria-label="My role">
                 {(['all', 'lead', 'member', 'subscriber'] as const).map(r => (
                   <button key={r} type="button" aria-pressed={myRole === r} className={myRole === r ? 'on' : ''} onClick={() => setMyRole(r)}>

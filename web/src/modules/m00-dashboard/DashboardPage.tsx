@@ -11,6 +11,7 @@ import DashboardV4 from './DashboardV4'
 import { InlineIcon } from '@/core/components/v4'
 import { computeOverallReadiness, computeGatesPassed, computePhaseProgress, type Values } from '@/modules/m04-blueprint/lib/blueprint-compute'
 import { modLabel } from '@/core/lib/module-label'
+import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf } from '@/core/lib/public-profile'
 
 const atLeast = roleAtLeast
 
@@ -92,10 +93,10 @@ export default async function DashboardPage() {
   let application: any = null
   if (user) {
     const [profileRes, applicationRes] = await Promise.all([
-      supabase.from('user_profiles').select('*').eq('id', user.id).single(),
+      supabase.from('user_profiles').select(SIGNED_IN_PROFILE_COLUMNS).eq('id', user.id).single(),
       supabase.from('applications').select('status, created_at').eq('user_id', user.id).maybeSingle(),
     ])
-    profile = profileRes.data
+    profile = profileRes.data ? { ...(profileRes.data as Record<string, any>), ...(await profileDetailsOf(supabase, user.id)) } : null
     application = applicationRes.data
   }
 

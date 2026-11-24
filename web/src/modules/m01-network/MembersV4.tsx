@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { Card, Icon, IconTile, PageHeader } from '@/core/components/v4'
 import { profileColumns } from '@/core/lib/public-profile'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import MembersGridV4, { type MemberCard } from './MembersGridV4'
@@ -16,9 +17,11 @@ type Activity = { id: string; who: string; act: string; href: string; ts: number
  * page, with your profile and members' activity beside them; then everyone as uniform
  * cards (with your match % on each) you can search and filter by circle.
  */
-export default async function MembersV4({ supabase, userId, memberCount, profileSteps, profileCompleteness, topMatches, activity, hasBio, matchScores }: {
+export default async function MembersV4({ supabase, userId, joined = !!userId, memberCount, profileSteps, profileCompleteness, topMatches, activity, hasBio, matchScores }: {
   supabase: SupabaseClient
   userId: string | null
+  /** Joining member and up: sees people's whole profiles and matches (decision #71) */
+  joined?: boolean
   memberCount: number
   profileSteps: { label: string; complete: boolean }[] | null
   profileCompleteness: number
@@ -96,7 +99,11 @@ export default async function MembersV4({ supabase, userId, memberCount, profile
         <Card className="v4-note"><IconTile name="users" tone="red" /><span>You’re looking around as a visitor. <Link href="/auth/login">Sign in</Link> or <Link href="/auth/signup">create an account</Link> to see more about each person and find your matches.</span></Card>
       )}
 
-      {userId && (
+      {userId && !joined && (
+        <p className="v4-hint">More about each person, and your matches, open once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
+      )}
+
+      {userId && joined && (
         <section className="mb4-top" aria-label="Your overview">
           {/* Your best matches: who you'd work well with, first */}
           <div className="mb4-matches">

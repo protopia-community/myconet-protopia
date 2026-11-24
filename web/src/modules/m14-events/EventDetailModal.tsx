@@ -75,7 +75,11 @@ export function EventDetailModal({
   const mine = userId ? rsvps.find(r => r.user_id === userId)?.status ?? null : null
   const creatorName = event.creator?.first_name ?? event.creator?.username ?? 'A member'
 
+  // Without an account, tapping RSVP says how to get one (decision #72)
+  const [askAccount, setAskAccount] = useState(false)
+
   async function rsvp(status: RsvpStatus) {
+    if (!userId) { setAskAccount(true); return }
     setBusy(true)
     await onRsvp(mine === status ? null : status)
     setBusy(false)
@@ -274,8 +278,17 @@ export function EventDetailModal({
               {maybe.length > 0 && <div><div style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 6 }}>{maybe.length} maybe</div><PeopleChips people={maybe} /></div>}
             </>
           ) : DESIGN_REVIEW ? (
-            // Visitors: one quiet prompt at the point of use (the review's "Sign in to RSVP")
-            <Link href="/auth/login" className="v4-btn v4-btn--secondary v4-btn--sm evr-signin"><span>Sign in to RSVP</span></Link>
+            <>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+                {rsvpBtn('going', kindMeta.goingLabel)}
+                {rsvpBtn('maybe', 'Maybe')}
+              </div>
+              {askAccount && (
+                <p className="v4-hint" role="status">
+                  <Link href="/auth/signup">Create account</Link> to RSVP · <Link href="/auth/login">Sign in</Link>
+                </p>
+              )}
+            </>
           ) : (
             <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>
               <Link href="/auth/login" style={{ color: 'var(--m14)', fontWeight: 600 }}>Sign in</Link> to RSVP and see who’s going.

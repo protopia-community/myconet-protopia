@@ -1,10 +1,12 @@
 'use client'
 import { Button, Chip, Count, Icon, InlineIcon, PageHeader, Result, StatusPill as V4Pill, Tag, type IconName, type Tone } from '@/core/components/v4'
 import { ModalShell } from '@/core/components/ModalShell'
-import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW, COMMUNITY_NAME } from '@/core/lib/instance'
 import './governance-review.css'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
+import { isJoiningOrAbove } from '@/core/lib/roles'
+import Link from 'next/link'
 import { createClient } from '@/core/lib/supabase/client'
 import { layerVotes, evalLayers, RULE, PEOPLE_CHECKS, APPROVE_AT, type Vote } from '@/core/lib/proposal-checks'
 
@@ -529,7 +531,11 @@ export default function GovernanceClient({
                       ))}
                     </div>
                   )}
-                  {isLoggedIn && (
+                  {/* Commenting opens at joining member (decision #74) */}
+                  {isLoggedIn && !isJoiningOrAbove(role) && (
+                    <p className="v4-hint">You can comment once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
+                  )}
+                  {isLoggedIn && isJoiningOrAbove(role) && (
                     <div className="gv4-comment">
                       <textarea className="v4-input" rows={2} value={newComment} onChange={e => setNewComment(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) postComment() }} placeholder="Add to the discussion… (⌘↵ to send)" />
                       <Button onClick={postComment} disabled={postingComment || !newComment.trim()}>{postingComment ? 'Sending…' : 'Send'}</Button>
@@ -937,12 +943,16 @@ export default function GovernanceClient({
                       ))}
                     </div>
                   )}
+                  {isLoggedIn && !isJoiningOrAbove(role) ? (
+                    <div style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>You can comment once you’ve joined {COMMUNITY_NAME}. <Link href="/join" style={{ color: 'var(--m9)', fontWeight: 600 }}>Start joining</Link></div>
+                  ) : (
                   <div style={{ display: 'flex', gap: 8 }}>
                     <textarea value={newComment} onChange={e => setNewComment(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) postComment() }} placeholder="Add to the discussion… (⌘↵ to send)" rows={2} style={{ flex: 1, padding: '9px 12px', borderRadius: 9, fontSize: 13, border: '1px solid var(--rule)', background: 'var(--bg-2)', color: 'var(--ink)', resize: 'none', fontFamily: 'inherit', outline: 'none' }} />
                     <button onClick={postComment} disabled={postingComment || !newComment.trim()} style={{ padding: '0 16px', borderRadius: 9, fontSize: 12.5, fontWeight: 600, background: 'var(--m9)', color: '#fff', border: 'none', cursor: 'pointer', opacity: postingComment || !newComment.trim() ? 0.5 : 1, alignSelf: 'stretch' }}>
                       {postingComment ? '…' : 'Send'}
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
             )

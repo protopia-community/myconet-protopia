@@ -91,3 +91,7 @@ On top of v4. Protopia tries it first; other communities turn it on once it's re
 11. **Breakpoints:** 640 (phone), 960 (tablet), 1280 (wide). No others in new CSS.
 12. **Every UI pull request** names the role and moment it serves and the decision it follows, and shows
     screenshots at 390px and 1280px.
+13. **Every lock says how to unlock it** (decision #79). Before someone may use something, they see it with one
+    line naming the way in: visitors → Create account (or Sign in), explorers → Start joining, joining members →
+    their first agreement. Never an empty list, a silent redirect or a database error. What each person sees
+    before joining is decided in #71–#77; the database enforces it, not only the screen.

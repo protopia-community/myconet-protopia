@@ -24,7 +24,6 @@ import { fmtTaskWhen, isTaskOverdue, taskDate } from '@/core/lib/tasks'
 import { DraftSwipe } from './DraftSwipe'
 import type { Project, Deliverable, ProjectUpdate, SubscriberProfile, AgentSuggestion, PmAction } from './types'
 import { ToDecidePanel } from './DecisionList'
-import { IdeasForLater } from './IdeasForLater'
 import type { DecisionRow } from './lib/decisions'
 import { NameTag } from './NameTag'
 import { TaskModal, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
@@ -62,8 +61,6 @@ interface OpsClientProps {
   pmSuggestions: AgentSuggestion[]
   /** Everything to decide (v4.114.0): drafts and tasks with the project manager's suggestions */
   decisions?: DecisionRow[]
-  /** Tasks set aside for later (v4.114.0), off the board */
-  ideas?: Deliverable[]
   pmActions: PmAction[]
   /** Open this task's pop-up on arrival (/operations?task=<id>) */
   initialTaskId?: string | null
@@ -405,7 +402,7 @@ export default function OpsClient({
   activeCount, deliverableCount, doneCount, atRiskCount,
   isAdmin, userId, userRole, leadCircles, sprintName,
   projectSubscribers, userProfiles, canPropose, circleDirectory, initialTab, meetingCounts,
-  initialCircle, pmSuggestions, pmActions, decisions = [], ideas = [], initialTaskId = null, people = [], projectOptions = [], teams = [],
+  initialCircle, pmSuggestions, pmActions, decisions = [], initialTaskId = null, people = [], projectOptions = [], teams = [],
   circleUnits = [], circleMembers = [], initialView = 'projects',
 }: OpsClientProps) {
   const circles = useCircles()
@@ -439,8 +436,6 @@ export default function OpsClient({
   }
   const [newTask, setNewTask] = useState(false)
   const [draftsOnly, setDraftsOnly] = useState(false)
-  // The Ideas for later list (v4.114.0), in the List tab
-  const [ideasOnly, setIdeasOnly] = useState(false)
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
   const draftCount = initialDeliverables.filter(d => d.needs_review).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
@@ -461,7 +456,8 @@ export default function OpsClient({
   async function moveTask(taskId: string, newStatus: string) {
     const t = boardTasks.find(x => x.id === taskId)
     // Tasks have no Ideas column
-    if (!t || t.status === newStatus || newStatus === 'pending' || newStatus === 'paused') return
+    // A task can be an Idea (v4.122.0) or Later (v4.123.0); it still can't be paused
+    if (!t || t.status === newStatus || newStatus === 'paused') return
     const p = taskRef(t)
     const block = projectEditBlock(p, userId, userRole, leadCircles, circles)
     if (block) { setNotice(block); return }
@@ -563,7 +559,7 @@ export default function OpsClient({
     return true
   })
   // Tasks have no Ideas or Paused column
-  const columns = view === 'tasks' ? BOARD_COLUMNS.filter(c => c.key !== 'pending' && c.key !== 'paused') : BOARD_COLUMNS
+  const columns = view === 'tasks' ? BOARD_COLUMNS.filter(c => c.key !== 'paused') : BOARD_COLUMNS
 
   const grouped = Object.fromEntries(
     BOARD_COLUMNS.map(col => [col.key, filteredProjects.filter(p => p.status === col.key)])
@@ -672,7 +668,7 @@ export default function OpsClient({
           {/* Design review: one row. What the page shows (views) on the left; the lists that need someone on the right */}
           <span className="v4-seg" role="group" aria-label="View">
             <button type="button" aria-pressed={activeTab === 'board'} className={activeTab === 'board' ? 'on' : ''} onClick={() => setActiveTab('board')}><Icon name="board" size={16} />Board</button>
-            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly && !ideasOnly} className={activeTab === 'tasks' && !draftsOnly && !ideasOnly ? 'on' : ''} onClick={() => { setIdeasOnly(false); setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
+            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly} className={activeTab === 'tasks' && !draftsOnly ? 'on' : ''} onClick={() => { setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
             <button type="button" aria-pressed={activeTab === 'updates'} className={activeTab === 'updates' ? 'on' : ''} onClick={() => setActiveTab('updates')}><Icon name="chat" size={16} />Updates</button>
             <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
           </span>
@@ -684,25 +680,18 @@ export default function OpsClient({
             </button>
           )}
           {/* Drafts to confirm lives in one place, the yellow panel below the toolbar (decision #48) */}
-          {ideas.length > 0 && (
-            <button type="button" aria-pressed={activeTab === 'tasks' && ideasOnly} className={`ops5-need${activeTab === 'tasks' && ideasOnly ? ' on' : ''}`} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>
-              Ideas for later <Count n={ideas.length} />
-            </button>
-          )}
+          {/* Later is a board column since v4.123.0 (Oscar), so no Ideas for later button here */}
         </div>
 ) : DESIGN === 'v4' ? (
         <ChipRow>
           {/* One row for what the page shows: the board of tasks, the board of every subtask, the list, … */}
           <Chip on={activeTab === 'board' && view === 'projects'} onClick={() => { setActiveTab('board'); pickView('projects') }}>Tasks</Chip>
           <Chip on={activeTab === 'board' && view === 'tasks'} onClick={() => { setActiveTab('board'); pickView('tasks') }}>All subtasks</Chip>
-          <Chip on={activeTab === 'tasks' && !ideasOnly} onClick={() => { setIdeasOnly(false); setActiveTab('tasks') }}>List</Chip>
+          <Chip on={activeTab === 'tasks'} onClick={() => setActiveTab('tasks')}>List</Chip>
           <Chip on={activeTab === 'updates'} onClick={() => setActiveTab('updates')}>Updates</Chip>
           <Chip on={activeTab === 'circles'} onClick={() => setActiveTab('circles')}>Circles</Chip>
           {draftCount > 0 && (
-            <Chip on={activeTab === 'tasks' && draftsOnly && !ideasOnly} count={draftCount} onClick={() => { setIdeasOnly(false); setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm</Chip>
-          )}
-          {ideas.length > 0 && (
-            <Chip on={activeTab === 'tasks' && ideasOnly} count={ideas.length} onClick={() => { setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later</Chip>
+            <Chip on={activeTab === 'tasks' && draftsOnly} count={draftCount} onClick={() => { setDraftsOnly(true); setActiveTab('tasks') }}>Drafts to confirm</Chip>
           )}
         </ChipRow>
 ) : (<>
@@ -764,11 +753,6 @@ export default function OpsClient({
                   </button>
                 ))}
               </span>
-            )}
-            {DESIGN_REVIEW && ideas.length > 0 && (
-              <div className="ops5-sheet__lists">
-                {ideas.length > 0 && <button type="button" className="ops5-need" onClick={() => { setFiltersOpen(false); setIdeasOnly(true); setActiveTab('tasks') }}>Ideas for later <Count n={ideas.length} /></button>}
-              </div>
             )}
           </div>
           </>
@@ -962,10 +946,7 @@ export default function OpsClient({
         </>
       )}
 
-      {activeTab === 'tasks' && ideasOnly && (
-        <IdeasForLater ideas={ideas} projects={boardProjects} canEdit={canEditTask} onBack={() => router.refresh()} />
-      )}
-      {activeTab === 'tasks' && !ideasOnly && (
+      {activeTab === 'tasks' && (
         <DeliverablesTab
           deliverables={initialDeliverables} projects={boardProjects} draftsOnly={draftsOnly} onDraftsOnly={setDraftsOnly}
           canDecide={canEditTask}

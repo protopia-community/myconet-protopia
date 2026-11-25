@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Test account reset a third time (Claude, Sonia asked)
+- sonia@regentribe.co back to a fresh explorer at step 1 after Sonia's run on v4.135.0: its application, 12 value signatures and
+  About you answers removed, profile fields cleared. Other applications untouched (6).
+
 ## 2026-11-25 — Core v4.135.0, deployed: the picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia)
 - Decision #95 (Spotka's picker read from the sponic repo: `apps/garden/app/app.js` › interestPickerFullHtml, colours from
   `interest-categories.mjs`). Shipped with the phone-test fixes as core v4.135.0 (regen-Tribe/myconet#163, update PR #206);

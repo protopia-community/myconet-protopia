@@ -2,8 +2,12 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
-## 2026-11-25 — Start joining polish: value numbers, a skill-sharing request example (Claude, for Sonia) — core PR
-- Note `changes/join-polish.md`. Test account reset to the beginning again (its application removed; 7 others untouched).
+## 2026-11-25 — Core v4.141.1 + v4.141.2, deployed: Join the community, honor values, one screen per step, polish (Claude, for Sonia)
+- v4.141.1 = regen-Tribe/myconet#169 (update PR #214), v4.141.2 = #171 (update PR #215). **GitHub Actions can't start on
+  protopia-community** ("recent account payments have failed or your spending limit needs to be increased"): the Core update
+  workflow failed, so both update PRs were made by hand (merge the core tag, keep `instance/`), then `npm run ship -- --community`.
+  **Waiting on Sonia:** fix billing in the protopia-community GitHub settings.
+- Test account reset to the beginning again (its application removed; 7 others untouched).
 - Open, waiting on Sonia: "a steward welcomes you within a week" isn't how she wants it (people join right away; a steward
   accepts only a stay). Today's code still needs a steward to accept. The model and its database change are proposed in
   the joining-journeys session's page (https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz).

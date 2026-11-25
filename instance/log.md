@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — "City" in the home picker; Start joining in the Sponic look (Claude, for Sonia) — core PR
+- Decisions #98, #99, notes `changes/city-wording.md`, `changes/sponic-join.md`. Test account reset to the beginning again.
+- Reviewed screen by screen locally at 390 and 1280 (stand-in account, undone): step 1, About you 1–3.
+
 ## 2026-11-25 — Core v4.139.0, deployed: town picker for "Where do you call home?", several places (Claude, for Sonia)
 - Sonia's yes to download GeoNames `cities15000.zip` (3.4 MB, CC BY 4.0 per its readme); built into `web/public/places/towns.json`
   (33,196 towns, 814 KB, ~300 KB gzipped) by `web/scripts/build-towns.mjs`. Decision #97, shipped as core v4.139.0 (regen-Tribe/myconet#167);

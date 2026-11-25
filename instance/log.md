@@ -2,6 +2,15 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Live test of the two-step join with Sonia's test explorer account (Claude, Sonia's yes)
+- Reset sonia@regentribe.co to a fresh explorer first (Sonia asked): its 12 value signatures and 3 offers removed; headline, About,
+  photo link, place and kinds of people cleared. Backup in the session's scratchpad (not committed).
+- Ran the whole flow on the live site, desktop for step 1 and screen 1, phone width for screens 2–3: shared the values; About you
+  saved line, About, Grower + Artist, Lisbon/Portugal, 4 skills (Gardening shared → an offer), 2 interests, a request, values
+  Honesty + Compassion; **Send application** made a pending application (Sonia's yes). Profile tabs checked at both widths.
+- **Test data left on the live database:** that account's answers and its **pending application**: decline it in Admin › Applications.
+- **Found:** Admin › Applications shows no answers now that there are no Blueprint questions, and no link to the person's profile.
+
 ## 2026-11-25 — Core v4.132.0, deployed: joining in two steps, Send at the end of About you (Claude, for Sonia)
 - Sonia chose option B: no Apply step; About you's last screen ends with Send application (decision #93). Shipped as core
   v4.132.0 (regen-Tribe/myconet#160, update PR #202), live `/api/version` v4.132.0. No migration. Checked locally at 375 and 1280 (nothing saved).

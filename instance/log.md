@@ -2,11 +2,11 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
-## 2026-11-25 — Join questions: good at / curious about, About you in three screens, profile in seven tabs (Claude, for Sonia)
+## 2026-11-25 — Core v4.131.0, deployed: good at / curious about, About you in three screens, profile in seven tabs (Claude, for Sonia)
 - Sonia: people reach MyCoNet after Protopia's website form, so joining asks only about you, each thing once; "an interest
   picker… main categories with subcategories as pills"; personality and signs one group for later; links their own tab.
-  Mock-up: https://claude.ai/artifact/4quuguG5j1ArxD5JSL4WKA. Decisions #89–#92. Core change (note `changes/good-at-curious-about.md`).
-- No migration, no new secret. Live data not changed: Apply still shows the Blueprint's `join_application_questions`
+  Mock-up: https://claude.ai/artifact/4quuguG5j1ArxD5JSL4WKA. Decisions #89–#92. **Shipped as core v4.131.0** with the Welcome work (regen-Tribe/myconet#152, update PR #201), deployed by `npm run ship` (live `/api/version` v4.131.0).
+- No migration, no new secret. A stray branch `protopia-claude-welcome-focused-join` was pushed to core by mistake (the PR's is `upstream/…`); delete it. Live data not changed: Apply still shows the Blueprint's `join_application_questions`
   paragraph as one question. **Open, waiting on Sonia:** clear it (or write real questions) and whether a steward still
   accepts people after About you.
 - Checked locally (live database) at 375 and 1280 as Sonia's account, nothing saved: Start joining's three screens (shown by a

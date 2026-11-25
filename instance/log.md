@@ -3,6 +3,26 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-25 — Core v4.130.1 + v4.130.2 (PRs #199, #200; deployed by Oz's Claude 1ffa91fd, cfce25a1)
+- v4.130.1: Sonia's #116, shipped with its own `npm run ship` (the first real run, core only). Merged by hand here: the update workflow needs `CORE_REPO_TOKEN` with Workflows write for workflow-file changes.
+- v4.130.2: a decided draft stays decided when its meeting group is folded (Oz's report from the Vision meeting). No migrations.
+
+## 2026-11-24 — Core v4.130.0 via PR #198 (deployed by Oz's Claude, d738c15b): Undo after a decline stays until reload; each draft shows its source
+- No migration. RTRN turned designReview on today too. Note for Sonia: `handoff/open/2026-11-24-for-sonia-aligned.md` (newcomer_access must become 20261227000000).
+
+## 2026-11-24 — Core PR regen-Tribe/myconet#116 ("Working at the same time") rebased and Oscar's 3 fixes made (Sonia's Claude), not shipped
+- Rebased onto core v4.129.0 and force-pushed (e2126fac); mergeable. Fixes: `core-update.yml` pushes with `CORE_REPO_TOKEN` (falls back to the default token) and prints GitHub's real push error; `ship.mjs` stops before deploying when core added migrations since the community's last core tag (resume: `npm run ship -- --community <version> --migrations-applied`); update PR notes cut under GitHub's 65,536-character limit.
+- **Waiting on Sonia** to ship it. **Before the first ship:** Protopia's `CORE_REPO_TOKEN` secret needs Contents + Workflows (read and write) on this repo, or the update can't push the PR's new `changes.yml`. No deploy, no migration, no new secret.
+
+## 2026-11-24 — Core v4.129.0 via PR #197 (deployed by Oz's Claude, 1be3fac9): tasks remember when and by whom they last changed
+- Core migration `20261226000000_change_tracking` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-24 — Core v4.128.0 via PR #196 (deployed by Oz's Claude, e079ed9e): each suggestion says what it's based on
+- "Based on" under each project manager suggestion: the meeting link, the line said, who said it. No migration.
+
+## 2026-11-24 — Core v4.127.0 via PR #195 (deployed by Oz's Claude, 65895d16): Done on the far right, a subcircle filter, new subcircles from a task
+- No migration. migrations:check and the deploy check passed.
+
 ## 2026-11-24 — Design review: a Welcome for visitors, Start joining as one focused flow (Claude, for Sonia) — core PR, not shipped
 - Sonia, on the live site: visitors landing on About "gives no indicator of what the portal is for"; the join flow "sends people to
   another place and there's a lot of stuff around"; Apply's Send stayed grey (values unsigned, step 1 lived on About) under a long

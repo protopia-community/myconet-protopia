@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Joining in two steps: Send at the end of About you (Claude, for Sonia) — core PR
+- Sonia chose option B: no Apply step; About you's last screen ends with Send application (decision #93). Core change
+  (note `changes/join-two-steps.md`). No migration. Checked locally at 375 and 1280 (nothing saved).
+
 ## 2026-11-25 — Live data: the Blueprint's join questions cleared (Claude, Sonia's yes in session)
 - `blueprints.answers.join_application_questions` (row d0b033ee…) set to empty, so Apply no longer shows the website forms'
   description as one long question (the website form asks those things; decision #90). Dry-run in a rolled-back transaction

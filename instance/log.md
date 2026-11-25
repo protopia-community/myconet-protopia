@@ -2,9 +2,9 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
-## 2026-11-25 — Joining in two steps: Send at the end of About you (Claude, for Sonia) — core PR
-- Sonia chose option B: no Apply step; About you's last screen ends with Send application (decision #93). Core change
-  (note `changes/join-two-steps.md`). No migration. Checked locally at 375 and 1280 (nothing saved).
+## 2026-11-25 — Core v4.132.0, deployed: joining in two steps, Send at the end of About you (Claude, for Sonia)
+- Sonia chose option B: no Apply step; About you's last screen ends with Send application (decision #93). Shipped as core
+  v4.132.0 (regen-Tribe/myconet#160, update PR #202), live `/api/version` v4.132.0. No migration. Checked locally at 375 and 1280 (nothing saved).
 
 ## 2026-11-25 — Live data: the Blueprint's join questions cleared (Claude, Sonia's yes in session)
 - `blueprints.answers.join_application_questions` (row d0b033ee…) set to empty, so Apply no longer shows the website forms'

@@ -5,7 +5,7 @@
 ## 2026-11-25 — Live data: two circles renamed; stewards see the applicant's answers (Claude, for Sonia)
 - Sonia asked: circle `incubator` shown as **Incubator** (was "incubator"), `financial-circle` as **Finances** (was "Financial
   circle"). Only `circles.name` changed; slugs, leads and second-brain folders (`incubator`, `finance`) stay.
-- Core change (note `changes/applicant-profile.md`): Admin › Applications shows the applicant's About you answers and a profile
+- **Shipped and deployed** (regen-Tribe/myconet#162): Admin › Applications shows the applicant's About you answers and a profile
   link; the filter chips show the chosen one; "Back to Dashboard" after sending. Checked locally at phone and desktop width.
 
 ## 2026-11-25 — Live test of the two-step join with Sonia's test explorer account (Claude, Sonia's yes)

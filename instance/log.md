@@ -3,6 +3,10 @@
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
 
+## 2026-11-25 — Core v4.130.1 + v4.130.2 (PRs #199, #200; deployed by Oz's Claude 1ffa91fd, cfce25a1)
+- v4.130.1: Sonia's #116, shipped with its own `npm run ship` (the first real run, core only). Merged by hand here: the update workflow needs `CORE_REPO_TOKEN` with Workflows write for workflow-file changes.
+- v4.130.2: a decided draft stays decided when its meeting group is folded (Oz's report from the Vision meeting). No migrations.
+
 ## 2026-11-24 — Core v4.130.0 via PR #198 (deployed by Oz's Claude, d738c15b): Undo after a decline stays until reload; each draft shows its source
 - No migration. RTRN turned designReview on today too. Note for Sonia: `handoff/open/2026-11-24-for-sonia-aligned.md` (newcomer_access must become 20261227000000).
 

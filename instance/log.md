@@ -35,7 +35,7 @@
   Sonia said yes; see the town picker entry above.
 
 ## 2026-11-25 — Test account reset a third time (Claude, Sonia asked)
-- sonia@regentribe.co back to a fresh explorer at step 1 after Sonia's run on v4.135.0: its application, 12 value signatures and
+- Sonia's test account back to a fresh explorer at step 1 after Sonia's run on v4.135.0: its application, 12 value signatures and
   About you answers removed, profile fields cleared. Other applications untouched (6).
 
 ## 2026-11-25 — Core v4.135.0, deployed: the picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia)
@@ -49,7 +49,7 @@
   were removed with the reset; anyone else's still show in Edit profile as "Picked earlier".
 
 ## 2026-11-25 — Test account reset again for Sonia's phone test (Claude, Sonia asked)
-- sonia@regentribe.co back to a fresh explorer at step 1: its test application, 12 value signatures, offer, request and
+- Sonia's test account back to a fresh explorer at step 1: its test application, 12 value signatures, offer, request and
   About you answers removed; line, About, photo link, place and kinds of people cleared. Other applications untouched (6 left).
 
 ## 2026-11-25 — Live data: two circles renamed; stewards see the applicant's answers (Claude, for Sonia)
@@ -59,7 +59,7 @@
   link; the filter chips show the chosen one; "Back to Dashboard" after sending. Checked locally at phone and desktop width.
 
 ## 2026-11-25 — Live test of the two-step join with Sonia's test explorer account (Claude, Sonia's yes)
-- Reset sonia@regentribe.co to a fresh explorer first (Sonia asked): its 12 value signatures and 3 offers removed; headline, About,
+- Reset Sonia's test account to a fresh explorer first (Sonia asked): its 12 value signatures and 3 offers removed; headline, About,
   photo link, place and kinds of people cleared. Backup in the session's scratchpad (not committed).
 - Ran the whole flow on the live site, desktop for step 1 and screen 1, phone width for screens 2–3: shared the values; About you
   saved line, About, Grower + Artist, Lisbon/Portugal, 4 skills (Gardening shared → an offer), 2 interests, a request, values
@@ -113,7 +113,7 @@
   another place and there's a lot of stuff around"; Apply's Send stayed grey (values unsigned, step 1 lived on About) under a long
   bold "question"; the sign-in logo looked cut. Decisions #86–#88 in `design/decisions.md` (replace #69 and #80's "sign on About").
 - Branch `claude/welcome-focused-join`, sent to core as regen-Tribe/myconet#152 (`npm run upstream`). No migration, no new secret, not deployed.
-- Sign-up email: Supabase sent the confirmation for sonia@regentribe.co through Protopia's Gmail SMTP at 18:15 UTC; it landed in spam.
+- Sign-up email: Supabase sent the confirmation for Sonia's test account through Protopia's Gmail SMTP at 18:15 UTC; it landed in spam.
   "Too many emails" = a resend within `smtp_max_frequency` (60 s). **Open:** a sender on a domain Protopia owns would keep these out of spam.
 - **Open, waiting on Sonia:** the Blueprint's `join_application_questions` holds a paragraph describing Protopia's three forms, not
   questions; Join shows it as one question. Proposed seven real questions (in the PR).

@@ -2,6 +2,12 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Start joining polish: value numbers, a skill-sharing request example (Claude, for Sonia) — core PR
+- Note `changes/join-polish.md`. Test account reset to the beginning again (its application removed; 7 others untouched).
+- Open, waiting on Sonia: "a steward welcomes you within a week" isn't how she wants it (people join right away; a steward
+  accepts only a stay). Today's code still needs a steward to accept. The model and its database change are proposed in
+  the joining-journeys session's page (https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz).
+
 ## 2026-11-25 — "I agree to honor these values"; Join the community; one step = one phone screen; a steady city picker (Claude, for Sonia) — core PR
 - Decisions #101–#103, notes `changes/honor-values.md`, `changes/one-screen.md`, `changes/join-community.md`. v4.140.0 (#168) is live before this.
 - Checked locally at 390×844 and 375×667 (stand-in account, undone): no page scroll on any step; typing "lisb" in the city

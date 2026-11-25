@@ -2,6 +2,12 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Live data: the Blueprint's join questions cleared (Claude, Sonia's yes in session)
+- `blueprints.answers.join_application_questions` (row d0b033ee…) set to empty, so Apply no longer shows the website forms'
+  description as one long question (the website form asks those things; decision #90). Dry-run in a rolled-back transaction
+  first: only that field changed, all 110 answers kept. Apply now shows only "Anything else?" and Send.
+- The text before, to put back if wanted: "Our join application asks you to tell us about yourself, your skills and experience (selecting all the skills you can bring), why you chose Protopia and what draws you here, the ideas or projects you want to implement, and your values, habits and what matters to you. We also ask about previous community or farm work and outside remote-work obligations; our digital-nomad application adds your work and intended length of stay, while our guest enquiry asks for dates, accommodation, group size, dietary preferences and transport needs."
+
 ## 2026-11-25 — Core v4.131.0, deployed: good at / curious about, About you in three screens, profile in seven tabs (Claude, for Sonia)
 - Sonia: people reach MyCoNet after Protopia's website form, so joining asks only about you, each thing once; "an interest
   picker… main categories with subcategories as pills"; personality and signs one group for later; links their own tab.

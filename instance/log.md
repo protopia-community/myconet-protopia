@@ -2,6 +2,11 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — The picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia) — core PR, not shipped
+- Decision #95 (Spotka's picker read from the sponic repo: `apps/garden/app/app.js` › interestPickerFullHtml, colours from
+  `interest-categories.mjs`). Core change (note `changes/spotka-picker.md`); also on `/design`. Waiting on Sonia to ship it
+  with PR #163 (the phone-test fixes, also not shipped).
+
 ## 2026-11-25 — Sonia's phone test: Dashboard before joining, "What best describes you?", "Where do you call home?" (Claude)
 - Decision #94, core change (note `changes/phone-test-fixes.md`). Any test-account picks of the #90 role words (Grower, Artist)
   were removed with the reset; anyone else's still show in Edit profile as "Picked earlier".

@@ -2,6 +2,11 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — "I agree to honor these values"; one step = one phone screen; a steady city picker (Claude, for Sonia) — core PR
+- Decisions #101, #102, notes `changes/honor-values.md`, `changes/one-screen.md`. v4.140.0 (#168) is live before this.
+- Checked locally at 390×844 and 375×667 (stand-in account, undone): no page scroll on any step; typing "lisb" in the city
+  field made no scroll jumps.
+
 ## 2026-11-25 — "City" in the home picker; Start joining one question per screen, Sponic's feel in our colours (Claude, for Sonia) — core PR
 - Decisions #98–#100, notes `changes/city-wording.md`, `changes/sponic-join.md`. Test account reset to the beginning again.
 - Sponic's own colours were tried first and dropped (Sonia: keep our colours). Reviewed every screen locally at 390 wide

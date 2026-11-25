@@ -15,3 +15,20 @@
   opens at once (#71, #73, #74), member without a stay, guest visits' length, food visibility, health question, phone,
   video call step, prices/payment, Wix link or hand entry, "habits").
 - Not read: the Host an Event form (for event hosts). Core PR regen-Tribe/myconet#169 not touched.
+
+## Later the same day: the Miro onboarding board (https://miro.com/app/board/uXjVENOOo9I=/)
+
+- Reviewed the board with Sonia. At her request, kept the top section (Onboarding flow Protopia, with the Community
+  Agreements frame) and the last two (Onboarding today, MyCoNet native Onboarding), and deleted the seven in between:
+  the welcome packet, the CRM first sketch (data model, tools in use, to decide together), how it works today (20 steps),
+  one applicant in many places / at a glance / to check with Alban, the two contact proposals, and CRM step by step.
+  632 items removed. Before deleting, every text on them was saved to the session notes (not in this repo).
+- Added a frame below the native flow, "Carried over from the old sections": what Alban wants to keep, money rules, stay
+  types, beds and booking, before arrival and privacy, what the native flow doesn't cover yet, for stewards, what Sonia
+  agreed on 25 Nov, and what is still open.
+- Agreed on 25 Nov (Sonia): people who book can stay guests with no portal account (the v4.118 placeholder profiles fit);
+  the values go inside the Agreements step; the Community Agreements are shown as a short card before picking a room and in
+  full, to agree to, at Finish booking before payment; Finish booking shows the earlier answers to edit; diet and allergies are
+  two questions; a second person gives name, email and WhatsApp and gets an invite link; the Wise link opens in a new tab.
+- Open: the member journey's names and stages (LEXICON says "visitor, not guest"; a draft is with Sonia). The board now has
+  an empty stretch where the deleted sections were.

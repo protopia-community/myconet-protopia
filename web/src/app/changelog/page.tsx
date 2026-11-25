@@ -4,6 +4,18 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.141.1',
+    date: '2026-11-25',
+    title: 'I agree to honor these values; Each step of Start joining fits your phone screen; Join the community, not an application',
+    items: ['In Start joining and on About, the values button says "I agree to honor these values".', 'On a phone, each step of Start joining fits the screen; the page doesn\'t scroll.', 'The city picker stays still while you type.', 'The last button of Start joining says "Join the community", and explains you\'re part of the extended community even when you\'re not there in person.'],
+  },
+  {
+    version: 'v4.141.0',
+    date: '2026-11-25',
+    title: 'Rename a task right where you edit it',
+    items: ['A task\'s Edit fields in Drafts to confirm (and a meeting\'s action items) now start with its Name, so you can reword a suggested task. It saves when you click away or press Enter; Escape puts the old name back.'],
+  },
+  {
     version: 'v4.140.0',
     date: '2026-11-25',
     title: 'The home picker says "city"; Start joining, one question per screen',

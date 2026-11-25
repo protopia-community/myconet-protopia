@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Sonia's phone test: Dashboard before joining, "What best describes you?", "Where do you call home?" (Claude)
+- Decision #94, core change (note `changes/phone-test-fixes.md`). Any test-account picks of the #90 role words (Grower, Artist)
+  were removed with the reset; anyone else's still show in Edit profile as "Picked earlier".
+
 ## 2026-11-25 — Test account reset again for Sonia's phone test (Claude, Sonia asked)
 - sonia@regentribe.co back to a fresh explorer at step 1: its test application, 12 value signatures, offer, request and
   About you answers removed; line, About, photo link, place and kinds of people cleared. Other applications untouched (6 left).

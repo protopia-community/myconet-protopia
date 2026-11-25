@@ -101,7 +101,7 @@ export default async function JoinPage(props: { searchParams?: Promise<{ step?: 
     const everyone = (everyoneRes.data ?? []) as { skills: string[] | null; interests: string[] | null }[]
     const b = bioRes.data as { skills: string[] | null; interests: string[] | null; values_principles: string | null } | null
     return (
-      <JoinReview userId={user?.id ?? null} role={role} values={communityValues} initialSigned={signedValueIds} questions={questions}
+      <JoinReview userId={user?.id ?? '00000000-0000-0000-0000-000000000000' /* TEMP-PREVIEW */} role={role} values={communityValues} initialSigned={signedValueIds} questions={questions}
         profile={userProfile} offers={((offerRes.data ?? []) as { title: string }[]).map(o => o.title)}
         bio={b ? { skills: b.skills ?? [], interests: b.interests ?? [], values_principles: b.values_principles } : null}
         requests={(requestRes.data ?? []) as { id: string; request_text: string }[]}

@@ -2,6 +2,12 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Town picker for "Where do you call home?", several places (Claude, for Sonia) — core PR
+- Sonia's yes to download GeoNames `cities15000.zip` (3.4 MB, CC BY 4.0 per its readme); built into `web/public/places/towns.json`
+  (33,196 towns, 814 KB, ~300 KB gzipped) by `web/scripts/build-towns.mjs`. Decision #97, note `changes/home-picker.md`.
+- Ran the join flow screen by screen at 390 wide (local stand-in account, undone): fixed the town suggestions opening behind the
+  bottom bar, a cut-off placeholder and a long screen title.
+
 ## 2026-11-25 — Start joining like a phone app, borderless pills, fewer words (Claude, for Sonia) — core PR, not shipped
 - Decision #96, core change (note `changes/app-like-join.md`). Checked locally at 390 wide (with a local-only account stand-in,
   undone). City picker for "Where do you call home?": proposed GeoNames' world towns list (CC BY 4.0), hosted by us;

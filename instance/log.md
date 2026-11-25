@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+## 2026-11-25 — Test account reset again for Sonia's phone test (Claude, Sonia asked)
+- sonia@regentribe.co back to a fresh explorer at step 1: its test application, 12 value signatures, offer, request and
+  About you answers removed; line, About, photo link, place and kinds of people cleared. Other applications untouched (6 left).
+
 ## 2026-11-25 — Live data: two circles renamed; stewards see the applicant's answers (Claude, for Sonia)
 - Sonia asked: circle `incubator` shown as **Incubator** (was "incubator"), `financial-circle` as **Finances** (was "Financial
   circle"). Only `circles.name` changed; slugs, leads and second-brain folders (`incubator`, `finance`) stay.

@@ -2,13 +2,14 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
-## 2026-11-25 — The picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia) — core PR, not shipped
+## 2026-11-25 — Core v4.135.0, deployed: the picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia)
 - Decision #95 (Spotka's picker read from the sponic repo: `apps/garden/app/app.js` › interestPickerFullHtml, colours from
-  `interest-categories.mjs`). Core change (note `changes/spotka-picker.md`); also on `/design`. Waiting on Sonia to ship it
-  with PR #163 (the phone-test fixes, also not shipped).
+  `interest-categories.mjs`). Shipped with the phone-test fixes as core v4.135.0 (regen-Tribe/myconet#163, update PR #206);
+  also on `/design`. GitHub's API returned 502s: `npm run ship` stopped at `gh pr edit` twice, so the retitle, merge and tag
+  were done by hand through the REST API (holding the ship lock), then `npm run ship -- --community v4.135.0`.
 
 ## 2026-11-25 — Sonia's phone test: Dashboard before joining, "What best describes you?", "Where do you call home?" (Claude)
-- Decision #94, core change (note `changes/phone-test-fixes.md`). Any test-account picks of the #90 role words (Grower, Artist)
+- Decision #94, shipped in core v4.135.0 (regen-Tribe/myconet#163). Any test-account picks of the #90 role words (Grower, Artist)
   were removed with the reset; anyone else's still show in Edit profile as "Picked earlier".
 
 ## 2026-11-25 — Test account reset again for Sonia's phone test (Claude, Sonia asked)

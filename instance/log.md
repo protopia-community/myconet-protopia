@@ -8,10 +8,10 @@
 - Ran the join flow screen by screen at 390 wide (local stand-in account, undone): fixed the town suggestions opening behind the
   bottom bar, a cut-off placeholder and a long screen title.
 
-## 2026-11-25 — Start joining like a phone app, borderless pills, fewer words (Claude, for Sonia) — core PR, not shipped
-- Decision #96, core change (note `changes/app-like-join.md`). Checked locally at 390 wide (with a local-only account stand-in,
+## 2026-11-25 — Core v4.138.0, deployed: Start joining like a phone app, borderless pills, fewer words (Claude, for Sonia)
+- Decision #96, shipped as core v4.138.0 (regen-Tribe/myconet#166). Checked locally at 390 wide (with a local-only account stand-in,
   undone). City picker for "Where do you call home?": proposed GeoNames' world towns list (CC BY 4.0), hosted by us;
-  waiting on Sonia's OK to download it.
+  Sonia said yes; see the town picker entry above.
 
 ## 2026-11-25 — Test account reset a third time (Claude, Sonia asked)
 - sonia@regentribe.co back to a fresh explorer at step 1 after Sonia's run on v4.135.0: its application, 12 value signatures and

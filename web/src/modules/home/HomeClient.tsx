@@ -283,22 +283,30 @@ export default function HomeClient({
         </span>
         <h1 style={{
           fontFamily: 'var(--display)',
-          fontSize: 'clamp(32px, 4.6vw, 52px)',
+          fontSize: 'clamp(34px, 4.8vw, 54px)',
           lineHeight: 1.05, letterSpacing: '-0.025em', fontWeight: 700,
-          color: 'var(--ink)', marginBottom: 22, maxWidth: '20ch',
+          color: 'var(--ink)', marginBottom: 20, maxWidth: '16ch',
         }}>
-          Welcome, {name}.<br />
-          This is the{' '}
-          <span style={{
-            background: 'linear-gradient(to bottom, transparent 65%, color-mix(in srgb, var(--accent-color) 28%, transparent) 65%)',
-          }}>
-            portal
-          </span>
-          {' '}for {COMMUNITY_NAME}, our <span className="keep-together">regenerative neighborhood</span> being formed — <span style={{ color: 'var(--accent-color)' }}>together</span>.
+          {firstName
+            ? <>Welcome home, {firstName}.</>
+            : isLoggedIn
+              ? 'Welcome home.'
+              : <>Welcome to {COMMUNITY_NAME}.</>}
         </h1>
+        {/* What the portal is for — plainly, before the community's why */}
         <p style={{
-          fontSize: 17, color: 'var(--ink-2)', lineHeight: 1.75,
-          maxWidth: '56ch', marginBottom: 28,
+          fontSize: 17, color: 'var(--ink-2)', lineHeight: 1.7,
+          maxWidth: '54ch', marginBottom: 14,
+        }}>
+          Where{' '}
+          <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{COMMUNITY_NAME}</span>{' '}
+          comes together — meet the members, follow the plan, join projects, make agreements and decide together. One place, kept current.
+        </p>
+        {/* The community's own purpose, as supporting context — clamped so a long one can't dominate */}
+        <p style={{
+          fontSize: 14.5, color: 'var(--ink-3)', lineHeight: 1.7,
+          maxWidth: '54ch', marginBottom: 28,
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
           {communityPurpose
             ? communityPurpose

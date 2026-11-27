@@ -76,5 +76,8 @@
 - Research behind it: Baymard (offer an account after the order, not before), the common "verify when it matters" advice for
   sign-ups, and Booking.com's manage-booking without an account (booking number and PIN from the confirmation email).
 - Board: the booking and Finish booking rows show the private link and the three levels. Proposal page: version 5.
-- Open: how "full member = visible to members" sits with "member at deposit paid"; the board's onboarding row still has
-  photo on the sign-up screen and the curious screen.
+- Open: how "full member = visible to members" sits with "member at deposit paid".
+- Then the board's first-onboarding row, redrawn as an app: Welcome (Sign up, Sign in, Look around), sign up with name,
+  email and password only (no photo, no phone), check your email, photo and one line on one screen, what you're up to,
+  archetype and where based, and "You're in" with a "Show me to other members" switch, off until they choose. "What are you
+  curious about?" moved to the deeper row, next to the values. Proposal page: version 6.

@@ -81,3 +81,24 @@
   email and password only (no photo, no phone), check your email, photo and one line on one screen, what you're up to,
   archetype and where based, and "You're in" with a "Show me to other members" switch, off until they choose. "What are you
   curious about?" moved to the deeper row, next to the values. Proposal page: version 6.
+
+## 27 Nov, later: walking every path as a guest, and what isn't collected
+
+Proposal page version 7 adds "Walking it as a guest": nine paths played by made-up people (book with no profile; book
+again a year later; book for two from Alban's link; nothing free; declined and cancelled; join online and never book;
+plan a stay later; the old website form; claim the profile), each step marked kept today, a new field already in the
+proposal, or a gap. Checked against the database as of v4.148 (migrations read, nothing run on live data).
+
+What isn't collected, even with the proposal:
+- A stay record next to the room booking: `bookings` holds only room, dates, status and one note, and needs a
+  signed-in member and a room. Module A's people, hours, phone, source, private link, agreements, payment, arrival
+  details and stage need their own record, one that can exist before it has a room (the waiting list).
+- Where people come from: no `invited_by` or source is kept anywhere, though the platform says it tracks who brought
+  who in. Read it from the link, never ask.
+- Everyone on the stay: only the booker would get the 48-hour form; each person with an email should.
+- Children; what someone wants when nothing is free; steward notes and decline/cancel reasons; matching a returning
+  guest by email (only after the new private link is opened); "Keep me posted" for guests who never make a profile;
+  anything at the end of a stay; visibility as its own field (v4.118's `approved` is an admin's flag, not the
+  person's choice); the old Wix form's answers; how long personal data is kept.
+- New decisions on the page: children, Keep me posted on "You're coming!", an end-of-stay note, retention, and
+  whether local law needs guests' ID details (not checked).

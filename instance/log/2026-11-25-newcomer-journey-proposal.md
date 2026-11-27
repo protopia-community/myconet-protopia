@@ -63,3 +63,18 @@
 - The proposal page is now version 4 with the same two ways in. It also moves "What are you curious about?" from first
   onboarding (now four screens) to the profile, as discussed; two new open questions there: where the agreements go, and
   curious on the profile only. The board's onboarding row still shows the curious screen.
+
+## 27 Nov, later: a private link instead of "confirm your email"
+
+- Decided with Sonia: nobody has to sign up, and booking never stops to confirm an email. Everyone who books lands in
+  MyCoNet's admin side with a placeholder profile; claiming it makes an account; agreeing to be visible to other members
+  makes a full member (its own switch).
+- With no profile, the "We got your request" email links to a private page for that request. Opening it confirms the email.
+  There they review and change the request until the steward answers, then accept the agreements, pay and claim a profile
+  ("Make this your profile"), all without an account. Lost link: a new one by email. The page shows only what they entered.
+  Invites to the other people coming go out once the link has been opened; the steward sees whether it has been.
+- Research behind it: Baymard (offer an account after the order, not before), the common "verify when it matters" advice for
+  sign-ups, and Booking.com's manage-booking without an account (booking number and PIN from the confirmation email).
+- Board: the booking and Finish booking rows show the private link and the three levels. Proposal page: version 5.
+- Open: how "full member = visible to members" sits with "member at deposit paid"; the board's onboarding row still has
+  photo on the sign-up screen and the curious screen.

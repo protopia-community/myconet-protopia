@@ -32,3 +32,18 @@
   two questions; a second person gives name, email and WhatsApp and gets an invite link; the Wise link opens in a new tab.
 - Open: the member journey's names and stages (LEXICON says "visitor, not guest"; a draft is with Sonia). The board now has
   an empty stretch where the deleted sections were.
+
+## 27 Nov: three modules, screen by screen
+
+- Sonia split the questions into three modules: **A, booking a stay** (anyone, no account needed; phone only here, kept with
+  the stay, never on the profile), **B, first MyCoNet onboarding** (only name, email, photo, one line, what you're up to,
+  archetype, where you're based, what you're curious about), and **C, deeper once joined** (everything else, on the profile).
+- Wording: "What are you good at?" becomes "What do you enjoy sharing?", kept apart from offers; "What are you curious about?"
+  gets "What topics are you interested in exploring or deepening?"; new "Do you have daily work commitments for external or
+  personal projects?"; "What would you like to receive" moves to requests (C); "What brings you to Protopia?" is asked once,
+  in A or C. Booking: no "how would you like to come" (from length and volunteer hours); dates on the calendar; more than
+  one person gives each name and email, different dates book separately.
+- The proposal page (https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz) is now version 3, built on the three modules, with
+  the member journey. The Miro board has a new frame just above the carry-over one, "Questions by screen": one card per phone
+  screen, a row per module part (B; A request; A finish booking; A before arrival; C), each with when it happens, who decides
+  and the role it ends in.

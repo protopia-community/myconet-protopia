@@ -47,3 +47,16 @@
   the member journey. The Miro board has a new frame just above the carry-over one, "Questions by screen": one card per phone
   screen, a row per module part (B; A request; A finish booking; A before arrival; C), each with when it happens, who decides
   and the role it ends in.
+
+## 27 Nov, later: booking with or without an account
+
+- The Miro "Questions by screen" booking row now has two ways in: **has an account** (Plan a stay in MyCoNet, signed in:
+  name and email known, contribute time filled in from the profile, only missing details asked) and **no profile** (the
+  website or a link from Alban: the booking opens on its own with "Have an account? Sign in", and asks name, email,
+  WhatsApp, what brings you, and how you heard only if the link doesn't say). Both lanes share dates and room, who's coming,
+  contribute time, and check and send ("a request, not a commitment"; no profile confirms the email). The steward sees which
+  way a request came in.
+- The "Life here" screen is gone from the booking: an "About Protopia" link on every screen instead, for anyone who wants to
+  read more. The agreements stay at Finish booking, after the steward says yes and before the deposit (Sonia still to confirm).
+- Finish booking: with an account the stay shows on Home; with no profile, "You're coming!" offers a profile with name and
+  email filled in, or staying a guest. The proposal page (version 3) doesn't show this yet.

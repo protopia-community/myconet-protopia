@@ -59,4 +59,7 @@
 - The "Life here" screen is gone from the booking: an "About Protopia" link on every screen instead, for anyone who wants to
   read more. The agreements stay at Finish booking, after the steward says yes and before the deposit (Sonia still to confirm).
 - Finish booking: with an account the stay shows on Home; with no profile, "You're coming!" offers a profile with name and
-  email filled in, or staying a guest. The proposal page (version 3) doesn't show this yet.
+  email filled in, or staying a guest.
+- The proposal page is now version 4 with the same two ways in. It also moves "What are you curious about?" from first
+  onboarding (now four screens) to the profile, as discussed; two new open questions there: where the agreements go, and
+  curious on the profile only. The board's onboarding row still shows the curious screen.

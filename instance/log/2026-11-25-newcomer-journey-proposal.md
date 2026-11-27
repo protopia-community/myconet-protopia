@@ -102,3 +102,22 @@ What isn't collected, even with the proposal:
   person's choice); the old Wix form's answers; how long personal data is kept.
 - New decisions on the page: children, Keep me posted on "You're coming!", an end-of-stay note, retention, and
   whether local law needs guests' ID details (not checked).
+
+## 27 Nov, later: the walkthrough's gaps added to the proposal
+
+Sonia said yes to adding them. Proposal page version 8 and the Miro board ("Questions by screen") now have:
+- Where someone came from, read from the link and never asked: the booking link's channel or sender (stay and
+  placeholder), and the member who shared an invite link (profile). Board: Welcome and No profile cards.
+- "Nothing I want is free" asks one line (kind of room, budget, flexible dates); the request exists without a room.
+- "How many people" asks about children and their ages; every person gets their own placeholder.
+- A returning guest is joined to their placeholder by email once the new private link is opened; the steward sees
+  "stayed before".
+- A steward's side in module A: the stay's stage, notes for stewards only (what was said, why declined or cancelled,
+  refund), and adding a stay by hand with the same fields for the old website form.
+- "Keep me posted" on "You're coming!" as well as the profile.
+- The 48-hour form goes to each person on the stay with an email.
+- A "When they leave" step: how was it, would you come back, may we quote you.
+- Visibility as the person's own field, apart from the admins' `approved`.
+- Board: a blue "One stay record" card in the request row, and a sticky asking how long to keep personal data.
+Still open: how long to keep a guest's phone, emergency contact and declined requests; whether local law needs guests'
+ID details (not checked).

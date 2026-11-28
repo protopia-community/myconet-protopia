@@ -14,20 +14,23 @@ import { Icon } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
 import { GUEST_TYPES, GUEST_TYPE_LABEL } from '../lib/guest-type'
-import { STAGE_LABEL } from '../lib/stages'
+import { STATUS_LABEL } from '../lib/stages'
+import type { StayAccess } from '../lib/types'
+import { nextAction } from './next-action'
+import { StatusPill } from './StatusPill'
 import { day } from '../lib/show'
 import type { ContactRow } from './contacts-server'
 
 type Col = 'code' | 'type' | 'arrival' | 'departure' | 'days' | 'nights' | 'total' | 'paid' | 'toBePaid' | 'room' | 'roomType'
-  | 'gender' | 'source' | 'email' | 'phone' | 'payMethod' | 'stage' | 'nextStep'
+  | 'gender' | 'source' | 'email' | 'phone' | 'payMethod' | 'status' | 'action' | 'nextStep'
 const COL_LABEL: Record<Col, string> = {
   code: 'Code', type: 'Type', arrival: 'Arrival', departure: 'Departure', days: 'Days', nights: 'Nights', total: 'Total',
   paid: 'Paid', toBePaid: 'To be paid', room: 'Room', roomType: 'Room type', gender: 'Gender', source: 'Source',
-  email: 'Email', phone: 'Phone', payMethod: 'Payment method', stage: 'Stage', nextStep: 'Next step',
+  email: 'Email', phone: 'Phone', payMethod: 'Payment method', status: 'Status', action: 'Next action', nextStep: 'Next step',
 }
-const ALL: Col[] = Object.keys(COL_LABEL) as Col[]
+const ALL: Col[] = ['status', 'action', ...(Object.keys(COL_LABEL) as Col[]).filter(c => c !== 'status' && c !== 'action')]
 /** His order (the Contacts tab of Protopia_CRM) */
-const SHEET_VIEW: Col[] = ['code', 'type', 'arrival', 'departure', 'nights', 'total', 'paid', 'toBePaid', 'roomType', 'source', 'email', 'phone']
+const SHEET_VIEW: Col[] = ['status', 'action', 'code', 'type', 'arrival', 'departure', 'nights', 'total', 'paid', 'toBePaid', 'roomType', 'source', 'email', 'phone']
 const NUM: Col[] = ['days', 'nights', 'total', 'paid', 'toBePaid']
 const KEY = 'stays-sheet-columns'
 
@@ -61,7 +64,8 @@ function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'email': return r.email ?? ''
     case 'phone': return r.phone ?? ''
     case 'payMethod': return x?.payMethod ?? ''
-    case 'stage': return s ? STAGE_LABEL[s.stage] : ''
+    case 'status': return s ? STATUS_LABEL[s.status] : ''
+    case 'action': return ''
     case 'nextStep': return r.nextStep ?? ''
   }
 }
@@ -84,7 +88,7 @@ function table(rows: ContactRow[]): string[][] {
 const csv = (t: string[][]) => t.map(row => row.map(v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')).join('\r\n')
 const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' ')).join('\t')).join('\n')
 
-export function SheetTable({ rows, canSet }: { rows: ContactRow[]; canSet: boolean }) {
+export function SheetTable({ rows, canSet, access, today }: { rows: ContactRow[]; canSet: boolean; access: StayAccess; today: string }) {
   const router = useRouter()
   const [stored, store] = useStored(KEY)
   const cols = parseCols(stored)
@@ -137,7 +141,9 @@ export function SheetTable({ rows, canSet }: { rows: ContactRow[]; canSet: boole
                 <th scope="row">{r.stay ? <Link href={`/admin/stays/${r.stay.id}`}>{r.name}</Link> : r.name}</th>
                 {cols.map(c => (
                   <td key={c} className={NUM.includes(c) ? 'num' : undefined}>
-                    {c === 'type' && r.stay && canSet ? (
+                    {c === 'status' ? <span className="sh-pill"><StatusPill status={r.stay?.status ?? null} missing={r.stay?.missing} /></span>
+                    : c === 'action' ? (() => { const a = nextAction(r, { access, today }); return a.key === 'open' && !r.stay ? <span className="sh-none">–</span> : r.stay ? <Link className={`sh-act${a.now ? ' now' : ''}`} href={`/admin/stays/${r.stay.id}`}>{a.label}</Link> : a.label })()
+                    : c === 'type' && r.stay && canSet ? (
                       <select className="v4-select sh-type" value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`}
                         onChange={e => void setType(r.stay!.id, e.target.value)}>
                         <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]} (worked out)` : 'Worked out'}</option>

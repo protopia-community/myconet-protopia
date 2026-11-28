@@ -33,9 +33,10 @@ const nextConfig: NextConfig = {
             ['/stays', '/amenities'],
             ['/bookings', '/amenities'],
             // Admin organised around what the team does (Sonia, 28 Nov): Bookings is Places, Permissions (and Users) is People
-            ['/admin/users', '/admin/people'],
-            ['/admin/permissions', '/admin/people'],
-            ['/admin/bookings', '/admin/places'],
+            // Admin is People and Bookings (Sonia, 28 Nov): Users and Permissions are People › Roles (which opens People
+            // itself when Stays is off)
+            ['/admin/users', '/admin/people/roles'],
+            ['/admin/permissions', '/admin/people/roles'],
           ] as [string, string][]
         : [
             ['/stays', '/accommodation'],

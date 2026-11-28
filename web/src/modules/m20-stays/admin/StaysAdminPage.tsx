@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Button, EmptyState, Icon, List, ListRow, PageHeader, Result } from '@/core/components/v4'
-import { BOOKED, FOLDED, PIPELINE, STAGE_LABEL, OPEN } from '../lib/stages'
+import { BOOKED, EARLY, FOLDED, PIPELINE, STAGE_LABEL, OPEN } from '../lib/stages'
 import { addDays, dates, day, fullName, partyName, todayKey } from '../lib/show'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
@@ -20,24 +20,64 @@ import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import '../stays-admin.css'
 
-export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar' | 'months' | 'contributions' | 'log' | 'rooms'
-/** Alban's sheets as tabs too (Sonia, 28 Nov): Calendar (Availability and Occupancy), Months (Monthly Arrivals and
- *  Totals), Payments, Contributions and Log (Interactions Log) */
-const VIEWS: { key: StaysView; label: string }[] = [
-  { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' },
-  { key: 'arrivals', label: 'Arrivals' }, { key: 'calendar', label: 'Calendar' }, { key: 'months', label: 'Months' },
-  { key: 'payments', label: 'Payments' }, { key: 'contributions', label: 'Contributions' }, { key: 'log', label: 'Log' },
-  { key: 'rooms', label: 'Rooms' },
+export type PeopleView = 'contacts' | 'pipeline' | 'payments' | 'log' | 'months' | 'roles'
+export type BookingsView = 'calendar' | 'arrivals' | 'contributions' | 'rooms' | 'tools'
+/**
+ * Admin is People and Bookings (Sonia, 28 Nov: "a people list with contacts as a regular CRM, and bookings with a
+ * calendar as we have now - that matches his split"): People is Alban's Protopia_CRM sheet, Bookings his Availability
+ * and Occupancy sheet.
+ */
+const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
+  { key: 'contacts', label: 'Contacts', href: '/admin/people' }, { key: 'pipeline', label: 'Pipeline', href: '/admin/people?view=pipeline' },
+  { key: 'payments', label: 'Payments', href: '/admin/people?view=payments' }, { key: 'log', label: 'Log', href: '/admin/people?view=log' },
+  { key: 'months', label: 'Months', href: '/admin/people?view=months' }, { key: 'roles', label: 'Roles', href: '/admin/people/roles' },
 ]
-export const STAYS_VIEWS = VIEWS.map(v => v.key)
-const viewHref = (v: StaysView) => v === 'contacts' ? '/admin/stays' : v === 'rooms' ? '/admin/stays/rooms' : `/admin/stays?view=${v}`
+const BOOKINGS_TABS: { key: BookingsView; label: string; href: string }[] = [
+  { key: 'calendar', label: 'Calendar', href: '/admin/bookings' }, { key: 'arrivals', label: 'Arrivals', href: '/admin/bookings?view=arrivals' },
+  { key: 'contributions', label: 'Contributions', href: '/admin/bookings?view=contributions' },
+  { key: 'rooms', label: 'Rooms', href: '/admin/bookings/rooms' }, { key: 'tools', label: 'Tools & spaces', href: '/admin/bookings/tools' },
+]
+export const PEOPLE_VIEWS = PEOPLE_TABS.map(t => t.key)
+export const BOOKINGS_VIEWS = BOOKINGS_TABS.map(t => t.key)
+
+function Tabs<K extends string>({ tabs, on, counts = {} }: { tabs: { key: K; label: string; href: string }[]; on: K; counts?: Partial<Record<K, number>> }) {
+  return (
+    <nav className="v4-seg v4-seg--links sty-views" aria-label="Views">
+      {tabs.map(t => (
+        <Link key={t.key} href={t.href} className={t.key === on ? 'on' : undefined} aria-current={t.key === on ? 'page' : undefined}>
+          {t.label}{(counts[t.key] ?? 0) > 0 && <span className="sty-tabn">{counts[t.key]}</span>}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+/** The People page's header and tabs, also for Roles (app/admin/people/roles) */
+export function PeopleHead({ on, counts }: { on: PeopleView; counts?: Partial<Record<PeopleView, number>> }) {
+  return (
+    <>
+      <PageHeader title="People" subtitle="Everyone who asked to stay or joined, where they are, and the one thing to do next for each."
+        actions={<Button size="sm" icon="plus" href="/admin/stays/new">Add a person</Button>} />
+      <Tabs tabs={PEOPLE_TABS} on={on} counts={counts} />
+    </>
+  )
+}
+
+export function BookingsHead({ on, counts }: { on: BookingsView; counts?: Partial<Record<BookingsView, number>> }) {
+  return (
+    <>
+      <PageHeader title="Bookings" subtitle="Who stays where, night by night, and the rooms, tools and spaces." />
+      <Tabs tabs={BOOKINGS_TABS} on={on} counts={counts} />
+    </>
+  )
+}
 
 /**
- * Admin › Stays, the CRM (Sonia, 28 Nov): Contacts (everyone, each with their next action), Today (only what needs
- * someone now), Pipeline (by stage), Arrivals (this week, for the kitchen), Payments (what to check, what's due, money
- * with no stay) and Calendar (who stays where, holds and requests), each tab with its count.
+ * Admin › People, the CRM (Alban's Protopia_CRM): on top, Applications to review when there are any (stay requests and
+ * join applications waiting for someone); then Contacts, everyone in one table. Pipeline, Payments, Log and Months are
+ * tabs; Roles is the old Permissions page.
  */
-export async function renderStaysAdmin(view: StaysView, everyone = false, item?: string, month?: string) {
+export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone = false) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
   const data = await loadStays(gate.supabase)
@@ -46,53 +86,37 @@ export async function renderStaysAdmin(view: StaysView, everyone = false, item?:
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const rows = await loadContacts(gate.supabase, data, view === 'contacts' && everyone)
   const ctx = { access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }
-  const todays = todayRows(rows, gate.access, today)
-  const weekEnd = addDays(today, 7)
-  const counts: Record<StaysView, number> = {
+  // Applications to review: stay requests before a yes whose next action is due, and join applications waiting
+  const toReview = todayRows(rows, gate.access, today).filter(r => r.stay && [...EARLY, 'waiting_list'].includes(r.stay.stage))
+  const joins = view === 'contacts' ? await joinApplications(gate.supabase) : []
+  const counts: Partial<Record<PeopleView, number>> = {
     contacts: rows.filter(r => r.needs.length).length,
-    today: todays.length + data.unmatched.length,
     pipeline: data.stays.filter(s => OPEN.includes(s.stage)).length,
-    arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
     payments: rows.filter(r => r.toCheck).length + data.unmatched.length,
-    calendar: 0,
-    months: 0,
-    contributions: 0,
-    log: 0,
-    rooms: 0,
   }
-  const loose = view === 'calendar' || view === 'months' ? await looseBookings(gate.supabase, data) : []
-  const shownMonth = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : monthKey(today)
+  const loose = view === 'months' ? await looseBookings(gate.supabase, data) : []
 
   return (
     <div className="v4-page sty">
-      <PageHeader
-        title="Stays"
-        subtitle="Everyone who wants to come, and the one thing to do next for each."
-        actions={<Button size="sm" icon="plus" href="/admin/stays/new">Add a stay</Button>}
-      />
-      <nav className="v4-seg v4-seg--links sty-views" aria-label="Views">
-        {VIEWS.map(v => (
-          <Link key={v.key} href={viewHref(v.key)} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>
-            {v.label}{counts[v.key] > 0 && <span className="sty-tabn">{counts[v.key]}</span>}
-          </Link>
-        ))}
-      </nav>
-      {/* The places to stay (the Bookings inventory, accommodation only): prices, photos, approval, who stays where */}
-      {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item }, { admin: true, embedded: true })}
-      {view === 'contacts' && <ContactsTable rows={rows} {...ctx} everyone={everyone} />}
-      {view === 'today' && <>
+      <PeopleHead on={view} counts={counts} />
+      {view === 'contacts' && <>
+        {(toReview.length > 0 || joins.length > 0) && (
+          <section className="ct-sec sty-review" aria-labelledby="sty-review-h">
+            <h2 id="sty-review-h" className="sty-h2">Applications to review <span className="sty-n">{toReview.length + joins.length}</span></h2>
+            {joins.length > 0 && <JoinApplications rows={joins} />}
+            {toReview.length > 0 && <ActionList rows={toReview} {...ctx} sortByUrgency={false} />}
+          </section>
+        )}
         {data.unmatched.length > 0 && (
           <section className="ct-sec">
             <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
             <UnmatchedMoney rows={data.unmatched} admin={gate.access.admin} />
           </section>
         )}
-        <ActionList rows={todays} {...ctx} title="To do now" sortByUrgency={false}
-          empty={data.unmatched.length ? undefined : { title: 'Nothing needs anyone today', text: 'Each person\'s next action shows up here when it\'s due: a new request, a payment to check, a link not opened, a stay to confirm, a late next step.' }} />
+        <h2 className="sty-h2">Contacts</h2>
+        <ContactsTable rows={rows} {...ctx} everyone={everyone} />
       </>}
       {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
-      {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
-        {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
       {view === 'payments' && <>
         <ActionList rows={rows.filter(r => r.toCheck)} {...ctx} title="To check"
           empty={{ title: 'No payment to check', text: 'A guest\'s "I paid" and money Wise reports for a stay wait here for an admin.' }} />
@@ -103,10 +127,65 @@ export async function renderStaysAdmin(view: StaysView, everyone = false, item?:
         <ActionList rows={rows.filter(r => r.stay?.stage === 'confirmed' && !r.toCheck)} {...ctx} title="Deposits due" sortByUrgency={false} />
         <ActionList rows={rows.filter(r => r.stay && ['deposit_paid', 'arriving', 'on_site'].includes(r.stay.stage) && (r.stay.due ?? 0) > 0 && !r.toCheck)} {...ctx} title="Balances due" sortByUrgency={false} />
       </>}
-      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today} />}
-      {view === 'months' && <MonthsTable data={data} peopleOf={peopleOf} loose={loose} today={today} />}
-      {view === 'contributions' && <Contributions rows={contributionRows(data, peopleOf, roomName, today)} canSet={gate.access.admin || gate.access.host} />}
       {view === 'log' && <LogList rows={await logRows(gate.supabase, data, peopleOf)} />}
+      {view === 'months' && <MonthsTable data={data} peopleOf={peopleOf} loose={loose} today={today} />}
+    </div>
+  )
+}
+
+/**
+ * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arrivals, Contributions,
+ * Rooms (the places to stay: prices, photos, approval) and Tools & spaces (their requests and inventory).
+ */
+export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {
+  const gate = await requireStaysTeam()
+  if ('locked' in gate) return <StaysLocked />
+  const data = await loadStays(gate.supabase)
+  const today = todayKey()
+  const peopleOf = groupPeople(data.people)
+  const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
+  const weekEnd = addDays(today, 7)
+  const contributions = contributionRows(data, peopleOf, roomName, today)
+  const counts: Partial<Record<BookingsView, number>> = {
+    arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
+    contributions: contributions.length,
+  }
+  const loose = view === 'calendar' ? await looseBookings(gate.supabase, data) : []
+  const shownMonth = opts.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(opts.month) ? opts.month : monthKey(today)
+  return (
+    <div className="v4-page sty">
+      <BookingsHead on={view} counts={counts} />
+      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today} />}
+      {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
+        {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
+      {view === 'contributions' && <Contributions rows={contributions} canSet={gate.access.admin || gate.access.host} />}
+      {/* The places to stay (the Bookings inventory, accommodation only) and the tools and spaces, each in its own tab */}
+      {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
+      {view === 'tools' && await renderBookings('resources', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
+    </div>
+  )
+}
+
+/** Join applications waiting for a steward (joining without "at once"), for People's Applications to review */
+async function joinApplications(supabase: SupabaseClient): Promise<{ id: string; name: string; status: string; at: string }[]> {
+  const { data: apps, error } = await supabase.from('applications').select('id, user_id, status, created_at').in('status', ['pending', 'reviewing']).order('created_at').limit(50)
+  if (error || !apps?.length) return []
+  const ids = [...new Set(apps.map(a => a.user_id).filter(Boolean))] as string[]
+  const { data: profs } = ids.length ? await supabase.from('user_profiles').select('id, first_name, last_name, username').in('id', ids) : { data: [] }
+  const name = new Map((profs ?? []).map(p => [p.id as string, [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || 'Someone']))
+  return apps.map(a => ({ id: a.id, name: name.get(a.user_id) ?? 'Someone', status: a.status, at: a.created_at }))
+}
+
+export function JoinApplications({ rows }: { rows: { id: string; name: string; status: string; at: string }[] }) {
+  return (
+    <div className="ct-table ct-table--list">
+      {rows.map(a => (
+        <div key={a.id} className="ct-row ct-row--needs">
+          <span className="ct-name"><i>{a.name.slice(0, 1).toUpperCase()}</i><span><b>{a.name}</b><small>Wants to join · {day(a.at)}</small></span></span>
+          <span className="ct-c ct-stage" data-label="Status"><span className={`ct-st ct-st--${a.status === 'reviewing' ? 'talk' : 'new'}`}>{a.status === 'reviewing' ? 'In review' : 'Applied'}</span></span>
+          <span className="ct-act"><Link className="ct-main" href="/admin/applications"><Icon name="inbox" size={16} /><em>Review the application</em></Link></span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -227,7 +306,7 @@ export function StayTimeline({ data, today, peopleOf }: { data: StaysData; today
   const kind = (s: StayRow) => (BOOKED.includes(s.stage) ? (s.stage === 'confirmed' ? 'hold' : 'booked') : 'request')
   return (
     <div className="stl">
-      <p className="sty-quiet">The next 8 weeks. <span className="stl-key stl-key--booked" /> booked · <span className="stl-key stl-key--hold" /> confirmed, held until paid · <span className="stl-key stl-key--request" /> a request (holds nothing). Every room, its prices and photos: <Link href="/admin/stays/rooms">Rooms</Link>.</p>
+      <p className="sty-quiet">The next 8 weeks. <span className="stl-key stl-key--booked" /> booked · <span className="stl-key stl-key--hold" /> confirmed, held until paid · <span className="stl-key stl-key--request" /> a request (holds nothing). Every room, its prices and photos: <Link href="/admin/bookings/rooms">Rooms</Link>.</p>
       {rooms.length === 0 ? <EmptyState icon="calendar" title="No stays in the next 8 weeks" text="Confirmed stays and requests with a room show here by room." /> : (
         <div className="stl-grid">
           <div className="stl-row stl-row--head"><span />{<span className="stl-track">{weeks.map(w => <i key={w} style={{ left: `${(at(w) / DAYS) * 100}%` }}>{day(w)}</i>)}</span>}</div>

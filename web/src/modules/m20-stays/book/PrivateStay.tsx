@@ -15,7 +15,7 @@ import { FinishFlow, type FinishExtras } from './FinishFlow'
 export function guestState(v: PrivateView): { label: string; tone?: 'good' | 'bad'; line: string } {
   const s = v.stay
   switch (s.stage) {
-    case 'new': case 'talking': case 'call_booked':
+    case 'lead': case 'new': case 'talking': case 'call_booked':
       return { label: 'Request sent', line: `We're reading it and will reach out on WhatsApp. You can change it until we answer.` }
     case 'waiting_list': return { label: 'On the waiting list', line: `We'll write when something that fits comes free.` }
     case 'confirmed': return { label: 'Confirmed', tone: 'good', line: `Your room is held until ${day(s.hold_until)}. Finish booking to keep it.` }

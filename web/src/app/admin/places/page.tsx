@@ -1,10 +1,9 @@
-import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
+import { redirect } from 'next/navigation'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 
-/** Admin › Places (was Admin › Bookings, which redirects here with the v4 look). With Stays on, the rooms are Stays ›
- *  Rooms and this page is tools and spaces only, off the Admin menu (Amenities' Manage opens it); without Stays, it's
- *  every place: rooms and their prices, tools and spaces, who uses what, and the requests */
+/** Places is Admin › Bookings again (Sonia, 28 Nov): its tools and spaces are a tab there */
 export default async function AdminPlacesPage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
   const { item } = await searchParams
-  return renderBookings(STAYS_ON ? 'resources' : 'amenities', { tab: 'manage', item }, { admin: true })
+  const q = item ? `?item=${encodeURIComponent(item)}` : ''
+  redirect(STAYS_ON ? `/admin/bookings/tools${q}` : `/admin/bookings${q}`)
 }

@@ -5,7 +5,7 @@ import { DESIGN_REVIEW } from './instance'
 const STAYS_ON = !!process.env.NEXT_PUBLIC_STAY_REQUESTS
 
 /** Where booking requests are answered: with Stays on, the rooms' requests are in Stays › Rooms */
-export const BOOKING_REQUESTS = STAYS_ON ? { href: '/admin/stays/rooms', where: 'Stays › Rooms' } : { href: '/admin/places', where: 'Places' }
+export const BOOKING_REQUESTS = STAYS_ON ? { href: '/admin/bookings/rooms', where: 'Bookings › Rooms' } : { href: '/admin/bookings', where: 'Bookings' }
 
 /**
  * Sidebar module order — the single source for the app sidebar and the
@@ -84,14 +84,17 @@ export function menuGroups(communityName: string): MenuGroup[] {
     ] },
     // Admin, organised around what the team does (Sonia, 28 Nov): the stays CRM first, then the places, the people, and
     // applications only while one waits (MenuV4 hides it with joining at once). The old addresses redirect
-    { label: 'Admin', items: [
-      // Stays (M20, optional: "stays.requests"). The page itself lets in only admins and the hospitality lead
-      ...(STAYS_ON ? [{ key: 'stays', name: 'Stays', href: '/admin/stays', icon: 'bed' as const, admin: true }] : []),
-      // With Stays on, the rooms are Stays › Rooms and tools and spaces are their own page (Amenities' Manage opens it)
-      ...(STAYS_ON ? [] : [{ key: 'places', name: 'Places', href: '/admin/places', icon: 'box' as const, admin: true }]),
-      // Circle leads may look; only admins change it (the page decides)
-      { key: 'people', name: 'People', href: '/admin/people', icon: 'shield', admin: true },
-      { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },
+    // Admin is People and Bookings (Sonia, 28 Nov: "a people list with contacts as a regular CRM, and bookings with a
+    // calendar as we have now"). People is the CRM (applications to review on top, contacts, roles); Bookings the
+    // calendar, rooms, tools and spaces. Without Stays: Applications, Bookings and People (roles) as before
+    { label: 'Admin', items: STAYS_ON ? [
+      // The pages let in admins and the hospitality lead (People) and circle leads (Bookings' rooms, tools and spaces)
+      { key: 'people', name: 'People', href: '/admin/people', icon: 'users' as const, admin: true },
+      { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'bed' as const, admin: true },
+    ] : [
+      { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
+      { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box' as const, admin: true },
+      { key: 'people', name: 'People', href: '/admin/people', icon: 'shield' as const, admin: true },
     ] },
   ]
 }
@@ -106,8 +109,8 @@ const ALSO: Record<string, string[]> = {
   '/members': ['/u/'],
   '/about': ['/blueprint'],
   '/amenities': ['/accommodation', '/resources', '/map'],
-  '/admin/people': ['/admin/permissions', '/admin/users', '/admin/questions'],
-  '/admin/places': ['/admin/bookings'],
+  '/admin/people': ['/admin/permissions', '/admin/users', '/admin/questions', '/admin/stays'],
+  '/admin/bookings': ['/admin/places'],
 }
 
 export function isMenuActive(href: string, pathname: string): boolean {

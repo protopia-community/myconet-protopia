@@ -91,7 +91,7 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
         eyebrow={vm.admin ? 'Admin' : 'Community'}
         title={vm.admin ? (vm.scope === 'resources' ? 'Tools and spaces' : 'Places') : vm.heading}
         subtitle={vm.admin
-          ? vm.scope === 'resources' ? <>Tools and spaces, who uses them when, and the requests for them. The rooms are in <Link href="/admin/stays/rooms">Stays › Rooms</Link>.</> : 'Rooms and their prices, tools and spaces, who stays where, and the requests for them.'
+          ? vm.scope === 'resources' ? <>Tools and spaces, who uses them when, and the requests for them. The rooms are in <Link href="/admin/bookings/rooms">Bookings › Rooms</Link>.</> : 'Rooms and their prices, tools and spaces, who stays where, and the requests for them.'
           : counts}
         actions={(STAYS_ON && !vm.admin) || vm.isManager ? <>
           {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Plan a stay</Button>}
@@ -116,7 +116,6 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
             <Chip on={adminView === 'map'} onClick={() => setAdminView('map')}>Map</Chip>
             {vm.embedded && vm.isManager && <Button size="sm" icon="plus" variant="secondary" onClick={vm.add}>Add a room</Button>}
           </ChipRow>
-          {vm.embedded && <p className="sty-quiet" style={{ margin: "0 0 12px" }}>Tools and spaces have their own page: <Link href="/admin/places">Tools and spaces</Link>.</p>}
           {adminView === 'calendar' && <BookingsCalendar vm={vm} />}
           {adminView === 'requests' && <Requests vm={vm} />}
           {adminView === 'inventory' && <Inventory vm={vm} />}
@@ -152,7 +151,7 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
 function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
   const router = useRouter()
   // An old link to /amenities?tab=manage opens Admin › Bookings, where requests and the inventory now live
-  useEffect(() => { if (vm.tab === 'manage') router.replace('/admin/places') }, [vm.tab, router])
+  useEffect(() => { if (vm.tab === 'manage') router.replace(STAYS_ON ? '/admin/bookings/tools' : '/admin/bookings') }, [vm.tab, router])
   const kindCount = (c: BookingCategory) => vm.activeItems.filter(i => i.category === c).length + (c === 'spaces' ? vm.around.length : 0)
   const inKind = (c: BookingCategory | null) => vm.activeItems.filter(i => !c || i.category === c)
   const on: SpaceView = vm.tab === 'mine' ? 'mine' : 'places'

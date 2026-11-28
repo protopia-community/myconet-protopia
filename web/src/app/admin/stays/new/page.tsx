@@ -3,7 +3,7 @@ import { AddStay } from '@/modules/m20-stays/admin/AddStay'
 import { StaysLocked } from '@/modules/m20-stays/admin/StaysLocked'
 import '@/modules/m20-stays/stays-admin.css'
 
-/** Admin › Stays › Add a stay (admins and the hospitality lead: entering a request, not approving it) */
+/** Admin › People › Add a person or a stay (admins and the hospitality lead: entering a request, not approving it) */
 export default async function AddStayPage() {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />

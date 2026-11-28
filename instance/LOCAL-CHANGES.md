@@ -13,6 +13,20 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Admin is People and Bookings; Miro's statuses (Claude, for Sonia) · **core exception**
+- What: Sonia: "a people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches
+  his split", with applications to review on top and statuses from the Miro board. Replaces the Stays/Places menu of
+  the entries below (#236, #237, #239, all included). New stage value `lead` (core migration 20270110000000). Behind
+  `"stays"`.
+- Files: `web/src/modules/m20-stays/` (admin/StaysAdminPage.tsx, admin/StatusPill.tsx, admin/ContactsTable.tsx,
+  admin/SheetTable.tsx, admin/next-action.ts, admin/contacts-server.ts, admin/AddStay.tsx, lib/stages.ts, lib/input.ts,
+  lib/create.ts, lib/messages.ts, book/PrivateStay.tsx, README), `web/src/app/admin/{people,people/roles,bookings,
+  bookings/rooms,bookings/tools,stays,stays/rooms,places}/page.tsx`, `web/src/app/api/stays/{admin/add,daily}/route.ts`,
+  `web/src/core/lib/nav.ts`, `web/src/modules/admin/{UsersAdminClient,AdminTabs}.tsx`,
+  `web/src/modules/m15-bookings/{BookingsClient,BookingsV4}.tsx`, `web/next.config.ts`,
+  `supabase/migrations/20270110000000_stays_lead.sql`, `supabase/tests/stays-boundary.sql`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stays-people-bookings.md`.
+
 ## 2026-11-28 — Stays matches Alban's sheets (Claude, for Sonia) · **core exception**
 - What: Sonia: "let's try to match the files Alban is already using". Contacts has a Sheet view in his columns with
   Download as CSV / Copy for Google Sheets in his Contacts tab's order; Calendar is a month by bed with "?Name"

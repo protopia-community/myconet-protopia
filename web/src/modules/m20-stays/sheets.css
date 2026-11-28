@@ -50,3 +50,7 @@
 .mg-key--hold { background: var(--yellow, #fff0b3); }
 .mg-key--request { border: 1px dashed var(--ink-4); }
 .mg-lose ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.sh-pill { display: inline-flex; gap: 4px; flex-wrap: nowrap; }
+.sh-act { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--ctl, #e3e8f4); color: var(--ink) !important; text-decoration: none; font-weight: 600; font-size: 12px; }
+.sh-act.now { background: var(--btn, #2e6b45); color: #fff !important; }
+.ct-seg { display: inline-flex; gap: 4px; }

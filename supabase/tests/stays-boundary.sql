@@ -178,6 +178,9 @@ select tests.ok('host: cannot log a confirmation', tests.err($q$insert into publ
 select tests.ok('host: cannot rewrite the log', tests.rows($q$update public.stay_events set body = 'x'$q$) = 0);
 select tests.ok('host: sets the next step', tests.rows($q$update public.stay_staff set next_step = 'Send the Meet link', next_step_on = '2027-02-02' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_staff (stay_id, next_step) values ('00000000-0000-0000-0000-0000000000b2', 'Wait for the link')$q$) = 'ok');
+select tests.ok('host: moves a stay back to Lead and on to Applied (Miro''s statuses)', tests.rows($q$update public.stays set stage = 'lead' where id = '00000000-0000-0000-0000-0000000000b2' and stage in ('new','talking','call_booked')$q$) = 1
+  and tests.rows($q$update public.stays set stage = 'new' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = 1);
+select tests.ok('host: cannot approve a lead', tests.err($q$update public.stays set stage = 'confirmed' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = '42501');
 select tests.ok('host: sets the guest type and a role (Alban''s sheet)', tests.rows($q$update public.stay_staff set guest_type = 'volunteer', role = 'Kitchen' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: an unknown guest type is refused', tests.err($q$update public.stay_staff set guest_type = 'vip' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = '23514');
 select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');

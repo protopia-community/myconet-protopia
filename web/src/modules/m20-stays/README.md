@@ -46,6 +46,9 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   show in What's included and as marks on the card (`kinds.ts › shareOf`).
 - **No WhatsApp** (`answers.no_whatsapp`): the words say phone; the stay page, People and the team's email offer Call and
   Text, never wa.me (`admin/next-action.ts` key `call`).
+- **A photo of you** (optional, step 7, `PhotoPick.tsx`): without an account it's kept privately with the stay
+  (`stay-photos` bucket, `stay_people.photo_path`; the team reads by signed link), signed in it's the profile photo,
+  and it becomes the profile photo when the guest makes their account (`lib/photo.ts`; migration 20270114000100).
 - **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`), with
   a next step by who's looking: Explore the portal / Join the portal, or Go back to the portal.
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
@@ -113,16 +116,34 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
   later is promoted then. Without an account they stay a guest. Nobody is moved down.
 
-## Messages (`lib/messages.ts`, `lib/mail.ts`)
+## Messages (`lib/messages.ts`, `lib/mail.ts`, `lib/email-layout.ts`, `lib/email-facts.ts`)
 
-The proposal's list: subject says what happened and to whom, three lines at most, one button to the portal; guests
-get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. Sent with the
-meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`, `STAYS_SMTP_HOST`,
-`STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community> Portal", so it never
-turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into the stay's log as
-"email not sent"** (subject only, never the link), and nothing else stops. Sent: request sent / waiting list, added by someone, confirmed, declined, you're coming, lost link, and from the
-daily jobs the hold reminder and the balance due; to the team: new request, changes wanted, "says they paid",
-cancelled, a hold that ran out, and the morning summary.
+The proposal's list: subject says what happened, for which place and dates, with the stay's reference ("Your request
+for Glass house 1, 14–31 Dec · PROTO-4752"); a short warm headline, three lines at most, the **summary card** (the
+place's photo, dates, nights, who's coming, the reference, the estimate or the team's total, where the stay stands in
+the guest's words), **one button** to the portal, **what happens next**, and a footer (how to reach the team, why they
+got it). Guests get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. The team's
+emails are the same family made for acting fast (Sonia: "both for members and admins"): the facts card right under the
+headline (what happened first, e.g. "Says they paid: $500"; then who with children's ages, when, where, the money, the
+phone, the reference; a new request adds hours, skills and how they found us), one action (Open the stay, Check
+payment, See the change), and WhatsApp, or **Call · Text** when the guest ticked "I don't have WhatsApp"
+(`answers.no_whatsapp`). The morning summary is a card too (Applied, Payments to check, Ready to arrive…).
+
+One email-safe layout for all (`lib/email-layout.ts`): tables and inline styles, 600px at most, a button Outlook draws
+too, a dark version for mail apps that ask (the logo sits on a white disc so it shows on both), and a plain-text part
+with the same words. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
+(`lib/email-facts.ts`: two queries) and the email says less, never fails, when they can't be read. Whole dollars; a
+hold's end date in the community's time zone. Preview every email with a made-up guest:
+`instance/scripts/stay-emails-preview.ts` (screenshots: `design/screenshots/stay-emails-2026-11-28/`).
+
+Sent with the meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`,
+`STAYS_SMTP_HOST`, `STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community>
+Portal", so it never turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into
+the stay's log as "email not sent"** (subject only, never the link), and nothing else stops. Sent to the guest: request
+sent / waiting list, added by someone, confirmed (Finish booking), almost booked (after "I paid"), you're coming,
+declined, cancelled (when they cancel), lost link, and from the daily jobs the hold reminder and the balance due; to the
+team: new request, changes wanted, "says they paid", Wise received, cancelled, a hold that ran out, and the morning
+summary.
 
 ## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 

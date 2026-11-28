@@ -10,6 +10,7 @@ import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mai
 import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
 import { sourceLabel, todayKey } from '@/modules/m20-stays/lib/show'
 import { stayLink } from '@/modules/m20-stays/lib/tokens'
+import { keepStayPhoto, readPhoto, setAvatar } from '@/modules/m20-stays/lib/photo'
 
 /**
  * A stay request: from the public booking link (no account: Turnstile and limits per email and per address; nothing
@@ -38,6 +39,9 @@ export async function POST(req: NextRequest) {
 
   const parsed = parseStayInput(body, { needEmail: true, needPhone: true, needAbout: true, today: todayKey() })
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  // The photo (optional), checked before anything is saved
+  const photo = readPhoto(body.photo)
+  if (photo && !photo.ok) return NextResponse.json({ error: photo.error }, { status: 400 })
   const input = parsed.value
   if (!user) {
     const over = await withinLimits(service, 'request', ip, input.people[0].email)
@@ -76,14 +80,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'We could not save your request. Please try again in a minute.' }, { status: 500 })
   }
 
+  // Signed in: their profile photo (when they chose one here); otherwise kept privately with the stay, for the team
+  if (photo?.ok) {
+    if (user) await setAvatar(service, user.id, photo)
+    else {
+      const { data: booker } = await service.from('stay_people').select('id').eq('stay_id', stay.id).eq('is_booker', true).maybeSingle()
+      if (booker) await keepStayPhoto(service, stay.id, booker.id, photo)
+    }
+  }
+
   const link = stayLink(appUrl(), stay.token)
   const s = { check_in: input.checkIn, check_out: input.checkOut }
   const waiting = input.nothingFree && !input.itemId
-  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link, !!input.answers.no_whatsapp), 'guest')
+  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link), 'guest')
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
   await sendStayMessage(service, stay.id, await teamEmails(service),
     toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
-      sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`, !!input.answers.no_whatsapp), 'team')
+      sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
   return NextResponse.json({ ok: true, email: input.people[0].email, waiting, link: user ? `/stay/${stay.token}` : null })

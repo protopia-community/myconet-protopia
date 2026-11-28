@@ -19,6 +19,17 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   the screen's height; the wizard at most 1080px. Decision #121. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/book.css`, `design/decisions.md` (#121), `changes/wizard-card-ratio.md`.
 
+## 2026-11-28 — Booking: a photo of you on Tell us about yourself (Claude, for Sonia) · **core exception**
+- What: Sonia: "also on the same slide add an option to add a photo". Optional; private with the stay without an
+  account (the team reads by signed link), the profile photo when signed in or once they make their account. Behind
+  `"stays"`. **Core migration** `20270114000100_stay_photos.sql` (bucket `stay-photos`, `stay_people.photo_path`):
+  not applied, to apply at go-live.
+- Files: `supabase/migrations/20270114000100_stay_photos.sql`, `supabase/tests/stay-photos-boundary.sql`,
+  `web/src/modules/m20-stays/book/{PhotoPick.tsx,BookFlow.tsx,book-server.ts}`, `web/src/modules/m20-stays/lib/photo.ts`,
+  `web/src/modules/m20-stays/admin/{admin-server.ts,contacts-server.ts,StayPage.tsx}`,
+  `web/src/modules/m20-stays/{book.css,stays-admin.css,README.md}`, `web/src/app/api/stays/request/route.ts`,
+  `web/src/app/api/stays/link/[token]/account/route.ts`, `changes/stay-photo.md`.
+
 ## 2026-11-28 — Finish booking shows the whole agreements, from the second brain (Claude, for Sonia) · **core exception**
 - What: Sonia: "we should display the whole thing to read among the contract". Finish booking's Your room and Your
   hours become **Your stay** (the stay agreement's summary filled in); the agreements become **How we live here** (the
@@ -57,6 +68,23 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
   Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
 - Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
+## 2026-11-28 — A count of stay requests beside People in the menu (Claude, for Sonia) · **core exception**
+- What: Sonia: "where would Alban see the new applications in the left nav bar?" … "Yes, add it". Behind `"stays"`: the
+  menu's People item counts the stay requests at Applied (the top of People's "Applications to review"), for admins and
+  the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
+- Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
+  `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
+## 2026-11-28 — Stay emails: one layout with a summary of the stay (Claude, for Sonia) · **core exception**
+- What: Sonia: "let's improve the formatting of the emails". Every stay email (to guests and the team) uses one
+  email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),
+  one button, what happens next, a footer; plain-text part for each. Subjects carry place, dates and reference. Two new
+  guest emails: "Almost booked" after "I paid", and "Your stay is cancelled" when they cancel. The team's new-request
+  email offers Call · Text when the guest has no WhatsApp (`answers.no_whatsapp`, from the wizard PR). The team's
+  emails are the same family made to act fast: facts first, one action (Check payment…), the WhatsApp/call link. Behind
+  `"stays"`; no migration, no new secret.
+- Files: `web/src/modules/m20-stays/lib/{email-layout.ts,email-facts.ts,messages.ts,mail.ts,notify.ts,incoming.ts}`,
+  `web/src/app/api/stays/link/[token]/{paid,cancel}/route.ts`, `web/src/modules/m20-stays/README.md`,
+  `changes/stay-emails-layout.md`, `instance/scripts/stay-emails-preview.ts`, `design/screenshots/stay-emails-2026-11-28/`.
 
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one

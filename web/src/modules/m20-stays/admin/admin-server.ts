@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
+import { photoLinks } from '../lib/photo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/core/lib/supabase/server'
 import { STAYS_ON } from '../lib/config'
@@ -19,6 +20,8 @@ export interface StaysData {
   profiles: ProfileLite[]
   /** What Wise says came in that names no stay (step 7), waiting for an admin */
   unmatched: Unmatched[]
+  /** Bookers' photos from the booking: person id → a signed link (an hour) */
+  photos?: Record<string, string>
 }
 
 /**
@@ -46,10 +49,13 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
     supabase.from('stay_incoming_payments').select('id, received_at, created_at, amount, currency, sender, reference').is('stay_id', null).is('set_aside_at', null).order('created_at').limit(50),
   ])
   const ids = [...new Set((people.data ?? []).map(p => p.profile_id).filter(Boolean))] as string[]
-  const { data: profiles } = ids.length
-    ? await supabase.from('user_profiles').select('id, username, approved').in('id', ids)
-    : { data: [] as ProfileLite[] }
+  const [{ data: profiles }, photos] = await Promise.all([
+    ids.length ? supabase.from('user_profiles').select('id, username, approved').in('id', ids) : Promise.resolve({ data: [] as ProfileLite[] }),
+    // Bookers' photos from the booking (only the people who sent one; signed links)
+    photoLinks(supabase, (people.data ?? []).filter(p => p.is_booker).map(p => p.id)),
+  ])
   return {
+    photos,
     stays: (stays.data ?? []) as StayRow[],
     people: (people.data ?? []) as StayPersonRow[],
     staff: (staff.data ?? []) as StaffRow[],
@@ -73,6 +79,7 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     supabase.from('booking_items').select('id, name, photo_url, stay_prices, tags').eq('category', 'accommodation').order('name'),
   ])
   const personIds = (people.data ?? []).map(p => p.id)
+  const photos = await photoLinks(supabase, personIds)
   const { data: contacts } = personIds.length
     ? await supabase.from('stay_contacts').select('person_id, phone, arrival, media').in('person_id', personIds)
     : { data: [] }
@@ -117,6 +124,8 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     profiles: (profiles ?? []) as ProfileLite[],
     authors: Object.fromEntries((authors ?? []).map(a => [a.id, a.first_name || a.username || 'Someone'])) as Record<string, string>,
     sameRoom: (sameRoom ?? []) as Pick<StayRow, 'id' | 'ref' | 'item_id' | 'check_in' | 'check_out' | 'stage'>[],
+    /** Photos from the booking: person id → a signed link (an hour) */
+    photos,
   }
 }
 export type StayDetail = NonNullable<Awaited<ReturnType<typeof loadStay>>>

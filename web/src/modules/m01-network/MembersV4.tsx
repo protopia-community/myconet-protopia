@@ -9,6 +9,9 @@ import MembersGridV4, { type MemberCard } from './MembersGridV4'
 import MembersEveryone from './MembersEveryone'
 import './members-v4.css'
 import { LISTED } from '@/core/lib/listed'
+import { MEMBER_TIERS } from '@/core/lib/instance'
+import { loadMyTier, loadOnSite, loadTierCounts, seesPeople } from '@/core/lib/tiers'
+import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
 
 type Match = { profile: { id: string; username: string | null; first_name: string | null; last_name: string | null; avatar_url: string | null }; score: number; reasons: string[] }
 type Activity = { id: string; who: string; act: string; href: string; ts: number }
@@ -75,6 +78,39 @@ export default async function MembersV4({ supabase, userId, joined = !!userId, m
   // Design review (decision #22): people first. Title and its line, one toolbar row (views, search, Filter),
   // the people, then what's new. Best matches are the "Matches for you" view; finishing your profile is the
   // menu's next step; the visitor banner is the menu's Create account.
+  // Member tiers (core/lib/tiers.ts): visitors, explorers and guests see two numbers; the extended community and
+  // people on site see who is here, then everyone who shows themselves
+  if (MEMBER_TIERS) {
+    const [counts, me, onSite] = await Promise.all([loadTierCounts(supabase), loadMyTier(supabase, userId), loadOnSite(supabase, userId)])
+    if (counts && !seesPeople(me?.tier)) return (
+      <div className="v4-page">
+        <PageHeader eyebrow="Community" title="Members" subtitle={<>Who lives here, and who is part of {COMMUNITY_NAME} from afar.</>} />
+        <TierNumbers counts={counts} action={!userId
+          ? <><p>Join to meet the people behind the numbers.</p><Link href="/join" className="v4-btn v4-btn--primary">Join</Link><Link href="/auth/login" className="v4-btn v4-btn--secondary">Sign in</Link></>
+          : me?.tier === 'guest'
+            ? <p>You’ll meet everyone when you arrive, or once you join.</p>
+            : <><p>Finish joining to meet the people behind the numbers.</p><Link href="/join" className="v4-btn v4-btn--primary">Finish joining</Link></>} />
+      </div>
+    )
+    if (counts) {
+      const here = new Set(onSite.map(p => p.id).filter(Boolean))
+      const marked = people.map(p => ({ ...p, onSite: here.has(p.id) }))
+      return (
+        <div className="v4-page">
+          <PageHeader
+            eyebrow="Community"
+            title="Members"
+            subtitle={<><b>{counts.onSite} on site now</b> · {counts.members} members. See what they offer and what they’re looking for.</>}
+          />
+          <OnSiteNow id="on-site" list={onSite} total={counts.onSite} />
+          <h2 className="tr-h2">Everyone who shows themselves <span>{people.length}</span></h2>
+          <MembersEveryone people={marked} circles={[...circleBySlug.values()]} signedIn={!!userId} />
+          <NewThisWeek activity={activity} />
+        </div>
+      )
+    }
+  }
+
   if (DESIGN_REVIEW) return (
     <div className="v4-page">
       <PageHeader

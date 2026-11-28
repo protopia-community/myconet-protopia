@@ -13,6 +13,21 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays, part 1: the record behind every stay (Claude, for Sonia) · **core exception**
+- What: "Coming to Protopia" step 3. A new core module, M20 Stays (`web/src/modules/m20-stays/`), behind a new switch
+  `"stays": { "requests": false }` (in the same key as the prices; off until the planning session says it's this one's
+  turn). The tables, database rules, placeholder profiles made by the server, private links (hashes only), retention
+  dates, the Wise payment links an admin pastes, a payment's source. The hospitality lead = a lead of the circle with
+  the `hosting` duty (step 2). No screens yet.
+- Why only here (for now): Sonia, 28 Nov: "first protopia, then we push as it is updated". Goes upstream with
+  `npm run upstream` once it works on Protopia, switched off for other communities.
+- Files (core): `supabase/migrations/20270104000000_stays.sql`, `supabase/tests/` (new: a local Postgres harness and
+  `stays-boundary.sql`), `web/src/modules/m20-stays/` (new), `web/src/modules/README.md`, `web/scripts/instance.mjs`
+  (`NEXT_PUBLIC_STAY_REQUESTS`, checks), `instance.example/config.jsonc`, `changes/stays-record.md`.
+- Files (Protopia): `instance/config.jsonc` (`stays`: `requests`, meet link, deposit, hold days, Wise details, agreements,
+  Turnstile site key, email sender), `instance/migrations/20270104900000_protopia_stays.sql` (`PROTO-` references). Neither migration is applied to the live database.
+- Core later? Yes: PR #227 first, then upstream.
+
 ## 2026-11-28 — Join at once: joining the Protopia Portal in six short screens, no steward (Sonia, via Claude) · **core exception**
 - What: step 1 of "Coming to Protopia" (decision #107), behind `"joinAtOnce": true`. `/join` is Welcome, Sign up, Check your email, A photo and one line, What are you up to in this world?, A bit more about you, You're in. Finishing makes the person a joining member at once (no application, no steward, no values step). "Show me to other members" is the person's own switch (`show_to_members`); Members, search and counts list only people who said yes. Who invited someone comes from `/join?invite=<username>`. A known address (a guest who booked) gets a set-password link that claims the profile.
 - Why only here: Sonia, 28 Nov: build each step for Protopia first behind a switch, then upstream to core.

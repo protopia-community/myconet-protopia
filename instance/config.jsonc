@@ -65,7 +65,31 @@
       "Guests who help with shared chores 5 hours a week get 10% off.",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is due when you arrive.",
       "Volunteers and apprentices contribute differently: ask the team."
-    ]
+    ],
+
+    // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
+    // booking link and Finish booking. "requests" stays false until the planning session says it's this one's turn.
+    // In the database: the reference prefix (PROTO-4821, stay_settings) and the hospitality lead (the circle with the
+    // "hosting" duty). Secrets, never here: TURNSTILE_SECRET_KEY, STAYS_SMTP_PASSWORD, STAYS_DAILY_SECRET.
+    "requests": false,
+    // A Google Meet booking page, sent when there's more to talk about (Alban's Google Calendar booking page)
+    "meetLink": "",
+    // Deposit: this much, or this percent of the total, whichever is less (as the notes above say)
+    "deposit": { "max": 500, "percent": 50 },
+    // How long a confirmed stay holds its room for Finish booking
+    "holdDays": 3,
+    // Protopia's Wise account details, shown with copy buttons only when an admin hasn't pasted a Wise payment link
+    // for the stay. Each line: { "label": "Account holder", "value": "…" }. Empty = "not set up yet" (admins only)
+    "wise": { "details": [] },
+    // What a guest agrees to before paying: the values (from the Blueprint) and this document. The version is kept
+    // with each stay. The draft is in Sonia's Notion (private): set the url once it's shared
+    "agreements": { "version": "", "url": "", "title": "Community Agreements" },
+    // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
+    // the public link stays closed; signed-in "Plan a stay" still works
+    "turnstileSiteKey": "",
+    // Stays' emails, from Protopia's Gmail (password: the STAYS_SMTP_PASSWORD secret). With no secret, each message
+    // is written into the stay's log instead
+    "email": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465 }
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
@@ -85,5 +109,6 @@
 
   // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.
   // Stays off until the MEETINGS_SMTP_PASSWORD secret (a Gmail app password) is set.
+
   "meetings": { "notesEmail": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }
 }

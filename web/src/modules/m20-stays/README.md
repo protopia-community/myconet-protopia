@@ -1,0 +1,87 @@
+# M20 — Stays (optional)
+
+The record behind every stay, for a community that hosts guests, volunteers and people staying a while.
+Built for Protopia first ("Coming to Protopia", Nov 2026: proposal https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz,
+Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stays": { …, "requests": true }` in `instance/config.jsonc`, the same key
+as the prices (`lib/config.ts › STAYS_ON`).
+
+A **stay** exists on its own, next to room bookings (M15). It can exist before it has a room (the waiting list),
+holds everyone coming, and only becomes a room booking when an admin confirms it.
+
+## Built so far
+
+| Part | What | Status |
+|---|---|---|
+| 1 · The stay record | Tables, rules, placeholder profiles, the private link's token, retention | this PR |
+| 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | next |
+| 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | next |
+| 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | next |
+
+## The data (`supabase/migrations/20270104000000_stays.sql`)
+
+| Table | Holds | Who reads |
+|---|---|---|
+| `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is free" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
+| `stay_people` | Everyone coming, the booker first: name, email, child and age, their profile (placeholder or account), when their private link was first sent and first opened | the people on that stay, admins, the hospitality lead |
+| `stay_links` | The private links' **hashes** (several per person: each email carries one) | the server only |
+| `stay_request_log` | The booking link's limits per email and per address (hashed, 30 days) | the server only |
+| `stay_contacts` | Phone (with country code, for WhatsApp), arrival details, media consent | admins, the hospitality lead |
+| `stay_emergency` | The emergency contact | admins, `stay_settings.general_managers` |
+| `stay_staff` | The next step and its date | admins, the hospitality lead |
+| `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
+| `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
+| `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
+
+**Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff
+tables. **Only admins** confirm (`stay_confirm`), decline (`stay_decline`), set the total and mark a payment checked
+(`stay_payment_check`). The **hospitality lead** (a lead of a circle with the `hosting` duty, step 2's
+`private.hosts_guests()`; Protopia: Hospitality) reads
+everything but the emergency contacts, writes notes (`stay_events`, kinds note · whatsapp · call · next_step) and the
+next step, and moves a stay between New, Talking and Call booked. **Guests with no account never touch the tables**:
+server routes check the private link's token and use the service role. The rules are in the database
+(`private.stays_guard`, the policies), proven by `supabase/tests/stays-boundary.sql`.
+
+**Stages** (`lib/stages.ts`): New → Talking → Call booked → Confirmed → Deposit paid → Fully paid → Arriving → On site
+→ Left, or Not coming (`closed_as`: declined or cancelled), or Waiting list. Every change is logged by the database.
+
+**Confirming** (`stay_confirm`, admins): sets the total and deposit, the Wise payment links the admin made for this
+stay (`pay_link`, `balance_link`), books the room for the booker on those nights
+(`bookings`, so the calendar shows it taken, and `bookings_no_overlap` refuses a room that's taken), and holds it
+`holdDays` (3) for Finish booking (`hold_until`). A request on its own holds nothing: two open requests for the same
+room and nights are flagged to admins (`lib/overlaps.ts`).
+
+**References**: made by the database (`private.new_stay_ref`), unique, `<prefix>-<4 digits>` (5 once they run out).
+
+**Deposit** (`lib/deal.ts`): `deposit.max` or `deposit.percent` of the total, whichever is less ($500 or 50%).
+
+## Placeholder profiles
+
+Everyone who books gets a profile, without having to sign up: `lib/server.ts › ensurePlaceholder` makes an auth user
+with no password and `approved = false` (v4.118: in bookings and the calendar, not in Members, search or counts), or
+returns the profile that already has the email. It's called only once the email is proven or vouched for: when the
+booker first opens their private link (`claimOnFirstOpen`, which also makes the companions' placeholders), or when an
+admin adds a stay. A returning guest is joined to their earlier placeholder that way, never by an email typed into a
+form. Children have no profile.
+
+## The private link
+
+`/stay/<token>`: 32 random bytes; only the SHA-256 is stored (`stay_links`). Each email carries a link of its own
+(`issueLink`) and the older ones keep working; a lost link gets a new one. Opening one the first time confirms the
+email (`stay_people.link_opened_at`).
+
+## Keeping personal data
+
+The database keeps `purge_after` up to date: phone, arrival details and the emergency contact 12 months after the
+stay ends (or is cancelled); a declined request 6 months after it was declined. `private.stays_forget()` deletes
+what is due; nothing runs it yet (the daily jobs are step 7).
+
+## Second brain
+
+Stays and the people on them are personal data: they stay in the portal and never go into the second brain. What
+may go there later is counts and lessons with no names (step 8).
+
+## Testing the rules
+
+```
+supabase/tests/run.sh stays-boundary.sql     # a throwaway Postgres 17 on 127.0.0.1 (PGPORT, default 54329)
+```

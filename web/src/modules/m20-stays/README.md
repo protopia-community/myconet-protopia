@@ -13,9 +13,27 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 | Part | What | Status |
 |---|---|---|
 | 1 · The stay record | Tables, rules, placeholder profiles, the private link's token, retention | this PR |
-| 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | next |
+| 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | built (PR 2) |
 | 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | next |
 | 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | next |
+
+## Admin › Stays (`admin/`, `/admin/stays`)
+
+For admins and the hospitality lead (anyone else signed in sees one line saying who it's for). In the v4 menu under
+Admin, only with the switch on (`core/lib/nav.ts`).
+
+| View | What | File |
+|---|---|---|
+| **Today** (`/admin/stays`) | What needs someone now: new requests (with a warning when two want the same room and nights), payments to check, links never opened, holds ending, arrivals in the next 48 hours, next steps due | `StaysAdminPage.tsx › Today` |
+| **Pipeline** (`?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
+| **Arrivals** (`?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
+| **People** (`?view=people`) | Everyone who has booked, with or without an account, and their stays | `StaysAdminPage.tsx › People` |
+| **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm, Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
+| **Add a stay** (`/admin/stays/new`) | Admins: the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
+
+Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
+decline and add go through `/api/stays/admin/…` because they may need a placeholder profile (service role) first.
+The calendar of who stays where stays in Admin › Bookings (linked). Admin › Applications is untouched.
 
 ## The data (`supabase/migrations/20270104000000_stays.sql`)
 

@@ -51,6 +51,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
   Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
 - Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
+## 2026-11-28 — A count of stay requests beside People in the menu (Claude, for Sonia) · **core exception**
+- What: Sonia: "where would Alban see the new applications in the left nav bar?" … "Yes, add it". Behind `"stays"`: the
+  menu's People item counts the stay requests at Applied (the top of People's "Applications to review"), for admins and
+  the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
+- Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
+  `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
 
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one

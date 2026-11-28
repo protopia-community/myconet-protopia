@@ -39,7 +39,7 @@
 
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
   // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
-  // The database side: instance/migrations/20261231900000_protopia_join_at_once.sql
+  // The database side: instance/migrations/20270101900000_protopia_join_at_once.sql
   "joinAtOnce": true,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is

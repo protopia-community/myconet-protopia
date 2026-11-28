@@ -21,7 +21,7 @@ export const DESIGN_REVIEW = DESIGN === 'v4' && process.env.NEXT_PUBLIC_DESIGN_R
  *  screens, "You're in") and finishing it makes the person a joining member, with no application and no steward
  *  (Sonia, 28 Nov 2026; design/decisions.md #107). People choose themselves whether other members see them.
  *  A community turns it on with "joinAtOnce": true, and `community_settings.join_at_once` in its database
- *  (supabase/migrations/20261231000100_join_at_once.sql). Built on the design review's look. */
+ *  (supabase/migrations/20270101000000_join_at_once.sql). Built on the design review's look. */
 export const JOIN_AT_ONCE = DESIGN_REVIEW && process.env.NEXT_PUBLIC_JOIN_AT_ONCE === '1'
 
 /** The Blueprint's working name for the neighborhood, falling back to the short name. */

@@ -97,8 +97,11 @@ for Glass house 1, 14–31 Dec · PROTO-4752"); a short warm headline, three lin
 place's photo, dates, nights, who's coming, the reference, the estimate or the team's total, where the stay stands in
 the guest's words), **one button** to the portal, **what happens next**, and a footer (how to reach the team, why they
 got it). Guests get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. The team's
-emails stay practical: who (children with their age), when, where, hours, skills, how they found us, the estimate, the
-phone, and links to WhatsApp, or **Call · Text** when the guest ticked "I don't have WhatsApp" (`answers.no_whatsapp`).
+emails are the same family made for acting fast (Sonia: "both for members and admins"): the facts card right under the
+headline (what happened first, e.g. "Says they paid: $500"; then who with children's ages, when, where, the money, the
+phone, the reference; a new request adds hours, skills and how they found us), one action (Open the stay, Check
+payment, See the change), and WhatsApp, or **Call · Text** when the guest ticked "I don't have WhatsApp"
+(`answers.no_whatsapp`). The morning summary is a card too (Applied, Payments to check, Ready to arrive…).
 
 One email-safe layout for all (`lib/email-layout.ts`): tables and inline styles, 600px at most, a button Outlook draws
 too, a dark version for mail apps that ask (the logo sits on a white disc so it shows on both), and a plain-text part

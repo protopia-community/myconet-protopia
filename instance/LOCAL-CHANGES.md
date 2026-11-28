@@ -18,7 +18,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),
   one button, what happens next, a footer; plain-text part for each. Subjects carry place, dates and reference. Two new
   guest emails: "Almost booked" after "I paid", and "Your stay is cancelled" when they cancel. The team's new-request
-  email offers Call · Text when the guest has no WhatsApp (`answers.no_whatsapp`, from the wizard PR). Behind
+  email offers Call · Text when the guest has no WhatsApp (`answers.no_whatsapp`, from the wizard PR). The team's
+  emails are the same family made to act fast: facts first, one action (Check payment…), the WhatsApp/call link. Behind
   `"stays"`; no migration, no new secret.
 - Files: `web/src/modules/m20-stays/lib/{email-layout.ts,email-facts.ts,messages.ts,mail.ts,notify.ts,incoming.ts}`,
   `web/src/app/api/stays/link/[token]/{paid,cancel}/route.ts`, `web/src/modules/m20-stays/README.md`,

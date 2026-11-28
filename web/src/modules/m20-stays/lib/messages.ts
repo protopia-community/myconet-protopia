@@ -23,6 +23,8 @@ export interface StayMessage {
   headline: string
   lines: string[]
   card?: StayCard
+  /** The card right under the headline, before the lines (the team's emails: the facts first, to act fast) */
+  cardFirst?: boolean
   button: { label: string; url: string }
   /** Small links under the button (the team's WhatsApp, or call and text) */
   links?: { label: string; url: string }[]
@@ -106,17 +108,24 @@ function reachLinks(f: StayFacts, ref?: string | null): StayMessage['links'] {
   return wa ? [{ label: 'WhatsApp', url: wa }] : []
 }
 
-function teamCard(f: StayFacts, s?: S, place?: string | null): StayCard {
+/**
+ * The team's card, made to act fast: who, when, where, the money and how to reach them first. A new request shows
+ * everything (hours, skills, how they found us); the others only what the action needs, plus their own rows
+ */
+function teamCard(f: StayFacts, s?: S, o: { place?: string | null; full?: boolean; extra?: CardRow[] } = {}): StayCard {
   const d = when(f, s)
-  const where = place !== undefined ? place : f.place
+  const where = o.place !== undefined ? o.place : f.place
   return {
     rows: [
+      ...(o.extra ?? []),
       { label: 'Who', value: who(f, true) },
       { label: 'When', value: d.checkIn || d.checkOut ? `${dates(d.checkIn, d.checkOut)}${f.nights ? ` (${plural(f.nights, 'night')})` : ''}` : '' },
       { label: 'Where', value: where ?? (f.wish ? `Nothing free. They wished for: ${f.wish}` : 'Nothing they wanted was free') },
-      { label: 'Hours a week', value: f.hours ? `${f.hours} h` : '' },
-      { label: 'Skills', value: f.skills.join(', ') },
-      { label: 'Found us', value: f.source === 'Not known' ? '' : f.source },
+      ...(o.full ? [
+        { label: 'Hours a week', value: f.hours ? `${f.hours} h` : '' },
+        { label: 'Skills', value: f.skills.join(', ') },
+        { label: 'Found us', value: f.source === 'Not known' ? '' : f.source },
+      ] : []),
       { label: f.totalIsQuote ? 'Total' : 'Estimate', value: f.total !== null ? whole(f.total, f.currency) : '' },
       { label: f.noWhatsapp ? 'Phone (no WhatsApp)' : 'WhatsApp', value: f.booker?.phone ?? '', url: f.booker?.phone ? `tel:${f.booker.phone}` : undefined },
       { label: 'Reference', value: f.ref ?? '' },
@@ -128,14 +137,6 @@ const GUEST_REACH = 'Questions? Reply to this email, or write to us on WhatsApp.
 const GUEST_WHY = `You got this because you asked to stay at ${COMMUNITY_NAME}.`
 const TEAM_REACH = `Sent by the ${PORTAL}. Reply to the guest from the stay's page, not to this email.`
 const TEAM_WHY = 'You get this because you are an admin or lead the hosting circle.'
-
-/** The place inside a sentence: "Glass house 2", "the Bamboo house", "a female dorm bed", "a private room" */
-function where(place: string): string {
-  if (/, any one$/.test(place)) return `a ${place.replace(/, any one$/, '').toLowerCase()}`
-  if (/, any bed$/.test(place)) return `a ${place.replace(/, any bed$/, '').toLowerCase()} bed`
-  if (/ bed$/.test(place)) return `a ${place.toLowerCase()}`
-  return /\d$/.test(place) ? place : `the ${place}`
-}
 
 /* ── To the guest ─────────────────────────────────────────────────────────── */
 
@@ -291,7 +292,7 @@ export const toGuest = {
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
 const teamMsg = (f: StayFacts, m: Omit<StayMessage, 'reach' | 'why' | 'subject'> & { subject: string }): StayMessage =>
-  ({ ...m, subject: withRef(m.subject, f), reach: TEAM_REACH, why: TEAM_WHY })
+  ({ links: reachLinks(f, f.ref), ...m, subject: withRef(m.subject, f), cardFirst: true, reach: TEAM_REACH, why: TEAM_WHY })
 
 export const toTeam = {
   /**
@@ -301,17 +302,16 @@ export const toTeam = {
    */
   newRequest: (name: string, fullName: string, s: S, place: string | null, hours: number | null, source: string, url: string): StayEmail => (f = NO_FACTS) => {
     const d = when(f, s)
-    const n = f.nights || (d.checkIn && d.checkOut ? Math.round((Date.parse(`${d.checkOut}T00:00:00Z`) - Date.parse(`${d.checkIn}T00:00:00Z`)) / 86400000) : 0)
-    const card = teamCard(f, s, place)
+    const card = teamCard(f, s, { place, full: true })
     if (!f.ref) card.rows.push({ label: 'Hours a week', value: hours ? `${hours} h` : '' }, { label: 'Found us', value: source })
     return teamMsg(f, {
       subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
       preview: `${fullName}, ${dates(d.checkIn, d.checkOut)}${place ? `, ${place}` : ''}`,
       headline: `New stay request from ${fullName}`,
-      lines: [`${fullName} asked to stay ${dates(d.checkIn, d.checkOut)}${n ? ` (${plural(n, 'night')})` : ''}${place ? ` in ${where(place)}` : ', but nothing they wanted was free'}.`],
+      // The card says it all (who, when, where): no sentence repeating it
+      lines: [],
       card,
       button: { label: 'Open the stay', url },
-      links: reachLinks(f, f.ref),
       next: f.noWhatsapp
         ? "They don't use WhatsApp: call or text them within 48 hours (we promised them that), then confirm or decline on the stay's page."
         : "Say hello on WhatsApp within 48 hours (we promised them that), then confirm or decline on the stay's page.",
@@ -321,17 +321,16 @@ export const toTeam = {
     subject: `${name} wants ${what}`,
     headline: `${name} wants ${what}`,
     lines: ['They changed their request on their private link.'],
-    card: teamCard(f),
-    button: { label: 'Open the stay', url },
-    links: reachLinks(f, f.ref),
+    card: teamCard(f, undefined, { full: true }),
+    button: { label: 'See the change', url },
     next: "Look at the change on the stay's page and confirm it with them.",
   }),
   paid: (name: string, amount: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
     subject: `${name} says they paid ${amount}: check payment`,
     headline: `${name} says they paid ${amount}`,
     lines: ["Look for it in Wise with the stay's reference, then tap Checked."],
-    card: teamCard(f),
-    button: { label: 'Open the stay', url },
+    card: teamCard(f, undefined, { extra: [{ label: 'Says they paid', value: amount, strong: true }] }),
+    button: { label: 'Check payment', url },
     next: 'When you tap Checked, they get "You\'re coming!" by email.',
   }),
   /** The Wise email reader found a payment with the stay's reference */
@@ -340,8 +339,8 @@ export const toTeam = {
       subject: `Wise received ${amount} for ${ref} (${name})`,
       headline: `Wise received ${amount}`,
       lines: ["It matches the stay's reference. Look at it, then tap Checked."],
-      card: teamCard(f),
-      button: { label: 'Open the stay', url },
+      card: teamCard(f, undefined, { extra: [{ label: 'Wise received', value: amount, strong: true }] }),
+      button: { label: 'Check payment', url },
       next: 'When you tap Checked, they get "You\'re coming!" by email.',
     }),
     subject: `Wise received ${amount} for ${ref} (${name})`,
@@ -350,7 +349,7 @@ export const toTeam = {
     subject: `${name} cancelled their stay of ${day(when(f, s).checkIn)}`,
     headline: `${name} cancelled their stay`,
     lines: ['They cancelled on their private link. The room goes back on the calendar.'],
-    card: teamCard(f, s),
+    card: teamCard(f, s, { extra: [{ label: 'Cancelled', value: 'By them, on their private link', strong: true }] }),
     button: { label: 'Open the stay', url },
     next: 'If they paid anything, settle it with them.',
   }),
@@ -361,16 +360,18 @@ export const toTeamDaily = {
     subject: `${name}'s room hold ran out: the room is free again`,
     headline: `${name}'s room hold ran out`,
     lines: ["They didn't finish booking in time, so the room is free again. The stay is back in Talking."],
-    card: teamCard(f),
+    card: teamCard(f, undefined, { extra: [{ label: 'Hold', value: 'Ran out: the room is free again', strong: true }] }),
     button: { label: 'Open the stay', url },
-    links: reachLinks(f, f.ref),
     next: 'Ask them if they still want to come; confirm the stay again to hold a room.',
   }),
   /** The morning summary, only when there's something to do (not about one stay: no card, no reference) */
   morning: (lines: string[], url: string): StayMessage => ({
     subject: `${COMMUNITY_NAME} stays today: ${lines.join(', ')}`,
     headline: `${COMMUNITY_NAME} stays today`,
-    lines: [lines.map(l => l[0].toUpperCase() + l.slice(1)).join(' · ')],
+    lines: [],
+    // "2 applied" → Applied: 2, one row each, so the morning's work reads at a glance (arrivals among them)
+    card: { rows: lines.map(l => { const m = /^(\d+) (.+)$/.exec(l); return m ? { label: m[2][0].toUpperCase() + m[2].slice(1), value: m[1], strong: true } : { label: l, value: '✓' } }) },
+    cardFirst: true,
     button: { label: 'Open People', url },
     next: 'Everything waiting is at the top of Admin › People: Applications to review, then Contacts with Needs action.',
     reach: TEAM_REACH, why: TEAM_WHY,

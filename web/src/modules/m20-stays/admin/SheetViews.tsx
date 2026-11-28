@@ -8,8 +8,10 @@
  * Server components; the data is what loadStays read with the team's own session.
  */
 import Link from 'next/link'
-import { EmptyState } from '@/core/components/v4'
-import { BOOKED, EARLY, STAGE_LABEL } from '../lib/stages'
+import { BOOKED, EARLY, STATUS_LABEL, statusOf, type Status } from '../lib/stages'
+import type { ContactRow } from './contacts-server'
+import type { Ctx } from './ContactsTable'
+import { CalendarBoard } from './CalendarBoard'
 import { addDays, dates, fullName, money } from '../lib/show'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
@@ -19,7 +21,7 @@ import '../sheets.css'
 export interface LooseBooking { id: string; item_id: string; starts_at: string; ends_at: string; status: string; name: string }
 
 type Kind = 'booked' | 'hold' | 'request'
-interface Seg { key: string; itemId: string; from: string; to: string; kind: Kind; name: string; href: string | null; title: string }
+interface Seg { key: string; itemId: string; from: string; to: string; kind: Kind; name: string; href: string | null; title: string; status: Status; stayId: string | null; rowKey: string | null }
 
 const kindOf = (s: StayRow): Kind | null =>
   s.stage === 'confirmed' ? 'hold' : [...BOOKED, 'left'].includes(s.stage) ? 'booked' : [...EARLY, 'waiting_list'].includes(s.stage) ? 'request' : null
@@ -38,83 +40,52 @@ function segments(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, loose
     if (!k || !s.item_id || !s.check_in || !s.check_out) continue
     const first = (peopleOf.get(s.id) ?? []).find(p => p.is_booker) ?? (peopleOf.get(s.id) ?? [])[0]
     const name = first ? fullName(first) : s.ref
-    segs.push({ key: s.id, itemId: s.item_id, from: s.check_in, to: s.check_out, kind: k, name, href: `/admin/stays/${s.id}`, title: `${name} · ${s.ref} · ${dates(s.check_in, s.check_out)} · ${STAGE_LABEL[s.stage]}` })
+    const booker = (peopleOf.get(s.id) ?? []).find(p => p.is_booker)
+    // The same key contacts-server gives the person, so a bar opens their row in the side panel
+    const rowKey = booker ? booker.profile_id ?? (booker.email ? `e:${booker.email}` : `p:${booker.id}`) : null
+    const status = statusOf(s.stage, s.closed_as)
+    segs.push({ key: s.id, itemId: s.item_id, from: s.check_in, to: s.check_out, kind: k, name, href: `/admin/stays/${s.id}`, title: `${name} · ${s.ref} · ${dates(s.check_in, s.check_out)} · ${STATUS_LABEL[status]}`, status, stayId: s.id, rowKey })
   }
   for (const b of loose) {
-    segs.push({ key: b.id, itemId: b.item_id, from: b.starts_at.slice(0, 10), to: b.ends_at.slice(0, 10), kind: b.status === 'pending' ? 'request' : 'booked', name: b.name, href: null, title: `${b.name} · ${dates(b.starts_at.slice(0, 10), b.ends_at.slice(0, 10))} · a room booking with no stay yet` })
+    segs.push({ key: b.id, itemId: b.item_id, from: b.starts_at.slice(0, 10), to: b.ends_at.slice(0, 10), kind: b.status === 'pending' ? 'request' : 'booked', name: b.name, href: null, title: `${b.name} · ${dates(b.starts_at.slice(0, 10), b.ends_at.slice(0, 10))} · a room booking with no stay yet`, status: b.status === 'pending' ? 'new' : 'fully_paid', stayId: null, rowKey: null })
   }
   return segs
 }
 const holds = (k: Kind) => k !== 'request'
 const on = (s: Seg, night: string) => s.from <= night && night < s.to
 
-export function MonthGrid({ data, peopleOf, loose, month, today }: {
-  data: StaysData; peopleOf: Map<string, StayPersonRow[]>; loose: LooseBooking[]; month: string; today: string
+/** What kind of room a bed is, for the Calendar's groups: Cabins, Private rooms, Dorm: female, Dorm: male */
+export function roomGroup(r: { name: string; tags?: string[] }): string {
+  const t = r.tags ?? []
+  if (t.includes('female')) return 'Dorm: female'
+  if (t.includes('male')) return 'Dorm: male'
+  if (t.includes('private-room') || /private room/i.test(r.name)) return 'Private rooms'
+  return 'Cabins'
+}
+export const ROOM_GROUPS = ['Cabins', 'Private rooms', 'Dorm: female', 'Dorm: male']
+
+/**
+ * The Calendar (Bookings' page): his Availability and Occupancy tabs, a month with one row per bed, grouped by kind of
+ * room with free beds per group, requests as "?Name" (can be hidden), bars in their status's colour that open the
+ * person's side panel. The data is worked out here; CalendarBoard draws it and filters it.
+ */
+export function MonthGrid({ data, peopleOf, loose, month, today, rows, ctx }: {
+  data: StaysData; peopleOf: Map<string, StayPersonRow[]>; loose: LooseBooking[]; month: string; today: string; rows: ContactRow[]; ctx: Ctx
 }) {
   const days = daysIn(month)
   const first = days[0], end = addDays(days[days.length - 1], 1)
   const rooms = data.rooms.filter(r => r.is_active !== false).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-  const all = segments(data, peopleOf, loose).filter(s => s.from < end && s.to > first)
-  const byRoom = new Map(rooms.map(r => [r.id, all.filter(s => s.itemId === r.id)]))
-  // Per night: free beds; free if the requests book; requests whose bed is taken (they'd lose it)
-  const free = days.map(n => rooms.filter(r => !(byRoom.get(r.id) ?? []).some(s => holds(s.kind) && on(s, n))).length)
-  const freeIfAsked = days.map(n => rooms.filter(r => !(byRoom.get(r.id) ?? []).some(s => on(s, n))).length)
-  const losing = all.filter(s => s.kind === 'request' && all.some(o => o !== s && o.itemId === s.itemId && holds(o.kind) && o.from < s.to && s.from < o.to))
-  const col = (d: string) => Math.max(0, Math.min(days.length, Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${first}T00:00:00Z`)) / 86400000)))
+    .map(r => ({ id: r.id, name: r.name, group: roomGroup(r) }))
+  const all = segments(data, peopleOf, loose).filter(x => x.from < end && x.to > first)
+  const losing = all.filter(x => x.kind === 'request' && all.some(o => o !== x && o.itemId === x.itemId && holds(o.kind) && o.from < x.to && x.from < o.to))
   const roomName = new Map(rooms.map(r => [r.id, r.name]))
-
+  const keys = new Set(all.map(x => x.rowKey).filter(Boolean))
   return (
-    <div className="mg">
-      <div className="mg-nav">
-        <Link className="ct-chip" href={`/admin/bookings?month=${prevMonth(month)}`}>← {monthName(prevMonth(month)).split(' ')[0]}</Link>
-        <h2 className="sty-h2">{monthName(month)}</h2>
-        <Link className="ct-chip" href={`/admin/bookings?month=${nextMonth(month)}`}>{monthName(nextMonth(month)).split(' ')[0]} →</Link>
-      </div>
-      <p className="sty-quiet"><span className="mg-key mg-key--booked" /> booked · <span className="mg-key mg-key--hold" /> confirmed, held until paid · <span className="mg-key mg-key--request" /> ?request (holds nothing). One row per bed, like the Availability and Occupancy sheet.</p>
-      {rooms.length === 0 ? <EmptyState icon="bed" title="No rooms yet" text="Add the places to stay in Rooms." /> : (
-        <div className="sh-scroll">
-          <div className="mg-grid" style={{ ['--days' as string]: days.length }}>
-            <div className="mg-row mg-row--head">
-              <span className="mg-room" />
-              {days.map((d, i) => {
-                const w = new Date(`${d}T12:00:00Z`).getUTCDay()
-                return <span key={d} className={`mg-day${w === 0 || w === 6 ? ' we' : ''}${d === today ? ' now' : ''}`} style={{ gridColumn: i + 2 }}><small>{'SMTWTFS'[w]}</small>{Number(d.slice(8))}</span>
-              })}
-            </div>
-            {rooms.map(r => (
-              <div key={r.id} className="mg-row">
-                <span className="mg-room" title={r.name}>{r.name}</span>
-                {(byRoom.get(r.id) ?? []).sort((a, b) => Number(holds(b.kind)) - Number(holds(a.kind)) || a.from.localeCompare(b.from)).map(s => {
-                  const a = col(s.from), b = Math.max(a + 1, col(s.to))
-                  const label = `${s.kind === 'request' ? '?' : ''}${s.name}`
-                  const cls = `mg-bar mg-bar--${s.kind}${s.from < first ? ' cut-l' : ''}${s.to > end ? ' cut-r' : ''}`
-                  const style = { gridColumn: `${a + 2} / ${b + 2}` }
-                  return s.href
-                    ? <Link key={s.key} href={s.href} className={cls} style={style} title={s.title}>{label}</Link>
-                    : <span key={s.key} className={cls} style={style} title={s.title}>{label}</span>
-                })}
-              </div>
-            ))}
-            <div className="mg-row mg-row--sum">
-              <span className="mg-room">Free beds</span>
-              {free.map((n, i) => <span key={i} className="mg-n" style={{ gridColumn: i + 2 }}>{n}</span>)}
-            </div>
-            <div className="mg-row mg-row--sum">
-              <span className="mg-room">Free if requests book</span>
-              {freeIfAsked.map((n, i) => <span key={i} className="mg-n" style={{ gridColumn: i + 2 }}>{n}</span>)}
-            </div>
-          </div>
-        </div>
-      )}
-      <section className="ct-sec mg-lose">
-        <h3 className="sty-h2">Requests that would lose their bed <span className="sty-n">{losing.length}</span></h3>
-        {losing.length === 0 ? <p className="sty-quiet">None this month: every request&apos;s bed is still free on its nights.</p> : (
-          <ul>{losing.map(s => (
-            <li key={s.key}>{s.href ? <Link href={s.href}>{s.name}</Link> : s.name} · {dates(s.from, s.to)} · {roomName.get(s.itemId)}: the bed is booked on some of those nights. Offer another bed, or other dates.</li>
-          ))}</ul>
-        )}
-      </section>
-    </div>
+    <CalendarBoard month={month} monthLabel={monthName(month)} prev={prevMonth(month)} next={nextMonth(month)} prevLabel={monthName(prevMonth(month)).split(' ')[0]} nextLabel={monthName(nextMonth(month)).split(' ')[0]}
+      days={days} today={today} rooms={rooms} groups={ROOM_GROUPS}
+      segs={all.map(x => ({ key: x.key, itemId: x.itemId, from: x.from, to: x.to, request: x.kind === 'request', name: x.name, title: x.title, status: x.status, stayId: x.stayId, rowKey: x.rowKey }))}
+      losing={losing.map(x => ({ key: x.key, name: x.name, dates: dates(x.from, x.to), room: roomName.get(x.itemId) ?? '', stayId: x.stayId }))}
+      rows={rows.filter(r => keys.has(r.key))} ctx={ctx} />
   )
 }
 

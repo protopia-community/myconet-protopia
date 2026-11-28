@@ -29,11 +29,15 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Dates | #181's calendar (`m15-bookings/StayCalendar`) for the chosen kind (a night is taken when all its beds are); the estimate; when it isn't free, the kinds that are, Change dates, Choose another place, None of these |
 | Who's coming | Other adults (name, email for their invite) and children (name, age) |
 | Contribute time | Yes or no; hours a week; daily work for their own projects |
-| Where would you like to help | The circles, and work exchange before (only after a yes) |
-| Your details | Name, email, WhatsApp with country code (signed in: only a missing WhatsApp) |
-| Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say), "Show my profile to other members" (no account) |
-| Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
+| Where would you like to help | The circles, and work exchange before (only after a yes); a Yes opens "Tell us about it" (where, and for how long), saved as "Yes: …" in `exchange_experience` |
+| Your details | Name, email, WhatsApp as two fields: the country's code (Costa Rica +506 first, then common ones, then A to Z; a number typed with its own + wins) and the number, saved as one `+50688887777` (`book/PhoneField.tsx`; signed in: only a missing WhatsApp) |
+| Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say) |
+| Who sees you | No account only: the name card ("Members on site see your name") and **Show me to other members**, on by default, tap to make private (`answers.show_profile`); the words are `core/lib/who-sees.ts`, shared with joining at once and the profile's eye |
+| Check and send | One summary card: the place's photo, name and estimate on top, then a row per answer with its icon and Change; "A request, not a commitment"; Turnstile |
 
+- **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
+  title, a stepped track, big tiles for yes or no, number tiles for the hours, a segmented control for short choices,
+  people as cards.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
@@ -143,6 +147,15 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 - **Payments**: To check · Money with no stay found · Deposits due · Balances due.
 - **Calendar** (`StayTimeline`): the next 8 weeks by room: booked, confirmed and held until paid, and requests (which
   hold nothing); two requests for the same nights are outlined in red. Every room and the inventory: Places.
+
+## The look (decision #116)
+
+One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
+Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
+widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: stay, actions, where they
+are, log). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
+`set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
 
 ## The pages (`admin/`)
 

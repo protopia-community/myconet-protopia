@@ -70,7 +70,8 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
     phone: contact?.phone ?? '',
     contribute: s.hours_per_week ? true : s.hours_per_week === null && s.skills.length === 0 ? false : null,
     hoursPerWeek: s.hours_per_week, skills: s.skills,
-    exchange: s.answers.exchange_experience === 'Yes' ? 'yes' : s.answers.exchange_experience === 'No' ? 'no' : '',
+    // "Yes: where and how long", "Yes" or "No"; anything else typed (by hand) reads as Yes with that text
+    ...experienceOf(s.answers.exchange_experience),
     dailyWork: s.answers.daily_work ?? '', about: s.answers.about ?? '', whatBrings: s.answers.what_brings_you ?? '',
     heardFrom: s.answers.heard_from ?? '', showProfile: !!s.answers.show_profile,
   }
@@ -100,4 +101,12 @@ export async function finishExtras(service: SupabaseClient, v: PrivateView): Pro
     due: balanceDue(v.stay.total_amount, v.payments) ?? 0,
     waiting: v.payments.some(p => p.claimed_at && !p.checked_at),
   }
+}
+
+/** The booking's experience answer back into the two fields: "Yes: two months in Portugal" → yes + the note */
+function experienceOf(x: string | undefined): Pick<BookValues, 'exchange' | 'exchangeNote'> {
+  const t = (x ?? '').trim()
+  if (!t) return { exchange: '', exchangeNote: '' }
+  if (t === 'No') return { exchange: 'no', exchangeNote: '' }
+  return { exchange: 'yes', exchangeNote: t.replace(/^Yes:?\s*/, '') }
 }

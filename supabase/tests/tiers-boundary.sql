@@ -236,6 +236,95 @@ select tests.ok('follow: a stay an admin confirms isn''t doubled',
   (select count(*) from public.stays where booking_id = (select booking_id from public.stays where id = '00000000-0000-0000-0000-0000000000b9')) = 1);
 set constraints all deferred;
 
+-- ── The stay is the truth; the room booking is its bed (20270112000000) ───────
+-- A stay from the portal follows its bed's new dates
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.bookings set starts_at = starts_at + interval '1 day', ends_at = ends_at + interval '1 day'
+ where id = (select booking_id from public.stays where id = '00000000-0000-0000-0000-0000000000b9');
+set constraints all immediate;
+reset role;
+select tests.ok('beds: a portal stay follows its bed''s new dates, with a line in its log',
+  (select check_in = tests.today() + 71 and check_out = tests.today() + 81 and stage = 'confirmed' from public.stays where id = '00000000-0000-0000-0000-0000000000b9')
+  and exists (select 1 from public.stay_events where stay_id = '00000000-0000-0000-0000-0000000000b9' and kind = 'changed' and body like 'Room or dates changed in Bookings%'));
+set constraints all deferred;
+
+-- Dates changed on the stay's page (waiting for Confirm) aren't pulled back by a change that doesn't move the bed
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.stays set check_out = tests.today() + 85 where id = '00000000-0000-0000-0000-0000000000b9';
+update public.bookings set note = 'Late arrival' where id = (select booking_id from public.stays where id = '00000000-0000-0000-0000-0000000000b9');
+set constraints all immediate;
+reset role;
+select tests.ok('beds: a booking change that doesn''t move the bed leaves the stay''s new dates',
+  (select check_out = tests.today() + 85 from public.stays where id = '00000000-0000-0000-0000-0000000000b9'));
+set constraints all deferred;
+
+-- Its bed cancelled in Bookings: the portal stay keeps its status and says it has no bed
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.bookings set status = 'cancelled' where id = (select booking_id from public.stays where id = '00000000-0000-0000-0000-0000000000b9');
+set constraints all immediate;
+reset role;
+select tests.ok('beds: a portal stay whose bed is cancelled keeps its status, with a warning',
+  (select stage = 'confirmed' from public.stays where id = '00000000-0000-0000-0000-0000000000b9')
+  and exists (select 1 from public.stay_events where stay_id = '00000000-0000-0000-0000-0000000000b9' and kind = 'warning' and body like '%no bed now%'));
+set constraints all deferred;
+
+-- A stay moved to Cancelled by hand lets its bed go
+insert into public.stays (id, booker_id, item_id, check_in, check_out, stage) values
+  ('00000000-0000-0000-0000-0000000000ba', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000a3',
+   tests.today() + 120, tests.today() + 130, 'talking');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select public.stay_confirm('00000000-0000-0000-0000-0000000000ba', 500, 100);
+set constraints all immediate;
+set constraints all deferred;
+update public.stays set stage = 'not_coming' where id = '00000000-0000-0000-0000-0000000000ba';
+set constraints all immediate;
+reset role;
+select tests.ok('beds: a stay moved to Cancelled lets its bed go',
+  (select b.status = 'cancelled' from public.bookings b join public.stays s on s.booking_id = b.id where s.id = '00000000-0000-0000-0000-0000000000ba'));
+set constraints all deferred;
+
+-- The bed of a guest already here (brought in from Bookings) cancelled: Departed today, still counted as having stayed
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.bookings set status = 'cancelled' where id = '00000000-0000-0000-0000-0000000000d1';
+set constraints all immediate;
+reset role;
+select tests.ok('beds: an arrived guest''s bed cancelled → Departed today, not Cancelled',
+  (select stage = 'left' and check_out = tests.today() from public.stays where booking_id = '00000000-0000-0000-0000-0000000000d1'));
+select tests.ok('beds: and they still count as having stayed', tests.tier('00000000-0000-0000-0000-00000000000d') = 'extended');
+set constraints all deferred;
+
+-- Departed by hand before the last night: the stay and its bed end today, the old date in the log
+insert into public.bookings (id, item_id, user_id, starts_at, ends_at) values
+  ('00000000-0000-0000-0000-0000000000d9', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000000e',
+   (tests.today() - 2)::timestamp, (tests.today() + 5)::timestamp);
+set constraints all immediate;
+set constraints all deferred;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.stays set stage = 'left' where booking_id = '00000000-0000-0000-0000-0000000000d9';
+set constraints all immediate;
+reset role;
+select tests.ok('beds: Departed early ends the stay today',
+  (select check_out = tests.today() from public.stays where booking_id = '00000000-0000-0000-0000-0000000000d9'));
+select tests.ok('beds: and its bed ends today too',
+  (select private.booking_day(ends_at) = tests.today() and status = 'confirmed' from public.bookings where id = '00000000-0000-0000-0000-0000000000d9'));
+select tests.ok('beds: the old leaving date is in the log',
+  exists (select 1 from public.stay_events e join public.stays s on s.id = e.stay_id
+           where s.booking_id = '00000000-0000-0000-0000-0000000000d9' and e.data->>'was_check_out' = (tests.today() + 5)::text));
+set constraints all deferred;
+
+-- A stay made from a bed while the tiers are on, to follow once they're off
+insert into public.bookings (id, item_id, user_id, starts_at, ends_at) values
+  ('00000000-0000-0000-0000-0000000000da', '00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-00000000000e',
+   (tests.today() + 200)::timestamp, (tests.today() + 205)::timestamp);
+set constraints all immediate;
+set constraints all deferred;
+
 update public.community_settings set member_tiers = false;
 insert into public.bookings (id, item_id, user_id, starts_at, ends_at, status) values
   ('00000000-0000-0000-0000-0000000000d8', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000000e',
@@ -243,6 +332,11 @@ insert into public.bookings (id, item_id, user_id, starts_at, ends_at, status) v
 set constraints all immediate;
 select tests.ok('follow: off, nothing follows', (select count(*) from public.stays where booking_id = '00000000-0000-0000-0000-0000000000d8') = 0);
 select tests.ok('off: the tiers say nothing', (select count(*) from public.tier_counts()) = 0);
+set constraints all deferred;
+update public.bookings set ends_at = (tests.today() + 207)::timestamp where id = '00000000-0000-0000-0000-0000000000da';
+set constraints all immediate;
+select tests.ok('beds: off, a stay that has a bed still follows it',
+  (select check_out = tests.today() + 207 from public.stays where booking_id = '00000000-0000-0000-0000-0000000000da'));
 
 -- ── Results ───────────────────────────────────────────────────────────────────
 select (case when pass then 'pass  ' else 'FAIL  ' end) || label as result from tests.results order by n;

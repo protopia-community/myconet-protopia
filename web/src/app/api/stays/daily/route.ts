@@ -56,8 +56,9 @@ export async function POST(req: NextRequest) {
     if (ends <= now && (done.hold_ended ?? 0) < PER_JOB) {
       const { data: claims } = await service.from('stay_payments').select('id').eq('stay_id', s.id).not('claimed_at', 'is', null).limit(1)
       if (claims?.length) continue // they say they paid: the team checks first
-      if (s.booking_id) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
+      // The stay lets go of its bed first, so the bed's cancel doesn't log "no bed" on it
       await service.from('stays').update({ stage: 'talking', hold_until: null, booking_id: null }).eq('id', s.id)
+      if (s.booking_id) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
       await logStay(service, s.id, 'changed', { body: 'The hold ran out without a payment: the room is free again', data: { job: 'hold_ended' } })
       await sendStayMessage(service, s.id, await teamEmails(service), toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team')
       count('hold_ended')
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting
     const { data: anchor } = await service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving']).order('created_at').limit(1)
-    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team')
+    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true })
     count('summary')
   }
 

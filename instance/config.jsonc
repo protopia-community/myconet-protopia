@@ -44,9 +44,9 @@
   "hostingQuestions": true,
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
   // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
-  // Live but OFF until Sonia has tried it (as agreed 28 Nov). To turn it on: true here AND
-  // `update public.community_settings set join_at_once = true where id;` on the database, then deploy.
-  "joinAtOnce": false,
+  // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
+  // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
+  "joinAtOnce": true,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql
@@ -68,10 +68,10 @@
     ],
 
     // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
-    // booking link and Finish booking. "requests" stays false until the planning session says it's this one's turn.
+    // booking link and Finish booking. "requests": on since 28 Nov, when Sonia asked to see it (false turns the module off).
     // In the database: the reference prefix (PROTO-4821, stay_settings) and the hospitality lead (the circle with the
     // "hosting" duty). Secrets, never here: TURNSTILE_SECRET_KEY, STAYS_SMTP_PASSWORD, STAYS_DAILY_SECRET.
-    "requests": false,
+    "requests": true,
     // A Google Meet booking page, sent when there's more to talk about (Alban's Google Calendar booking page)
     "meetLink": "",
     // Deposit: this much, or this percent of the total, whichever is less (as the notes above say)

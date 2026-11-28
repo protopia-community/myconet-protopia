@@ -4,3 +4,6 @@
 --   update public.community_settings set join_at_once = true where id;
 -- and set "joinAtOnce": true in instance/config.jsonc, then deploy.
 update public.community_settings set join_at_once = false where id;
+
+-- 28 Nov, later: Sonia asked to see it, so it was turned on by hand on the live database
+-- (update public.community_settings set join_at_once = true where id;) with "joinAtOnce": true in the config.

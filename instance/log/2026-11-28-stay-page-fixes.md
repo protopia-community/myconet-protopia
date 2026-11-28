@@ -1,4 +1,4 @@
-# 2026-11-28 — Stay page: refresh after Confirm, and the #418 hydration error (PR pending, not merged, not deployed)
+# 2026-11-28 — Stay page: refresh after Confirm, and the #418 hydration error (PR #246, not merged, not deployed)
 - From the planning session's live test (as admin, PROTO-5656): the page kept "Applied" and the Confirm form after a
   working Confirm; and React error #418 on load.
 - Cause of #418: log times drawn without a time zone (UTC on the Worker, Costa Rica in the browser: 03:30 against

@@ -1,0 +1,4 @@
+# 2026-11-27 — Core PR for the explorer's Dashboard card and phone sideways scrolling (not shipped yet)
+- From Sonia's phone test: the explorer's Dashboard now says what the portal holds (four tiles) before the two join steps, and fits one phone screen; pages no longer slide sideways on iPhone (`main.v4-main` scrolled both ways). Sent to core as a PR on branch `protopia/explorer-portal-card` (note `changes/explorer-portal-card.md`, decision #104). Waiting on Sonia's go to ship.
+- Checked locally at 390×660 and desktop with a throwaway explorer account on the live database, deleted afterwards (no rows left). Screenshots: `instance/design/screenshots/2026-11-27-explorer-card/`.
+- Sonia's note on the skills screen ("Happy to share any?" unclear; is "What are you good at?" the question we want?) went to the join-questions session.

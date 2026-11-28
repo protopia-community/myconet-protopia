@@ -49,6 +49,7 @@ export function loadInstance() {
   }
   if (cfg.knowledge?.repo && !/^[\w.-]+\/[\w.-]+$/.test(cfg.knowledge.repo)) problems.push('knowledge.repo: "owner/repo"')
   if (cfg.assistant?.secondBrain && !cfg.knowledge?.repo) problems.push('assistant.secondBrain needs knowledge.repo (the second brain)')
+  if (cfg.hostingQuestions && !(cfg.design === 'v4' && cfg.designReview)) problems.push('hostingQuestions needs "design": "v4" and "designReview": true (the questions sit in the design review\'s Edit profile)')
   const mail = cfg.meetings?.notesEmail
   if (mail) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.from ?? '')) problems.push('meetings.notesEmail.from: an email address')
@@ -113,6 +114,8 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_DESIGN: cfg.design ?? '',
     // The design review on top of v4 (core/lib/instance.ts › DESIGN_REVIEW): "1" = on
     NEXT_PUBLIC_DESIGN_REVIEW: cfg.designReview ? '1' : '',
+    // Joining is instant, in six short screens, with no steward (core/lib/instance.ts › JOIN_AT_ONCE): "1" = on
+    NEXT_PUBLIC_JOIN_AT_ONCE: cfg.joinAtOnce ? '1' : '',
     // Who edits the Blueprint: "admins" = admins only; empty = admins and circle leads (core/lib/roles › canEditBlueprint)
     NEXT_PUBLIC_BLUEPRINT_EDITORS: cfg.blueprintEditors ?? '',
     NEXT_PUBLIC_BRAND_MARK: cfg.brandMark ?? '',
@@ -137,6 +140,9 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_STAY_REQUESTS: cfg.stayRequests?.on ? JSON.stringify(stayRequestsPublic(cfg.stayRequests)) : '',
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
+    // The community hosts people on site: Edit profile asks what brings you, daily work, experience, ideas, diet
+    // and allergies, and "Keep me posted" (core/lib/instance.ts › HOSTING_QUESTIONS): "1" = on
+    NEXT_PUBLIC_HOSTING_QUESTIONS: cfg.hostingQuestions ? '1' : '',
   }
 }
 

@@ -76,7 +76,7 @@ export const toGuest = {
 export const toTeam = {
   newRequest: (name: string, s: S, room: string | null, hours: number | null, source: string, url: string): StayMessage => ({
     subject: `New stay request: ${[name, range(s), room ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
-    lines: ['A new request is waiting in Admin › Stays.'],
+    lines: ['A new request is waiting in Admin › People, under Applications to review.'],
     button: { label: 'Open the stay', url },
   }),
   wantsChanges: (name: string, what: string, url: string): StayMessage => ({
@@ -105,8 +105,8 @@ export const toTeamDaily = {
   /** The morning summary, only when there's something to do */
   morning: (lines: string[], url: string): StayMessage => ({
     subject: `${COMMUNITY_NAME} stays today: ${lines.join(', ')}`,
-    lines: ['Everything waiting is on Today in Admin › Stays.'],
-    button: { label: "Open today's list", url },
+    lines: ['Everything waiting is at the top of Admin › People: Applications to review, then Contacts with Needs action.'],
+    button: { label: 'Open People', url },
   }),
 }
 

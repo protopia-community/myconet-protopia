@@ -17,21 +17,17 @@ import { useStored } from '../lib/stored'
 import { EmptyState, Icon, Result, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
-import { canMoveStage, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
+import { canMoveStage, STAGES, STAGE_LABEL, STATUSES, STATUS_LABEL, type Status } from '../lib/stages'
 import { dates, day, money, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
 import { SheetTable } from './SheetTable'
+import { StatusPill } from './StatusPill'
 import '../contacts.css'
 
-const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step late', link: 'Link not opened' }
+const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step late', link: 'Link not opened', missing: 'Missing items' }
 const ACCOUNT: Record<Account, string> = { none: 'Link not opened', guest: 'Guest', account: 'Has an account', shown: 'Shown to members' }
-/** Pastel stage tags: new (blue), talking (yellow), booked (green), here (violet), over (grey), not coming (red) */
-const TONE: Record<Stage, string> = {
-  new: 'new', talking: 'talk', call_booked: 'talk', waiting_list: 'wait', confirmed: 'book', deposit_paid: 'book', fully_paid: 'book',
-  arriving: 'here', on_site: 'here', left: 'over', not_coming: 'no',
-}
 
 type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
 type Sort = 'next' | 'touch' | 'name'
@@ -41,17 +37,18 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number
 }) {
   const [q, setQ] = useState('')
-  const [stage, setStage] = useState<Stage | 'none' | ''>('')
+  const [stage, setStage] = useState<Status | 'none' | ''>('')
   const [needsOnly, setNeedsOnly] = useState(rows.some(r => r.needs.length > 0))
   const [sort, setSort] = useState<Sort>('next')
   // Alban's sheet, column for column (Sonia, 28 Nov); remembered on this device
   const [sheetStored, storeSheet] = useStored('stays-sheet')
-  const sheet = sheetStored === '1'
+  // The table (Alban's sheet's columns) is the default; Cards has every action in the row
+  const sheet = sheetStored !== '0'
   const setSheet = (on: boolean) => { storeSheet(on ? '1' : '0'); if (on) setNeedsOnly(false) }
 
   const counts = useMemo(() => {
     const c = new Map<string, number>()
-    for (const r of rows) { const k = r.stay?.stage ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
+    for (const r of rows) { const k = r.stay?.status ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
     return c
   }, [rows])
   const needing = rows.filter(r => r.needs.length > 0).length
@@ -60,7 +57,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
     const words = q.trim().toLowerCase()
     const list = rows.filter(r =>
       (!needsOnly || sheet || r.needs.length > 0)
-      && (!stage || (stage === 'none' ? !r.stay : r.stay?.stage === stage))
+      && (!stage || (stage === 'none' ? !r.stay : r.stay?.status === stage))
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
       next: (a, b) => (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999') || b.needs.length - a.needs.length || a.name.localeCompare(b.name),
@@ -70,7 +67,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
     return [...list].sort(by[sort])
   }, [rows, q, stage, needsOnly, sheet, sort])
 
-  const stageChips = [...STAGES.filter(s => counts.get(s)), ...(counts.get('none') ? ['none' as const] : [])]
+  const stageChips = [...STATUSES.filter(s => counts.get(s)), ...(counts.get('none') ? ['none' as const] : [])]
   const ctx: Ctx = { access, today, meetLink, holdDays }
 
   if (!rows.length) return <EmptyState icon="users" title="Nobody has asked for a stay yet" text="Share the booking link (/book), or add a stay by hand for a request that came by WhatsApp." action={{ href: '/admin/stays/new', label: '+ Add a stay' }} />
@@ -80,19 +77,22 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       <div className="ct-tools">
         <label className="ct-search"><Icon name="search" size={16} /><input className="v4-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email, reference" aria-label="Search contacts" /></label>
         <button type="button" className={`ct-chip${needsOnly && !sheet ? ' on' : ''}`} aria-pressed={needsOnly && !sheet} onClick={() => { if (sheet) { setSheet(false); setNeedsOnly(true) } else setNeedsOnly(v => !v) }}>Needs action <span>{needing}</span></button>
-        <Link className={`ct-chip${everyone ? ' on' : ''}`} href={everyone ? '/admin/stays' : '/admin/stays?everyone=1'} aria-pressed={everyone}>Everyone</Link>
-        <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(!sheet)}><Icon name="list" size={14} />Sheet view</button>
+        <Link className={`ct-chip${everyone ? ' on' : ''}`} href={everyone ? '/admin/people' : '/admin/people?everyone=1'} aria-pressed={everyone}>Everyone</Link>
+        <span className="ct-seg" role="group" aria-label="Show as">
+          <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(true)}><Icon name="list" size={14} />Table</button>
+          <button type="button" className={`ct-chip${!sheet ? ' on' : ''}`} aria-pressed={!sheet} onClick={() => setSheet(false)}><Icon name="board" size={14} />Cards</button>
+        </span>
         <label className="ct-sort">Sort
           <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
             <option value="next">Next step date</option><option value="touch">Last touch</option><option value="name">Name</option>
           </select>
         </label>
       </div>
-      <div className="ct-stages" role="group" aria-label="Stage">
+      <div className="ct-stages" role="group" aria-label="Status">
         <button type="button" className={`ct-chip${!stage ? ' on' : ''}`} onClick={() => setStage('')}>All <span>{rows.length}</span></button>
         {stageChips.map(s => (
           <button key={s} type="button" className={`ct-chip${stage === s ? ' on' : ''}`} aria-pressed={stage === s} onClick={() => setStage(stage === s ? '' : s)}>
-            {s === 'none' ? 'No stay' : STAGE_LABEL[s]} <span>{counts.get(s)}</span>
+            {s === 'none' ? 'No stay' : STATUS_LABEL[s]} <span>{counts.get(s)}</span>
           </button>
         ))}
       </div>
@@ -100,10 +100,10 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       {shown.length === 0 ? (
         needsOnly ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
           : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage('') }}>Clear the search</button></p>
-      ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} /> : (
+      ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} access={access} today={today} /> : (
         <div className="ct-table" role="table" aria-label="Contacts">
           <div className="ct-head" role="row">
-            {['Name', 'Where they are', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
+            {['Name', 'Status', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
           </div>
           {shown.map(r => <Row key={r.key} r={r} ctx={ctx} />)}
         </div>
@@ -165,9 +165,9 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
   if (s && !['left', 'not_coming'].includes(s.stage) && r.email && s.isBooker) actions.push({ key: 'link', label: s.stage === 'confirmed' ? 'Send the Finish booking link' : 'Send their link', icon: 'link', onClick: () => toggle('link') })
   if (s) actions.push({ key: 'note', label: 'Add a note', icon: 'pencil', onClick: () => toggle('note') })
   if (s) actions.push({ key: 'next', label: 'Set the next step', icon: 'clock', onClick: () => toggle('next') })
-  if (s && stages.length) actions.push({ key: 'stage', label: 'Move the stage', icon: 'board', onClick: () => toggle('stage') })
+  if (s && stages.length) actions.push({ key: 'stage', label: 'Change the status', icon: 'board', onClick: () => toggle('stage') })
   if (s && access.admin && s.canConfirm) actions.push({ key: 'confirm', label: 'Confirm', icon: 'check', onClick: () => toggle('confirm') })
-  if (s && access.admin && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage)) actions.push({ key: 'decline', label: 'Decline', icon: 'x', onClick: () => toggle('decline') })
+  if (s && access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage)) actions.push({ key: 'decline', label: 'Decline', icon: 'x', onClick: () => toggle('decline') })
   if (s && access.admin && r.toCheck) actions.push({ key: 'check', label: 'Check payment', icon: 'check-circle', onClick: () => toggle('check') })
   if (s) actions.push({ key: 'open', label: 'Open the stay', icon: 'right', href: `/admin/stays/${s.id}` })
   const main = actions.find(a => a.key === primary.key) ?? actions.find(a => a.key === 'open')
@@ -188,8 +188,8 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
           {r.needs.length > 0 && <small className="ct-needs">{r.needs.map(n => NEEDS[n]).join(' · ')}</small>}
         </span>
       </span>
-      <span role="cell" className="ct-c ct-stage" data-label="Where they are">
-        <span className={`ct-st ct-st--${s ? TONE[s.stage] : 'none'}`}>{s ? STAGE_LABEL[s.stage] : 'No stay'}</span>{r.stays > 1 && <small>{r.stays} stays</small>}
+      <span role="cell" className="ct-c ct-stage" data-label="Status">
+        <StatusPill status={s?.status ?? null} missing={s?.missing} />{r.stays > 1 && <small>{r.stays} stays</small>}
       </span>
       <span role="cell" className="ct-c" data-label="Stay">{s ? <>{dates(s.checkIn, s.checkOut)}<small>{s.room ?? (s.nothingFree ? 'Nothing free' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}{s.stage === 'confirmed' && s.holdUntil ? ` · held to ${day(s.holdUntil)}` : ''}</small></> : ''}</span>
       <span role="cell" className="ct-c" data-label="Next step">{r.nextStep ? <>{r.nextStep}{r.nextStepOn && <small className={late ? 'ct-late' : undefined}>{late ? 'Late · ' : ''}{day(r.nextStepOn)}</small>}</> : ''}</span>
@@ -225,7 +225,7 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
           })} />}
           {panel === 'stage' && (
             <div className="ct-form">
-              <span>Move from <b>{STAGE_LABEL[s.stage]}</b> to</span>
+              <span>Change from <b>{STATUS_LABEL[s.status]}</b> to</span>
               <div className="ct-choices">{stages.map(x => <button key={x} type="button" className="ct-chip" disabled={busy} onClick={() => go(`Moved to ${STAGE_LABEL[x]}`, async () => await supabase.from('stays').update({ stage: x }).eq('id', s.id))}>{STAGE_LABEL[x]}</button>)}</div>
             </div>
           )}

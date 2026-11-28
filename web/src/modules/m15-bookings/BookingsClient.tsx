@@ -47,7 +47,7 @@ export default function BookingsClient({
   const [bookings, setBookings] = useState(initialBookings)
   const isManager = canAddItems(role)
   const [tab, setTab] = useState<BookingsTab>(admin ? 'manage' : initialTab === 'manage' && !isManager ? 'browse' : initialTab)
-  const path = admin ? (scope === 'stays' ? '/admin/stays/rooms' : '/admin/places') : scopeMeta.path
+  const path = admin ? (scope === 'stays' ? '/admin/bookings/rooms' : scope === 'resources' ? '/admin/bookings/tools' : '/admin/bookings') : scopeMeta.path
   const [category, setCategory] = useState<BookingCategory | null>(initialCategory)
   const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState('')

@@ -66,9 +66,9 @@ export function MonthGrid({ data, peopleOf, loose, month, today }: {
   return (
     <div className="mg">
       <div className="mg-nav">
-        <Link className="ct-chip" href={`/admin/stays?view=calendar&month=${prevMonth(month)}`}>← {monthName(prevMonth(month)).split(' ')[0]}</Link>
+        <Link className="ct-chip" href={`/admin/bookings?month=${prevMonth(month)}`}>← {monthName(prevMonth(month)).split(' ')[0]}</Link>
         <h2 className="sty-h2">{monthName(month)}</h2>
-        <Link className="ct-chip" href={`/admin/stays?view=calendar&month=${nextMonth(month)}`}>{monthName(nextMonth(month)).split(' ')[0]} →</Link>
+        <Link className="ct-chip" href={`/admin/bookings?month=${nextMonth(month)}`}>{monthName(nextMonth(month)).split(' ')[0]} →</Link>
       </div>
       <p className="sty-quiet"><span className="mg-key mg-key--booked" /> booked · <span className="mg-key mg-key--hold" /> confirmed, held until paid · <span className="mg-key mg-key--request" /> ?request (holds nothing). One row per bed, like the Availability and Occupancy sheet.</p>
       {rooms.length === 0 ? <EmptyState icon="bed" title="No rooms yet" text="Add the places to stay in Rooms." /> : (
@@ -151,7 +151,7 @@ export function MonthsTable({ data, peopleOf, loose, today }: { data: StaysData;
           <tbody>
             {rows.map(r => (
               <tr key={r.mo} className={r.mo === monthKey(today) ? 'now' : undefined}>
-                <th scope="row"><Link href={`/admin/stays?view=calendar&month=${r.mo}`}>{monthName(r.mo)}</Link></th>
+                <th scope="row"><Link href={`/admin/bookings?month=${r.mo}`}>{monthName(r.mo)}</Link></th>
                 <td className="mt-who">{r.who.length ? r.who.map((w, i) => <span key={w.key}>{i ? ', ' : ''}{w.href ? <Link href={w.href}>{w.name}</Link> : w.name} <small>{Number(w.on.slice(8))}</small></span>) : <span className="sh-none">–</span>}</td>
                 <td className="num">{r.nights}</td>
                 <td className="num">{r.total ? money(r.total, currency) : '–'}</td>

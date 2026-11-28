@@ -34,7 +34,7 @@ export async function createStay(service: SupabaseClient, input: StayInput, opts
     item_id: input.itemId, nothing_free: input.nothingFree, wish: input.wish,
     hours_per_week: input.hoursPerWeek, skills: input.skills, answers: input.answers,
     source_channel: opts.source.channel, source_by: opts.source.by, source_note: opts.source.note,
-    stage: input.nothingFree && !input.itemId ? 'waiting_list' : 'new',
+    stage: input.lead ? 'lead' : input.nothingFree && !input.itemId ? 'waiting_list' : 'new',
   }).select('id, ref').single()
   if (error || !stay) throw new Error(`Could not save the stay (${error?.message ?? 'no row'})`)
 

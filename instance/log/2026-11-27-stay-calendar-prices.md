@@ -1,4 +1,4 @@
-# 2026-11-27 — Stays: availability calendar, prices, approval (NOT deployed; core PR open as a draft)
+# 2026-11-27 — Stays: availability calendar, prices, approval (shipped as core v4.150.0 on 2026-11-28)
 - **Who:** Sonia, via Claude. Branch `claude/room-booking-improvements-e49fa3`.
 - **Core (sent upstream, waiting for review and a release):** an Airbnb-style calendar of free and taken nights in a
   place's pop-up, prices per place (`booking_items.stay_prices`), an estimated total for the picked dates, how many
@@ -8,7 +8,7 @@
   - `instance/migrations/20261230900000_protopia_stay_prices.sql`: prices for the 32 stays (dorm bed $50/$345/$1,200;
     private room $70/$490/$1,700, for two $90/$660/$2,300; cabin $100/$720/$2,500, for two $130/$920/$3,200) and
     **every stay now needs approval, by an admin only** (`requires_approval = true`, `admins_approve = true`; they
-    confirmed instantly before). **Not applied.**
+    confirmed instantly before). Applied 2026-11-28.
   - Source: Key Facts – Public, tab Rates, read 2026-11-27 (rows last confirmed 4–25 Oct). The sheet stays the home.
 - **Open, waiting on Sonia:**
   - To check with Alban: the nightly price for two ($90 / $130) is from the website, not Key Facts; the Bamboo house is

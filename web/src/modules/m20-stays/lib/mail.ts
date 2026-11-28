@@ -8,13 +8,18 @@
 import { realEmail } from './show'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from '@/modules/m18-meetings/lib/smtp'
-import { PORTAL, renderEmail, type StayMessage } from './messages'
+import { loadStayFacts } from './email-facts'
+import { renderEmail } from './email-layout'
+import { PORTAL, type StayEmail } from './messages'
 import { logStay } from './server'
 
 export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.STAYS_SMTP_HOST && process.env.STAYS_SMTP_PASSWORD)
 
-/** Sends one message to each address (nobody sees the others) and logs it on the stay. Never throws */
-export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], msg: StayMessage, who: 'guest' | 'team',
+/**
+ * Sends one message to each address (nobody sees the others) and logs it on the stay. A message written from the
+ * stay's facts (the summary card, the subject's place and reference) reads them here, once. Never throws
+ */
+export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], email: StayEmail, who: 'guest' | 'team',
   opts: { keepStayPeople?: boolean } = {}) {
   // Stand-in addresses (people from the old sheets, ghost profiles) can't receive mail: they're left out
   let list = [...new Set(to.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
@@ -27,7 +32,8 @@ export async function sendStayMessage(service: SupabaseClient, stayId: string, t
     } catch { /* can't tell who's on the stay: send to nobody rather than to the guest */ list = [] }
   }
   if (!list.length) return
-  const mail = renderEmail(msg)
+  const msg = typeof email === 'function' ? email(await loadStayFacts(service, stayId)) : email
+  const mail = renderEmail(msg, PORTAL, appUrl())
   if (!mailOn()) {
     await logStay(service, stayId, 'email_not_sent', { body: `${msg.subject} (to the ${who}: no email sender yet, STAYS_SMTP_PASSWORD)`, data: { to: who, count: list.length } })
     return

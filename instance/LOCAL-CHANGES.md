@@ -66,6 +66,20 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,book-server.ts}`,
   `web/src/modules/m20-stays/{book.css,README.md}`, `changes/booking-place-first.md`.
 
+## 2026-11-28 — Who sees each part of a profile; Edit profile without the wizard (Claude, for Sonia) · **core exception**
+- What: Sonia, 28 Nov: an eye on every section of Edit profile, choosing Anyone · Members · On site with me · Only me
+  (her answers: four levels; "on site with me" only while both are here; no wizard, tabs per main area). Enforced by
+  the database. Behind `"sectionVisibility"` (left **off** in `instance/config.jsonc`) and
+  `community_settings.section_visibility` (off); with both off nothing changes. Decision #115.
+- Migration (core, not applied): `supabase/migrations/20270111000000_profile_visibility.sql`. Proven locally:
+  `supabase/tests/profile-visibility-boundary.sql` (49 checks).
+- Files: `web/src/app/profile/edit/page.tsx`, `web/src/app/u/[username]/{page.tsx,UserProfileClient.tsx}`,
+  `web/src/modules/m01-network/{SectionEye.tsx,section-eye.css,ProfileReview.tsx,profile-review.css,HostingQuestions.tsx,MembersV4.tsx}`,
+  `web/src/core/lib/{public-profile.ts,instance.ts}`, `web/scripts/instance.mjs`, `web/src/app/members/{page.tsx,matches/page.tsx,discover/page.tsx}`,
+  `web/src/modules/home/HomePage.tsx`, `web/src/modules/m05-join/applications-server.ts`, `web/src/app/join/page.tsx`,
+  `LEXICON.md`, `design/decisions.md`, `changes/profile-visibility.md`, `instance.example/config.jsonc`.
+- Core later? Yes: send with `npm run upstream` once Sonia has tried it.
+
 ## 2026-11-28 — Member tiers: on site, extended community, who sees whom (Claude, for Sonia) · **core exception**
 - What: Sonia: "we need a way to know who is booked for a stay already and who is not … on-site members … extended
   community … for people that are not part of the portal or not staying, only the amount of people on site and the

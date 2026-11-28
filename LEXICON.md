@@ -56,6 +56,9 @@ Where its names differ from the table above, these win, and each has its own add
 | **Months** / **Log** · **Contributions** | People tabs · a Bookings tab | his Monthly Arrivals and Totals · his Interactions Log · his Contributions tab | Monthly totals, Interactions, Volunteers |
 | **Rooms** / **Tools & spaces** | `/admin/bookings/rooms` · `/admin/bookings/tools` | the places to stay (prices, photos, approval, who stays where, room requests) · the tools and spaces (requests and inventory) | Places, Bookings › Manage |
 | **Applications** | `/admin/applications` | join applications; with joining at once it shows in the menu only while one is pending | join applications in the menu, Join › admin review |
+| **Stay with us** | `/book` (the menu, the Dashboard's first card, the Welcome, the space page) | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
+| **Your stay** | `/stay/me` (opens the person's private stay page) | My booking, My stay |
+| **Join the portal** | the Welcome's second way in (Sign up) | Sign up (as the choice on the Welcome) |
 
 With v4, the old addresses (`/blueprint`, `/accommodation`, `/resources`, `/admin/users`) redirect permanently to
 these. Without v4 they stay as they are. Achievements leaves the menu (under your name, until badges show on

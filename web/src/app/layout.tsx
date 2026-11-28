@@ -14,6 +14,8 @@ import { loadBranding } from '@/core/lib/branding-server'
 import { BrandingProvider } from '@/core/components/BrandingProvider'
 import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
 import { loadMenuState } from '@/core/lib/menu-server'
+import { STAYS_ON } from '@/modules/m20-stays/lib/config'
+import { loadMyStay } from '@/modules/m20-stays/lib/my-stay'
 
 // Geist is only used by the Blueprint wizard (wizard.css), so it isn't preloaded on every page
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', preload: false })
@@ -65,7 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     } : null
   }
   // The v4 menu's next step and counts, and who you are for its foot (only for the v4 look)
-  const menu = DESIGN === 'v4' ? { ...await loadMenuState(supabase, user?.id ?? null, role), me } : null
+  const hasStay = DESIGN === 'v4' && STAYS_ON && user ? !!(await loadMyStay(supabase, user.id)) : false
+  const menu = DESIGN === 'v4' ? { ...await loadMenuState(supabase, user?.id ?? null, role), me, hasStay } : null
 
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}${DESIGN ? ` ${inter.variable} ${interTight.variable}` : ''}`} data-design={DESIGN || undefined} data-review={DESIGN_REVIEW ? '' : undefined} suppressHydrationWarning>

@@ -48,7 +48,7 @@ export function sourceLabel(channel: string | null, note: string | null, byName?
   const c = (channel ?? '').toLowerCase()
   const named: Record<string, string> = {
     website: 'The website', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', google: 'Google',
-    newsletter: 'The newsletter', 'website-form': 'The old website form', member: 'A member', portal: 'Plan a stay in the portal',
+    newsletter: 'The newsletter', 'website-form': 'The old website form', member: 'A member', portal: 'Stay with us, in the portal',
   }
   const base = named[c] ?? (c ? c[0].toUpperCase() + c.slice(1) : '')
   if (byName) return base ? `${base}, shared by ${byName}` : `Shared by ${byName}`

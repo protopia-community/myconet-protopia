@@ -31,3 +31,14 @@
 - Checked live as Sonia (hospitality lead): Contacts shows the test request first, Everyone lists 35 people.
 - Next (Stays session): Admin reorganised as Stays · Places · People; one primary action per row; rooms grouped by
   kind; answers kept on reload; test stubs matching Supabase's grants.
+
+## Later: "Stay with us" live
+
+- PR #238 merged (7261ae2b) after main plus #238 passed lint (0 errors) and tsc; deployed (Worker 49a44d4f).
+  Sonia: "when sent direct link to book it takes them straight to the booking form; when on the portal as a new user
+  they should have an option to 'stay with us' or 'join the portal'; for portal members that are not booked for a stay
+  - a button to 'stay with us'". The Welcome shows **Stay with us** and **Join the portal** (checked live); members get
+  a **Stay with us** card and menu item, which become **Your stay** once they have one; `/stay/me` opens their own stay.
+- Waiting on Sonia: the Admin menu, two items (#237) or four (#236); five questions from the member-tiers session.
+- Being built: matching Alban's Protopia_CRM and Availability sheets (columns, month calendar by bed, monthly
+  totals, one log, CSV export in his column order).

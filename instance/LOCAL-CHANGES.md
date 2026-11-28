@@ -57,6 +57,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4,BookingsPage}.tsx`, `web/src/app/admin/stays/{page,rooms/page}.tsx`,
   `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `supabase/tests/{stays-boundary,supabase-stub}.sql`, `changes/stays-admin-crm.md`.
+## 2026-11-28 — Stay with us: how people find booking (Claude, for Sonia) · **core exception**
+- What: Sonia: "when sent direct link to book (from the website) it takes them straight to the booking form; when on
+  the portal as a new user they should have an option to 'stay with us' or 'join the portal'; for portal members that
+  are not booked for a stay - we should have a button to 'stay with us'". The Welcome offers Stay with us and Join the
+  portal; the Dashboard's first card and the menu say Stay with us, or Your stay (`/stay/me`) once booked. Behind
+  `"stays"`; no migration.
+- Files: `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`, `web/src/modules/m00-dashboard/DashboardV4.tsx`,
+  `web/src/core/lib/{nav,menu-server}.ts`, `web/src/core/components/shell/MenuV4.tsx`, `web/src/app/layout.tsx`,
+  `web/src/app/stay/me/route.ts`, `web/src/modules/m20-stays/{StayCard.tsx,stay-card.css,lib/my-stay.ts,lib/show.ts,
+  lib/create.ts,admin/StayPage.tsx}`, `web/src/modules/m15-bookings/BookingsV4.tsx`, `LEXICON.md`, `changes/stay-with-us.md`.
 
 ## 2026-11-28 — Stays: Contacts table with row actions, Plan a stay links (Claude, for Sonia) · **core exception**
 - What: Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions" and "how do i access the

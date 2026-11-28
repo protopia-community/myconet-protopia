@@ -20,7 +20,8 @@ Nothing here is lost if these three are pushed first. Each is one command for th
 
 | What | Where | State | Do |
 |---|---|---|---|
-| **Stays design pass** (status colours, side panel, Airtable grid, presence, CalendarBoard) | worktree `stays-record-1f199c`, branch `claude/stays-design-1f199c` | 2 commits **not on GitHub** (`08fcea27` WIP) + 6 modified files + new `CalendarBoard.tsx` | Commit the WIP and `git push -u origin claude/stays-design-1f199c` |
+| ~~Stays design pass~~ | — | ✅ **Saved: PR #245**, head `9f3dd2d7`, screenshots in the PR | Nothing; take it live (5.A, step 0) |
+| **Stay page and bugs** (started after #245) | worktree `stays-record-1f199c`, branch `claude/stay-page-bugs-1f199c` | being written, not on GitHub at 18:35 | Commit and `git push -u origin claude/stay-page-bugs-1f199c` before switching |
 | **Profile visibility fixes** | worktree `mystifying-cray-e33e0d`, branch `claude/profile-visibility-b77a45` (PR #243) | 8 files **modified, not committed** (migration, boundary test, profile page) | Commit and push to the PR branch |
 | **The #244 deploy** | the planning session | running at 18:02 | Check the live sha matches `b186b09b` and log it in `instance/log/` |
 
@@ -65,7 +66,7 @@ live changes were authorised ("Yes, go live", "Yes, carry on") · Miro deletions
 | Booking: place first, then dates, alternatives (#244) | ✅ merged 18:02 | with Stays | Deploy was running; verify |
 | Member tiers (#241) | ✅ live, data in | **off** (`tiers`, `member_tiers`) | 27 stays imported from room bookings (8 on site, 8 left, 11 coming); `presence` seeded (1 on site, 2 test) |
 | Profile visibility: an eye per section (#243) | ❌ open PR | off | Migration `20270111000000` not applied; uncommitted edits (section 0) |
-| Stays design pass (Sonia's review of People/Bookings) | ❌ WIP, unpushed | — | Section 5.A |
+| People and Bookings redesign (Sonia's review) | ❌ **PR #245** open, ready | with Stays | Decision #116, no migration; section 5.A step 0 |
 | Booking-wizard feedback (25 h, country code…) | ❌ not started | — | Section 5.A |
 
 Sonia's account is **admin** since 17:47 (was circle lead; reversible in People › Roles). Test stays to finish the
@@ -78,7 +79,7 @@ journey with, then delete: **PROTO-5656** (TEST Guest One) and **PROTO-3910** (S
 | Session | State at 18:10 | Branch / PR | What's left |
 |---|---|---|---|
 | **Protopia joining journeys** (planning; it starts and merges the others) | idle after merging #244 | `beautiful-franklin-191892` | Coordinates; takes each PR live; owns the proposal page and the Miro board |
-| **Build steps 3–6: Stays** | **running** (design pass) | `claude/stays-design-1f199c` (unpushed) | 5.A |
+| **Build steps 3–6: Stays** | **running** (stay page and bugs, after PR #245) | `claude/stay-page-bugs-1f199c` (not pushed at 18:35) | 5.A |
 | **Profile: who sees each section** | idle, uncommitted edits | PR #243 | 5.C |
 | **Member tiers** | done (#241 merged) | — | 5.B |
 | **Draft Community Agreements** · **Review documents for newcomers** | idle | no PR | 5.D |
@@ -115,10 +116,25 @@ A new session can read them if it needs a detail; it should not need to.
 
 ### A. Stays: the design pass, the wizard, the emails, two bugs (biggest; was running)
 
-Push the WIP first (section 0). Then, in one or two PRs, phone and desktop screenshots with made-up people, shown to
-Sonia before going live:
+**Step 0: take PR #245 live (items 1 and 2 below are built in it).**
+https://github.com/protopia-community/myconet-protopia/pull/245 · branch `claude/stays-design-1f199c` · head
+`9f3dd2d7` · decision #116 · **no migration** (uses `presence` / `set_presence`, already live) · core exception
+behind `"stays"`. Its screenshots (1280 and 375, made-up people) are committed under
+`design/screenshots/people-bookings-design-2026-11-28/` and linked in the PR body.
+At 18:30 the planning session asked Sonia "Take the People and Bookings redesign live?" — **she hadn't answered when
+she switched.** To take it live once she says yes:
+1. `gh pr checkout 245`, merge the newest `origin/main` in, `cd web && npm run lint && npx tsc --noEmit` (0 errors;
+   the Core drift check is red on every Stays PR until upstream, that's expected).
+2. Merge the PR, pull main, deploy with `~/.local/bin/protopia-deploy` (or `npm run deploy` from an up-to-date main).
+3. Check live, signed in as admin: People (strip, chips, grid, Group by, side panel, Where they are → set and
+   revert on a **test** account), Bookings (filter row, grouped rooms, a bar opens the panel, Manage places), on a
+   phone too. Nobody has tried it signed in against the live database yet.
+4. Log it in `instance/log/` and move on to items 3–6.
 
-1. **People** — Sonia: *"the desktop slice the 'to review' should be horizontal slice instead of checking the whole
+Remaining work goes in one or two more PRs, phone and desktop screenshots with made-up people, shown to Sonia before
+going live:
+
+1. **People** (✅ built in #245) — Sonia: *"the desktop slice the 'to review' should be horizontal slice instead of checking the whole
    thing, also the organization of the legend / filtering with color coding should be more clear, and the database should
    also look much nicer like airtable"*:
    - Applications to review as a horizontal strip of compact cards (one action each); a short list on a phone.
@@ -127,10 +143,11 @@ Sonia before going live:
    - Contacts like Airtable: sticky header and first column, pills, avatars, column widths and hide/show remembered,
      Group by (status, type, month), a filter bar, a **side panel** per person (stay, log, actions, Open full page).
    - **Presence override** in Contacts: On site · Away · Test account, with a note (uses `set_presence()`).
-2. **Bookings** — *"the way it is organized doesn't really make sense to me with the filtering"*: the Calendar is the
+2. **Bookings** (✅ built in #245) — *"the way it is organized doesn't really make sense to me with the filtering"*: the Calendar is the
    page; one filter row (month arrows, room type, Show requests, legend); rows grouped by room type with free-bed counts;
    a bar opens the same side panel; Arrivals and Contributions as tabs; Rooms and Tools & spaces behind **Manage places**.
-3. **The stay page in sections**: About them · Contact · Accommodation · Volunteering · Deal and payment (Confirm
+3. **The stay page in sections** (not built; the Stays session started on it with the bugs, branch
+   `claude/stay-page-bugs-1f199c`): About them · Contact · Accommodation · Volunteering · Deal and payment (Confirm
    folded in) · Next step · Log. Sonia: *"not sure where the answers are / should be intuitively divided by the sections"*.
 4. **Booking wizard** (Sonia, 17:52–17:56, none done yet):
    - volunteer hours: **25** instead of 30+ (`book/BookFlow.tsx:264, 311`);
@@ -199,7 +216,7 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
 |---|---|---|
 | **Newcomer books on a phone, sees the place first** | ✅ Mostly: place-first (#244), calendar with prices, Turnstile, private link | Wizard slides plain; 30+ hours; one WhatsApp field; no "Who sees you" slide; Wix "Stay with us" doesn't link to `/book?via=website` yet; Finish booking untested and unconfigured |
 | **Newcomer joins** | ✅ Joining at once on, six screens | Two calls to action at once for visitors ("Your next step: Create account" in the menu *and* Join the portal) |
-| **Team runs everyone in one CRM** | 🟡 People and Bookings live, with export in Alban's columns | Sonia finds Bookings' filtering confusing and Contacts not Airtable-like enough (5.A, in progress); stay page answers hard to find; team email reaches the booker; Alban hasn't used it yet |
+| **Team runs everyone in one CRM** | 🟡 People and Bookings live, with export in Alban's columns | Sonia's redesign (clear filters, one colour legend, Airtable grid, side panel) is ready as PR #245, not live; stay page answers hard to find; team email reaches the booker; Alban hasn't used it yet |
 | **Community knows who's here** | 🟡 Data ready, tiers **off** | Three recent departures to confirm; stays vs room bookings need one rule tested; Alumni vs Extended community undecided |
 | **People control what's shown** | 🔴 PR #243 open, uncommitted | Column-level privacy on `user_profiles` waits on PR #192 (Oz) |
 | **Knowledge organised, nothing lost** | 🟡 Logs and decisions are thorough | Two pieces of work only on this Mac (section 0); core drift growing; stays deliberately kept out of the second brain (right), but CRM *policy* decisions (statuses, who approves, deposit rules) aren't in the brain yet |

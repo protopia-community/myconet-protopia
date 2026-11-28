@@ -89,6 +89,24 @@ turns on meeting-notes email. **When the secret isn't set, or sending fails, the
 daily jobs the hold reminder and the balance due; to the team: new request, changes wanted, "says they paid",
 cancelled, a hold that ran out, and the morning summary.
 
+## Contacts (`admin/ContactsTable.tsx`, `admin/contacts-server.ts`): the first view of Admin › Stays
+
+Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions". One row per person who asked
+for or booked a stay (bookers and companions, with or without an account); **Everyone** (`?everyone=1`) adds the
+portal's people who have no stay. Columns: name (photo or initial, email and phone) · where they are (the stay's
+stage, or "No stay") · dates and room of their current or next stay · next step and its date (late in red) · money
+(deposit due, "I paid: check", "Wise received: check", balance due, paid) · came from · account (link not opened,
+guest, has an account, shown to members) · last touch. Above it: search, **Needs action** (on by default: new
+requests, payments to check, late next steps, links not opened), stage chips with counts, sort (next step date, last
+touch, name).
+
+**Actions in the row, no page change:** WhatsApp, Email, Send the Meet link (WhatsApp, email or copy; logged), Add a
+note, Set the next step, Move the stage (the hospitality lead: New, Talking, Call booked), and for admins Confirm (the
+total, the deposit, the Wise link), Decline (with a reason) and Checked; each that can't be undone asks first, then
+the row refreshes. Open goes to the stay's page. On a phone each row is a card and the actions sit behind one Actions
+button; nothing scrolls sideways. Who has an account comes from the sign-in list (`auth.admin.listUsers`, service
+role, one call, after the team check). No database change.
+
 ## Admin › Stays (`admin/`, `/admin/stays`)
 
 For admins and the hospitality lead (anyone else signed in sees one line saying who it's for). In the v4 menu under
@@ -99,9 +117,8 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | **Today** (`/admin/stays`) | What needs someone now: new requests (with a warning when two want the same room and nights), payments to check, links never opened, holds ending, arrivals in the next 48 hours, next steps due | `StaysAdminPage.tsx › Today` |
 | **Pipeline** (`?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
 | **Arrivals** (`?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
-| **People** (`?view=people`) | Everyone who has booked, with or without an account, and their stays | `StaysAdminPage.tsx › People` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
-| **Add a stay** (`/admin/stays/new`) | Admins: the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
+| **Add a stay** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request, not approving it): the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
 decline and add go through `/api/stays/admin/…` because they may need a placeholder profile (service role) first.

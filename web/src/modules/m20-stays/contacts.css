@@ -1,0 +1,74 @@
+/* Admin › Stays › Contacts. Phone first: a card per person; from 960 a table. Never scrolls sideways. */
+
+.ct { display: grid; gap: 10px; min-width: 0; }
+.ct-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ct-search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 999px; background: var(--ctl, #e3e8f4); color: var(--ink-3); min-width: 0; }
+.ct .ct-search .v4-input { flex: 1; min-width: 0; border: 0; background: none; box-shadow: none; font: inherit; font-size: 15px; color: var(--ink); outline: 0; padding: 0; height: auto; }
+.ct-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); }
+.ct .ct-sort .v4-select { height: 32px; font-size: 13px; font-weight: 500; }
+.ct-stages { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ct-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface, #fff); font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.ct-chip span { color: var(--ink-4); }
+.ct-chip.on { background: var(--ink); color: #fff; }
+.ct-chip.on span { color: rgba(255,255,255,.7); }
+.ct-chip--go { background: var(--btn, #2e6b45); color: #fff; }
+.ct-chip--bad { background: var(--red, #ffe0db); color: var(--red-ink, #a3321f); }
+.ct-chip:disabled { opacity: .55; cursor: default; }
+.ct-empty { color: var(--ink-3); font-size: 15px; }
+.ct-empty button { border: 0; background: none; font: inherit; text-decoration: underline; color: var(--ink); cursor: pointer; padding: 0; }
+
+/* A card per person (phones and tablets) */
+.ct-table { display: grid; gap: 8px; min-width: 0; }
+.ct-head { display: none; }
+.ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: var(--surface, #fff); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+.ct-row--needs { box-shadow: inset 3px 0 0 var(--st-review-ink, #a3321f); }
+.ct-name { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.ct-name img, .ct-name i { width: 36px; height: 36px; border-radius: 999px; flex: none; object-fit: cover; background: var(--ctl, #e3e8f4); display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-weight: 600; color: var(--ink-2); }
+.ct-name > span { display: grid; gap: 1px; min-width: 0; }
+.ct-name b { font-size: 15px; font-weight: 600; }
+.ct-name small, .ct-c small { display: block; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.ct-name .ct-needs { color: var(--red-ink, #a3321f); }
+.ct-name .ct-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.ct-c { font-size: 13px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.ct-c:empty { display: none; }
+.ct-c::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 1px; }
+.ct-stage { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.ct-stage::before { flex-basis: 100%; }
+.ct-late { color: var(--red-ink, #a3321f) !important; font-weight: 600; }
+.ct-act { grid-column: 1 / -1; display: grid; gap: 8px; }
+.ct-more { justify-self: start; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ctl, #e3e8f4); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.ct-btns { display: none; flex-wrap: wrap; gap: 6px; }
+.ct-btns.open { display: flex; }
+.ct-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ctl, #e3e8f4); font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-decoration: none; }
+.ct-btn em { font-style: normal; }
+.ct-btn--go { background: var(--btn, #2e6b45); color: #fff; }
+.ct-done { color: var(--action-ink, #235c3b); font-size: 13px; font-weight: 600; }
+.ct-panel { grid-column: 1 / -1; background: var(--bg, #f1f4fc); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.ct-form { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.ct-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ct-line .v4-input, .ct-line .v4-select { flex: 1 1 160px; min-width: 0; height: 40px; font-size: 15px; }
+.ct-line .ct-date { flex: 0 1 160px; }
+.ct-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.ct-error { color: var(--red-ink, #a3321f); font-size: 13px; margin: 0; }
+
+/* A table on computers: the columns share the width (text wraps; nothing scrolls sideways); each row's actions sit on
+   a line of their own under it, so they never squeeze the columns */
+@media (min-width: 960px) {
+  .ct-table { gap: 0; background: var(--surface, #fff); border-radius: 20px; padding: 4px 0; }
+  .ct-head, .ct-row {
+    grid-template-columns: minmax(170px, 1.6fr) minmax(90px, .8fr) minmax(110px, 1fr) minmax(110px, 1.1fr) minmax(100px, .9fr) minmax(80px, .8fr) minmax(80px, .7fr) minmax(90px, .8fr);
+    gap: 0 12px; padding: 12px 16px;
+  }
+  .ct-head { display: grid; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); padding-top: 12px; padding-bottom: 8px; }
+  .ct-head span:last-child { display: none; }
+  .ct-row { border-radius: 0; background: none; align-items: start; row-gap: 8px; }
+  .ct-row + .ct-row, .ct-head + .ct-row { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); }
+  .ct-name { grid-column: auto; }
+  .ct-c::before { display: none; }
+  .ct-c:empty { display: block; }
+  .ct-more { display: none; }
+  .ct-act { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-left: 46px; }
+  .ct-btns, .ct-btns.open { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ct-btn { height: 28px; padding: 0 10px; font-size: 12px; gap: 5px; }
+  .ct-panel { margin-left: 46px; }
+}

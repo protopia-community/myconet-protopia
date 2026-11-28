@@ -1,0 +1,172 @@
+/**
+ * Admin › Stays › Contacts (Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions"):
+ * one row per person who asked for or booked a stay (bookers and companions, with or without an account), and with
+ * "Everyone" also the portal's people who have no stay. Server only, after requireStaysTeam(): it reads what the
+ * team may read with their own session, plus the sign-in list (service role, one call) to tell who has an account.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { createServiceClient } from '@/core/lib/supabase/service'
+import { balanceDue } from '../lib/deal'
+import { addDays, fullName, sourceLabel, todayKey } from '../lib/show'
+import type { Stage } from '../lib/stages'
+import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
+import type { StaysData } from './admin-server'
+
+export type Account = 'guest' | 'account' | 'shown' | 'none'
+export type Needs = 'new' | 'payment' | 'overdue' | 'link'
+
+export interface ContactRow {
+  key: string
+  name: string
+  avatar: string | null
+  email: string | null
+  phone: string | null
+  profileId: string | null
+  /** The current or next stay, else the latest one; null = no stay */
+  stay: null | {
+    id: string; ref: string; stage: Stage; checkIn: string | null; checkOut: string | null; room: string | null
+    nothingFree: boolean; isBooker: boolean; people: number
+    total: number | null; deposit: number | null; currency: string
+    /** Admins confirm a stay that has a room and dates */
+    canConfirm: boolean
+  }
+  stays: number
+  nextStep: string | null
+  nextStepOn: string | null
+  /** "Deposit due $500", "I paid: check", "Balance due $900", "Paid" */
+  money: { label: string; tone: 'attention' | 'good' | 'neutral' } | null
+  /** The payment an admin can mark checked from the row */
+  toCheck: { id: string; amount: number | null; currency: string } | null
+  cameFrom: string | null
+  account: Account
+  lastTouch: { at: string; what: string } | null
+  needs: Needs[]
+}
+
+const EVENT: Record<string, string> = {
+  created: 'Request came in', stage: 'Stage moved', note: 'Note', whatsapp: 'WhatsApp', call: 'Call', next_step: 'Next step set',
+  email: 'Email sent', email_not_sent: 'Email not sent', link_sent: 'Link sent', link_opened: 'Opened their link', changed: 'Changed',
+  confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', agreed: 'Agreed', paid: 'Says they paid', wise: 'Wise received',
+  checked: 'Payment checked', warning: 'Warning', deal: 'Deal',
+}
+const OPEN: Stage[] = ['new', 'talking', 'call_booked', 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site']
+
+export async function loadContacts(supabase: SupabaseClient, data: StaysData, everyone: boolean): Promise<ContactRow[]> {
+  const today = todayKey()
+  const stayIds = data.stays.map(s => s.id)
+  const bookerIds = data.people.filter(p => p.is_booker).map(p => p.id)
+  const [{ data: events }, { data: contacts }] = await Promise.all([
+    stayIds.length ? supabase.from('stay_events').select('stay_id, at, kind, body').order('at', { ascending: false }).limit(3000) : Promise.resolve({ data: [] }),
+    bookerIds.length ? supabase.from('stay_contacts').select('person_id, phone').in('person_id', data.people.map(p => p.id)) : Promise.resolve({ data: [] }),
+  ])
+  const lastEvent = new Map<string, Pick<StayEventRow, 'at' | 'kind' | 'body'>>()
+  for (const e of (events ?? []) as StayEventRow[]) if (!lastEvent.has(e.stay_id)) lastEvent.set(e.stay_id, e)
+  const phoneOf = new Map(((contacts ?? []) as { person_id: string; phone: string | null }[]).map(c => [c.person_id, c.phone]))
+
+  // Who has an account (a confirmed email that isn't a placeholder): the sign-in list, one call per 1,000 people
+  const accounts = new Map<string, { email: string | null; confirmed: boolean }>()
+  try {
+    const { data: list } = await createServiceClient().auth.admin.listUsers({ page: 1, perPage: 1000 })
+    for (const u of list?.users ?? []) accounts.set(u.id, { email: u.email ?? null, confirmed: !!u.email_confirmed_at && !u.user_metadata?.placeholder })
+  } catch { /* without it, everyone with a profile shows as "guest" */ }
+
+  // Profiles of everyone on a stay (photo, shown to members), and with "Everyone" the rest of the portal
+  const pids = [...new Set(data.people.map(p => p.profile_id).filter(Boolean))] as string[]
+  const { data: profs } = everyone
+    ? await supabase.from('user_profiles').select('id, first_name, last_name, avatar_url, show_to_members').order('first_name').limit(2000)
+    : pids.length ? await supabase.from('user_profiles').select('id, first_name, last_name, avatar_url, show_to_members').in('id', pids) : { data: [] }
+  const profile = new Map((profs ?? []).map(p => [p.id as string, p as { id: string; first_name: string | null; last_name: string | null; avatar_url: string | null; show_to_members: boolean | null }]))
+
+  const stayById = new Map(data.stays.map(s => [s.id, s]))
+  const payOf = new Map<string, StayPaymentRow[]>()
+  for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
+  const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
+  const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
+  const countOn = new Map<string, number>()
+  for (const p of data.people) countOn.set(p.stay_id, (countOn.get(p.stay_id) ?? 0) + 1)
+
+  // One person, many stays: group by profile, else by email, else they're only on that stay
+  const groups = new Map<string, typeof data.people>()
+  for (const p of data.people) {
+    if (p.is_child) continue
+    const key = p.profile_id ?? (p.email ? `e:${p.email}` : `p:${p.id}`)
+    groups.set(key, [...(groups.get(key) ?? []), p])
+  }
+
+  const accountOf = (pid: string | null): Account => {
+    if (!pid) return 'none'
+    if (!accounts.get(pid)?.confirmed) return 'guest'
+    return profile.get(pid)?.show_to_members ? 'shown' : 'account'
+  }
+
+  const rows: ContactRow[] = []
+  for (const [key, list] of groups) {
+    const mine = list.map(p => ({ p, s: stayById.get(p.stay_id) })).filter((x): x is { p: (typeof list)[number]; s: StayRow } => !!x.s)
+    if (!mine.length) continue
+    // Current or next stay: open and not over, soonest first; else the latest
+    const open = mine.filter(x => OPEN.includes(x.s.stage) && (!x.s.check_out || x.s.check_out >= today))
+      .sort((a, b) => (a.s.check_in ?? '9999').localeCompare(b.s.check_in ?? '9999'))
+    const pick = open[0] ?? [...mine].sort((a, b) => b.s.created_at.localeCompare(a.s.created_at))[0]
+    const s = pick.s, person = pick.p
+    const pid = list.find(x => x.profile_id)?.profile_id ?? null
+    const prof = pid ? profile.get(pid) : undefined
+    const pays = payOf.get(s.id) ?? []
+    const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
+    const due = balanceDue(s.total_amount, pays)
+    let money: ContactRow['money'] = null
+    if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
+    else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
+    else if (['deposit_paid', 'arriving', 'on_site'].includes(s.stage) && due && due > 0) money = { label: `Balance due ${fmt(due, s.currency)}`, tone: 'neutral' }
+    else if (['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && s.total_amount !== null && due === 0) money = { label: 'Paid', tone: 'good' }
+    const staff = staffOf.get(s.id)
+    const ev = lastEvent.get(s.id)
+    const booker = data.people.find(x => x.stay_id === s.id && x.is_booker)
+    const needs: Needs[] = []
+    if (s.stage === 'new') needs.push('new')
+    if (pending) needs.push('payment')
+    if (staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
+    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -1) && OPEN.includes(s.stage)) needs.push('link')
+    rows.push({
+      key,
+      name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),
+      avatar: prof?.avatar_url ?? null,
+      email: list.find(x => x.email)?.email ?? (pid ? accounts.get(pid)?.email ?? null : null),
+      phone: list.map(x => phoneOf.get(x.id)).find(Boolean) ?? null,
+      profileId: pid,
+      stay: {
+        id: s.id, ref: s.ref, stage: s.stage, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
+        total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
+        canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
+      },
+      stays: mine.length,
+      nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,
+      money,
+      toCheck: pending ? { id: pending.id, amount: pending.amount, currency: pending.currency } : null,
+      cameFrom: s.source_channel || s.source_note ? sourceLabel(s.source_channel, s.source_note) : null,
+      account: accountOf(pid),
+      lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
+      needs,
+    })
+  }
+
+  if (everyone) {
+    const onStays = new Set(rows.map(r => r.profileId).filter(Boolean))
+    for (const p of profile.values()) {
+      if (onStays.has(p.id)) continue
+      const name = fullName({ first_name: p.first_name ?? '', last_name: p.last_name })
+      rows.push({
+        key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, profileId: p.id,
+        stay: null, stays: 0, nextStep: null, nextStepOn: null, money: null, toCheck: null, cameFrom: null,
+        account: accountOf(p.id), lastTouch: null, needs: [],
+      })
+    }
+  }
+  return rows
+}
+
+function fmt(n: number, currency: string) {
+  const whole = Math.abs(n - Math.round(n)) < 0.005
+  try { return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(n) }
+  catch { return `${currency} ${n}` }
+}

@@ -16,6 +16,7 @@ import { SpaceTabs } from '@/core/components/SpaceTabs'
 import { tagLabel } from './lib/tag-labels'
 import { estimateStay, fmtMoney, fromPrice, ratesFor } from './lib/pricing'
 import { PhotoEdit, SPACE_PURPOSE, SPACE_TITLE, SpaceBar, SpaceNote, type FilterGroup, type SpaceView } from './SpaceReview'
+import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 
 /**
  * Amenities & tools and Admin › Bookings in the v4 look (Sonia's prototype, 19 Nov). Same data, rules and
@@ -87,7 +88,10 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
         eyebrow={vm.admin ? 'Admin' : 'Community'}
         title={vm.admin ? 'Bookings' : vm.heading}
         subtitle={vm.admin ? 'Who stays where, the requests waiting for you, and the inventory.' : counts}
-        actions={vm.isManager ? <Button icon="plus" onClick={vm.add}>Add item</Button> : undefined}
+        actions={(STAYS_ON && !vm.admin) || vm.isManager ? <>
+          {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Plan a stay</Button>}
+          {vm.isManager && <Button icon="plus" variant={STAYS_ON && !vm.admin ? 'secondary' : 'primary'} onClick={vm.add}>Add item</Button>}
+        </> : undefined}
       />
       {!vm.admin && <SpaceTabs on="amenities" />}
 
@@ -184,7 +188,11 @@ function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.Re
           eyebrow="Community"
           title={SPACE_TITLE}
           subtitle={<>{SPACE_PURPOSE}<span className="spr-counts">{vm.categories.map(c => `${CATEGORY_META[c].label} ${kindCount(c)}`).join(' · ')}</span></>}
-          actions={vm.isManager ? <Button icon="plus" onClick={vm.add}>Add item</Button> : undefined}
+          actions={(STAYS_ON || vm.isManager) ? <>
+            {/* Stays (M20): Plan a stay opens the booking with its calendar of free nights */}
+            {STAYS_ON && <Button icon="bed" href="/book">Plan a stay</Button>}
+            {vm.isManager && <Button icon="plus" variant={STAYS_ON ? 'secondary' : 'primary'} onClick={vm.add}>Add item</Button>}
+          </> : undefined}
         />
       </div>
 

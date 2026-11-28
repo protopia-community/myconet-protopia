@@ -1,4 +1,4 @@
-# 2026-11-28 — People and Bookings, made clear (PR pending, not merged, not deployed)
+# 2026-11-28 — People and Bookings, made clear (PR #245, not merged, not deployed)
 - Sonia's review of the live People and Bookings: the to-review strip, colour-coded filters as the legend, a database
   "like airtable", and Bookings' filtering that didn't make sense.
 - One colour per status; Applications to review as a strip; Contacts as a grid with groups, a filter bar, widths and a

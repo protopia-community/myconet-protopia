@@ -31,7 +31,7 @@ const ACCOUNT: Record<Account, string> = { none: 'Link not opened', guest: 'Gues
 
 type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
 type Sort = 'next' | 'touch' | 'name'
-interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
+export interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
 
 export function ContactsTable({ rows, access, today, everyone, meetLink, holdDays }: {
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number
@@ -129,7 +129,8 @@ export function ActionList({ rows, access, today, meetLink, holdDays, title, emp
   )
 }
 
-function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
+/** One person's row (Cards) and, with `actionsOnly`, just their actions and panels (the side panel) */
+export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean }) {
   const router = useRouter()
   const supabase = createClient()
   const { access, today, meetLink, holdDays } = ctx
@@ -179,6 +180,15 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
       : <Link key={a.key} className={cls} href={a.href} onClick={a.onClick}><Icon name={a.icon} size={15} /><em>{label}</em></Link>)
     : <button key={a.key} type="button" className={cls} onClick={a.onClick}><Icon name={a.icon} size={15} /><em>{label}</em></button>
 
+  const actionsCell = (
+      <span role="cell" className="ct-act">
+        {main && btn(main, `ct-main${main.key === 'open' ? ' ct-main--quiet' : ''}`, main.key === primary.key ? primary.label : main.label)}
+        {rest.length > 0 && <button type="button" className="ct-more" aria-expanded={more} onClick={() => setMore(v => !v)}>More <Icon name="down" size={14} /></button>}
+        {done && <small className="ct-done" role="status"><Icon name="check" size={14} /> {done}</small>}
+        {more && <span className="ct-btns">{rest.map(a => btn(a, 'ct-btn'))}</span>}
+      </span>
+  )
+  if (actionsOnly) return <div className="ct-row ct-row--actions">{actionsCell}{panel && s && panelBox()}</div>
   return (
     <div className={`ct-row${r.needs.length ? ' ct-row--needs' : ''}`} role="row">
       <span className="ct-name" role="cell">
@@ -198,14 +208,14 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
       <span role="cell" className="ct-c ct-wide-only" data-label="Account">{ACCOUNT[r.account]}</span>
       <span role="cell" className="ct-c" data-label="Last touch">{r.lastTouch ? <>{r.lastTouch.what}<small>{day(r.lastTouch.at.slice(0, 10))}</small></> : ''}</span>
 
-      <span role="cell" className="ct-act">
-        {main && btn(main, `ct-main${main.key === 'open' ? ' ct-main--quiet' : ''}`, main.key === primary.key ? primary.label : main.label)}
-        {rest.length > 0 && <button type="button" className="ct-more" aria-expanded={more} onClick={() => setMore(v => !v)}>More <Icon name="down" size={14} /></button>}
-        {done && <small className="ct-done" role="status"><Icon name="check" size={14} /> {done}</small>}
-        {more && <span className="ct-btns">{rest.map(a => btn(a, 'ct-btn'))}</span>}
-      </span>
+      {actionsCell}
+      {panel && s && panelBox()}
+    </div>
+  )
 
-      {panel && s && (
+  function panelBox() {
+    if (!s) return null
+    return (
         <div className="ct-panel">
           {panel === 'meet' && <MeetPanel r={r} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setMore(false); setDone('Meet link sent') }} />}
           {panel === 'link' && (
@@ -242,9 +252,8 @@ function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
           )}
           {error && <p className="ct-error" role="alert">{error}</p>}
         </div>
-      )}
-    </div>
-  )
+    )
+  }
 }
 
 function MeetPanel({ r, meetLink, onSent }: { r: ContactRow; meetLink: string; onSent: (how: string) => void }) {

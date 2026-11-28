@@ -13,8 +13,10 @@ import { useStored } from '../lib/stored'
 import { Icon } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
-import { GUEST_TYPES, GUEST_TYPE_LABEL } from '../lib/guest-type'
-import { STATUS_LABEL } from '../lib/stages'
+import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
+import { STATUSES, STATUS_LABEL, type Status } from '../lib/stages'
+import { stc } from './status-ui'
+import { PresenceBadge } from './PresenceBadge'
 import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
 import { StatusPill } from './StatusPill'
@@ -88,14 +90,43 @@ function table(rows: ContactRow[]): string[][] {
 const csv = (t: string[][]) => t.map(row => row.map(v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')).join('\r\n')
 const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' ')).join('\t')).join('\n')
 
-export function SheetTable({ rows, canSet, access, today }: { rows: ContactRow[]; canSet: boolean; access: StayAccess; today: string }) {
+/** Default column widths in px; dragging a header's edge changes them, remembered on this device */
+const WIDTH: Record<Col | 'name', number> = {
+  name: 200, status: 150, action: 190, code: 104, type: 150, arrival: 88, departure: 92, days: 60, nights: 68, total: 80, paid: 72,
+  toBePaid: 92, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
+}
+export type GroupBy = '' | 'status' | 'type' | 'month'
+const monthOf = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'No dates')
+
+/**
+ * Contacts as a grid, like Airtable (Sonia, 28 Nov: "the database should also look much nicer like airtable"): sticky
+ * header and first column, thin lines, compact rows, avatars, status and type as pills, columns you can hide and
+ * widen (remembered), groups. Clicking a row opens the person in the side panel.
+ */
+export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }: {
+  rows: ContactRow[]; canSet: boolean; access: StayAccess; today: string; onOpen?: (r: ContactRow) => void; groupBy?: GroupBy
+}) {
   const router = useRouter()
   const [stored, store] = useStored(KEY)
   const cols = parseCols(stored)
+  const [widthsStored, storeWidths] = useStored('stays-sheet-widths')
+  const widths = (() => { try { return { ...WIDTH, ...(JSON.parse(widthsStored ?? '{}') as Partial<typeof WIDTH>) } } catch { return WIDTH } })()
   const [picking, setPicking] = useState(false)
   const [note, setNote] = useState('')
   const keep = (next: Col[]) => store(JSON.stringify(next))
   const toggle = (c: Col) => keep(cols.includes(c) ? cols.filter(x => x !== c) : ALL.filter(x => x === c || cols.includes(x)))
+
+  function startResize(e: React.PointerEvent, c: Col | 'name') {
+    e.preventDefault(); e.stopPropagation()
+    const x0 = e.clientX, w0 = widths[c]
+    const th = (e.currentTarget as HTMLElement).parentElement as HTMLElement
+    const move = (ev: PointerEvent) => { th.style.width = `${Math.max(56, w0 + ev.clientX - x0)}px` }
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+      storeWidths(JSON.stringify({ ...JSON.parse(widthsStored ?? '{}'), [c]: Math.max(56, Math.round(w0 + ev.clientX - x0)) }))
+    }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
 
   async function setType(stayId: string, value: string) {
     const { error } = await createClient().from('stay_staff').upsert({ stay_id: stayId, guest_type: value || null }, { onConflict: 'stay_id' })
@@ -103,7 +134,7 @@ export function SheetTable({ rows, canSet, access, today }: { rows: ContactRow[]
     else router.refresh()
   }
   function download() {
-    const blob = new Blob([`﻿${csv(table(rows))}`], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([`\ufeff${csv(table(rows))}`], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `stays-contacts-${new Date().toISOString().slice(0, 10)}.csv`
@@ -116,11 +147,26 @@ export function SheetTable({ rows, canSet, access, today }: { rows: ContactRow[]
   }
   const stays = rows.filter(r => r.stay).length
 
+  // Groups, in a sensible order: statuses as in the list, types as in the rule, months by date
+  const groups: { key: string; label: string; rows: ContactRow[]; status?: Status }[] = []
+  if (!groupBy) groups.push({ key: 'all', label: '', rows })
+  else {
+    const keyOf = (r: ContactRow) => groupBy === 'status' ? (r.stay?.status ?? 'none') : groupBy === 'type' ? (r.sheet?.guestType ?? 'none') : (r.stay?.checkIn?.slice(0, 7) ?? '9999')
+    const order = groupBy === 'status' ? [...STATUSES, 'none'] : groupBy === 'type' ? [...GUEST_TYPES, 'none'] : [...new Set(rows.map(keyOf))].sort()
+    for (const k of order) {
+      const list = rows.filter(r => keyOf(r) === k)
+      if (!list.length) continue
+      const label = groupBy === 'status' ? (k === 'none' ? 'No stay' : STATUS_LABEL[k as Status]) : groupBy === 'type' ? (k === 'none' ? 'No stay' : GUEST_TYPE_LABEL[k as GuestType]) : k === '9999' ? 'No dates' : monthOf(k)
+      groups.push({ key: k, label, rows: list, status: groupBy === 'status' && k !== 'none' ? k as Status : undefined })
+    }
+  }
+  const width = widths.name + cols.reduce((n, c) => n + widths[c], 0)
+
   return (
     <div className="sh">
       <div className="sh-tools">
         <button type="button" className={`ct-chip${picking ? ' on' : ''}`} aria-expanded={picking} onClick={() => setPicking(v => !v)}><Icon name="filter" size={14} />Columns</button>
-        <button type="button" className="ct-chip" onClick={() => keep(SHEET_VIEW)}>Sheet view</button>
+        <button type="button" className="ct-chip" onClick={() => { keep(SHEET_VIEW); storeWidths('{}') }}>Sheet view</button>
         <button type="button" className="ct-chip" onClick={() => keep(ALL)}>All columns</button>
         <span className="sh-gap" />
         <button type="button" className="ct-chip" onClick={download} disabled={!stays}><Icon name="file" size={14} />Download as CSV</button>
@@ -133,31 +179,51 @@ export function SheetTable({ rows, canSet, access, today }: { rows: ContactRow[]
       )}
       {note && <p className="sty-quiet" role="status">{note}</p>}
       <div className="sh-scroll">
-        <table className="sh-table">
-          <thead><tr><th>Name</th>{cols.map(c => <th key={c} className={NUM.includes(c) ? 'num' : undefined}>{COL_LABEL[c]}</th>)}</tr></thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={r.key}>
-                <th scope="row">{r.stay ? <Link href={`/admin/stays/${r.stay.id}`}>{r.name}</Link> : r.name}</th>
-                {cols.map(c => (
-                  <td key={c} className={NUM.includes(c) ? 'num' : undefined}>
-                    {c === 'status' ? <span className="sh-pill"><StatusPill status={r.stay?.status ?? null} missing={r.stay?.missing} /></span>
-                    : c === 'action' ? (() => { const a = nextAction(r, { access, today }); return a.key === 'open' && !r.stay ? <span className="sh-none">–</span> : r.stay ? <Link className={`sh-act${a.now ? ' now' : ''}`} href={`/admin/stays/${r.stay.id}`}>{a.label}</Link> : a.label })()
-                    : c === 'type' && r.stay && canSet ? (
-                      <select className="v4-select sh-type" value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`}
-                        onChange={e => void setType(r.stay!.id, e.target.value)}>
-                        <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]} (worked out)` : 'Worked out'}</option>
-                        {GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
-                      </select>
-                    ) : cell(r, c) || <span className="sh-none">–</span>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
+        <table className="sh-table sh-grid" style={{ width }}>
+          <colgroup><col style={{ width: widths.name }} />{cols.map(c => <col key={c} style={{ width: widths[c] }} />)}</colgroup>
+          <thead><tr>
+            <th>Name<span className="sh-rs" onPointerDown={e => startResize(e, 'name')} aria-hidden="true" /></th>
+            {cols.map(c => <th key={c} className={NUM.includes(c) ? 'num' : undefined}>{COL_LABEL[c]}<span className="sh-rs" onPointerDown={e => startResize(e, c)} aria-hidden="true" /></th>)}
+          </tr></thead>
+          {groups.map(g => (
+            <tbody key={g.key}>
+              {g.label && (
+                <tr className="sh-group"><th colSpan={cols.length + 1}>
+                  {g.status && <i className={`stc-dot ${stc(g.status)}`} aria-hidden="true" />}{g.label} <span>{g.rows.length}</span>
+                </th></tr>
+              )}
+              {g.rows.map(r => (
+                <tr key={r.key} className={onOpen ? 'sh-click' : undefined} tabIndex={onOpen ? 0 : undefined}
+                  onClick={e => { if (onOpen && !(e.target as HTMLElement).closest('a, button, select, input')) onOpen(r) }}
+                  onKeyDown={e => { if (onOpen && e.key === 'Enter' && e.target === e.currentTarget) onOpen(r) }}>
+                  <th scope="row">
+                    <span className="sh-name">
+                      {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
+                      <b>{r.name}</b>
+                      {r.presence && <PresenceBadge p={r.presence} />}
+                    </span>
+                  </th>
+                  {cols.map(c => (
+                    <td key={c} className={NUM.includes(c) ? 'num' : undefined}>
+                      {c === 'status' ? <span className="sh-pill"><StatusPill status={r.stay?.status ?? null} missing={r.stay?.missing} /></span>
+                      : c === 'action' ? (() => { const a = nextAction(r, { access, today }); return !r.stay ? <span className="sh-none">–</span> : <button type="button" className={`sh-act${a.now ? ' now' : ''}`} onClick={() => onOpen?.(r)}>{a.label}</button> })()
+                      : c === 'type' && r.stay && canSet ? (
+                        <select className={`sh-type sh-type--${r.sheet?.guestType ?? 'guest'}`} value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`}
+                          onChange={e => void setType(r.stay!.id, e.target.value)}>
+                          <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]}` : 'Worked out'}</option>
+                          {GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
+                        </select>
+                      ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}</span>
+                      : cell(r, c) || <span className="sh-none">–</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
-      <p className="sty-quiet">The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it.</p>
+      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it.</p>
     </div>
   )
 }

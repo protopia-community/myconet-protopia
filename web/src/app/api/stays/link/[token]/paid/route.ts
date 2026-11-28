@@ -43,7 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     if (error) return NextResponse.json({ error: 'Could not keep the screenshot. Try again, or send it on WhatsApp.' }, { status: 500 })
   }
 
-  const { error } = await service.from('stay_payments').insert({ stay_id: stay.id, kind, amount, currency: stay.currency, claimed_at: new Date().toISOString(), screenshot_path: path })
+  const { error } = await service.from('stay_payments').insert({ stay_id: stay.id, kind, source: 'guest', amount, currency: stay.currency, claimed_at: new Date().toISOString(), screenshot_path: path })
   if (error) return NextResponse.json({ error: 'Could not save it. Please try again.' }, { status: 500 })
   await logStay(service, stay.id, 'paid', { body: `Says they paid ${money(amount, stay.currency)} (${kind === 'full' ? 'the whole stay' : kind})${path ? ', with a screenshot' : ''}` })
   await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.paid(person.first_name, money(amount, stay.currency), `${appUrl()}/admin/stays/${stay.id}`), 'team')

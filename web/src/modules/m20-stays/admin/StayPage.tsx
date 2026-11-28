@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Button, Result, Tag } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
+import { paymentReady } from '../lib/config'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, whatsappLink } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
@@ -187,7 +188,9 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
         <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 10% off for 5 hours a week" /></label>
         <label className="sty-wide">Wise payment link for the deposit<input className="v4-input" type="url" value={payLink} onChange={e => setPayLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
         <label className="sty-wide">Wise link for the balance (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
-        <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. Without a link the guest sees the account details.</p>
+        <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. {paymentReady()
+          ? 'Without a link the guest sees the account details.'
+          : 'Not set up yet: the config has no Wise account details, so without a link the guest is told you\'ll send them on WhatsApp.'}</p>
       </div>
       <div className="sty-row">
         <Button disabled={!ready || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>

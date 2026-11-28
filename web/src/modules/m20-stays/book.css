@@ -83,8 +83,6 @@
 .sb-values .sb-line span em { font-style: normal; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sb-values { max-height: 46dvh; overflow-y: auto; }
 .sb-doc { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; }
-.sb-qr { background: #fff; border-radius: 16px; padding: 12px; width: 200px; }
-.sb-qr svg { display: block; width: 100%; height: auto; }
 .sb-file { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--ctl, #e3e8f4); font-size: 15px; cursor: pointer; overflow: hidden; }
 .sb-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sb-account { display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }

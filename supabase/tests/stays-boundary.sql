@@ -93,6 +93,7 @@ select tests.ok('booker: cannot change her stay directly', tests.rows($q$update 
 select tests.ok('booker: cannot add a stay directly', tests.err($q$insert into public.stays (booker_id) values ('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
 select tests.ok('booker: cannot add herself a payment', tests.err($q$insert into public.stay_payments (stay_id, amount) values ('00000000-0000-0000-0000-0000000000b1', 1)$q$) = '42501');
 select tests.ok('booker: cannot confirm', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1, 1)$q$) = '42501');
+select tests.ok('booker: cannot run the clean-up', tests.err($q$select public.stays_forget_due()$q$) = '42501');
 select tests.ok('booker: cannot promote anyone', tests.err($q$select public.stays_promote('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
 select tests.ok('booker: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('booker: cannot check a payment', tests.err($q$select public.stay_payment_check('00000000-0000-0000-0000-0000000000d1')$q$) = '42501');

@@ -3,8 +3,9 @@
 /**
  * Finish booking (proposal module A, after an admin said yes), on the private link: check your answers (and "Create
  * your Protopia Portal account?"), confirm the room, confirm the volunteer hours, the agreements (one "I agree",
- * before any payment), the payment (deposit or the whole stay, the reference, the bank details with copy buttons and
- * a QR code), "I paid" with an optional screenshot, then "Almost booked!". One screen each, phone first.
+ * before any payment), the payment (deposit or the whole stay, and one "Pay with Wise" button to the Wise link an admin
+ * made for this stay; without one, the account details with copy buttons), "I paid" with an optional screenshot, then
+ * "Almost booked!". One screen each, phone first. Payment is checked by hand: an admin taps Checked.
  */
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -20,8 +21,6 @@ type Step = 'answers' | 'room' | 'hours' | 'agree' | 'pay' | 'paid' | 'almost'
 export interface FinishExtras {
   settings: Pick<StaySettings, 'wise' | 'agreements'> | null
   values: { title: string; description: string | null }[]
-  /** The pay link as a QR code (SVG), made on the server */
-  qr: string | null
   hasAccount: boolean
   /** What is still to pay after checked payments */
   due: number
@@ -51,10 +50,13 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
   const deposit = Number(s.deposit_amount ?? 0), total = Number(s.total_amount ?? 0)
   const [kind, setKind] = useState<'deposit' | 'full' | 'balance'>(balance ? 'balance' : 'deposit')
   const amount = kind === 'deposit' ? deposit : kind === 'full' ? total : x.due
+  // The Wise link an admin made for this payment (a link carries its amount): the deposit's, or the balance's.
+  // The whole stay, or a balance with no link of its own, is paid with the account details
+  const wiseLink = (kind === 'deposit' ? s.pay_link : kind === 'balance' ? s.balance_link : null) || ''
   const [file, setFile] = useState<File | null>(null)
   const [copied, setCopied] = useState('')
-  const [showQr, setShowQr] = useState(false)
   const ready = !!x.settings?.wise.details.some(d => d.value.trim())
+  const [opened, setOpened] = useState(false)
 
   async function post(body: Record<string, unknown>) {
     const res = await fetch(`/api/stays/link/${token}/finish`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -155,14 +157,14 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
               </div>
             )}
             {kind === 'deposit' && !balance && <p className="sb-note">The rest, {money(total - deposit, s.currency)}, is due before you arrive.</p>}
-            {x.settings?.wise.payLink && <a className="sb-doc" href={x.settings.wise.payLink} target="_blank" rel="noopener"><Icon name="external" size={16} /> Open Wise to pay</a>}
             <div className="sb-check">
               <CopyLine label="Amount" value={money(amount, s.currency)} copied={copied} onCopy={copy} />
               <CopyLine label="Reference" value={s.ref} copied={copied} onCopy={copy} />
-              {ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
+              {!wiseLink && ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
             </div>
-            {!ready && <p className="sb-note">Our payment details aren't set up here yet: the team will send them on WhatsApp.</p>}
-            {x.qr && (showQr ? <div className="sb-qr" dangerouslySetInnerHTML={{ __html: x.qr }} /> : <button type="button" className="sp-quiet" onClick={() => setShowQr(true)}>Paying from another phone? Show a QR code</button>)}
+            {wiseLink
+              ? <p className="sb-note">{opened ? 'Paid in Wise? Come back and tap "I paid".' : 'Wise opens in a new tab. Pay there, then come back here.'}</p>
+              : !ready && <p className="sb-note">We&apos;ll send you the payment details on WhatsApp.</p>}
           </div>
         )}
 
@@ -189,6 +191,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
         {i > 0 && step !== 'almost' ? <button type="button" className="sb-back" onClick={() => { setError(''); setChange(''); setTold(false); setI(i - 1) }}>Back</button>
           : <button type="button" className="sb-back" onClick={onClose}>{step === 'almost' ? '' : 'Later'}</button>}
         {told ? <button type="button" className="sb-go" onClick={onClose}>Done</button>
+          : step === 'pay' && wiseLink && !opened ? <a className="sb-go" href={wiseLink} target="_blank" rel="noopener" onClick={() => setOpened(true)}>Pay with Wise</a>
           : <button type="button" className="sb-go" disabled={busy || (step === 'pay' && amount <= 0)} onClick={next}>{busy ? 'One moment…' : main[step]}</button>}
       </div>
     </div>

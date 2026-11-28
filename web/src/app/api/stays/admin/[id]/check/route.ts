@@ -21,7 +21,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   let payment = b.payment
   if (!payment && Number(b.record) > 0) {
     const { data: paid } = await gate.mine.from('stay_payments').select('id').eq('stay_id', id).not('checked_at', 'is', null).limit(1)
-    const r = await gate.mine.from('stay_payments').insert({ stay_id: id, kind: paid?.length ? 'balance' : 'deposit', amount: Number(b.record), currency: before.currency }).select('id').single()
+    const r = await gate.mine.from('stay_payments').insert({ stay_id: id, kind: paid?.length ? 'balance' : 'deposit', source: 'manual', amount: Number(b.record), currency: before.currency }).select('id').single()
     if (r.error) return NextResponse.json({ error: r.error.message }, { status: 400 })
     payment = r.data.id
   }

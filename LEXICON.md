@@ -45,12 +45,20 @@ Where its names differ from the table above, these win, and each has its own add
 | **About {community}** | `/about` | Blueprint as the page's name. "The Blueprint" is the document it's built from ("Edit Blueprint") |
 | **Amenities & tools** | `/amenities` | Accommodation and Resources (one page now), Our place |
 | **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name. Under the design review both pages are headed **The space**, with the views **Places · Map · My bookings** (decision #23). There is no Manage view (decision #43): whoever can manage a thing has an **Edit** button on its photo, and the requests and the inventory are in Admin › **Bookings** |
+| **People** | `/admin/people` | with Stays on, the CRM (Alban's Protopia_CRM; Sonia, 28 Nov): **Applications to review** on top (only when some wait), then **Contacts**; tabs **Contacts · Pipeline · Payments · Log · Months · Roles**. Without Stays, everyone's role and circles. `/admin/stays` opens here | Stays (as the admin page), CRM, Permissions, Users |
+| **Roles** | `/admin/people/roles` | roles, the circles each person leads and is in, and the **Join questions**. `/admin/permissions` and `/admin/users` open here | Permissions, Users (admin) |
+| **Bookings** | `/admin/bookings` | with Stays on, Alban's Availability and Occupancy sheet: **Calendar** (a month by bed) · **Arrivals** · **Contributions** · **Rooms** · **Tools & spaces**. Without Stays, booking requests and the inventory. `/admin/places` opens here | Places, Manage, inventory (on screen) |
+| **Status** (of a stay) | People | one list, from the Miro board's CRM sketch, in this order: **Lead** · **Applied** · **In review** · **Call booked** · **Approved** · **Waitlist** · **Declined** · **Deposit paid** · **Fully paid** · **Cancelled** · **Ready to arrive** · **Staying** · **Departed**. **Missing items** is a flag on Ready to arrive, not a status. Guests keep their own words on their private page (Request sent, Confirmed, You're coming…) | Stage, New, Talking, Confirmed, Waiting list, Not coming, Arriving, On site, Left (on screen) |
+| **Lead** | People | someone the team added by hand from a DM or a chat, with no request yet | Prospect, contact (as a status) |
+| **Applications to review** | top of People | stay requests and join applications waiting for someone, each with its status and one next action | Today, Inbox |
+| **Table** / **Cards** | People › Contacts | Table: Alban's columns (status, next action, code, type, arrival, departure, nights, total, paid, **To be paid**, room type, source, email, phone), **Columns**, **Sheet view** (his order), **Download as CSV**, **Copy for Google Sheets**. Cards: every action in the row | Spreadsheet, list view |
+| **Type** (of a stay) | People | **Guest**, **Digital nomad**, **Volunteer**, **Apprentice**, **Event**: worked out from nights and hours, or set by the team | Guest type (on screen; the export keeps his "Guest type or event") |
+| **Months** / **Log** · **Contributions** | People tabs · a Bookings tab | his Monthly Arrivals and Totals · his Interactions Log · his Contributions tab | Monthly totals, Interactions, Volunteers |
+| **Rooms** / **Tools & spaces** | `/admin/bookings/rooms` · `/admin/bookings/tools` | the places to stay (prices, photos, approval, who stays where, room requests) · the tools and spaces (requests and inventory) | Places, Bookings › Manage |
+| **Applications** | `/admin/applications` | join applications; with joining at once it shows in the menu only while one is pending | join applications in the menu, Join › admin review |
 | **Stay with us** | `/book` (the menu, the Dashboard's first card, the Welcome, the space page) | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
 | **Your stay** | `/stay/me` (opens the person's private stay page) | My booking, My stay |
 | **Join the portal** | the Welcome's second way in (Sign up) | Sign up (as the choice on the Welcome) |
-| **Applications** | `/admin/applications` | join applications in the menu, Join › admin review |
-| **Bookings** | `/admin/bookings` | Manage (the booking requests and the inventory) |
-| **Permissions** | `/admin/permissions` | Users (admin) |
 
 With v4, the old addresses (`/blueprint`, `/accommodation`, `/resources`, `/admin/users`) redirect permanently to
 these. Without v4 they stay as they are. Achievements leaves the menu (under your name, until badges show on

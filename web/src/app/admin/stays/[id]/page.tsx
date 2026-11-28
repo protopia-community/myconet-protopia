@@ -5,7 +5,7 @@ import { StaysLocked } from '@/modules/m20-stays/admin/StaysLocked'
 import { STAY_SETTINGS } from '@/modules/m20-stays/lib/config'
 import '@/modules/m20-stays/stays-admin.css'
 
-/** Admin › Stays › one stay */
+/** Admin › People › one stay (the address stays /admin/stays/<id>: emails and links point here) */
 export default async function AdminStayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const gate = await requireStaysTeam()

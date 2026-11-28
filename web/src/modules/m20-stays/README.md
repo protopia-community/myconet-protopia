@@ -13,7 +13,7 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 | Part | What | Status |
 |---|---|---|
 | 1 · The stay record | Tables, rules, placeholder profiles, the private link's token, retention | this PR |
-| 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | built (PR 2) |
+| 2 · Admin (now People and Bookings) | a stay's page, Pipeline, Arrivals, Add a stay or a lead by hand | built (PR 2; reorganised, decision #112) |
 | 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | built (PR 3) |
 | 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | built (PR 4) |
 
@@ -26,7 +26,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Screen | Asks |
 |---|---|
 | Dates | #181's calendar (`m15-bookings/StayCalendar`); with `?room=` it shows that room's taken nights |
-| Room | The rooms free on those nights, each with an estimate (`m15-bookings/lib/pricing`), or "Nothing I want is free" + one line |
+| Room | One row per kind of place free on those nights (`book/kinds.ts`: the name without its number, so "Female dorm – bed 3" is Female dorm), with "N free" and an estimate (`m15-bookings/lib/pricing`), cheapest first; a free place of the kind is taken, and the bed or room is chosen only if it matters ("Any" by default); or "Nothing I want is free" + one line |
 | Who's coming | Other adults (name, email for their invite) and children (name, age) |
 | Contribute time | Yes or no; hours a week; daily work for their own projects |
 | Where would you like to help | The circles, and work exchange before (only after a yes) |
@@ -34,6 +34,8 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say), "Show my profile to other members" (no account) |
 | Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
 
+- **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
+  private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
   **Stay with us** or **Join the portal**; signed in, the Dashboard's first card and the menu say **Stay with us**, or
   **Your stay** once they have a current or upcoming stay (`StayCard.tsx`, `lib/my-stay.ts`). **`/stay/me`** opens that
@@ -93,40 +95,70 @@ turns on meeting-notes email. **When the secret isn't set, or sending fails, the
 daily jobs the hold reminder and the balance due; to the team: new request, changes wanted, "says they paid",
 cancelled, a hold that ran out, and the morning summary.
 
-## Contacts (`admin/ContactsTable.tsx`, `admin/contacts-server.ts`): the first view of Admin › Stays
+## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 
-Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions". One row per person who asked
-for or booked a stay (bookers and companions, with or without an account); **Everyone** (`?everyone=1`) adds the
-portal's people who have no stay. Columns: name (photo or initial, email and phone) · where they are (the stay's
-stage, or "No stay") · dates and room of their current or next stay · next step and its date (late in red) · money
-(deposit due, "I paid: check", "Wise received: check", balance due, paid) · came from · account (link not opened,
-guest, has an account, shown to members) · last touch. Above it: search, **Needs action** (on by default: new
-requests, payments to check, late next steps, links not opened), stage chips with counts, sort (next step date, last
-touch, name).
+"A people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his split."
+With Stays on the Admin menu is **Bookings**, then **People** (Sonia: "call it bookings and then people"), and Applications only while one is pending (`admin/StaysAdminPage.tsx › renderPeople,
+renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as before.
 
-**Actions in the row, no page change:** WhatsApp, Email, Send the Meet link (WhatsApp, email or copy; logged), Add a
-note, Set the next step, Move the stage (the hospitality lead: New, Talking, Call booked), and for admins Confirm (the
-total, the deposit, the Wise link), Decline (with a reason) and Checked; each that can't be undone asks first, then
-the row refreshes. Open goes to the stay's page. On a phone each row is a card and the actions sit behind one Actions
-button; nothing scrolls sideways. Who has an account comes from the sign-in list (`auth.admin.listUsers`, service
-role, one call, after the team check). No database change.
+- **People** (`/admin/people`, Alban's Protopia_CRM): **Applications to review** on top when any wait (stay requests
+  before a yes whose next action is due, and join applications), money with no stay, then **Contacts** (the table, his
+  columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
+  Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
+- **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
+  Arrivals · Contributions · **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`).
+- **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
+  Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. The database keeps
+  its stage values; `lead` is new (migration 20270110000000: someone added by hand from a DM, no request yet; the
+  hospitality lead moves between Lead, Applied, In review and Call booked). Declined is Not coming with
+  `closed_as = 'declined'` (`statusOf`). **Missing items** (agreements, balance, arrival time, WhatsApp) is a flag on
+  Ready to arrive. Guests keep their own words on the private link.
+- Old addresses: `/admin/stays` (and its `?view=`) and `/admin/stays/rooms` redirect; `/admin/places` opens Bookings ›
+  Tools & spaces; `/admin/users` and `/admin/permissions` open Roles. A stay's page stays `/admin/stays/<id>`.
 
-## Admin › Stays (`admin/`, `/admin/stays`)
+- **Alban's sheets** (decision #111): Contacts' **Sheet view** (`admin/SheetTable.tsx`) shows his columns, switchable,
+  and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
+  row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
+  book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
+  **Contributions** (hours, role) and **Log** (every event across stays). The **type** of a stay is worked out
+  (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
+- **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
+  are under **More**, all done in the row (no page change), asking first where it can't be undone:
+  Check payment (admins) · Reply on WhatsApp / by email (New) · Send the link again (sent 2+ days ago, not opened) ·
+  Next step: … (late) · Confirm (admins; Talking, Call booked, Waiting list with a room and dates) · Send the Finish
+  booking link (confirmed) · Remind about the balance (deposit paid) · Next step: … · Set a next step (an open stay with
+  none) · Open. **Today** lists the rows whose action is due now (a Finish booking link when the hold ends tomorrow, a
+  balance two weeks before arrival, Set a next step only for Talking, Call booked, Waiting list), most urgent first. More: WhatsApp, Email, Send the Meet link, Send their link (the email that fits the
+  stage: `/api/stays/admin/<id>/send-link`), Add a note, Set the next step (and Done), Move the stage (the hospitality
+  lead: New, Talking, Call booked), Confirm, Decline, Check payment, Open the stay.
+- **Contacts** (`ContactsTable`, `contacts-server.ts`): one row per person who asked for or booked a stay (bookers and
+  companions, with or without an account; **Everyone**, `?everyone=1`, adds people with no stay). Columns: name ·
+  where they are (a pastel stage tag) · dates and room · next step (late in red) · money · came from · account · last
+  touch. Search, **Needs action** (default on), stage chips with counts, sort. A dense table on computers, cards on
+  phones; nothing scrolls sideways. Who has an account comes from the sign-in list (`auth.admin.listUsers`, one
+  service-role call after the team check).
+- **Today** (`ActionList`): only what needs someone now (new requests, payments to check, late next steps, links not
+  opened, holds ending within a day, balances due within two weeks, arrivals within two days), most urgent first,
+  each one tap; money with no stay found above.
+- **Payments**: To check · Money with no stay found · Deposits due · Balances due.
+- **Calendar** (`StayTimeline`): the next 8 weeks by room: booked, confirmed and held until paid, and requests (which
+  hold nothing); two requests for the same nights are outlined in red. Every room and the inventory: Places.
 
-For admins and the hospitality lead (anyone else signed in sees one line saying who it's for). In the v4 menu under
+## The pages (`admin/`)
+
+People and Bookings are for admins and the hospitality lead (anyone else signed in sees one line saying who it's for). In the v4 menu under
 Admin, only with the switch on (`core/lib/nav.ts`).
 
 | View | What | File |
 |---|---|---|
-| **Today** (`/admin/stays`) | What needs someone now: new requests (with a warning when two want the same room and nights), payments to check, links never opened, holds ending, arrivals in the next 48 hours, next steps due | `StaysAdminPage.tsx › Today` |
-| **Pipeline** (`?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
-| **Arrivals** (`?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
+| **Pipeline** (`/admin/people?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
+| **Arrivals** (`/admin/bookings?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
-| **Add a stay** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request, not approving it): the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
+| **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
 decline and add go through `/api/stays/admin/…` because they may need a placeholder profile (service role) first.
-The calendar of who stays where stays in Admin › Bookings (linked). Admin › Applications is untouched.
+Join applications waiting show at the top of People; Admin › Applications still opens them.
 
 ## The data (`supabase/migrations/20270104000000_stays.sql`)
 

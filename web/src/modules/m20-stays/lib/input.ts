@@ -19,6 +19,8 @@ export interface StayInput {
   hoursPerWeek: number | null
   skills: string[]
   answers: StayAnswers
+  /** A lead (added by hand from a DM): no request yet, so no dates or room needed */
+  lead?: boolean
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -32,7 +34,7 @@ export function cleanPhone(v: unknown): string | null {
   return /^\+[1-9]\d{6,14}$/.test(s) ? s : null
 }
 
-export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPhone?: boolean; today?: string } = {}): { ok: true; value: StayInput } | { ok: false; error: string } {
+export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPhone?: boolean; today?: string; lead?: boolean } = {}): { ok: true; value: StayInput } | { ok: false; error: string } {
   const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const checkIn = DATE.test(str(b.checkIn, 10)) ? str(b.checkIn, 10) : null
   const checkOut = DATE.test(str(b.checkOut, 10)) ? str(b.checkOut, 10) : null
@@ -41,8 +43,8 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (checkIn && opts.today && checkIn < opts.today) return { ok: false, error: 'Those dates have passed.' }
   const nothingFree = b.nothingFree === true
   const itemId = !nothingFree && UUID.test(str(b.itemId, 36)) ? str(b.itemId, 36) : null
-  if (!itemId && !nothingFree) return { ok: false, error: 'Pick a room, or tick "Nothing I want is free".' }
-  if (!checkIn && !nothingFree) return { ok: false, error: 'Pick your dates on the calendar.' }
+  if (!itemId && !nothingFree && !opts.lead) return { ok: false, error: 'Pick a room, or tick "Nothing I want is free".' }
+  if (!checkIn && !nothingFree && !opts.lead) return { ok: false, error: 'Pick your dates on the calendar.' }
 
   const rawPeople = Array.isArray(b.people) ? b.people.slice(0, 12) : []
   const people: PersonInput[] = []
@@ -66,6 +68,7 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   const phone = cleanPhone(b.phone)
   if (str(b.phone, 40) && !phone) return { ok: false, error: 'Your WhatsApp number needs its country code, like +506 8888 7777.' }
   if (opts.needPhone && !phone) return { ok: false, error: 'We need your WhatsApp number, with its country code.' }
+  if (opts.lead && !phone && !people[0]?.email) return { ok: false, error: 'A WhatsApp number or an email, so the team can reach them.' }
 
   const hours = b.contribute === false ? null : Math.round(Number(b.hoursPerWeek))
   const hoursPerWeek = hours !== null && hours > 0 && hours <= 80 ? hours : null
@@ -80,7 +83,7 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (str(a.heard_from, 200)) answers.heard_from = str(a.heard_from, 200)
   if (typeof a.show_profile === 'boolean') answers.show_profile = a.show_profile
 
-  return { ok: true, value: { checkIn, checkOut, itemId, nothingFree, wish: nothingFree ? str(b.wish, 500) || null : null, people, phone, hoursPerWeek, skills, answers } }
+  return { ok: true, value: { lead: !!opts.lead, checkIn, checkOut, itemId, nothingFree, wish: nothingFree ? str(b.wish, 500) || null : null, people, phone, hoursPerWeek, skills, answers } }
 }
 
 /** "?via=instagram", "?via=alban", "?via=member:sonia": the channel and who shared it (a username), never asked */

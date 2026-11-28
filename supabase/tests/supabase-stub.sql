@@ -16,6 +16,9 @@ create schema if not exists extensions;
 create schema if not exists auth;
 create schema if not exists storage;
 grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
+-- Like Supabase, nothing here grants the private schema: the migrations decide who uses it (the baseline gives anon and
+-- authenticated; 20270107000000 gives service_role). A check that runs a trigger as service_role must run it first in
+-- its transaction (stays-boundary.sql, "first write"): Postgres keeps compiled expressions, so later calls skip it.
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists auth.users (

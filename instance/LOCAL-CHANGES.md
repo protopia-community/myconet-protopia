@@ -13,6 +13,50 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Admin is People and Bookings; Miro's statuses (Claude, for Sonia) · **core exception**
+- What: Sonia: "a people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches
+  his split", with applications to review on top and statuses from the Miro board. Replaces the Stays/Places menu of
+  the entries below (#236, #237, #239, all included). New stage value `lead` (core migration 20270110000000). Behind
+  `"stays"`.
+- Files: `web/src/modules/m20-stays/` (admin/StaysAdminPage.tsx, admin/StatusPill.tsx, admin/ContactsTable.tsx,
+  admin/SheetTable.tsx, admin/next-action.ts, admin/contacts-server.ts, admin/AddStay.tsx, lib/stages.ts, lib/input.ts,
+  lib/create.ts, lib/messages.ts, book/PrivateStay.tsx, README), `web/src/app/admin/{people,people/roles,bookings,
+  bookings/rooms,bookings/tools,stays,stays/rooms,places}/page.tsx`, `web/src/app/api/stays/{admin/add,daily}/route.ts`,
+  `web/src/core/lib/nav.ts`, `web/src/modules/admin/{UsersAdminClient,AdminTabs}.tsx`,
+  `web/src/modules/m15-bookings/{BookingsClient,BookingsV4}.tsx`, `web/next.config.ts`,
+  `supabase/migrations/20270110000000_stays_lead.sql`, `supabase/tests/stays-boundary.sql`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stays-people-bookings.md`.
+
+## 2026-11-28 — Stays matches Alban's sheets (Claude, for Sonia) · **core exception**
+- What: Sonia: "let's try to match the files Alban is already using". Contacts has a Sheet view in his columns with
+  Download as CSV / Copy for Google Sheets in his Contacts tab's order; Calendar is a month by bed with "?Name"
+  requests and free-bed counts; new Months, Contributions and Log tabs; a guest type (worked out, or set by the team)
+  and a volunteer's role. Stand-in `.invalid` emails count as no email. Core migration 20270109000000 (two columns on
+  stay_staff). Behind `"stays"`.
+- Files: `supabase/migrations/20270109000000_stays_guest_type.sql`, `supabase/tests/stays-boundary.sql`,
+  `web/src/modules/m20-stays/` (admin/SheetTable.tsx, admin/SheetViews.tsx, admin/LogList.tsx, admin/Contributions.tsx,
+  admin/StaysAdminPage.tsx, admin/ContactsTable.tsx, admin/contacts-server.ts, admin/admin-server.ts, lib/guest-type.ts,
+  lib/stored.ts, lib/show.ts, lib/mail.ts, sheets.css, README), `web/src/app/admin/stays/page.tsx`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stays-sheets.md`.
+
+## 2026-11-28 — Admin around what the team does; Stays as a CRM; the room step by kind (Claude, for Sonia) · **core exception**
+- What: Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
+  CRM with immediate actions outlined", and the planning session's live test. Admin is Stays (Contacts, Today, Pipeline,
+  Arrivals, Payments, Calendar, with counts), Places (`/admin/places`, was Bookings), People (`/admin/people`, was
+  Permissions) and Applications only while one is pending; the old addresses redirect. Each person's one next action is
+  the row's button (Reply on WhatsApp, Confirm, Check payment, Send the link again after 2 days unopened, Set a next
+  step…), the rest under More; Today lists those actions when they're due. The booking's room step shows one row per
+  kind with how many are free (a bed only if it matters) and keeps the answers on reload (this tab, until sent).
+  Variant (decision #110, Sonia to choose): with Stays on the Admin menu is Stays (with a Rooms tab, `/admin/stays/rooms`)
+  and People; `/admin/places` is Tools and spaces, off the menu.
+  The boundary test now runs the stays triggers as the server first in its session (the check that would have caught
+  the live grants bug). Decision #109, LEXICON. No migration.
+- Files: `web/src/modules/m20-stays/` (admin/next-action.ts, admin/ContactsTable.tsx, admin/StaysAdminPage.tsx,
+  admin/contacts-server.ts, book/BookFlow.tsx, book/kinds.ts, CSS, README), `web/src/app/admin/{places,people}/page.tsx`,
+  `web/next.config.ts`, `web/src/core/lib/{nav,menu-server,bell}.ts`, `web/src/core/components/shell/MenuV4.tsx`,
+  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4,BookingsPage}.tsx`, `web/src/app/admin/stays/{page,rooms/page}.tsx`,
+  `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`,
+  `supabase/tests/{stays-boundary,supabase-stub}.sql`, `changes/stays-admin-crm.md`.
 ## 2026-11-28 — Stay with us: how people find booking (Claude, for Sonia) · **core exception**
 - What: Sonia: "when sent direct link to book (from the website) it takes them straight to the booking form; when on
   the portal as a new user they should have an option to 'stay with us' or 'join the portal'; for portal members that

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
@@ -31,14 +31,21 @@ function eventLine(e: StayEventRow): string {
   return e.body ?? ''
 }
 
-export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; access: StayAccess; meetLink: string; holdDays: number }) {
+export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDetail; access: StayAccess; meetLink: string; holdDays: number }) {
   const router = useRouter()
   const supabase = createClient()
+  // The stay as last read: the server's first, then read again after each action on the page (reload)
+  const [d, setD] = useState(loaded)
+  const [seen, setSeen] = useState(loaded)
+  if (loaded !== seen) { setSeen(loaded); setD(loaded) }
   const { stay } = d
   const [busy, setBusy] = useState('')
-  const [error, setError] = useState('')
+  // An action's error shows beside the button that caused it (the live test, PROTO-3910: Confirm's "already booked"
+  // showed at the top of the page while the admin was down at the button, so nothing seemed to happen)
+  const [error, setError] = useState<ActionError | null>(null)
   // Confirm or decline sits folded in Deal and payment until it's asked for
   const [deciding, setDeciding] = useState(false)
+  const [editingRoom, setEditingRoom] = useState(false)
   const circles = useCircles()
   const booker = d.people.find(p => p.is_booker) ?? d.people[0]
   const phone = booker ? d.contacts.find(c => c.person_id === booker.id)?.phone ?? null : null
@@ -48,18 +55,22 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
   const due = balanceDue(stay.total_amount, d.payments)
 
   async function run(label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) {
-    setBusy(label); setError('')
+    setBusy(label); setError(null)
     try {
       const res = await fn()
       if (res instanceof Response) {
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `Failed (${res.status})`)
       } else if (res.error) throw new Error(res.error.message)
-      // Confirm and Decline change the whole page (the status, the deal, the forms): load it again so nothing stale
-      // stays on screen (the live test, PROTO-5656: after Confirm it still showed Applied until a reload)
-      if (label === 'confirm' || label === 'decline') { window.location.reload(); return }
+      // Read the stay again so nothing stale stays on screen; the forms keep what's typed in them. router.refresh()
+      // alone left the old status (PROTO-5656, after Confirm) and the old room's warning (PROTO-3910, after Save)
+      // until a reload, and a reload emptied the forms and flashed "Member" in the top bar.
+      const again = await fetch(`/api/stays/admin/${stay.id}`, { cache: 'no-store' })
+      if (again.ok) setD(await again.json() as StayDetail)
+      if (label === 'confirm' || label === 'decline') setDeciding(false)
+      if (label === 'room') setEditingRoom(false)
       router.refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError({ at: label, text: e instanceof Error ? e.message : String(e) })
     } finally {
       setBusy('')
     }
@@ -116,7 +127,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
             </div>
           </details>
         </div>
-        {error && <p className="sty-error" role="alert">{error}</p>}
+        <Oops error={error} at={['link', 'stage']} />
       </header>
 
       {/* Sections in Sonia's order: About them · Contact · Accommodation · Volunteering · Deal and payment · Next step · Log */}
@@ -152,7 +163,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
             {d.emergency.length > 0 && <p className="sty-quiet">Emergency: {d.emergency.map(em => [em.name, em.relation, em.phone].filter(Boolean).join(' · ')).join('; ')}</p>}
           </Section>
 
-          <Section icon="bed" title="Accommodation">
+          <Section id="sty-room" icon="bed" title="Accommodation">
             <div className="sty-place">
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
@@ -175,7 +186,8 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
                 )
               })}
             </ul>
-            {access.admin && <RoomEditor d={d} busy={busy} run={run} />}
+            {access.admin && <RoomEditor d={d} busy={busy} run={run} open={editingRoom} setOpen={setEditingRoom} />}
+            <Oops error={error} at={['room']} />
           </Section>
 
           <Section icon="handshake" title="Volunteering">
@@ -203,12 +215,13 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
               </dl>
             )}
             {canDecide && (deciding
-              ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} />
+              ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} error={error}
+                  changeRoom={() => { setEditingRoom(true); setTimeout(() => go('sty-room'), 50) }} />
               : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Confirm or decline'}</Button>)}
           </section>
-          <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} /></div>
-          <div id="sty-next"><NextStep d={d} busy={busy} run={run} /></div>
-          <Log d={d} busy={busy} run={run} />
+          <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} error={error} /></div>
+          <div id="sty-next"><NextStep d={d} busy={busy} run={run} error={error} /></div>
+          <Log d={d} busy={busy} run={run} error={error} />
         </aside>
       </div>
     </div>
@@ -216,9 +229,9 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
 }
 
 /** A section card with an icon and a title (the stay page's order: Sonia, 28 Nov) */
-function Section({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+function Section({ id, icon, title, children }: { id?: string; icon: IconName; title: string; children: React.ReactNode }) {
   return (
-    <section className="v4-card sty-block">
+    <section id={id} className="v4-card sty-block">
       <h2 className="sty-h2 sty-sec-h"><Icon name={icon} size={18} /> {title}</h2>
       {children}
     </section>
@@ -238,9 +251,18 @@ function countryOf(phone: string): string | null {
 }
 
 type Run = (label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) => Promise<void>
+type ActionError = { at: string; text: string }
+
+/** An action's error, shown where its button is, and scrolled into view if it's off screen */
+function Oops({ error, at }: { error: ActionError | null; at: string[] }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const show = !!error && at.includes(error.at)
+  useEffect(() => { if (show) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [show, error])
+  return show ? <p ref={ref} className="sty-error" role="alert">{error!.text}</p> : null
+}
 
 /* Admins only: say yes (with the total, the deposit and how long the room is held) or no */
-function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; busy: string; run: Run }) {
+function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; holdDays: number; busy: string; run: Run; error: ActionError | null; changeRoom: () => void }) {
   const s = d.stay
   const [total, setTotal] = useState(s.total_amount?.toString() ?? '')
   const [deposit, setDeposit] = useState(s.deposit_amount?.toString() ?? '')
@@ -260,6 +282,15 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
     <section className="v4-card sty-block sty-decide">
       <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Change the deal' : 'Confirm or decline'}</h2>
       {!ready && <p className="sty-quiet">Pick a room and dates below first.</p>}
+      {ready && d.bedTaken && (
+        // The calendar would refuse Confirm: say so here, with the way out (the live test, PROTO-3910)
+        <p className="sty-taken">
+          <Result tone="attention">{d.bedTaken.refs.length
+            ? `This room is already booked on some of these nights, by ${d.bedTaken.refs.join(', ')}.`
+            : 'This room is already booked on some of these nights (in Bookings).'}</Result>
+          <Button size="sm" variant="secondary" icon="bed" onClick={changeRoom}>Change room or dates</Button>
+        </p>
+      )}
       <div className="sty-form">
         <label>Total<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>
         <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? String(defaultDeposit(t)) : ''} /></label>
@@ -272,9 +303,10 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
           : 'Not set up yet: the config has no Wise account details, so without a link the guest is told you\'ll send them on WhatsApp.'}</p>
       </div>
       <div className="sty-row">
-        <Button disabled={!ready || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>
+        <Button disabled={!ready || !!d.bedTaken || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : d.bedTaken ? 'Change the room first' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>
         {s.stage !== 'confirmed' && !declining && <Button variant="secondary" onClick={() => setDeclining(true)}>Decline</Button>}
       </div>
+      <Oops error={error} at={['confirm']} />
       {declining && (
         <div className="sty-form">
           <label className="sty-wide">Why (for the team only)<input className="v4-input" value={reason} onChange={e => setReason(e.target.value)} /></label>
@@ -284,6 +316,7 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
             }))}>Decline this stay</Button>
             <Button variant="quiet" onClick={() => setDeclining(false)}>Cancel</Button>
           </div>
+          <Oops error={error} at={['decline']} />
         </div>
       )}
     </section>
@@ -291,10 +324,9 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
 }
 
 /* Admins: the room and dates (before the guest pays; confirming again moves the booking) */
-function RoomEditor({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
+function RoomEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: string; run: Run; open: boolean; setOpen: (v: boolean) => void }) {
   const s = d.stay
   const supabase = createClient()
-  const [open, setOpen] = useState(false)
   const [item, setItem] = useState(s.item_id ?? '')
   const [inD, setIn] = useState(s.check_in ?? '')
   const [outD, setOut] = useState(s.check_out ?? '')
@@ -309,7 +341,6 @@ function RoomEditor({ d, busy, run }: { d: StayDetail; busy: string; run: Run })
         <Button size="sm" disabled={!!busy || (!!inD && !!outD && inD >= outD)} onClick={() => run('room', async () => {
           const r = await supabase.from('stays').update({ item_id: item || null, check_in: inD || null, check_out: outD || null, nothing_free: item ? false : s.nothing_free }).eq('id', s.id)
           if (!r.error) await supabase.from('stay_events').insert({ stay_id: s.id, kind: 'note', body: `Room and dates changed${s.stage === 'confirmed' ? ': confirm again to move the booking' : ''}` })
-          setOpen(false)
           return r
         })}>Save</Button>
         <Button size="sm" variant="quiet" onClick={() => setOpen(false)}>Cancel</Button>
@@ -318,7 +349,7 @@ function RoomEditor({ d, busy, run }: { d: StayDetail; busy: string; run: Run })
   )
 }
 
-function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess; busy: string; run: Run }) {
+function Payments({ d, access, busy, run, error }: { d: StayDetail; access: StayAccess; busy: string; run: Run; error: ActionError | null }) {
   const supabase = createClient()
   const [amount, setAmount] = useState('')
   const open = async (path: string) => {
@@ -351,11 +382,12 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
           })}>Record and check</Button>
         </div>
       )}
+      <Oops error={error} at={['check', 'pay']} />
     </section>
   )
 }
 
-function NextStep({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
+function NextStep({ d, busy, run, error }: { d: StayDetail; busy: string; run: Run; error: ActionError | null }) {
   const supabase = createClient()
   const [text, setText] = useState(d.staff?.next_step ?? '')
   const [on, setOn] = useState(d.staff?.next_step_on ?? '')
@@ -372,11 +404,12 @@ function NextStep({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
         if (!r.error && text) await supabase.from('stay_events').insert({ stay_id: d.stay.id, kind: 'next_step', body: `${text}${on ? ` · by ${day(on)}` : ''}` })
         return r
       })}>Save</Button>}
+      <Oops error={error} at={['next']} />
     </section>
   )
 }
 
-function Log({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
+function Log({ d, busy, run, error }: { d: StayDetail; busy: string; run: Run; error: ActionError | null }) {
   const supabase = createClient()
   const [note, setNote] = useState('')
   const [kind, setKind] = useState<'note' | 'whatsapp' | 'call'>('note')
@@ -394,6 +427,7 @@ function Log({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
           return r
         })}>Add</Button>
       </div>
+      <Oops error={error} at={['note']} />
       <ol className="sty-log">
         {d.events.map(e => (
           <li key={e.id}>

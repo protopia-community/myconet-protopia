@@ -7,6 +7,9 @@ import { PUBLIC_PROFILE_COLUMNS, SIGNED_IN_PROFILE_COLUMNS, loadMyVisibility, lo
 import { isJoiningOrAbove } from '@/core/lib/roles'
 import { DESIGN, HOSTING_QUESTIONS, SECTION_VISIBILITY } from '@/core/lib/instance'
 import { loadHostingFacts } from '@/core/lib/hosting-questions'
+import { loadStayedLine } from '@/core/lib/tiers'
+import { Button, Icon } from '@/core/components/v4'
+import '@/modules/m01-network/profile-review.css'
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params
@@ -26,6 +29,21 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   ])
 
   const found = profileRes.data as Record<string, any> | null
+  // With each person's own eyes, a visitor gets no row of someone who shares nothing with Anyone: say so, not 404
+  if (!found && !user && SECTION_VISIBILITY && DESIGN === 'v4') {
+    return (
+      <div className="v4-page v4-page--wide pfr">
+        <div className="pfr-locked">
+          <Icon name="lock" size={20} />
+          <span>This profile is for members.</span>
+          <div className="pfr-locked__acts">
+            <Button href="/auth/login?mode=register">Create account</Button>
+            <Button variant="secondary" href="/auth/login">Sign in</Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
   if (!found) notFound()
   // City, country and kinds of people: joining members and up, and yourself (decision #71)
   const [subjectDetails, viewerDetails] = user
@@ -90,6 +108,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   // Your own profile's "Still to add" counts the hosting questions too (only you read your answers here)
   const hosting = isOwn && HOSTING_QUESTIONS ? await loadHostingFacts(supabase, profile.id) : null
+  // "Stayed at <community>: Mar–May 2026" (member tiers; the database says who may see it)
+  const stayed = user ? await loadStayedLine(supabase, profile.id) : null
   // Your own profile says who sees each tab
   const visibility: Visibility | null = isOwn && sections ? await loadMyVisibility(supabase, profile.id, (growthRes.data as { visibility?: string } | null)?.visibility) : null
 
@@ -101,7 +121,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <UserProfileClient
         profile={profile as any} bio={bioRes.data ?? null} offers={offersRes.data ?? []} requests={requestsRes.data ?? []}
         isOwn={isOwn} signedIn={!!user} fullProfile={isOwn || (!!user && isJoiningOrAbove(viewerRole))} growth={growthRes.data ?? null} match={match} circles={circles} hosting={hosting}
-        shown={shown} visibility={visibility}
+        shown={shown} visibility={visibility} stayed={stayed}
       />
     )
   }

@@ -20,7 +20,8 @@ review) and `community_settings.section_visibility`; off for every other communi
   `section-eye.css`), saved at once; one Save under the section; no progress bar, ticks, Previous / Save & continue or
   Save at the top; the tab row scrolls sideways. `?tab=<section>&eye=1` opens a tab with its eye bar open.
 - **Profile page** (`ProfileReview.tsx`, `app/u/[username]/page.tsx`): shows what the database returns for this
-  reader, visitors included (a section set to Anyone); with nothing shared, "This profile is for members". Your own
+  reader, visitors included (a section set to Anyone); with nothing shared, "This profile is for members". The
+  member-tiers line "Stayed at <community>: Mar–May 2026" sits under the name (`loadStayedLine`). Your own
   profile says on each tab who sees it, with "change".
 - **Readers of other people's bios** read them through `loadBios()` / `loadPillStats()` (`core/lib/public-profile.ts`):
   Members, Matches, Discover, Home, applications, the skills picker's counts.
@@ -28,8 +29,9 @@ review) and `community_settings.section_visibility`; off for every other communi
   section, only the person reads and writes it); `private.pv_allows()` using member tiers' functions when tiers is on
   (`private.tier_of`, `on_site_now`, `tiers_team`), otherwise roles; row policies on `user_offers`,
   `user_requests`, `user_growth`; `user_bio` readable only by its person while the switch is on, others through
-  `public.profile_sections(ids)`; `public.pill_counts()` (counts only). Switch off: every rule reads as before.
-  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 44 checks.
+  `public.profile_sections(ids)`; `public.pill_counts()` (counts only); a visitor reads a `user_profiles` row only when the person shares something with
+  Anyone (signed-in people still read every name). Switch off: every rule reads as before.
+  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 49 checks.
 - Not yet closed in the database: the headline, city, links and "who you are" columns of `user_profiles`, which any
   signed-in person can still read column by column; the screens follow the eyes. Closing them is the newcomer-access
   migration's follow-up.

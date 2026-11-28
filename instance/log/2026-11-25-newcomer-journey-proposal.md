@@ -165,3 +165,28 @@ Proposal page version 12. Ranked (looked up 28 Nov):
    with an app password (whole mailbox, discouraged). Zapier/Make/n8n work but add a third reader and a subscription.
 Also: build steps 1 (join at once) and 2 (profile fields) proposed as sessions; a session started to draft the
 Community Agreements from the Community Lab X template in Sonia's Notion.
+
+## 28 Nov, later: the proposal follows the board's own flow
+
+Sonia: "we should base this on miro board we created, look at the bottom too". Read the board's flow at the bottom
+(Discovery, Application, Evaluation, Confirming booking, 48 hours, Arrival) and the "Carried over" frame, wrote the
+differences out for her, and applied what she approved. Proposal page version 13; board frame "Questions by screen".
+- Words: "Protopia Portal" and "your Protopia Portal account" on everything people read, never MyCoNet (Sonia).
+- Booking asks "Tell us about yourself" (same field as onboarding's "What are you up to") and "Show my profile to other
+  members?" on the details screen. Dates and room stay first (Sonia).
+- Calls: a Google Meet booking link (Sonia; the board notes Alban's paid Google Calendar booking page).
+- Finish booking is eight steps: check your answers (with "Create your Protopia Portal account?"), confirm room
+  ("changes wanted" goes back to the picker), confirm volunteer hours, agreements (kept before payment), payment,
+  "I paid" with a screenshot, "Almost booked!", then "You're coming!" once a steward has checked the payment.
+- Payment page: full amount; deposit ($500 or 50%, whichever is less) or the whole stay; balance due before arrival;
+  the stay's reference; Wise details with copy buttons and a QR code; PayPal, Revolut, the Costa Rica account and cash
+  as the board lists them, checked by hand.
+- Payment check: the Protopia inbox forwards only Wise's "you received" emails to a separate payments mailbox; a Google
+  Apps Script there sends amount, sender and reference to the portal hourly; the stay shows what Wise received; a
+  steward taps Checked. Morning summary in Admin and by email. (Replaces the Cloudflare email reader: no domain needed.)
+- Arrival added: welcome, orientation tour, settling in, WhatsApp group and portal access.
+- Board: a new row "The private link and the payment check" (the private link, three levels, Protopia is told, the
+  payment check, morning summary); the frame grew one row, so "Carried over from the old sections" moved down 832 to
+  make room, with everything in it. 17 items created, nothing deleted.
+Next, for Sonia's review in text first: every message (short, with a portal link), and the admin side (Applications
+and Bookings redesigned around stays).

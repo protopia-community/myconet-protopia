@@ -21,6 +21,15 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Undo: `update circles set archived_at = null where slug = 'shop'` and delete the Incubator › Shop subcircle.
 - Core later? no
 
+## 2026-11-28 — A stay and its bed stay in step; the menu shows the tier (Claude, for Sonia) · **core exception**
+- What: workstream 5.B, "the stay is the truth; the room booking is its bed". Cancelling or moving a room booking now
+  reaches its stay (any stay, tiers on or off); Cancelled frees the bed; Departed early ends the stay and bed today; an
+  arrived guest's cancelled bed means Departed, not Cancelled. With tiers on, the menu's name pill shows the tier.
+  Migration `20270112000000_stays_follow_beds.sql` (not applied).
+- Files: `supabase/migrations/20270112000000_stays_follow_beds.sql`, `supabase/tests/tiers-boundary.sql`,
+  `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `web/src/app/layout.tsx`,
+  `web/src/core/lib/menu-server.ts`, `web/src/core/components/shell/MenuV4.tsx`, `changes/stays-follow-beds.md`.
+
 ## 2026-11-28 — People and Bookings, made clear (Claude, for Sonia) · **core exception**
 - What: Sonia's review of the live pages. One colour per status everywhere; Applications to review as a strip; Contacts
   as a grid like Airtable with a side panel; Bookings' Calendar with one filter row and room groups; Manage places;

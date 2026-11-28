@@ -6,7 +6,9 @@ import { roleAtLeast } from '@/core/lib/roles'
 import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
-import { DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
+import { DESIGN_REVIEW, JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
+import { loadMyTier, loadOnSite, loadTierCounts, seesPeople, standingLine } from '@/core/lib/tiers'
+import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { loadMyStay, stayCta } from '@/modules/m20-stays/lib/my-stay'
 import { StayButtons } from '@/modules/m20-stays/StayButtons'
@@ -109,7 +111,12 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
     : null
   if (review?.[0].next) next = { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href }
   const joinPath = review?.[1] ?? null
-  const standing = !isJoining ? `You’re exploring ${communityName}.` : !isMember ? 'You’re a joining member.' : null
+  // Member tiers: where you are says it (on site until…, extended community, your stay starts…), not the role
+  const [tierCounts, myTier, onSite] = MEMBER_TIERS
+    ? await Promise.all([loadTierCounts(supabase), loadMyTier(supabase, userId), loadOnSite(supabase, userId)])
+    : [null, null, []]
+  const standing = myTier ? standingLine(myTier, communityName)
+    : !isJoining ? `You’re exploring ${communityName}.` : !isMember ? 'You’re a joining member.' : null
   // The newcomer path (design/decisions.md #80, #81): one checklist while exploring, a calm yellow card while the
   // stewards read the application, and a welcome on the first days as a joining member (until they're in a circle)
   const waiting = !!application && (application.status === 'pending' || application.status === 'reviewing')
@@ -144,6 +151,9 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
         <div>
           {/* Join the portal / Stay with us / Your stay as buttons, first on the page (Sonia, 28 Nov) */}
           {STAYS_ON && userId && <StayButtons cta={stayCta(true, isJoining, myStay)} className="stb-dash" />}
+          {tierCounts && (seesPeople(myTier?.tier)
+            ? (onSite.length > 0 ? <OnSiteNow compact list={onSite} total={tierCounts.onSite} /> : <TierNumbers counts={tierCounts} />)
+            : <TierNumbers counts={tierCounts} />)}
           {newcomerView === 'checklist' && joinPath ? (
             <section className="v4-card nc-check" aria-labelledby="nc-check-h">
               {/* What the portal is and what's in it, before the way in (Sonia, 27 Nov: "this gives little background to
@@ -210,7 +220,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             <>
               <section className="nc-in" aria-labelledby="nc-in-h">
                 <h2 id="nc-in-h">Welcome in, {firstName}</h2>
-                <p>{JOIN_AT_ONCE ? '' : 'The stewards said yes. '}You’re a joining member of {communityName}.</p>
+                <p>{JOIN_AT_ONCE ? '' : 'The stewards said yes. '}{MEMBER_TIERS ? `You’re in the extended community of ${communityName}.` : `You’re a joining member of ${communityName}.`}</p>
               </section>
               <NextStep title="Join a circle" text="Pick the part of community life you’d like to help with." href="/circles" />
               <div className="v4-eyebrow rv-cardlabel">Now open to you</div>

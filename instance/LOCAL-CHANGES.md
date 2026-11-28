@@ -13,6 +13,21 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Member tiers: on site, extended community, who sees whom (Claude, for Sonia) · **core exception**
+- What: Sonia: "we need a way to know who is booked for a stay already and who is not … on-site members … extended
+  community … for people that are not part of the portal or not staying, only the amount of people on site and the
+  amount of members"; then "guests become on site members but their info is kept private except the name", "explorer
+  instead of visitor", "yes, the person's photo". Four tiers from stays and room bookings; visitors, explorers and
+  guests see two numbers; members see who is on site. Today's room bookings become stays (a dry run first); the team can
+  say otherwise (`public.presence`: on site, away, test account, logged). Behind
+  `"tiers"` (false) and `community_settings.member_tiers` (false). Decision #114.
+- Files: `supabase/migrations/20270108000000_member_tiers.sql`, `supabase/tests/{tiers-boundary.sql,supabase-stub.sql}`,
+  `instance/migrations/20270108900000_protopia_member_tiers.sql`, `instance/config.jsonc`, `web/scripts/instance.mjs`,
+  `web/src/core/lib/{instance,tiers}.ts`, `web/src/core/components/tiers/`, `web/src/modules/m01-network/{MembersV4,
+  MembersEveryone,MembersGridV4}.tsx`, `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/home/HomeV4.tsx`,
+  `web/src/modules/m05-join/{JoinNow,JoinNowPage}.tsx`, `web/src/modules/m05-join/join-now.css`,
+  `LEXICON.md`, `design/decisions.md`, `changes/member-tiers.md`.
+- Core later? yes: `npm run upstream` once Sonia has tried it.
 ## 2026-11-28 — Stay with us as a real button, by who's looking (Claude, for Sonia) · **core exception**
 - What: Sonia: "it is a button, should show up as such… for people that have not joined there should also be a button
   prompting them too". Join the portal / Stay with us / Your stay as v4 buttons in the menu's top, a phone strip under

@@ -102,3 +102,7 @@ html[data-review] .jn-next b { font-size: 15px; font-weight: 600; line-height: 1
 
 /* The Welcome's two ways in with Stays on (Sonia, 28 Nov): Join the portal and Stay with us, as buttons with icons */
 html[data-review] .jn-btn--icon { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Member tiers: the two numbers a visitor may see on Welcome (core/lib/tiers.ts) */
+html[data-review] .jn-counts { margin: 2px 0 0; font-size: 14px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jn-counts b { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink, #111317); }

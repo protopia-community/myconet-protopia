@@ -24,6 +24,13 @@ export const DESIGN_REVIEW = DESIGN === 'v4' && process.env.NEXT_PUBLIC_DESIGN_R
  *  (supabase/migrations/20270101000000_join_at_once.sql). Built on the design review's look. */
 export const JOIN_AT_ONCE = DESIGN_REVIEW && process.env.NEXT_PUBLIC_JOIN_AT_ONCE === '1'
 
+/** Member tiers (Sonia, 28 Nov 2026; Protopia first): where someone is, read from stays and room bookings. On site
+ *  (a stay covers today), Extended community (joined, or stayed before), Guest (a stay coming), Explorer. Visitors,
+ *  explorers and guests see two numbers (people on site now, members); members see who is on site, hidden people
+ *  by name. A community turns it on with "tiers": true and `community_settings.member_tiers` in its database
+ *  (supabase/migrations/20270108000000_member_tiers.sql; core/lib/tiers.ts). Built on the design review's look. */
+export const MEMBER_TIERS = DESIGN_REVIEW && process.env.NEXT_PUBLIC_MEMBER_TIERS === '1'
+
 /** The Blueprint's working name for the neighborhood, falling back to the short name. */
 export function communityName(answers: Record<string, unknown> | null | undefined): string {
   const name = answers?.project_name

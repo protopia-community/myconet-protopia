@@ -89,7 +89,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
 
   // Leads and admins: what's waiting for them first
   if (isAdmin(role) && counts.bookings) {
-    return { next: { title: plural(counts.bookings, 'booking request'), line: 'Answer them in Bookings.', href: '/admin/bookings' }, journey: 2, counts }
+    return { next: { title: plural(counts.bookings, 'booking request'), line: 'Answer them in Places.', href: '/admin/places' }, journey: 2, counts }
   }
   if (lead && counts.applications) {
     return { next: { title: plural(counts.applications, 'join application'), line: 'Accept or decline them this week.', href: '/admin/applications' }, journey: 2, counts }
@@ -206,7 +206,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     ] as const).filter(([, n, at]) => n > 0 && at).sort((a, b) => a[2]!.localeCompare(b[2]!))
     const [kind, n, at] = waiting[0] ?? []
     if (kind === 'application') return { next: { title: plural(n!, 'join application'), line: `Oldest from ${ago(at!)}`, href: '/admin/applications' }, journey: 2, counts }
-    if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest from ${ago(at!)}`, href: '/admin/bookings' }, journey: 2, counts }
+    if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest from ${ago(at!)}`, href: '/admin/places' }, journey: 2, counts }
     if (kind === 'draft') {
       // The arrow opens that draft's pop-up (same address as the task pop-up's own link); Oscar's to-decide list is untouched
       const d = drafts.first!

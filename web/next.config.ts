@@ -32,7 +32,10 @@ const nextConfig: NextConfig = {
             ['/resources', '/amenities'],
             ['/stays', '/amenities'],
             ['/bookings', '/amenities'],
-            ['/admin/users', '/admin/permissions'],
+            // Admin organised around what the team does (Sonia, 28 Nov): Bookings is Places, Permissions (and Users) is People
+            ['/admin/users', '/admin/people'],
+            ['/admin/permissions', '/admin/people'],
+            ['/admin/bookings', '/admin/places'],
           ] as [string, string][]
         : [
             ['/stays', '/accommodation'],

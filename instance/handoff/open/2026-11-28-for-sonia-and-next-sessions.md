@@ -165,6 +165,28 @@ Then: **test the whole journey** as admin on PROTO-5656 and PROTO-3910: request 
 Finish booking (agreements, payment, "I paid") → Checked → "You're coming!". Sonia asked *"did we test the whole
 journey?"*: the answer today is **no, only up to the request and Confirm**.
 
+#### Where it stopped (the Stays session, 28 Nov, before the switch)
+
+Everything this session built is on GitHub; nothing is left only on this Mac.
+- **PR #245** (People and Bookings design pass, items 1–2): open, head `9f3dd2d7`, unchanged since it was opened.
+  Ready to take live once Sonia says yes (step 0 above). Built: status colours and phase chips, the review strip, the
+  Airtable-like grid (Group by, filter bar, widths), the side panel (row, strip card or Calendar bar), the presence
+  override, Bookings' filter row and room groups, Manage places.
+- **PR #246** (item 6, the two bugs): open, head `b8a8b33b`, from main.
+  - **#418:** log times were printed without a time zone (03:30 on the Worker against 21:30 in a Costa Rica browser).
+    Now in the community's zone (`NEXT_PUBLIC_COMMUNITY_TIME_ZONE`).
+  - **Confirm and Decline** reload the page.
+  - #245 and #246 both touch `admin/LogList.tsx` on different lines; whichever ships second merges main first.
+- **PR #244** (booking: place first): merged 18:02.
+- **Not started** (asked after #244 was merged, so each needs a new PR from main):
+  - item 3, the stay page in sections;
+  - item 4, the wizard: 25 hours, the experience panel, country code + number, the "Who sees you" slide with shared by
+    default, the visual pass and Check and send as a summary card;
+  - item 5, the emails.
+- **Where to start the 25-hour change:** `const HOURS = [5, 10, 15, 20, 30]` and the `'30+'` label in
+  `web/src/modules/m20-stays/book/BookFlow.tsx`. The guest-type rule (`lib/guest-type.ts`: 10+ Volunteer, 20+ for 60+
+  nights Apprentice) has no 30, and stored hours stay as they are (the server accepts 1–80).
+
 ### B. Member names, roles and who is here (tiers on)
 
 Sonia's ask, 28 Nov: match the members to *on site* or *extended community*, and align the people booked and here

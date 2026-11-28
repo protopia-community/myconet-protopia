@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.152.1',
+    date: '2026-11-28',
+    title: 'Idea subtasks show as tasks on a task\'s page',
+    items: ['On a bigger task\'s page, a subtask in the Ideas column now shows as a subtask you can open, not as an empty "Community member · Offers · Wants" card.'],
+  },
+  {
     version: 'v4.152.0',
     date: '2026-11-28',
     title: 'Joining at once, in six short screens (communities that turn it on)',

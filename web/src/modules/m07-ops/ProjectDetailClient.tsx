@@ -103,6 +103,9 @@ export default function ProjectDetailClient({
   // ── Kanban state ─────────────────────────────────────────────────────────
   const [deliverables, setDeliverables] = useState<Deliverable[]>(initialDeliverables)
   const [pendingProposals, setPendingProposals] = useState<CollaborationAgreement[]>(initialPendingProposals)
+  // The Ideas column holds offers to help and subtasks that are Ideas (v4.122.0): each draws as what it is (Oscar found an
+  // Idea subtask drawn as an empty "Community member · Offers: · Wants:" card)
+  const proposalIds = new Set(pendingProposals.map(p => p.id))
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [newTaskDue, setNewTaskDue] = useState<string | null>(null)
   const [newTaskTime, setNewTaskTime] = useState('')
@@ -754,8 +757,8 @@ export default function ProjectDetailClient({
                       <div {...rv('pj5-empty', { fontSize: 11, color: 'var(--ink-4)', padding: '8px 4px', textAlign: 'center' })}>
                         {col.key === 'pending' && !canManage ? '—' : 'Empty'}
                       </div>
-                    ) : col.key === 'pending' ? (
-                      cards.map(p => {
+                    ) : (<>
+                      {cards.filter(c => proposalIds.has(c.id)).map(p => {
                         const proposal = p as CollaborationAgreement
                         const name = proposal.user_profiles?.first_name ?? proposal.user_profiles?.username ?? 'Community member'
                         return (
@@ -794,9 +797,8 @@ export default function ProjectDetailClient({
                             )}
                           </div>
                         )
-                      })
-                    ) : (
-                      cards.map(c => {
+                      })}
+                      {cards.filter(c => !proposalIds.has(c.id)).map(c => {
                         const d = c as Deliverable
                         const assignee = d.user_profiles?.first_name ?? d.user_profiles?.username ?? null
                         const named = !assignee && d.assignee_name ? d.assignee_name : null
@@ -901,8 +903,8 @@ export default function ProjectDetailClient({
                             )}
                           </div>
                         )
-                      })
-                    )}
+                      })}
+                    </>)}
                   </div>
                 )
               })}

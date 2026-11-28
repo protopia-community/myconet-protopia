@@ -5,6 +5,13 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.152.1 — 2026-11-28 — Idea subtasks show as tasks on a task's page
+
+Oscar found an empty "Community member · Offers: · Wants:" card in the Ideas column of a project's page (Protopia,
+"Water-system improvements and testing"). The column holds offers to help (`collaboration_agreements`) and, since
+v4.122.0, subtasks with status `pending` (Ideas), but it drew every card as an offer. `ProjectDetailClient` (M07): offers
+draw as offer cards, Idea subtasks as subtask cards (open, drag, watch, as in the other columns). No migration.
+
 ## v4.152.0 — 2026-11-28 — Joining at once, in six short screens (communities that turn it on)
 
 Sonia, 28 Nov 2026 ("ok, build it - remember that onboarding and wizard should be mobile optimized and vp size - do not

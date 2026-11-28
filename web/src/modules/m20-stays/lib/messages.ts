@@ -71,6 +71,13 @@ export const toGuest = {
   }),
 }
 
+/** The place inside a sentence: "Glass house 2", "the Bamboo house", "a female dorm bed", "a private room" */
+function where(place: string): string {
+  if (/, any one$/.test(place)) return `a ${place.replace(/, any one$/, '').toLowerCase()}`
+  if (/ bed$/.test(place)) return `a ${place.toLowerCase()}`
+  return /\d$/.test(place) ? place : `the ${place}`
+}
+
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
 export const toTeam = {
@@ -83,7 +90,7 @@ export const toTeam = {
     return {
       subject: `New stay request: ${[name, range(s), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
       lines: [
-        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in ${/\d$/.test(place) ? '' : 'the '}${place.replace(/, any (bed|one)$/, '')}` : ', but nothing they wanted was free'}.`,
+        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in ${where(place)}` : ', but nothing they wanted was free'}.`,
         'Open it to reply on WhatsApp and confirm.',
       ],
       button: { label: 'Open the stay', url },

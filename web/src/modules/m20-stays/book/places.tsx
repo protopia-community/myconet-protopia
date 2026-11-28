@@ -36,7 +36,7 @@ export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
             <button type="button" className="pl-card__pick" aria-pressed={on} onClick={() => onChoose(k)}>
               {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={24} /></span>}
               <span className="pl-card__txt">
-                <b>{k.name}</b>
+                <b>{k.label}</b>
                 {k.description && <small className="pl-card__line">{firstLine(k.description)}</small>}
                 <small className="pl-card__price">{fromNight(k)}</small>
               </span>
@@ -62,14 +62,14 @@ export function PlacePop({ k, siteMapUrl, onChoose, onClose }: { k: KindInfo; si
     <tr><th scope="row">{label}</th><td>{r.night !== undefined ? fmtMoney(r.night) : '–'}</td><td>{r.week !== undefined ? fmtMoney(r.week) : '–'}</td><td>{r.month !== undefined ? fmtMoney(r.month) : '–'}</td></tr>
   )
   return (
-    <div className="pl-pop" role="dialog" aria-modal="true" aria-label={k.name}>
+    <div className="pl-pop" role="dialog" aria-modal="true" aria-label={k.label}>
       <button type="button" className="pl-pop__scrim" aria-label="Close" onClick={onClose} />
       <div className="pl-pop__box">
         <button type="button" className="pl-pop__x" aria-label="Close" onClick={onClose}><Icon name="x" size={18} /></button>
         <div className="pl-pop__scroll">
-          {k.photos.length > 0 ? <PhotoStrip className="pl-pop__photos" alt={k.name} photos={k.photos} /> : <span className="pl-pop__ph"><Icon name="bed" size={32} /></span>}
+          {k.photos.length > 0 ? <PhotoStrip className="pl-pop__photos" alt={k.label} photos={k.photos} /> : <span className="pl-pop__ph"><Icon name="bed" size={32} /></span>}
           <div className="pl-pop__body">
-            <h2>{k.name}</h2>
+            <h2>{k.label}</h2>
             {k.description && <p className="pl-pop__desc">{k.description}</p>}
             <h3>What&apos;s included</h3>
             <ul className="pl-pop__inc">{included(k).map(x => <li key={x}><Icon name="check" size={14} />{x}</li>)}</ul>
@@ -82,7 +82,7 @@ export function PlacePop({ k, siteMapUrl, onChoose, onClose }: { k: KindInfo; si
             </>}
             {siteMapUrl && k.pin && <>
               <h3>Where it is</h3>
-              <div className="pl-pop__map"><img src={siteMapUrl} alt={`Map of the land, with ${k.name} marked`} /><i style={{ left: `${k.pin.x}%`, top: `${k.pin.y}%` }} aria-hidden="true" /></div>
+              <div className="pl-pop__map"><img src={siteMapUrl} alt={`Map of the land, with ${k.label} marked`} /><i style={{ left: `${k.pin.x}%`, top: `${k.pin.y}%` }} aria-hidden="true" /></div>
             </>}
           </div>
         </div>
@@ -102,7 +102,7 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
   const est = (k: KindInfo) => estimateStay(ratesFor(k.prices, adults), new Date(`${checkIn}T00:00`), new Date(`${checkOut}T00:00`))
   return (
     <div className="pl-nf">
-      <p className="pl-nf__say"><Icon name="alert" size={16} /> {kind} isn&apos;t free on all those nights.</p>
+      <p className="pl-nf__say"><Icon name="alert" size={16} /> {kinds.find(k => k.name === kind)?.one ?? kind} isn&apos;t free on all those nights.</p>
       {free.length > 0 && <>
         <p className="sb-label">Free on these dates</p>
         <div className="pl-nf__list">
@@ -111,7 +111,7 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
             return (
               <button key={k.name} type="button" className="pl-nf__alt" onClick={() => onSwitch(k, rooms[0].id)}>
                 {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={18} /></span>}
-                <span><b>{k.name}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all` : fromNight(k)}</small></span>
+                <span><b>{k.label}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all` : fromNight(k)}</small></span>
                 <Icon name="right" size={16} />
               </button>
             )

@@ -52,12 +52,40 @@ export function cardOf(kinds: RoomKind[], roomId: string): RoomKind | undefined 
   return kinds.find(k => k.rooms.some(r => r.id === roomId))
 }
 
-/** The place as the guest chose it: "Female dorm, any bed" for a shared kind, the place's own name for a whole place */
+/* ── Names for a card that stands for several places (Sonia, 28 Nov: "make it clear 'Private rooms' 'Female dorm bed'") */
+
+/** The last word in lower case ("Private Room" → "Private room"): the noun of a kind's name */
+const lastLower = (name: string) => name.replace(/(\S+)$/, w => w.toLowerCase())
+/** "Private Room" → "Private rooms"; a name that already ends in s keeps it */
+const plural = (name: string) => { const n = lastLower(name); return /s$/i.test(n) ? n : `${n}s` }
+const isBed = (rooms: Pick<BookRoom, 'tags'>[]) => rooms.some(r => r.tags?.includes('dorm-bed'))
+
+/**
+ * A card's title: a whole place or a kind of one keeps its name ("Glass house 1", "Bamboo house"); a kind of several
+ * beds is "<kind> bed" ("Female dorm bed"); a kind of several rooms is the plural ("Private rooms")
+ */
+export function cardLabel(k: Pick<RoomKind, 'name' | 'rooms' | 'whole'>): string {
+  if (k.whole || k.rooms.length <= 1) return k.name
+  return isBed(k.rooms) ? `${k.name} bed` : plural(k.name)
+}
+
+/** One of the card, to start a sentence: "Glass house 1", "A private room", "A female dorm bed" */
+export function oneOf(k: Pick<RoomKind, 'name' | 'rooms' | 'whole'>): string {
+  if (k.whole || k.rooms.length <= 1) return k.name
+  return `A ${(isBed(k.rooms) ? `${k.name} bed` : lastLower(k.name)).toLowerCase()}`
+}
+/** The same inside a sentence: "a private room", "Glass house 1" */
+export const oneIn = (k: Pick<RoomKind, 'name' | 'rooms' | 'whole'>) => oneOf(k).replace(/^A /, 'a ')
+
+/**
+ * The place as the guest chose it, for Check and send and the team's email: a whole place by its own name ("Glass house
+ * 2"); a dorm bed as "Female dorm bed" (the team picks which); a room of a kind of several as "Private room, any one"
+ */
 export function chosenLabel(room: Pick<BookRoom, 'name' | 'tags' | 'capacity'>, all: Pick<BookRoom, 'name' | 'tags'>[], picked = false): string {
   const kind = kindOf(room.name)
   const same = all.filter(r => kindOf(r.name) === kind)
   if (picked || same.length <= 1 || isWholeKind(same)) return room.name
-  return `${kind}, any ${room.tags?.includes('dorm-bed') || room.capacity === 1 ? 'bed' : 'one'}`
+  return isBed([room]) || room.capacity === 1 ? `${kind} bed` : `${lastLower(kind)}, any one`
 }
 
 /* ── Free nights (shared by the place cards, the calendar and "free on these dates") ─────────────────────────── */
@@ -98,6 +126,10 @@ export function fullNights(rooms: BookRoom[]): BookRoom['taken'] {
 
 /** A kind, with what the pop-up shows: the first photo and description its places have, all photos, the tags */
 export interface KindInfo extends RoomKind {
+  /** What the card says (cardLabel): "Private rooms", "Female dorm bed", "Glass house 1" */
+  label: string
+  /** One of it, to start a sentence (oneOf): "A private room", "Glass house 1" */
+  one: string
   photo: string | null
   photos: string[]
   description: string | null
@@ -111,7 +143,7 @@ export function kindInfos(rooms: BookRoom[]): KindInfo[] {
     const withPhoto = k.rooms.find(r => r.photo || r.photos.length)
     const photos = [...new Set(k.rooms.flatMap(r => [r.photo, ...r.photos]).filter((p): p is string => !!p))].slice(0, 12)
     return {
-      ...k, photo: withPhoto?.photo ?? withPhoto?.photos[0] ?? null, photos,
+      ...k, label: cardLabel(k), one: oneOf(k), photo: withPhoto?.photo ?? withPhoto?.photos[0] ?? null, photos,
       description: k.rooms.find(r => r.description)?.description ?? null,
       // A whole place counts as one even when its own tags forget it (Glass house 1 had none on 28 Nov)
       tags: [...new Set([...k.rooms.flatMap(r => r.tags), ...(k.whole ? ['cabin'] : [])])],

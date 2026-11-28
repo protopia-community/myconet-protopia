@@ -8,15 +8,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon, type IconName } from '@/core/components/v4'
+import { Seal } from '@/core/components/v4/CircleSeal'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
-import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, type KindInfo } from './kinds'
+import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, oneIn, type KindInfo } from './kinds'
 import { NotFree, PlaceCards, PlacePop } from './places'
 import { PhoneField, showPhone } from './PhoneField'
+import { SummaryCard } from './SummaryCard'
 import '../book.css'
 
 export interface Person { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
@@ -30,6 +32,8 @@ export interface BookValues {
   contribute: boolean | null; hoursPerWeek: number | null; skills: string[]; exchange: '' | 'yes' | 'no'; dailyWork: '' | 'no' | 'part_time' | 'full_time'
   /** With Yes to work exchange before: where and for how long (Sonia, 28 Nov: "if Yes, open a panel to explain it") */
   exchangeNote?: string
+  /** "I don't have WhatsApp. This is my phone number" (Sonia, 28 Nov) */
+  noWhatsapp?: boolean
   /** Shown to other members: on unless they make it private (Sonia, 28 Nov: "shared by default, click to make private") */
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
 }
@@ -69,7 +73,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const set = <K extends keyof BookValues>(k: K, val: BookValues[K]) => setV(o => ({ ...o, [k]: val }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean } | null>(null)
+  const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } | null>(null)
   const [turnstile, setTurnstile] = useState('')
 
   // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp
@@ -78,7 +82,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     const s: StepKey[] = ['room', 'dates', 'who', 'time']
     if (v.contribute) s.push('help')
     if (!signedIn || !data.known?.phone || mode === 'edit') s.push('contact')
-    if (!signedIn || !data.known?.about || !data.known?.whatBrings || mode === 'edit') s.push('about')
+    if (!signedIn || (data.known?.about ?? '').trim().length < 3 || (data.known?.whatBrings ?? '').trim().length < 3 || mode === 'edit') s.push('about')
     // Who sees you, its own screen; signed in, they chose it when they joined
     if (!signedIn) s.push('share')
     s.push('check')
@@ -136,7 +140,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (k === 'room' && !chosen && !v.nothingFree) return 'Choose a place, or tap "None of these work for me".'
     if (k === 'room' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
     if (k === 'dates' && !(v.checkIn && v.checkOut)) return 'Tap the day you arrive, then the day you leave.'
-    if (k === 'dates' && !v.nothingFree && !placeId) return `${chosen || 'That place'} isn't free on all those nights: pick one that is, change the dates, or tell us what would work.`
+    if (k === 'dates' && !v.nothingFree && !placeId) return `${chosenKind?.one ?? 'That place'} isn't free on all those nights: pick one that is, change the dates, or tell us what would work.`
     if (k === 'dates' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
     if (k === 'who') {
       for (const p of v.others) {
@@ -150,15 +154,24 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (k === 'contact') {
       if (!v.booker.firstName.trim()) return 'Tell us your first name.'
       if (!signedIn && !EMAIL.test(v.booker.email.trim())) return 'We need your email to send your private link.'
-      if (!PHONE.test(cleanPhone(v.phone))) return 'Your WhatsApp number, with its country code (+506…).'
+      if (!PHONE.test(cleanPhone(v.phone))) return v.noWhatsapp ? 'Your phone number, with its country.' : 'Your WhatsApp number, with its country.'
     }
+    // Both questions about them are needed (Sonia, 28 Nov: "all these questions except photo should be required"); a request
+    // made before keeps working when it's changed from the private link
+    if (k === 'about' && mode === 'new' && v.about.trim().length < 3) return 'Tell us what you\'re up to in this world: a line or two is plenty.'
+    if (k === 'about' && mode === 'new' && v.whatBrings.trim().length < 3) return `Tell us what brings you to ${COMMUNITY_NAME}: a line or two is plenty.`
     if (k === 'check' && siteKey && mode === 'new' && !turnstile) return 'One moment: checking you are not a robot.'
     return ''
   }
 
   async function next() {
     const p = problem(step)
-    if (p) return setError(p)
+    if (p) {
+      setError(p)
+      // The field that needs an answer gets the focus
+      if (step === 'about') document.getElementById(v.about.trim().length < 3 ? 'sb-about' : 'sb-brings')?.focus()
+      return
+    }
     setError('')
     if (step !== 'check') return setI(i + 1)
     setBusy(true)
@@ -168,7 +181,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       phone: cleanPhone(v.phone), contribute: !!v.contribute, hoursPerWeek: v.contribute ? v.hoursPerWeek : null, skills: v.contribute ? v.skills : [],
       answers: {
         about: v.about, what_brings_you: v.whatBrings, daily_work: v.contribute ? v.dailyWork : '', exchange_experience: v.contribute ? experienceText(v.exchange, v.exchangeNote) : '',
-        heard_from: v.heardFrom, ...(signedIn ? {} : { show_profile: v.showProfile }),
+        heard_from: v.heardFrom, ...(signedIn ? {} : { show_profile: v.showProfile }), no_whatsapp: !!v.noWhatsapp,
       },
       via: data.via.note, turnstile,
     }
@@ -185,7 +198,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (mode === 'edit') { onDone?.(); router.refresh(); return }
     try { sessionStorage.removeItem(saveKey.current) } catch { /* nothing kept */ }
     saveKey.current = ''
-    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting })
+    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp })
   }
 
   if (sent) return <Sent sent={sent} />
@@ -196,18 +209,18 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     who: "Who's coming?",
     time: 'Would you like to contribute time to community operations?',
     help: 'Where would you like to help?',
-    contact: signedIn ? 'Your WhatsApp' : 'Your details',
+    contact: signedIn ? (v.noWhatsapp ? 'Your phone' : 'Your WhatsApp') : 'Your details',
     about: 'Tell us about yourself',
     share: 'Who sees you',
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
-    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
+    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
     who: 'Someone with different dates books on their own.',
     time: 'Discounts or a full exchange depend on the hours.',
     help: 'Pick any that fit. We\'ll talk it through.',
-    contact: "We'll write to you on WhatsApp within 48 hours.",
+    contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
     share: WHO_SEES_LINE,
     check: "A request, not a commitment: you'll read and accept the agreements before paying.",
@@ -238,7 +251,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               <PlaceCards kinds={kinds} chosen={v.nothingFree ? '' : chosen} onChoose={choose} onMore={setMore} />
               <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>
               {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => set('wish', e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
-              {more && <PlacePop k={more} siteMapUrl={data.siteMapUrl} onClose={() => setMore(null)} onChoose={() => { choose(more); setMore(null); setError(''); setI(steps.indexOf('dates')) }} />}
+              {more && <PlacePop k={more} siteMapUrl={data.siteMapUrl} today={data.today} onClose={() => setMore(null)} onChoose={() => { choose(more); setMore(null); setError(''); setI(steps.indexOf('dates')) }} />}
             </>
           )}
 
@@ -250,7 +263,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                   return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
                 })} />
               {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-                <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
+                <p className="pl-ok"><Icon name="check" size={16} /> {chosenKind?.one ?? chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
               ) : (
                 <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                   onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
@@ -304,12 +317,24 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
           {step === 'help' && (
             <div className="sb-time">
-              <div className="sb-row">{data.skills.map(s => {
-                const on = v.skills.includes(s)
-                return <button key={s} type="button" className={`sb-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, skills: o.skills.includes(s) ? o.skills.filter(x => x !== s) : [...o.skills, s] }))}>{on && <Icon name="check" size={14} />}{s}</button>
+              {/* Each circle with its seal (the circle's own colour and glyph); a tap picks it, picked is filled with a check */}
+              <div className="sb-circles">{data.skills.map(name => {
+                const on = v.skills.includes(name)
+                const look = data.circleLooks?.find(c => c.name === name)
+                return (
+                  <button key={name} type="button" className={`sb-circle${on ? ' on' : ''}`} aria-pressed={on}
+                    onClick={() => setV(o => ({ ...o, skills: o.skills.includes(name) ? o.skills.filter(x => x !== name) : [...o.skills, name] }))}>
+                    <Seal color={look?.color ?? '#8a8f9c'} glyph={look?.icon} name={name} size={32} />
+                    <span>{name}</span>
+                    {on && <i className="sb-circle__on"><Icon name="check" size={14} /></i>}
+                  </button>
+                )
               })}</div>
-              <p className="sb-label">Work exchange or volunteering before?</p>
-              <Seg value={v.exchange} options={[['yes', 'Yes'], ['no', 'No']]} onPick={k => set('exchange', k)} label="Work exchange or volunteering before" />
+              <h2 className="sb-ask">Did you do work exchange or volunteering before?</h2>
+              <div className="sb-tiles">
+                <Tile on={v.exchange === 'yes'} icon="handshake" tint="green" title="Yes" line="I've done it before" onClick={() => set('exchange', 'yes')} />
+                <Tile on={v.exchange === 'no'} icon="spark" tint="yellow" title="No" line="It would be my first time" onClick={() => set('exchange', 'no')} />
+              </div>
               {v.exchange === 'yes' && (
                 <div className="sb-panel">
                   <label htmlFor="sb-exchange">Tell us about it</label>
@@ -328,24 +353,26 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 </div>
                 <input className="v4-input" type="email" value={v.booker.email} disabled={mode === 'edit'} onChange={e => set('booker', { ...v.booker, email: e.target.value })} placeholder="Email" aria-label="Email" autoComplete="email" />
               </>}
-              <p className="sb-label sb-label--wa"><Icon name="phone" size={14} /> WhatsApp</p>
-              <PhoneField value={v.phone} onChange={p => set('phone', p)} />
+              <h2 className="sb-ask"><Icon name="phone" size={18} /> {v.noWhatsapp ? 'Your phone number' : 'Your WhatsApp'}</h2>
+              <PhoneField value={v.phone} onChange={p => set('phone', p)} label={v.noWhatsapp ? 'Phone number' : 'WhatsApp number'} />
+              <label className="sb-nowa"><input type="checkbox" checked={!!v.noWhatsapp} onChange={e => set('noWhatsapp', e.target.checked)} /> I don&apos;t have WhatsApp. This is my phone number</label>
             </div>
           )}
 
           {step === 'about' && (
-            <div className="sb-fields">
-              <label className="sb-q"><span>What are you up to in this world?</span>
-                <textarea className="v4-input" rows={2} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring" />
-              </label>
-              <label className="sb-q"><span>What brings you to {COMMUNITY_NAME}?</span>
-                <textarea className="v4-input" rows={2} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two" />
-              </label>
-              {!signedIn && !data.via.channel && (
-                <label className="sb-q"><span>How did you hear about us?</span>
-                  <input className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
-                </label>
-              )}
+            <div className="sb-fields sb-about">
+              <label className="sb-q" htmlFor="sb-about"><span className="sb-ask">What are you up to in this world?</span></label>
+              <textarea id="sb-about" className="v4-input" rows={3} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring"
+                aria-invalid={!!error && v.about.trim().length < 3} aria-describedby={error && v.about.trim().length < 3 ? 'sb-about-miss' : undefined} />
+              {error && mode === 'new' && v.about.trim().length < 3 && <p id="sb-about-miss" className="sb-miss">A line or two is plenty.</p>}
+              <label className="sb-q" htmlFor="sb-brings"><span className="sb-ask">What brings you to {COMMUNITY_NAME}?</span></label>
+              <textarea id="sb-brings" className="v4-input" rows={3} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two"
+                aria-invalid={!!error && v.whatBrings.trim().length < 3} aria-describedby={error && v.whatBrings.trim().length < 3 ? 'sb-brings-miss' : undefined} />
+              {error && mode === 'new' && v.whatBrings.trim().length < 3 && <p id="sb-brings-miss" className="sb-miss">A line or two is plenty.</p>}
+              {!signedIn && !data.via.channel && <>
+                <label className="sb-q" htmlFor="sb-heard"><span className="sb-ask">How did you hear about us? <small>optional</small></span></label>
+                <input id="sb-heard" className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
+              </>}
             </div>
           )}
 
@@ -366,26 +393,20 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           )}
 
           {step === 'check' && (
-            <div className="sb-sum">
-              <div className="sb-sum__place">
-                {chosenKind?.photo && !v.nothingFree ? <img src={chosenKind.photo} alt="" /> : <span className="sb-sum__ph"><Icon name="bed" size={28} /></span>}
-                <span className="sb-sum__txt">
-                  <small>{v.nothingFree ? 'What you would like' : 'Your place'}</small>
-                  <b>{v.nothingFree ? v.wish : place ? chosenLabel(place, data.rooms) : ''}</b>
-                  {estimate && <em>About {fmtMoney(Math.round(estimate.total))} for {nights} {nights === 1 ? 'night' : 'nights'} · an estimate</em>}
-                </span>
-                <button type="button" className="sb-sum__edit" onClick={() => go('room')} aria-label="Change the place">Change</button>
-              </div>
-              <div className="sb-sum__rows">
-                <Line icon="calendar" label="Dates" value={`${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`} onEdit={() => go('dates')} />
-                <Line icon="users" label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => go('who')} />
-                <Line icon="hand" label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => go('time')} />
-                {steps.includes('contact') && <Line icon="phone" label="You" value={[fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · ')} onEdit={() => go('contact')} />}
-                {steps.includes('about') && <Line icon="chat" label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => go('about')} />}
-                {steps.includes('share') && <Line icon={v.showProfile ? 'users' : 'lock'} label="Who sees you" value={v.showProfile ? 'Shared with members' : 'Private: your name, on site only'} onEdit={() => go('share')} />}
-              </div>
+            <SummaryCard photo={!v.nothingFree ? chosenKind?.photo ?? null : null} eyebrow={v.nothingFree ? 'What you would like' : 'Your place'}
+              title={v.nothingFree ? v.wish : place ? chosenLabel(place, data.rooms) : ''}
+              sub={estimate ? `About ${fmtMoney(Math.round(estimate.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'} · an estimate` : null}
+              onEditPlace={() => go('room')}
+              rows={[
+                { icon: 'calendar', label: 'Dates', value: `${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`, onEdit: () => go('dates') },
+                { icon: 'users', label: 'Coming', value: ['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', '), onEdit: () => go('who') },
+                { icon: 'hand', label: 'Time', value: v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time', onEdit: () => go('time') },
+                ...(steps.includes('contact') ? [{ icon: 'phone' as const, label: v.noWhatsapp ? 'You · phone (no WhatsApp)' : 'You', value: [fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · '), onEdit: () => go('contact') }] : []),
+                ...(steps.includes('about') ? [{ icon: 'chat' as const, label: 'About you', value: [v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet', onEdit: () => go('about') }] : []),
+                ...(steps.includes('share') ? [{ icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share') }] : []),
+              ]}>
               {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
-            </div>
+            </SummaryCard>
           )}
         </div>
       </div>
@@ -394,7 +415,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       <div className="sb-bar">
         {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}><Icon name="left" size={16} /> Back</button>
           : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}><Icon name="left" size={16} /> Back</button>
-          : mode === 'edit' ? <button type="button" className="sb-back" onClick={() => onDone?.()}>Cancel</button> : <span />}
+          : mode === 'edit' ? <button type="button" className="sb-back" onClick={() => onDone?.()}>Cancel</button>
+          // The first step: on a desktop "None of these work for me" sits here, beside Continue (decision #119)
+          : <span>{step === 'room' && <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>}</span>}
         <button type="button" className="sb-go" disabled={busy} onClick={next}>
           {busy ? 'Sending…' : step === 'check' ? (mode === 'edit' ? 'Save changes' : 'Send request') : mode === 'edit' ? 'Done' : 'Continue'}
           {!busy && step !== 'check' && mode === 'new' && <Icon name="right" size={16} />}
@@ -430,17 +453,7 @@ function Seg<K extends string>({ value, options, onPick, label }: { value: K | '
   )
 }
 
-function Line({ icon, label, value, onEdit }: { icon: IconName; label: string; value: string; onEdit: () => void }) {
-  return (
-    <div className="sb-line">
-      <span className="sb-line__icon"><Icon name={icon} size={16} /></span>
-      <span className="sb-line__txt"><small>{label}</small><b>{value}</b></span>
-      <button type="button" onClick={onEdit} aria-label={`Change ${label.toLowerCase()}`}>Change</button>
-    </div>
-  )
-}
-
-function Sent({ sent }: { sent: { email: string; link: string | null; waiting: boolean } }) {
+function Sent({ sent }: { sent: { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } }) {
   return (
     <div className="sb">
       <div className="sb-body sb-done">
@@ -449,7 +462,7 @@ function Sent({ sent }: { sent: { email: string; link: string | null; waiting: b
         {sent.link
           ? <p className="sb-help">It's on your private page, where you can change it until we answer.</p>
           : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it to confirm your email and see your request.</p>}
-        <p className="sb-note">We'll reach out on WhatsApp within 48 hours.</p>
+        <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>
       <div className="sb-bar">
         <span />

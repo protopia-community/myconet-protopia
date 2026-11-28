@@ -12,7 +12,7 @@ import type { Stage } from '../lib/stages'
 import type { StayAccess } from '../lib/types'
 import type { ContactRow } from './contacts-server'
 
-export type ActionKey = 'wa' | 'email' | 'meet' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'link' | 'open'
+export type ActionKey = 'wa' | 'call' | 'sms' | 'email' | 'meet' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'link' | 'open'
 export interface NextAction {
   key: ActionKey
   label: string
@@ -26,13 +26,16 @@ const OPEN: Stage[] = ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 
 export function nextAction(r: ContactRow, c: { access: StayAccess; today?: string }): NextAction {
   const s = r.stay
   const today = c.today ?? new Date().toISOString().slice(0, 10)
+  // No WhatsApp ("I don't have WhatsApp. This is my phone number"): the same steps by call or text
+  const talk: NextAction['key'] = r.noWhatsapp ? 'call' : 'wa'
+  const by = (wa: string, call: string) => (r.noWhatsapp ? call : wa)
   if (!s) return r.email ? { key: 'email', label: 'Email', now: false } : { key: 'open', label: 'Open', now: false }
   if (r.toCheck) return c.access.admin ? { key: 'check', label: 'Check payment', now: true } : { key: 'open', label: 'See the payment', now: false }
   // A lead (added by hand from a DM): keep the conversation going until there's a request
-  if (s.stage === 'lead' && !r.nextStep) return r.phone ? { key: 'wa', label: 'Message on WhatsApp', now: false } : r.email ? { key: 'email', label: 'Email', now: false } : { key: 'next', label: 'Set a next step', now: false }
-  if (s.stage === 'new') return r.phone ? { key: 'wa', label: 'Reply on WhatsApp', now: true } : r.email ? { key: 'email', label: 'Reply by email', now: true } : { key: 'open', label: 'Open', now: true }
+  if (s.stage === 'lead' && !r.nextStep) return r.phone ? { key: talk, label: by('Message on WhatsApp', 'Call or text'), now: false } : r.email ? { key: 'email', label: 'Email', now: false } : { key: 'next', label: 'Set a next step', now: false }
+  if (s.stage === 'new') return r.phone ? { key: talk, label: by('Reply on WhatsApp', 'Call or text them'), now: true } : r.email ? { key: 'email', label: 'Reply by email', now: true } : { key: 'open', label: 'Open', now: true }
   if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Send the link again', now: true }
-  if (s.missing.length) return r.phone ? { key: 'wa', label: `Ask for the ${s.missing[0]}`, now: true } : { key: 'open', label: `Missing: ${s.missing.join(', ')}`, now: true }
+  if (s.missing.length) return r.phone ? { key: talk, label: `Ask for the ${s.missing[0]}`, now: true } : { key: 'open', label: `Missing: ${s.missing.join(', ')}`, now: true }
   if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}`, now: true }
   if (EARLY.includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Confirm', now: true }
   if (s.stage === 'confirmed' && r.email && s.isBooker) {
@@ -47,7 +50,7 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
 }
 
 /** How soon an action matters, for Today's order */
-export const URGENCY: Record<ActionKey, number> = { check: 0, wa: 1, email: 2, link: 3, confirm: 4, next: 5, meet: 6, note: 7, stage: 7, decline: 8, open: 9 }
+export const URGENCY: Record<ActionKey, number> = { check: 0, wa: 1, call: 1, sms: 1, email: 2, link: 3, confirm: 4, next: 5, meet: 6, note: 7, stage: 7, decline: 8, open: 9 }
 
 /** Today: every row whose next action is due now, the most urgent first */
 export function todayRows(rows: ContactRow[], access: StayAccess, today: string): ContactRow[] {

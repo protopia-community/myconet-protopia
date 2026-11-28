@@ -38,8 +38,21 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
   title, a stepped track, big tiles for yes or no, number tiles for the hours, a segmented control for short choices,
   people as cards.
-- **On a desktop** (decision #118, from 1024px): the place step is a gallery, four places a row; every other step puts
-  the question on the left and the answers, then Back and Continue, on the right. Phones and tablets keep one column.
+- **On a desktop** (decisions #118, #119, from 1024px): the place step is a gallery, three places a row sized from the
+  screen's height so both rows fit from 1280x720 up; every other step puts the question on the left and the answers on
+  the right. The page scrolls (never a box inside it) and Back and Continue stay pinned to the bottom. Phones and
+  tablets keep one column.
+- **More about it** shows six weeks of free nights (`places.tsx › Availability`); **desk** and **private-bathroom** tags
+  show in What's included and as marks on the card (`kinds.ts › shareOf`).
+- **No WhatsApp** (`answers.no_whatsapp`): the words say phone; the stay page, People and the team's email offer Call and
+  Text, never wa.me (`admin/next-action.ts` key `call`).
+- **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`), with
+  a next step by who's looking: Explore the portal / Join the portal, or Go back to the portal.
+- **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
+  your booking by <date>, Booked, You're here.
+- **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
+  bed" or "Private room, any one".
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers

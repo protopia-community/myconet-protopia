@@ -18,10 +18,10 @@ type S = { check_in: string | null; check_out: string | null }
 /* ── To the guest ─────────────────────────────────────────────────────────── */
 
 export const toGuest = {
-  requestSent: (s: S, link: string): StayMessage => ({
+  requestSent: (s: S, link: string, noWhatsapp = false): StayMessage => ({
     subject: `We got your request for ${range(s)}`,
     lines: [
-      `Thank you! We'll write to you on WhatsApp within 48 hours.`,
+      `Thank you! We'll ${noWhatsapp ? 'call or text you' : 'write to you on WhatsApp'} within 48 hours.`,
       'Your private link shows your request, and you can change it there until we answer.',
     ],
     button: { label: 'See your request', url: link },
@@ -71,6 +71,13 @@ export const toGuest = {
   }),
 }
 
+/** The place inside a sentence: "Glass house 2", "the Bamboo house", "a female dorm bed", "a private room" */
+function where(place: string): string {
+  if (/, any one$/.test(place)) return `a ${place.replace(/, any one$/, '').toLowerCase()}`
+  if (/ bed$/.test(place)) return `a ${place.toLowerCase()}`
+  return /\d$/.test(place) ? place : `the ${place}`
+}
+
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
 export const toTeam = {
@@ -78,13 +85,13 @@ export const toTeam = {
    * A new request (Sonia, 28 Nov: the subject read "Female dorm – bed 2 … from Asked"): the place as they chose it
    * ("Female dorm, any bed"), never the bed the system picked; where they heard of us in readable words
    */
-  newRequest: (name: string, fullName: string, s: S, place: string | null, hours: number | null, source: string, url: string): StayMessage => {
+  newRequest: (name: string, fullName: string, s: S, place: string | null, hours: number | null, source: string, url: string, noWhatsapp = false): StayMessage => {
     const n = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00:00Z`) - Date.parse(`${s.check_in}T00:00:00Z`)) / 86400000) : 0
     return {
       subject: `New stay request: ${[name, range(s), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
       lines: [
-        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in ${/\d$/.test(place) ? '' : 'the '}${place.replace(/, any (bed|one)$/, '')}` : ', but nothing they wanted was free'}.`,
-        'Open it to reply on WhatsApp and confirm.',
+        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in ${where(place)}` : ', but nothing they wanted was free'}.`,
+        noWhatsapp ? 'They have no WhatsApp: call or text them on their phone, or write by email. Open it to see the number and confirm.' : 'Open it to reply on WhatsApp and confirm.',
       ],
       button: { label: 'Open the stay', url },
     }

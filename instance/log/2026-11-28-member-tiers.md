@@ -31,3 +31,14 @@
   and the profile page (the "profile-visibility" session); the "Stayed at" line's function (`stayed_months`) is ready
   for that session's profile page. Admin › Stays › Contacts has no tier column yet (its stage says On site).
 - No secrets. Nothing merged, applied, deployed or switched.
+
+## Live (planning session)
+
+- PR #241 merged (76075009) after the planning session merged main into it (decision renumbered #114; Dashboard
+  and join-now.css combined with #242's buttons; lint 0 errors, tsc). Deployed (Worker 8378c787), `"tiers": false`.
+- Live database: `20270108000000_member_tiers` and `20270108900000_protopia_member_tiers` dry-run then applied and
+  recorded. The import (`private.stays_from_bookings(true)`) made **27 stays** from confirmed room bookings:
+  8 on site today, 8 left, 11 coming (fully paid), none pending, after the 25–26 Nov corrections.
+- `public.presence` seeded as postgres: 1 on site (the team member who lives on site with no booking) and 2 test
+  accounts, each copied into `presence_log`.
+- Tiers stay off (`community_settings.member_tiers = false`, `"tiers": false`) until Sonia has tried them.

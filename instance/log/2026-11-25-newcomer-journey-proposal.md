@@ -190,3 +190,24 @@ differences out for her, and applied what she approved. Proposal page version 13
   make room, with everything in it. 17 items created, nothing deleted.
 Next, for Sonia's review in text first: every message (short, with a portal link), and the admin side (Applications
 and Bookings redesigned around stays).
+
+## 28 Nov, later: corrections from Sonia, and the build starts
+
+- **Ways to pay, corrected.** The page and board said guests pay by "Wise, PayPal, Revolut, the Costa Rica account or
+  cash". That came from a summary card written on 25 Nov; its source is the 19 Nov meeting note, which says the
+  *finance ledger* tracks income and expenses across those channels, not that guests may pay for stays with them. The
+  18 Nov hospitality meeting names only Wise. Page (version 14) and board now say Wise only, with "which other ways?"
+  as a question for Alban; the carried-over card is reworded as that question.
+- **Only admins approve** (Sonia): confirming or declining a stay and marking a payment checked. The hospitality lead
+  sees every stay and writes notes, and can't approve.
+- **One phone screen at a time** (Sonia): onboarding and booking are phone-first, each step fits the screen, one
+  question or small group, one line of help, one main button.
+- "Three ways in" renamed "Where people start".
+- Added to the page: "Every message" (11 to guests, 6 to the team; subject says what happened, three lines, one button
+  to the portal) and "The admin side: Stays" (Today, Pipeline, a stay's page with its log, Calendar with holds,
+  Arrivals, People; replaces Admin › Applications and the room requests in Bookings). Board: two blue cards.
+- **Build started** (Sonia: "ok, build it"): two sessions, each in its own worktree from `main`: step 1, join at
+  once (module B, the visibility switch, invited-by), and step 2, the new profile fields. Step 3 (the stay record)
+  waits for core draft PR #181 (calendar and prices). Core #180 and #182 are merged.
+- The Community Agreements session put draft v0.2 in Sonia's Notion (private); its two log commits are on
+  `claude/community-agreements-6f2805`, unpushed.

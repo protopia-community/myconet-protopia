@@ -19,6 +19,10 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   The Departed-early log line says the real day. Migration `20270114000000_stays_shared_beds.sql` (not applied).
 - Files: `supabase/migrations/20270114000000_stays_shared_beds.sql`, `supabase/tests/tiers-boundary.sql`,
   `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `changes/stays-shared-beds.md`.
+## 2026-11-28 — People shows what needs action first (Claude, for Sonia) · **core exception**
+- What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
+  Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
+- Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
 
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one

@@ -13,6 +13,11 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — People shows what needs action first (Claude, for Sonia) · **core exception**
+- What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
+  Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
+- Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

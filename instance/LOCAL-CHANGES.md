@@ -26,6 +26,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `router.refresh()` or a full reload, keeping the forms. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts}`, `web/src/modules/m20-stays/stays-admin.css`,
   `web/src/app/api/stays/admin/[id]/route.ts`, `changes/stay-page-errors.md`.
+## 2026-11-28 — Finish booking: log why the agreements didn't load; label Check your answers (Claude, for Sonia) · **core exception**
+- What: the coordinator's live test showed the agreements fallback with no log. The read in `lib/agreements.ts` now
+  logs GitHub's status, message and wanted permissions (never the token), and doesn't keep a failed read. "Check your
+  answers" labels its three boxes. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/lib/agreements.ts`, `web/src/modules/m20-stays/book/FinishFlow.tsx`,
+  `changes/agreements-read-log.md`, `design/screenshots/finish-answers-labels-2026-11-28/`.
 
 ## 2026-11-28 — Booking on a desktop: place photos keep their shape, more margin (Claude, for Sonia) · **core exception**
 - What: Sonia: "we dont want them horizontal in dimensions / change the ratio of height and width to what it was before /

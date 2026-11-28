@@ -129,9 +129,15 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
 
         {step === 'answers' && (
           <div className="sb-fields">
-            <textarea className="v4-input" rows={2} value={about} onChange={e => setAbout(e.target.value)} maxLength={1000} placeholder="What you're doing in this life" aria-label="About you" />
-            <textarea className="v4-input" rows={2} value={brings} onChange={e => setBrings(e.target.value)} maxLength={1000} placeholder={`What brings you to ${COMMUNITY_NAME}?`} aria-label="What brings you" />
-            <input className="v4-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="WhatsApp, e.g. +506 8888 7777" aria-label="WhatsApp" />
+            {/* Labelled as in the booking wizard: each box says what it's for even when it's filled in */}
+            <div className="sb-about">
+              <label className="sb-q" htmlFor="fin-about"><span className="sb-ask">What are you up to in this world?</span></label>
+              <textarea id="fin-about" className="v4-input" rows={2} value={about} onChange={e => setAbout(e.target.value)} maxLength={1000} placeholder="What you're doing in this life" />
+              <label className="sb-q" htmlFor="fin-brings"><span className="sb-ask">What brings you to {COMMUNITY_NAME}?</span></label>
+              <textarea id="fin-brings" className="v4-input" rows={2} value={brings} onChange={e => setBrings(e.target.value)} maxLength={1000} placeholder="A line or two" />
+              <label className="sb-q" htmlFor="fin-phone"><span className="sb-ask">Your WhatsApp</span></label>
+              <input id="fin-phone" className="v4-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g. +506 8888 7777" autoComplete="tel" />
+            </div>
             {!x.hasAccount && <label className="sb-tick"><input type="checkbox" checked={wantAccount} onChange={e => setWantAccount(e.target.checked)} /> Create your {COMMUNITY_NAME} Portal account?</label>}
           </div>
         )}

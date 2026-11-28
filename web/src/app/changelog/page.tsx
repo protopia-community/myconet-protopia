@@ -4,6 +4,36 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.149.1',
+    date: '2026-11-28',
+    title: 'Joining asks "What are the areas you have experience with?"',
+    items: ['Joining and Edit profile ask "What are the areas you have experience with?" instead of "What are you good at?".', 'Joining asks it once: the extra "Happy to share any?" row is gone. Offers are added in Edit profile.'],
+  },
+  {
+    version: 'v4.149.0',
+    date: '2026-11-28',
+    title: 'An explorer\'s Dashboard says what the portal holds, and pages stop sliding sideways on phones',
+    items: ['Before you join, your Dashboard first says what this portal is and what you\'ll find in it (Members, Calendar, The space, and working together once you\'ve joined), then the two steps to join. It fits one phone screen.', 'On a phone, pages no longer slide sideways when you scroll.'],
+  },
+  {
+    version: 'v4.148.1',
+    date: '2026-11-27',
+    title: '"I lead" shows the same in both board views',
+    items: ['The board\'s "I lead" filter now shows everything in the circles you lead, plus any task you lead or created, in both Tasks and All subtasks. Before, Tasks only showed tasks you led or created yourself. Admins see everything.'],
+  },
+  {
+    version: 'v4.148.0',
+    date: '2026-11-27',
+    title: 'Add subtasks from a task\'s window',
+    items: ['A task\'s window (from the board or Drafts to confirm) has a Subtasks box. Add a subtask, and a task on its own becomes a bigger task with its own page, holding this task and the new subtask. For a task that\'s already a subtask, new ones go beside it in its bigger task.'],
+  },
+  {
+    version: 'v4.147.0',
+    date: '2026-11-27',
+    title: 'Operations remembers its filters when you come back',
+    items: ['Filters on Operations — circle, subcircle, Due, person, role, late, drafts to confirm — and the tab you\'re on now stay when you open a task\'s page and press Back. They\'re kept in the page\'s address, so a link you share opens the same view too.'],
+  },
+  {
     version: 'v4.146.0',
     date: '2026-11-27',
     title: 'One New task button, opening the task window over the board',

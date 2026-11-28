@@ -5,6 +5,63 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.149.1 — 2026-11-28 — Joining asks "What are the areas you have experience with?"
+
+Sonia (27 Nov): "\"happy to share any?\" not clear what this means, seems like too much", and "\"what are the areas
+you have experience with?\" replaces what you're good at" (decision #105). Start joining's fourth About you screen
+has the new title and no share row; its picks are saved to `user_bio.skills` only, and joining no longer creates or
+removes `user_offers` rows (`modules/m05-join/JoinReview.tsx`, `app/join/page.tsx` no longer loads offers). Edit
+profile uses the same question and keeps its share row, so offers still come from skills there. Words in
+`LEXICON.md`, `design/decisions.md` #105. No migration.
+
+## v4.149.0 — 2026-11-28 — An explorer's Dashboard says what the portal holds, and pages stop sliding sideways on phones
+
+Sonia, testing on her phone (27 Nov): "this gives little background to what the protopia portal is - we should say what
+people can find here, also always make sure we fit in one screen"; "on mobile when i scroll the margin goes to the right
+so it is not mobile optimized"; "that goes for all screens - it scrolls to the sides".
+
+- **Explorer's Dashboard card** (`m00-dashboard/DashboardV4.tsx`, styles in `m05-join/join-review.css`): the card opens
+  with "<community>'s portal", one line on what it's for (the visitor Welcome's words), then four tiles: Members,
+  Calendar, The space (links) and Work together ("Tasks and decisions, once you've joined", greyed). Below them,
+  "Join in two short steps" and the steps; on a phone the steps show their titles only. The "Or look around first" line
+  is gone (the tiles replace it), and the greeting is one line while this card shows. At 390×660 (an iPhone with
+  Safari's bars) the whole card sits above the bottom tab bar. Decision #104.
+- **No sideways panning on phones** (`app/globals.css`): every page scrolls inside `main.v4-main`, whose
+  `overflow-y: auto` made it a scroller both ways, so on iPhone Safari a slightly diagonal swipe dragged the page
+  sideways. Under 640px it now scrolls vertically only (`overflow-x: hidden`, `overscroll-behavior-x: none`), the
+  root clips sideways too, and chip rows and strips keep their sideways swipe to themselves.
+- **Start joining's steps** (`join-review.css`): the step's own scroll area also scrolled sideways, because the bottom
+  bar reached 16px past it on each side. That area is vertical-only now and the bar stays inside it.
+
+No migration.
+
+## v4.148.1 — 2026-11-27 — "I lead" shows the same in both board views
+
+Oscar asked what "I lead" showed. In Tasks (project cards) it kept only projects with `lead_user_id` or `created_by` = you,
+skipping the circles you lead; in All subtasks it also kept your circles. `OpsClient` (M07): both now keep a card when you
+are an admin, its circle is one you lead (`lead_circles`), or you lead or created its task. No migration.
+
+## v4.148.0 — 2026-11-27 — Add subtasks from a task's window
+
+Oscar: "when I open a task in the operations page, draft confirm section, id like to be able to add a subtask to the task
+pop up page that opens when I am editing a task". Only a project (a "bigger task") holds subtasks, so — Oscar's choice —
+`TaskModal` (M07) gets a **Subtasks** section for those who may edit the task. For a task of its own, the first subtask
+creates a project from it (its title, notes as description, circle, subcircle, due date as deadline, its person as lead or
+else the one adding; status backlog), files the task under it, then adds the subtask: the same shape as accepting the
+project manager's new_project suggestion. For a subtask, new ones go into its project. The window stays open (a list of
+what was added, a link to the new page, "Part of" now showing it) and the page refreshes behind it. Moving a draft
+confirms it (edit_confirms_draft). Tested on RTRN as a circle lead in a rolled-back transaction. No migration.
+
+## v4.147.0 — 2026-11-27 — Operations remembers its filters when you come back
+
+Oscar: "when a user filters something on operations, and then clicks into a task where a new page opens, if the user
+presses back, can you please load the page the same way it was (with the filter on)". `OpsClient` (M07): the tab and the
+filters (?tab= ?team= ?due= ?who= ?role= ?late=1 ?drafts=1, beside the existing ?circle= and ?view=) are written to the
+address with `history.replaceState` as they change (no extra history entries), and every one starts from
+`useSearchParams()` — the browser's current address — not the server's first render, which Next can reuse on Back from
+before the filters were picked. Closing a task keeps Next's history state. Built in a community checkout: `next build`
+passes. No migration.
+
 ## v4.146.0 — 2026-11-27 — One New task button, opening the task window over the board
 
 Oscar: "when we click add a new task button or task of its own, it should just be one button of new task and it should

@@ -30,6 +30,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/core/components/v4/{ComboBox.tsx,combobox.css}`, `web/src/modules/m15-bookings/lib/inventory.ts`,
   `design/decisions.md` (#119, #120), `changes/wizard-step1-fit.md`.
 
+## 2026-11-28 — Two stays can share a room (Claude, for Sonia) · **core exception**
+- What: follow-up to "A stay and its bed stay in step". When several stays share one room booking, Not coming, Declined
+  or Departed early by one of them keeps the room for the others; a room moved in Bookings reaches every stay on it.
+  The Departed-early log line says the real day. Migration `20270114000000_stays_shared_beds.sql` (not applied).
+- Files: `supabase/migrations/20270114000000_stays_shared_beds.sql`, `supabase/tests/tiers-boundary.sql`,
+  `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `changes/stays-shared-beds.md`.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

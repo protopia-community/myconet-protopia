@@ -29,7 +29,7 @@ import type { Project, Deliverable, ProjectUpdate, SubscriberProfile, AgentSugge
 import { ToDecidePanel } from './DecisionList'
 import type { DecisionRow } from './lib/decisions'
 import { NameTag } from './NameTag'
-import { TaskModal, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
+import { TaskModal, onTaskChange, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { PriorityPicker } from './Priority'
 import { modLabel } from '@/core/lib/module-label'
 import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
@@ -475,7 +475,21 @@ export default function OpsClient({
     if (url.toString() !== window.location.href) window.history.replaceState(window.history.state, '', url.toString())
   }, [activeTab, selectedTeam, dueWithin, person, myRole, overdueOnly, draftsOnly])
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
-  const draftCount = initialDeliverables.filter(d => d.needs_review).length
+  // Fresh rows from the server (router.refresh() after a save anywhere on the page) replace the board's copy, so a card
+  // moves even when the change was made outside the board: the Drafts panel's task window, the List, another tab
+  // (Protopia board review, 28 Nov: "when we change status in task popup window it doesnt move it immediately")
+  const [seenRows, setSeenRows] = useState({ deliverables: initialDeliverables, projects })
+  if (seenRows.deliverables !== initialDeliverables || seenRows.projects !== projects) {
+    setSeenRows({ deliverables: initialDeliverables, projects })
+    setBoardTasks(initialDeliverables)
+    setBoardProjects(projects)
+  }
+  // A task saved or deleted in any task window on this page (TaskModal tells the page), at once
+  useEffect(() => onTaskChange(change => {
+    if (change.kind === 'deleted') setBoardTasks(prev => prev.filter(x => x.id !== change.id))
+    else setBoardTasks(prev => prev.some(x => x.id === change.task.id) ? prev.map(x => (x.id === change.task.id ? { ...x, ...change.task } : x)) : [...prev, change.task])
+  }), [])
+  const draftCount = boardTasks.filter(d => d.needs_review).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
   // Who may change a task: its project's leads, or for a task with no project the same rule by its circle
   // (core/lib/ops-permissions.ts; the database checks it again)
@@ -537,11 +551,11 @@ export default function OpsClient({
   }
 
   const sprintLabel = sprintName ?? 'Operations'
-  const onTrackCount = initialDeliverables.filter(d => d.status === 'in_progress').length
+  const onTrackCount = boardTasks.filter(d => d.status === 'in_progress').length
   const totalProjects = boardProjects.filter(p => !p.is_chores && ['backlog', 'in_progress', 'review'].includes(p.status)).length
 
   const subtasksByProject = new Map<string, { total: number; done: number }>()
-  for (const d of initialDeliverables) {
+  for (const d of boardTasks) {
     if (!d.project_id) continue
     const e = subtasksByProject.get(d.project_id) ?? { total: 0, done: 0 }
     e.total += 1
@@ -551,13 +565,13 @@ export default function OpsClient({
 
   const overdueToday = new Date(); overdueToday.setHours(0, 0, 0, 0)
   const overdueProjectIds = new Set(
-    initialDeliverables
+    boardTasks
       .filter(d => d.project_id && d.due_date && !['done', 'review'].includes(d.status) && taskDate(d.due_date) < overdueToday)
       .map(d => d.project_id as string)
   )
 
   const myAssignedProjectIds = new Set(
-    userId ? initialDeliverables.filter(d => d.assignee_id === userId && d.project_id).map(d => d.project_id as string) : []
+    userId ? boardTasks.filter(d => d.assignee_id === userId && d.project_id).map(d => d.project_id as string) : []
   )
   const mySubscribedProjectIds = new Set(
     userId ? Object.entries(projectSubscribers).filter(([, subs]) => subs.some(s => s.user_id === userId)).map(([id]) => id) : []
@@ -575,10 +589,10 @@ export default function OpsClient({
     return d >= overdueToday && d <= dueEnd
   }
   // A task card (project) counts when its own deadline or one of its open subtasks is due in the range
-  const dueProjectIds = new Set(dueEnd ? initialDeliverables.filter(d => d.project_id && d.status !== 'done' && dueInRange(d.due_date, d.due_time)).map(d => d.project_id as string) : [])
+  const dueProjectIds = new Set(dueEnd ? boardTasks.filter(d => d.project_id && d.status !== 'done' && dueInRange(d.due_date, d.due_time)).map(d => d.project_id as string) : [])
 
   // A task card (project) counts for a person when they lead it or one of its subtasks is theirs
-  const personProjectIds = new Set(person ? initialDeliverables.filter(d => d.project_id && d.assignee_id === person).map(d => d.project_id as string) : [])
+  const personProjectIds = new Set(person ? boardTasks.filter(d => d.project_id && d.assignee_id === person).map(d => d.project_id as string) : [])
 
   const filteredProjects = boardProjects.filter(p => {
     if (view === 'tasks' || p.is_chores) return false
@@ -977,7 +991,7 @@ export default function OpsClient({
                         seen.add(k); people.push({ id, name })
                       }
                       if (leadName) add(leadId, leadName)
-                      for (const d of initialDeliverables) if (d.project_id === p.id) add(d.assignee_id, d.user_profiles?.first_name ?? d.assignee_username ?? (!d.assignee_id ? d.assignee_name : null))
+                      for (const d of boardTasks) if (d.project_id === p.id) add(d.assignee_id, d.user_profiles?.first_name ?? d.assignee_username ?? (!d.assignee_id ? d.assignee_name : null))
                       return (
                         <V4ProjectCard
                           key={p.id} project={p} subtaskCount={stats.total} doneCount={stats.done}
@@ -1041,7 +1055,7 @@ export default function OpsClient({
 
       {activeTab === 'tasks' && (
         <DeliverablesTab
-          deliverables={initialDeliverables} projects={boardProjects} draftsOnly={draftsOnly} onDraftsOnly={setDraftsOnly}
+          deliverables={boardTasks} projects={boardProjects} draftsOnly={draftsOnly} onDraftsOnly={setDraftsOnly}
           canDecide={canEditTask}
           onOpen={setOpenTask}
           projectOptions={projectOptions} teams={teams}

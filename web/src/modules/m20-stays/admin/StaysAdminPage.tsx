@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Button, EmptyState, Icon, List, ListRow, PageHeader, Result, Tag } from '@/core/components/v4'
+import { Button, EmptyState, Icon, List, ListRow, PageHeader, Result } from '@/core/components/v4'
 import { requestClashes } from '../lib/overlaps'
 import { BOOKED, FOLDED, PIPELINE, STAGE_LABEL } from '../lib/stages'
 import { addDays, dates, day, fullName, money, partyName, sourceLabel, todayKey } from '../lib/show'
@@ -7,16 +7,22 @@ import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
 import { UnmatchedMoney } from './UnmatchedMoney'
+import { ContactsTable } from './ContactsTable'
+import { loadContacts } from './contacts-server'
+import { STAY_SETTINGS } from '../lib/config'
 import { StaysLocked } from './StaysLocked'
 import '../stays-admin.css'
 
-export type StaysView = 'today' | 'pipeline' | 'arrivals' | 'people'
+export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals'
 const VIEWS: { key: StaysView; label: string }[] = [
-  { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' }, { key: 'arrivals', label: 'Arrivals' }, { key: 'people', label: 'People' },
+  { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' }, { key: 'arrivals', label: 'Arrivals' },
 ]
 
-/** Admin › Stays: what needs someone now, every stay by stage, who arrives this week, and everyone who has booked. */
-export async function renderStaysAdmin(view: StaysView) {
+/**
+ * Admin › Stays: everyone who asked for or booked a stay, with the actions in the row (Contacts, the first view;
+ * Sonia, 28 Nov), what needs someone now, every stay by stage, and who arrives this week.
+ */
+export async function renderStaysAdmin(view: StaysView, everyone = false) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
   const data = await loadStays(gate.supabase)
@@ -31,19 +37,20 @@ export async function renderStaysAdmin(view: StaysView) {
         subtitle="Every stay, from the first request to the day they leave."
         actions={<>
           <Button variant="secondary" size="sm" icon="calendar" href="/admin/bookings">Who stays where</Button>
-          {gate.access.admin && <Button size="sm" icon="plus" href="/admin/stays/new">Add a stay</Button>}
+          <Button size="sm" icon="plus" href="/admin/stays/new">Add a stay</Button>
         </>}
       />
       <nav className="v4-seg v4-seg--links sty-views" aria-label="Views">
         {VIEWS.map(v => (
-          <Link key={v.key} href={v.key === 'today' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>{v.label}</Link>
+          <Link key={v.key} href={v.key === 'contacts' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>{v.label}</Link>
         ))}
       </nav>
       {view === 'today' && <Today data={data} today={today} peopleOf={peopleOf} roomName={roomName} admin={gate.access.admin} />}
       {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
         {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
-      {view === 'people' && <People data={data} peopleOf={peopleOf} />}
+      {view === 'contacts' && <ContactsTable rows={await loadContacts(gate.supabase, data, everyone)} access={gate.access} today={today}
+        everyone={everyone} meetLink={STAY_SETTINGS?.meetLink ?? ''} holdDays={STAY_SETTINGS?.holdDays ?? 3} />}
     </div>
   )
 }
@@ -162,38 +169,5 @@ export function Arrivals({ data, today, peopleOf, roomName, ready, food }: {
       {block('Arriving this week', arriving, s => s.check_in)}
       {block('Leaving this week', leaving, s => s.check_out)}
     </div>
-  )
-}
-
-/* ── People: everyone who has booked ───────────────────────────────────────── */
-
-export function People({ data, peopleOf }: { data: StaysData; peopleOf: Map<string, StayPersonRow[]> }) {
-  const profile = new Map(data.profiles.map(p => [p.id, p]))
-  const stayById = new Map(data.stays.map(s => [s.id, s]))
-  // One row per person: their profile, or their email when they have none yet
-  const people = new Map<string, { name: string; key: string; stays: StayRow[]; profileId: string | null }>()
-  for (const list of peopleOf.values()) for (const p of list) {
-    if (p.is_child) continue
-    const key = p.profile_id ?? p.email ?? p.id
-    const s = stayById.get(p.stay_id)
-    if (!s) continue
-    const cur = people.get(key) ?? { name: fullName(p), key, stays: [], profileId: p.profile_id }
-    cur.stays.push(s)
-    people.set(key, cur)
-  }
-  const rows = [...people.values()].sort((a, b) => a.name.localeCompare(b.name))
-  if (!rows.length) return <EmptyState icon="users" title="Nobody has booked yet" text="Everyone who books shows here, with or without a Protopia Portal account." />
-  return (
-    <List>
-      {rows.map(r => {
-        const latest = [...r.stays].sort((a, b) => (b.check_in ?? '').localeCompare(a.check_in ?? ''))[0]
-        const pr = r.profileId ? profile.get(r.profileId) : undefined
-        return (
-          <ListRow key={r.key} href={`/admin/stays/${latest.id}`} title={r.name}
-            meta={`${r.stays.length} ${r.stays.length === 1 ? 'stay' : 'stays'} · last ${dates(latest.check_in, latest.check_out)}`}
-            trail={<Tag>{!pr ? 'Link not opened' : pr.approved ? 'In Members' : 'Guest'}</Tag>} />
-        )
-      })}
-    </List>
   )
 }

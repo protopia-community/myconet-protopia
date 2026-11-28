@@ -5,12 +5,13 @@ import { createStay } from '@/modules/m20-stays/lib/create'
 import { parseStayInput } from '@/modules/m20-stays/lib/input'
 
 /**
- * Add a stay by hand (admins): for a request from the old website form or WhatsApp, with the same fields as the
- * booking. The admin vouches for the emails, so everyone gets a placeholder profile at once. Nothing is emailed:
+ * Add a stay by hand (admins and the hospitality lead: it enters a request, it doesn't approve one; Sonia, 28 Nov):
+ * for a request from the old website form or WhatsApp, with the same fields as the booking. Whoever adds it vouches
+ * for the emails, so everyone gets a placeholder profile at once. Confirming stays admins-only. Nothing is emailed:
  * the admin decides when to send the private link (the stay's page).
  */
 export async function POST(req: NextRequest) {
-  const gate = await staysTeamApi({ admin: true })
+  const gate = await staysTeamApi()
   if (gate instanceof NextResponse) return gate
   const body = await req.json().catch(() => ({})) as Record<string, unknown>
   const parsed = parseStayInput(body, { needEmail: true })

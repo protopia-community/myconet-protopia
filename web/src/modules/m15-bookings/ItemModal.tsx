@@ -16,6 +16,7 @@ import { Button, Icon, IconTile, InlineIcon, StatusPill, Tag } from '@/core/comp
 import { CATEGORY_ICON } from './BookingsV4'
 import { PhotoStrip } from '@/core/components/PhotoStrip'
 import { StayCalendar } from './StayCalendar'
+import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { STAY_RULES, estimateStay, fmtMoney, ratesFor } from './lib/pricing'
 
 const sectionLabel: React.CSSProperties = {
@@ -196,7 +197,15 @@ export function ItemModal({
           </div>
           )}
 
-          {userId && item.is_active && (
+          {/* Stays (M20): with the module on, a place to stay is asked for through Plan a stay (a stay record, the
+              team's yes, Finish booking), with this room and the picked dates filled in; no booking straight from here */}
+          {onCalendar && STAYS_ON && item.is_active && (
+            <div className="stay-plan">
+              <Button icon="bed" href={`/book?room=${item.id}${start && end ? `&from=${start}&to=${end}` : ''}`}>Plan a stay here</Button>
+              <span className="v4-hint">{start && end ? 'Your dates come with you.' : 'Pick your dates on the next screen.'}</span>
+            </div>
+          )}
+          {!(onCalendar && STAYS_ON) && userId && item.is_active && (
             canBook(role) ? (
               done ? (
                 <div className="v4-done"><Icon name="check" size={18} /><span>{done}</span></div>

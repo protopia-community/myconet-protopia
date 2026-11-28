@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isCircleAdmin, isJoiningOrAbove, ROLE_LABELS } from '@/core/lib/roles'
 import { isMenuActive, menuGroups, tabKeys, type MenuItem } from '@/core/lib/nav'
-import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
 import { VERSION } from '@/core/lib/version'
 import type { MenuState } from '@/core/lib/menu-server'
 import { Icon } from '@/core/components/v4'
@@ -219,7 +219,9 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
       <div className="mv4-groups">
         {menuGroups(COMMUNITY_NAME).map(g => {
           // Design review: a visitor's home is About, so My dashboard (which would send them there) isn't listed
-          const items = g.items.filter(i => (!i.admin || isCircleAdmin(role)) && !(DESIGN_REVIEW && !isLoggedIn && i.key === 'dashboard'))
+          const items = g.items.filter(i => (!i.admin || isCircleAdmin(role)) && !(DESIGN_REVIEW && !isLoggedIn && i.key === 'dashboard')
+            // With joining at once nobody waits for a steward: Applications leaves the menu once none is pending (the page still opens)
+            && !(JOIN_AT_ONCE && i.key === 'applications' && !state.counts.applications))
           if (!items.length) return null
           return (
             <div key={g.label} role="group" aria-label={g.label} className="mv4-group">

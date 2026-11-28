@@ -13,6 +13,19 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays: Contacts table with row actions, Plan a stay links (Claude, for Sonia) · **core exception**
+- What: Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions" and "how do i access the
+  booking link from within platform?". Admin › Stays opens on Contacts (one row per person, actions in the row; the
+  People view folds into it); "Plan a stay" on the space page, each place to stay's pop-up, the Dashboard and joining's
+  "You're in"; Add a stay by hand for the hospitality lead; Applications leaves the menu with joining at once and none
+  pending.
+- Files (core, behind `stays.requests` / `joinAtOnce`): `web/src/modules/m20-stays/admin/{ContactsTable.tsx,contacts-server.ts,StaysAdminPage.tsx}`,
+  `m20-stays/contacts.css`, `web/src/app/admin/stays/{page.tsx,new/page.tsx}`, `web/src/app/api/stays/admin/add/route.ts`,
+  `web/src/modules/m15-bookings/{BookingsV4.tsx,ItemModal.tsx,stay-calendar.css}`, `web/src/modules/m00-dashboard/DashboardV4.tsx`,
+  `web/src/modules/m05-join/JoinNow.tsx`, `web/src/core/components/shell/MenuV4.tsx`, `changes/stays-contacts.md`,
+  `design/screenshots/stays-contacts-2026-11-28/`. No migration.
+- Core later? Yes, with the rest of Stays.
+
 ## 2026-11-28 — Stays, part 4: Finish booking (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 6, on top of parts 1–3. On the private link after an admin's yes: check your answers,
   room, volunteer hours, agreements (version kept), payment (deposit or whole stay, one "Pay with Wise" button to the

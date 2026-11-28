@@ -13,6 +13,7 @@ import { homesOf, homesToFields, type Home } from '@/core/lib/homes'
 import { DESCRIBES, pastel } from '@/core/lib/skills-interests'
 import { CLAIM_KEY, type JoinNowProfile, type Screen } from './join-now-screens'
 import './join-now.css'
+import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 
 /**
  * The first onboarding with "joinAtOnce" (Sonia, 28 Nov 2026; design/decisions.md #107, the Miro board's blue row):
@@ -350,7 +351,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               </div>
               <div className="jn-next">
                 <Link href="/profile/edit"><Icon name="user" size={20} /><b>Finish your profile</b></Link>
-                <Link href="/amenities"><Icon name="bed" size={20} /><b>Plan a stay</b></Link>
+                <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>Plan a stay</b></Link>
               </div>
               {error && <p className="jn-error" role="alert">{error}</p>}
             </main>

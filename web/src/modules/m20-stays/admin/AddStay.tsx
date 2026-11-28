@@ -23,6 +23,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
   const [error, setError] = useState('')
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF(v => ({ ...v, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }))
+  const [lead, setLead] = useState(false)
   const setP = (i: number, k: keyof P, v: string | boolean) => setPeople(ps => ps.map((p, j) => (j === i ? { ...p, [k]: v } : p)))
 
   async function save() {
@@ -30,6 +31,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
     const res = await fetch('/api/stays/admin/add', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
+        lead,
         checkIn: f.checkIn, checkOut: f.checkOut, itemId: f.nothingFree ? null : f.itemId, nothingFree: f.nothingFree, wish: f.wish,
         people: people.map(p => ({ ...p, age: p.isChild ? Number(p.age) : null, email: p.isChild ? '' : p.email })),
         phone: f.phone, hoursPerWeek: Number(f.hoursPerWeek) || null, contribute: Number(f.hoursPerWeek) > 0,
@@ -46,8 +48,9 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
 
   return (
     <div className="v4-page sty sty-add">
-      <h1 className="v4-ph__title">Add a stay</h1>
-      <p className="sty-sub">For a request from the old website form or WhatsApp. Nothing is emailed.</p>
+      <h1 className="v4-ph__title">{lead ? 'Add a lead' : 'Add a stay'}</h1>
+      <p className="sty-sub">For a request from the old website form or WhatsApp, or someone you're talking to in a DM. Nothing is emailed.</p>
+      <label className="sty-check"><input type="checkbox" checked={lead} onChange={e => setLead(e.target.checked)} /> Just a lead: no request yet (a DM, a chat). Dates and room can wait; a WhatsApp number is enough.</label>
 
       <section className="v4-card sty-block">
         <h2 className="sty-h2">Dates and room</h2>
@@ -98,7 +101,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
       </section>
 
       {error && <p className="sty-error" role="alert">{error}</p>}
-      <div className="sty-row"><Button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save the stay'}</Button><Button variant="quiet" href="/admin/stays">Cancel</Button></div>
+      <div className="sty-row"><Button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save the stay'}</Button><Button variant="quiet" href="/admin/people">Cancel</Button></div>
     </div>
   )
 }

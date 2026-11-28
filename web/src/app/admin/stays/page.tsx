@@ -1,9 +1,11 @@
-import { renderStaysAdmin, type StaysView } from '@/modules/m20-stays/admin/StaysAdminPage'
+import { redirect } from 'next/navigation'
 
-/** Admin › Stays (M20, optional: "stays.requests"): admins and the hospitality lead. Contacts first; ?everyone=1 adds
- *  the portal's people who have no stay. The old People view is part of Contacts now */
-export default async function AdminStaysPage({ searchParams }: { searchParams: Promise<{ view?: string; everyone?: string }> }) {
-  const { view, everyone } = await searchParams
-  const v: StaysView = view === 'today' || view === 'pipeline' || view === 'arrivals' ? view : 'contacts'
-  return renderStaysAdmin(v, everyone === '1')
+/** The old Admin › Stays: Admin is now People and Bookings (Sonia, 28 Nov). Each old tab opens where it lives now;
+ *  a stay's own page (/admin/stays/<id>) and Add (/admin/stays/new) keep their addresses */
+export default async function AdminStaysPage({ searchParams }: { searchParams: Promise<{ view?: string; everyone?: string; month?: string }> }) {
+  const { view, everyone, month } = await searchParams
+  if (view === 'pipeline' || view === 'payments' || view === 'log' || view === 'months') redirect(`/admin/people?view=${view}`)
+  if (view === 'calendar') redirect(`/admin/bookings${month ? `?month=${encodeURIComponent(month)}` : ''}`)
+  if (view === 'arrivals' || view === 'contributions') redirect(`/admin/bookings?view=${view}`)
+  redirect(everyone === '1' ? '/admin/people?everyone=1' : '/admin/people')
 }

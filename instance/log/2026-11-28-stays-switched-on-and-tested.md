@@ -42,3 +42,17 @@
 - Waiting on Sonia: the Admin menu, two items (#237) or four (#236); five questions from the member-tiers session.
 - Being built: matching Alban's Protopia_CRM and Availability sheets (columns, month calendar by bed, monthly
   totals, one log, CSV export in his column order).
+
+## Later: Admin is Bookings and People, live
+
+- PR #240 merged (2cec5dd9) after main was merged in by the planning session (LEXICON, LOCAL-CHANGES and the Stays
+  README, both sides kept; lint 0 errors, tsc). Migrations `20270109000000_stays_guest_type` and
+  `20270110000000_stays_lead` dry-run then applied and recorded. Deployed (Worker 454fba9c).
+- Sonia: "a people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his
+  split", "call it bookings and then people", statuses from the Miro board. Admin with Stays on = **Bookings**
+  (Calendar month by bed, Arrivals, Contributions, Rooms, Tools & spaces) · **People** (Applications to review on top,
+  Contacts as Table or Cards with Alban's columns and export, Pipeline, Payments, Log, Months, Roles) · Applications
+  only while one is pending. Statuses: Lead · Applied · In review · Call booked · Approved · Waitlist · Declined ·
+  Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. Old /admin addresses redirect.
+- Checked live as Sonia (hospitality lead): the menu, People with the test request on top and the export buttons,
+  Bookings' November grid with the corrected stays. #236, #237 and #239 closed as superseded.

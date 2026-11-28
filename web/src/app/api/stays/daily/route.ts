@@ -94,13 +94,14 @@ export async function POST(req: NextRequest) {
     service.from('stay_incoming_payments').select('id', { count: 'exact', head: true }).is('stay_id', null).is('set_aside_at', null),
   ])
   const lines = [
-    newOnes ? `${newOnes} new` : '', toCheck?.length ? `${toCheck.length} to check` : '', noStay ? `${noStay} money with no stay found` : '',
-    arrivals ? `${arrivals} arriving` : '', stepsDue ? `${stepsDue} next steps due` : '',
+    // The statuses' words (Miro's list): Applied, Ready to arrive
+    newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} payments to check` : '', noStay ? `${noStay} money with no stay found` : '',
+    arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} next steps due` : '',
   ].filter(Boolean)
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting
     const { data: anchor } = await service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving']).order('created_at').limit(1)
-    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/stays`), 'team')
+    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team')
     count('summary')
   }
 

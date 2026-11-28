@@ -5,6 +5,7 @@
  * From the community's own address, so replies reach its inbox. When no secret is set, or sending fails, nothing
  * breaks: the message (subject and recipient count, never the link) goes into the stay's log as "email not sent".
  */
+import { realEmail } from './show'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from '@/modules/m18-meetings/lib/smtp'
 import { PORTAL, renderEmail, type StayMessage } from './messages'
@@ -14,7 +15,8 @@ export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.
 
 /** Sends one message to each address (nobody sees the others) and logs it on the stay. Never throws */
 export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], msg: StayMessage, who: 'guest' | 'team') {
-  const list = [...new Set(to.map(t => t.trim().toLowerCase()).filter(Boolean))]
+  // Stand-in addresses (people from the old sheets, ghost profiles) can't receive mail: they're left out
+  const list = [...new Set(to.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
   if (!list.length) return
   const mail = renderEmail(msg)
   if (!mailOn()) {

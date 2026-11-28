@@ -41,6 +41,22 @@
   // instance/migrations/20261210100000_blueprint_admins_only.sql
   "blueprintEditors": "admins",
 
+  // What a stay costs on top of each place's own rates (core: m15-bookings/lib/pricing.ts). A copy of
+  // Key Facts – Public, tab Rates (read 2026-11-27); the sheet is the home of these facts. The total people
+  // see when booking is an estimate that whoever approves the stay confirms.
+  // OPEN (Sonia, 2026-11-27): how stays are charged per room, and how volunteer contributions lower the
+  // price, will be recalculated; the discounts are percentages today and may not stay that way.
+  "stays": {
+    "currency": "USD",
+    "vatPercent": 13,
+    "longStay": [{ "months": 2, "percent": 10 }, { "months": 3, "percent": 20 }, { "months": 4, "percent": 25 }],
+    "notes": [
+      "Guests who help with shared chores 5 hours a week get 10% off.",
+      "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is due when you arrive.",
+      "Volunteers and apprentices contribute differently: ask the team."
+    ]
+  },
+
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
   // logo, stored in the branding bucket (Sonia, 2026-11-20)
   "brandMark": "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/mark-spiral.png",

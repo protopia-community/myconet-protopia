@@ -121,3 +121,25 @@ Sonia said yes to adding them. Proposal page version 8 and the Miro board ("Ques
 - Board: a blue "One stay record" card in the request row, and a sticky asking how long to keep personal data.
 Still open: how long to keep a guest's phone, emergency contact and declined requests; whether local law needs guests'
 ID details (not checked).
+
+## 28 Nov: end-to-end review, seeing payments, and the build plan
+
+Proposal page version 10 (artifact version 9):
+- "Three ways in" brought up to date with the walkthrough additions (it still had the old steps). Module C's skills
+  question now uses Sonia's wording from core PR #182, "What are the areas you have experience with?".
+- **End to end:** works: nobody pushed to sign up, each question asked once, the steward decides stays not people.
+  For the build: bot protection and limits on the public booking link; signing up with an email that already has a
+  placeholder must send a claim link; two requests for the same nights (warn until the hold is decided); nothing runs
+  on a schedule yet (no cron in the Worker); the steward sets the final total; WhatsApp numbers with country code;
+  companions wait on the booker opening the link. To decide: which agreements per kind of stay (the board's older notes
+  list four: lease, work-trade, Community Agreements, jungle compliance), member at deposit vs visible, values online.
+- **Payments:** Wise's balance webhooks are for its partner integrations, and a personal token can't read statements
+  except for accounts based in the US, Canada, Australia, New Zealand, Singapore or Malaysia (docs.wise.com, read 28 Nov).
+  Proposed: a reference per stay; Alban's Gmail forwards Wise's "you received" emails to a payments address handled by a
+  Cloudflare Email Worker, which marks the stay "Wise says received"; a steward taps Checked; a morning summary of
+  matched, unmatched and "I paid" with nothing seen. Stopgap: a daily agent with Gmail access. Needs: a domain with DNS
+  on Cloudflare (tribesplatform.app's is at SiteGround), one real Wise email, where the Wise account is based.
+- **Build plan:** settle core-vs-Protopia (proposed: core behind two switches) and the blocking decisions, wait for
+  core #181 and #182; then 1 join at once, 2 profile fields, 3 the stay record (1–3 in parallel), 4 the stay request and
+  5 the steward's side (parallel after 3), 6 finish booking, 7 a jobs Worker (Wise email reader and daily timer),
+  8 before arrival and the last day, 9 the website points to MyCoNet. Board: the Payment card updated.

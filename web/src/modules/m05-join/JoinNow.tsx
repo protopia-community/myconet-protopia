@@ -218,14 +218,12 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               {inviter && <p className="jn-invited"><Icon name="heart" size={16} />{inviter.first_name || inviter.username} invited you</p>}
             </main>
             {STAYS_ON ? (
-              // Two ways in (Sonia, 28 Nov: "an option to 'stay with us' or 'join the portal'"), then Sign in
+              // Two ways in, as buttons (Sonia, 28 Nov): Join the portal first, then Stay with us; then Sign in
               <footer className="jn-foot">
-                <Link href={inviter?.username ? `/book?via=member:${encodeURIComponent(inviter.username)}` : '/book'} className="jn-choice jn-choice--go">
-                  <Icon name="bed" size={20} /><span><b>Stay with us</b><small>Come for a few days or a few months: pick your dates and a room.</small></span>
+                <button type="button" className="jn-btn jn-btn--icon" onClick={() => go('signup')}><Icon name="users" size={18} />Join the portal</button>
+                <Link href={inviter?.username ? `/book?via=member:${encodeURIComponent(inviter.username)}` : '/book'} className="jn-btn jn-btn--soft jn-btn--icon">
+                  <Icon name="bed" size={18} />Stay with us
                 </Link>
-                <button type="button" className="jn-choice" onClick={() => go('signup')}>
-                  <Icon name="users" size={20} /><span><b>Join the portal</b><small>Meet the people and follow what we do, wherever you are.</small></span>
-                </button>
                 <p className="jn-quiet">Have an account? <Link href="/auth/login">Sign in</Link><span aria-hidden="true"> · </span><Link href="/about">Look around</Link></p>
               </footer>
             ) : (

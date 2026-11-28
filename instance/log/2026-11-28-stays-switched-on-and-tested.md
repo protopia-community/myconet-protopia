@@ -56,3 +56,12 @@
   Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. Old /admin addresses redirect.
 - Checked live as Sonia (hospitality lead): the menu, People with the test request on top and the export buttons,
   Bookings' November grid with the corrected stays. #236, #237 and #239 closed as superseded.
+
+## Later: Stay with us and Join the portal as buttons, live
+
+- PR #242 merged (273f8b69) after the planning session merged main into it (LEXICON, decisions, LOCAL-CHANGES; both
+  kept, #113 after #109–#112; lint 0 errors, tsc). Deployed (Worker 6b18f523).
+- Visitors and explorers: **Join the portal** (primary) and **Stay with us**; joined with no stay: **Stay with us**;
+  with a stay: **Your stay · dates**. One component (`StayButtons`), on the Welcome, the menu's top, a phone strip and
+  the Dashboard's first row. Checked live: the Welcome shows both, Sonia's Dashboard shows Stay with us.
+- For Sonia: visitors see both "Your next step: Create account" and Join the portal in the menu.

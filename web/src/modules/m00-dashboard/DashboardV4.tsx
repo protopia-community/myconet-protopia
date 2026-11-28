@@ -10,8 +10,8 @@ import { DESIGN_REVIEW, JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
 import { loadMyTier, loadOnSite, loadTierCounts, seesPeople, standingLine } from '@/core/lib/tiers'
 import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { loadMyStay } from '@/modules/m20-stays/lib/my-stay'
-import { StayCard } from '@/modules/m20-stays/StayCard'
+import { loadMyStay, stayCta } from '@/modules/m20-stays/lib/my-stay'
+import { StayButtons } from '@/modules/m20-stays/StayButtons'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import YourTasks, { type DashTask } from './YourTasks'
 import { loadMenuState } from '@/core/lib/menu-server'
@@ -149,7 +149,8 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
       <div className={onlyWayIn ? 'nc-only' : 'v4-split'}>
         <div>
-          {STAYS_ON && userId && <StayCard stay={myStay} />}
+          {/* Join the portal / Stay with us / Your stay as buttons, first on the page (Sonia, 28 Nov) */}
+          {STAYS_ON && userId && <StayButtons cta={stayCta(true, isJoining, myStay)} className="stb-dash" />}
           {tierCounts && (seesPeople(myTier?.tier)
             ? (onSite.length > 0 ? <OnSiteNow compact list={onSite} total={tierCounts.onSite} /> : <TierNumbers counts={tierCounts} />)
             : <TierNumbers counts={tierCounts} />)}

@@ -13,7 +13,7 @@ by default.
 
 - **Tiers** (`core/lib/tiers.ts`): Explorer · Guest · On site · Extended community, worked out in the database from
   stays and room bookings each time (`private.tier_of`, `private.on_site_now`, the community's `time_zone`). Roles
-  are unchanged. Decision #113; words in `LEXICON.md`.
+  are unchanged. Decision #114; words in `LEXICON.md`.
 - **What each person may learn**, enforced by security-definer functions: `tier_counts()` (everyone, visitors too),
   `my_tier()`, `people_on_site()` (the extended community and people on site: hidden people by name, photo for
   people on site; explorers, guests and visitors get nothing), `stayed_months(profile)` (the profile's "Stayed at"

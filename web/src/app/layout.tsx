@@ -15,7 +15,8 @@ import { BrandingProvider } from '@/core/components/BrandingProvider'
 import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
 import { loadMenuState } from '@/core/lib/menu-server'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { loadMyStay } from '@/modules/m20-stays/lib/my-stay'
+import { loadMyStay, stayCta } from '@/modules/m20-stays/lib/my-stay'
+import { isJoiningOrAbove } from '@/core/lib/roles'
 
 // Geist is only used by the Blueprint wizard (wizard.css), so it isn't preloaded on every page
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', preload: false })
@@ -67,8 +68,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     } : null
   }
   // The v4 menu's next step and counts, and who you are for its foot (only for the v4 look)
-  const hasStay = DESIGN === 'v4' && STAYS_ON && user ? !!(await loadMyStay(supabase, user.id)) : false
-  const menu = DESIGN === 'v4' ? { ...await loadMenuState(supabase, user?.id ?? null, role), me, hasStay } : null
+  // Join the portal / Stay with us / Your stay as buttons (Sonia, 28 Nov), by who's looking and their own stay
+  const cta = DESIGN === 'v4' && STAYS_ON ? stayCta(!!user, isJoiningOrAbove(role), user ? await loadMyStay(supabase, user.id) : null) : null
+  const menu = DESIGN === 'v4' ? { ...await loadMenuState(supabase, user?.id ?? null, role), me, cta } : null
 
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}${DESIGN ? ` ${inter.variable} ${interTight.variable}` : ''}`} data-design={DESIGN || undefined} data-review={DESIGN_REVIEW ? '' : undefined} suppressHydrationWarning>

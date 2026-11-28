@@ -3,7 +3,7 @@
   community … for people that are not part of the portal or not staying, only the amount of people on site and the
   amount of members". Then, answering the design: guests become on site members, private except the name; Explorer
   instead of Visitor; people on site see a hidden person's photo too. Design note in the planning session's shared
-  notes (2026-11-28-member-tiers-design.md); decision #113.
+  notes (2026-11-28-member-tiers-design.md); decision #114.
 - **Four tiers**, read from stays and room bookings each time: Explorer · Guest · On site · Extended community.
   Visitors, explorers and guests see two numbers (people on site now, members) on Welcome, Members and the Dashboard;
   the extended community and people on site see **On site now** first (hidden people by name; photo for people on

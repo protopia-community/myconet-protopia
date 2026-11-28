@@ -20,7 +20,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   instead of visitor", "yes, the person's photo". Four tiers from stays and room bookings; visitors, explorers and
   guests see two numbers; members see who is on site. Today's room bookings become stays (a dry run first); the team can
   say otherwise (`public.presence`: on site, away, test account, logged). Behind
-  `"tiers"` (false) and `community_settings.member_tiers` (false). Decision #113.
+  `"tiers"` (false) and `community_settings.member_tiers` (false). Decision #114.
 - Files: `supabase/migrations/20270108000000_member_tiers.sql`, `supabase/tests/{tiers-boundary.sql,supabase-stub.sql}`,
   `instance/migrations/20270108900000_protopia_member_tiers.sql`, `instance/config.jsonc`, `web/scripts/instance.mjs`,
   `web/src/core/lib/{instance,tiers}.ts`, `web/src/core/components/tiers/`, `web/src/modules/m01-network/{MembersV4,
@@ -28,6 +28,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m05-join/{JoinNow,JoinNowPage}.tsx`, `web/src/modules/m05-join/join-now.css`,
   `LEXICON.md`, `design/decisions.md`, `changes/member-tiers.md`.
 - Core later? yes: `npm run upstream` once Sonia has tried it.
+## 2026-11-28 — Stay with us as a real button, by who's looking (Claude, for Sonia) · **core exception**
+- What: Sonia: "it is a button, should show up as such… for people that have not joined there should also be a button
+  prompting them too". Join the portal / Stay with us / Your stay as v4 buttons in the menu's top, a phone strip under
+  the top bar, the Dashboard and the Welcome. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/{StayButtons.tsx,stay-buttons.css,lib/my-stay.ts,README.md}` (StayCard removed),
+  `web/src/app/layout.tsx`, `web/src/core/lib/{menu-server,nav}.ts`, `web/src/core/components/shell/{AppShell,MenuV4}.tsx`,
+  `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stay-buttons.md`.
 
 ## 2026-11-28 — Admin is People and Bookings; Miro's statuses (Claude, for Sonia) · **core exception**
 - What: Sonia: "a people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches

@@ -7,7 +7,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue } from '../lib/deal'
-import { addDays, fullName, sourceLabel, todayKey } from '../lib/show'
+import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
+import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
+import { kindOf } from '../book/kinds'
 import type { Stage } from '../lib/stages'
 import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
@@ -44,6 +46,19 @@ export interface ContactRow {
   account: Account
   lastTouch: { at: string; what: string } | null
   needs: Needs[]
+  /** Alban's sheet's columns (Sonia, 28 Nov: "match the files Alban is already using"); null without a stay */
+  sheet: null | {
+    guestType: GuestType; guestTypeLabel: string; guestTypeSet: boolean
+    nights: number | null; days: number | null
+    paid: number; toBePaid: number | null
+    /** The kind of place ("Female dorm", "Glass house"), his "accommodation" */
+    roomType: string | null
+    /** Only where it was asked: a women's or men's dorm bed */
+    gender: 'F' | 'M' | null
+    hours: number | null
+    role: string | null
+    payMethod: string | null
+  }
 }
 
 const EVENT: Record<string, string> = {
@@ -70,7 +85,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   const accounts = new Map<string, { email: string | null; confirmed: boolean }>()
   try {
     const { data: list } = await createServiceClient().auth.admin.listUsers({ page: 1, perPage: 1000 })
-    for (const u of list?.users ?? []) accounts.set(u.id, { email: u.email ?? null, confirmed: !!u.email_confirmed_at && !u.user_metadata?.placeholder })
+    // Ghost profiles (people from the old sheets, app_metadata.ghost) have no account and no email we can write to
+    for (const u of list?.users ?? []) accounts.set(u.id, { email: realEmail(u.email), confirmed: !!u.email_confirmed_at && !u.user_metadata?.placeholder && !u.app_metadata?.ghost })
   } catch { /* without it, everyone with a profile shows as "guest" */ }
 
   // Profiles of everyone on a stay (photo, shown to members), and with "Everyone" the rest of the portal
@@ -85,6 +101,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
   const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
+  const roomTags = new Map(data.rooms.map(r => [r.id, r.tags ?? []]))
   const countOn = new Map<string, number>()
   for (const p of data.people) countOn.set(p.stay_id, (countOn.get(p.stay_id) ?? 0) + 1)
 
@@ -133,7 +150,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       key,
       name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),
       avatar: prof?.avatar_url ?? null,
-      email: list.find(x => x.email)?.email ?? (pid ? accounts.get(pid)?.email ?? null : null),
+      email: list.map(x => realEmail(x.email)).find(Boolean) ?? (pid ? accounts.get(pid)?.email ?? null : null),
       phone: list.map(x => phoneOf.get(x.id)).find(Boolean) ?? null,
       profileId: pid,
       stay: {
@@ -151,6 +168,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       account: accountOf(pid),
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
+      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
     })
   }
 
@@ -162,11 +180,27 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       rows.push({
         key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, profileId: p.id,
         stay: null, stays: 0, nextStep: null, nextStepOn: null, money: null, toCheck: null, cameFrom: null,
-        account: accountOf(p.id), lastTouch: null, needs: [],
+        account: accountOf(p.id), lastTouch: null, needs: [], sheet: null,
       })
     }
   }
   return rows
+}
+
+function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[]): ContactRow['sheet'] {
+  const nights = nightsBetween(s.check_in, s.check_out)
+  const gt = guestTypeOf(nights, s.hours_per_week, staff?.guest_type)
+  const paid = pays.filter(p => p.checked_at).reduce((n, p) => n + Number(p.amount ?? 0), 0)
+  const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
+  return {
+    guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
+    nights, days: nights === null ? null : nights + 1,
+    paid, toBePaid: s.total_amount === null ? null : Math.max(0, Number(s.total_amount) - paid),
+    roomType: room ? kindOf(room) : null,
+    gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
+    hours: s.hours_per_week, role: staff?.role ?? null,
+    payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
+  }
 }
 
 function fmt(n: number, currency: string) {

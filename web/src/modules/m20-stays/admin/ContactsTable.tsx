@@ -13,6 +13,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
+import { useStored } from '../lib/stored'
 import { EmptyState, Icon, Result, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
@@ -21,6 +22,7 @@ import { dates, day, money, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
+import { SheetTable } from './SheetTable'
 import '../contacts.css'
 
 const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step late', link: 'Link not opened' }
@@ -42,6 +44,10 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
   const [stage, setStage] = useState<Stage | 'none' | ''>('')
   const [needsOnly, setNeedsOnly] = useState(rows.some(r => r.needs.length > 0))
   const [sort, setSort] = useState<Sort>('next')
+  // Alban's sheet, column for column (Sonia, 28 Nov); remembered on this device
+  const [sheetStored, storeSheet] = useStored('stays-sheet')
+  const sheet = sheetStored === '1'
+  const setSheet = (on: boolean) => { storeSheet(on ? '1' : '0'); if (on) setNeedsOnly(false) }
 
   const counts = useMemo(() => {
     const c = new Map<string, number>()
@@ -53,7 +59,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase()
     const list = rows.filter(r =>
-      (!needsOnly || r.needs.length > 0)
+      (!needsOnly || sheet || r.needs.length > 0)
       && (!stage || (stage === 'none' ? !r.stay : r.stay?.stage === stage))
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
@@ -62,7 +68,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return [...list].sort(by[sort])
-  }, [rows, q, stage, needsOnly, sort])
+  }, [rows, q, stage, needsOnly, sheet, sort])
 
   const stageChips = [...STAGES.filter(s => counts.get(s)), ...(counts.get('none') ? ['none' as const] : [])]
   const ctx: Ctx = { access, today, meetLink, holdDays }
@@ -73,8 +79,9 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
     <div className="ct">
       <div className="ct-tools">
         <label className="ct-search"><Icon name="search" size={16} /><input className="v4-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email, reference" aria-label="Search contacts" /></label>
-        <button type="button" className={`ct-chip${needsOnly ? ' on' : ''}`} aria-pressed={needsOnly} onClick={() => setNeedsOnly(v => !v)}>Needs action <span>{needing}</span></button>
+        <button type="button" className={`ct-chip${needsOnly && !sheet ? ' on' : ''}`} aria-pressed={needsOnly && !sheet} onClick={() => { if (sheet) { setSheet(false); setNeedsOnly(true) } else setNeedsOnly(v => !v) }}>Needs action <span>{needing}</span></button>
         <Link className={`ct-chip${everyone ? ' on' : ''}`} href={everyone ? '/admin/stays' : '/admin/stays?everyone=1'} aria-pressed={everyone}>Everyone</Link>
+        <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(!sheet)}><Icon name="list" size={14} />Sheet view</button>
         <label className="ct-sort">Sort
           <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
             <option value="next">Next step date</option><option value="touch">Last touch</option><option value="name">Name</option>
@@ -93,7 +100,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       {shown.length === 0 ? (
         needsOnly ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
           : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage('') }}>Clear the search</button></p>
-      ) : (
+      ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} /> : (
         <div className="ct-table" role="table" aria-label="Contacts">
           <div className="ct-head" role="row">
             {['Name', 'Where they are', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
@@ -101,7 +108,7 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
           {shown.map(r => <Row key={r.key} r={r} ctx={ctx} />)}
         </div>
       )}
-      {needsOnly && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone with a stay</button></p>}
+      {needsOnly && !sheet && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone with a stay</button></p>}
     </div>
   )
 }

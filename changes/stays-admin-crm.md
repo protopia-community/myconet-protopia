@@ -2,16 +2,20 @@
 bump: minor
 title: Admin organised around what the team does; Stays as a CRM with each person's next action; rooms by kind
 public:
-  - Admin is now Stays, Places, People (and Applications while one waits). The old addresses still work.
+  - Admin is now Stays (with the rooms as a Rooms tab) and People, plus Applications while one waits. Tools and spaces have their own page. The old addresses still work.
   - Each person in Stays has their next action as one button (Reply on WhatsApp, Confirm, Check payment, Send the link again, Set a next step…), the rest under More. Today lists those actions when they're due.
   - New Payments and Calendar tabs; counts on every tab.
   - Booking a stay shows one row per kind of place with how many are free, and keeps your answers if the page reloads.
 ---
 Sonia, 28 Nov: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
 CRM with immediate actions outlined"; and the planning session's first live test. Only with `"stays": { "requests": true }`.
-- **Admin menu** (decision #109): Stays, Places (`/admin/places`, was Bookings), People (`/admin/people`, was
-  Permissions; Roles and circles and Questions as tabs), Applications only while one is pending. `/admin/bookings`,
-  `/admin/permissions` and `/admin/users` redirect (v4); internal links point to the new addresses; LEXICON updated.
+- **Admin menu** (decisions #109, #110): with Stays on, **Stays** (the rooms are its **Rooms** tab,
+  `/admin/stays/rooms`: the Bookings inventory limited to places to stay, embedded without its own header) and
+  **People** (`/admin/people`, was Permissions; Roles and circles and Questions as tabs), Applications only while one is
+  pending. `/admin/places` is **Tools and spaces** (off the menu; Amenities' Manage and Rooms link to it); without Stays
+  it stays **Places** in the menu, every place as before. `/admin/bookings`, `/admin/permissions` and `/admin/users`
+  redirect (v4); booking requests in the bell and the next step open Rooms with Stays on; LEXICON updated.
+  `/admin/stays?view=payments` and `?view=calendar` now open those tabs (they fell back to Contacts).
 - **Next action** (`m20-stays/admin/next-action.ts`, shared by the rows and Today): Check payment ("I paid" or Wise
   saw money; admins) · Reply on WhatsApp / by email (New) · Send the link again (sent 2+ days ago, not opened) · the late
   next step · Confirm (admins; Talking, Call booked, Waiting list with a room and dates) · Send the Finish booking link

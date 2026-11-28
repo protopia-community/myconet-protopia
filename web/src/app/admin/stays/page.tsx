@@ -4,6 +4,6 @@ import { renderStaysAdmin, type StaysView } from '@/modules/m20-stays/admin/Stay
  *  the portal's people who have no stay. The old People view is part of Contacts now */
 export default async function AdminStaysPage({ searchParams }: { searchParams: Promise<{ view?: string; everyone?: string }> }) {
   const { view, everyone } = await searchParams
-  const v: StaysView = view === 'today' || view === 'pipeline' || view === 'arrivals' ? view : 'contacts'
+  const v: StaysView = (['today', 'pipeline', 'arrivals', 'payments', 'calendar'] as const).find(x => x === view) ?? 'contacts'
   return renderStaysAdmin(v, everyone === '1')
 }

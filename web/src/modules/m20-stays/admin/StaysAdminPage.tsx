@@ -12,20 +12,23 @@ import { todayRows } from './next-action'
 import { STAY_SETTINGS } from '../lib/config'
 import { requestClashes } from '../lib/overlaps'
 import { StaysLocked } from './StaysLocked'
+import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import '../stays-admin.css'
 
-export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar'
+export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar' | 'rooms'
 const VIEWS: { key: StaysView; label: string }[] = [
   { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' },
   { key: 'arrivals', label: 'Arrivals' }, { key: 'payments', label: 'Payments' }, { key: 'calendar', label: 'Calendar' },
+  { key: 'rooms', label: 'Rooms' },
 ]
+const viewHref = (v: StaysView) => v === 'contacts' ? '/admin/stays' : v === 'rooms' ? '/admin/stays/rooms' : `/admin/stays?view=${v}`
 
 /**
  * Admin › Stays, the CRM (Sonia, 28 Nov): Contacts (everyone, each with their next action), Today (only what needs
  * someone now), Pipeline (by stage), Arrivals (this week, for the kitchen), Payments (what to check, what's due, money
  * with no stay) and Calendar (who stays where, holds and requests), each tab with its count.
  */
-export async function renderStaysAdmin(view: StaysView, everyone = false) {
+export async function renderStaysAdmin(view: StaysView, everyone = false, item?: string) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
   const data = await loadStays(gate.supabase)
@@ -43,6 +46,7 @@ export async function renderStaysAdmin(view: StaysView, everyone = false) {
     arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
     payments: rows.filter(r => r.toCheck).length + data.unmatched.length,
     calendar: 0,
+    rooms: 0,
   }
 
   return (
@@ -54,11 +58,13 @@ export async function renderStaysAdmin(view: StaysView, everyone = false) {
       />
       <nav className="v4-seg v4-seg--links sty-views" aria-label="Views">
         {VIEWS.map(v => (
-          <Link key={v.key} href={v.key === 'contacts' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>
+          <Link key={v.key} href={viewHref(v.key)} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>
             {v.label}{counts[v.key] > 0 && <span className="sty-tabn">{counts[v.key]}</span>}
           </Link>
         ))}
       </nav>
+      {/* The places to stay (the Bookings inventory, accommodation only): prices, photos, approval, who stays where */}
+      {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item }, { admin: true, embedded: true })}
       {view === 'contacts' && <ContactsTable rows={rows} {...ctx} everyone={everyone} />}
       {view === 'today' && <>
         {data.unmatched.length > 0 && (
@@ -159,7 +165,7 @@ export function StayTimeline({ data, today, peopleOf }: { data: StaysData; today
   const kind = (s: StayRow) => (BOOKED.includes(s.stage) ? (s.stage === 'confirmed' ? 'hold' : 'booked') : 'request')
   return (
     <div className="stl">
-      <p className="sty-quiet">The next 8 weeks. <span className="stl-key stl-key--booked" /> booked · <span className="stl-key stl-key--hold" /> confirmed, held until paid · <span className="stl-key stl-key--request" /> a request (holds nothing). Every room and the inventory: <Link href="/admin/places">Places</Link>.</p>
+      <p className="sty-quiet">The next 8 weeks. <span className="stl-key stl-key--booked" /> booked · <span className="stl-key stl-key--hold" /> confirmed, held until paid · <span className="stl-key stl-key--request" /> a request (holds nothing). Every room, its prices and photos: <Link href="/admin/stays/rooms">Rooms</Link>.</p>
       {rooms.length === 0 ? <EmptyState icon="calendar" title="No stays in the next 8 weeks" text="Confirmed stays and requests with a room show here by room." /> : (
         <div className="stl-grid">
           <div className="stl-row stl-row--head"><span />{<span className="stl-track">{weeks.map(w => <i key={w} style={{ left: `${(at(w) / DAYS) * 100}%` }}>{day(w)}</i>)}</span>}</div>

@@ -21,12 +21,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   the row's button (Reply on WhatsApp, Confirm, Check payment, Send the link again after 2 days unopened, Set a next
   step…), the rest under More; Today lists those actions when they're due. The booking's room step shows one row per
   kind with how many are free (a bed only if it matters) and keeps the answers on reload (this tab, until sent).
+  Variant (decision #110, Sonia to choose): with Stays on the Admin menu is Stays (with a Rooms tab, `/admin/stays/rooms`)
+  and People; `/admin/places` is Tools and spaces, off the menu.
   The boundary test now runs the stays triggers as the server first in its session (the check that would have caught
   the live grants bug). Decision #109, LEXICON. No migration.
 - Files: `web/src/modules/m20-stays/` (admin/next-action.ts, admin/ContactsTable.tsx, admin/StaysAdminPage.tsx,
   admin/contacts-server.ts, book/BookFlow.tsx, book/kinds.ts, CSS, README), `web/src/app/admin/{places,people}/page.tsx`,
   `web/next.config.ts`, `web/src/core/lib/{nav,menu-server,bell}.ts`, `web/src/core/components/shell/MenuV4.tsx`,
-  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4}.tsx`,
+  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4,BookingsPage}.tsx`, `web/src/app/admin/stays/{page,rooms/page}.tsx`,
   `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `supabase/tests/{stays-boundary,supabase-stub}.sql`, `changes/stays-admin-crm.md`.
 

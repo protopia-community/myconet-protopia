@@ -94,8 +94,9 @@ cancelled, a hold that ran out, and the morning summary.
 ## Admin › Stays, the CRM (Sonia, 28 Nov: "a beautiful rich CRM with immediate actions outlined")
 
 Six tabs, each with its count: **Contacts** (default) · **Today** · **Pipeline** · **Arrivals** · **Payments** ·
-**Calendar**. Admin is organised around what the team does: Stays first, then Places (`/admin/places`, was Bookings),
-People (`/admin/people`, was Permissions) and Applications only while one waits (decision #109).
+**Calendar**. Admin is organised around what the team does: Stays, with the rooms as its **Rooms** tab (`/admin/stays/rooms`: the
+Bookings inventory, places to stay only), and People (`/admin/people`, was Permissions), plus Applications only while one
+waits; tools and spaces are their own page, `/admin/places` (decisions #109, #110).
 
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:

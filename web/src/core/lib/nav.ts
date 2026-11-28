@@ -4,6 +4,9 @@ import { DESIGN_REVIEW } from './instance'
 /** The Stays module is on (modules/m20-stays/lib/config.ts reads the same setting) */
 const STAYS_ON = !!process.env.NEXT_PUBLIC_STAY_REQUESTS
 
+/** Where booking requests are answered: with Stays on, the rooms' requests are in Stays › Rooms */
+export const BOOKING_REQUESTS = STAYS_ON ? { href: '/admin/stays/rooms', where: 'Stays › Rooms' } : { href: '/admin/places', where: 'Places' }
+
 /**
  * Sidebar module order — the single source for the app sidebar and the
  * sidebar mock-ups in the landing / home page previews.
@@ -84,7 +87,8 @@ export function menuGroups(communityName: string): MenuGroup[] {
     { label: 'Admin', items: [
       // Stays (M20, optional: "stays.requests"). The page itself lets in only admins and the hospitality lead
       ...(STAYS_ON ? [{ key: 'stays', name: 'Stays', href: '/admin/stays', icon: 'bed' as const, admin: true }] : []),
-      { key: 'places', name: 'Places', href: '/admin/places', icon: 'box', admin: true },
+      // With Stays on, the rooms are Stays › Rooms and tools and spaces are their own page (Amenities' Manage opens it)
+      ...(STAYS_ON ? [] : [{ key: 'places', name: 'Places', href: '/admin/places', icon: 'box' as const, admin: true }]),
       // Circle leads may look; only admins change it (the page decides)
       { key: 'people', name: 'People', href: '/admin/people', icon: 'shield', admin: true },
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },

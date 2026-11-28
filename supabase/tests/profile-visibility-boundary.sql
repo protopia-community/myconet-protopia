@@ -68,6 +68,7 @@ reset role;
 set local role anon;
 select tests.as_user(null);
 select tests.ok('off: a visitor reads no offers', tests.rows('select 1 from public.user_offers') = 0);
+select tests.ok('off: a visitor reads every profile row, as before', tests.rows('select id from public.user_profiles') = 6);
 select tests.ok('off: a visitor reads no bios', tests.err('select 1 from public.user_bio') = '42501');
 select tests.ok('off: a visitor gets the public card only',
   (select headline = 'Soil nerd' and city is null and skills is null from public.profile_sections(array['00000000-0000-0000-0000-0000000000f1'::uuid])));
@@ -148,6 +149,16 @@ select tests.ok('visitor: pill counts refused', tests.err('select * from public.
 select tests.ok('visitor: can''t read anyone''s choices', tests.err('select * from public.profile_visibility') = '42501');
 reset role;
 
+set local role anon;
+select tests.as_user(null);
+select tests.ok('visitor: reads the row of someone sharing with anyone', tests.rows($q$select id from public.user_profiles where id = '00000000-0000-0000-0000-0000000000f1'$q$) = 1);
+select tests.ok('visitor: no row of someone sharing nothing with anyone', tests.rows($q$select id from public.user_profiles where id = '00000000-0000-0000-0000-0000000000f3'$q$) = 0);
+reset role;
+set local role authenticated;
+select tests.as_user('00000000-0000-0000-0000-0000000000f6');
+select tests.ok('explorer: still reads every name (the floor)', tests.rows('select id from public.user_profiles') = 6);
+reset role;
+
 -- A hidden person's anyone is capped at on site
 set local role authenticated;
 select tests.as_user('00000000-0000-0000-0000-0000000000f2');
@@ -156,6 +167,7 @@ reset role;
 set local role anon;
 select tests.as_user(null);
 select tests.ok('visitor: a hidden person''s "anyone" offers stay with people on site', tests.rows('select 1 from public.user_offers') = 0);
+select tests.ok('visitor: no row of a hidden person, even with anyone', tests.rows($q$select id from public.user_profiles where id = '00000000-0000-0000-0000-0000000000f2'$q$) = 0);
 reset role;
 
 -- Member tiers off: nobody counts as on site, people who joined are members, admins are the team

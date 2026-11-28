@@ -143,3 +143,11 @@ Proposal page version 10 (artifact version 9):
   core #181 and #182; then 1 join at once, 2 profile fields, 3 the stay record (1–3 in parallel), 4 the stay request and
   5 the steward's side (parallel after 3), 6 finish booking, 7 a jobs Worker (Wise email reader and daily timer),
   8 before arrival and the last day, 9 the website points to MyCoNet. Board: the Payment card updated.
+
+## 28 Nov, later: decided, Protopia first, then core
+
+Sonia: "first protopia, then we push as it is updated". Each build step is made in core's files behind a switch only
+Protopia turns on (as the design review ran), logged as a **core exception** in `instance/LOCAL-CHANGES.md`, and sent
+upstream with `npm run upstream` once it works on Protopia, switched off for other communities. The Core drift check
+stays red meanwhile, so each step goes upstream soon. Proposal page version 11; a dated line in the myconet hub's
+Timeline in Sonia's brain.

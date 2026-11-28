@@ -49,6 +49,7 @@ export function loadInstance() {
   }
   if (cfg.knowledge?.repo && !/^[\w.-]+\/[\w.-]+$/.test(cfg.knowledge.repo)) problems.push('knowledge.repo: "owner/repo"')
   if (cfg.assistant?.secondBrain && !cfg.knowledge?.repo) problems.push('assistant.secondBrain needs knowledge.repo (the second brain)')
+  if (cfg.sectionVisibility && !(cfg.design === 'v4' && cfg.designReview)) problems.push('sectionVisibility needs "design": "v4" and "designReview": true (the eyes sit in the design review\'s Edit profile)')
   if (cfg.hostingQuestions && !(cfg.design === 'v4' && cfg.designReview)) problems.push('hostingQuestions needs "design": "v4" and "designReview": true (the questions sit in the design review\'s Edit profile)')
   const mail = cfg.meetings?.notesEmail
   if (mail) {
@@ -149,6 +150,8 @@ function publicEnv(cfg) {
     // The community hosts people on site: Edit profile asks what brings you, daily work, experience, ideas, diet
     // and allergies, and "Keep me posted" (core/lib/instance.ts › HOSTING_QUESTIONS): "1" = on
     NEXT_PUBLIC_HOSTING_QUESTIONS: cfg.hostingQuestions ? '1' : '',
+    // Who sees each section of a profile, chosen per section (core/lib/instance.ts › SECTION_VISIBILITY): "1" = on
+    NEXT_PUBLIC_SECTION_VISIBILITY: cfg.sectionVisibility ? '1' : '',
   }
 }
 

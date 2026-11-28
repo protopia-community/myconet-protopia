@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { Card, Icon, IconTile, PageHeader } from '@/core/components/v4'
-import { profileColumns } from '@/core/lib/public-profile'
+import { profileColumns, loadBios } from '@/core/lib/public-profile'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
@@ -39,7 +39,7 @@ export default async function MembersV4({ supabase, userId, joined = !!userId, m
     supabase.from('user_requests').select('user_id, title:request_text').order('created_at', { ascending: false }),
     loadCircleRows(supabase),
     // Design review's Filter (skills): only signed in, where bios are readable
-    DESIGN_REVIEW && userId ? supabase.from('user_bio').select('user_id, skills') : Promise.resolve({ data: [], error: null }),
+    DESIGN_REVIEW && userId ? loadBios(supabase, null).then(data => ({ data, error: null })) : Promise.resolve({ data: [], error: null }),
   ])
   const circleBySlug = new Map(circles.map(c => [c.slug, { slug: c.slug, name: c.name, color: c.color ?? 'var(--ink-4)' }]))
   const circlesOf = new Map<string, string[]>()

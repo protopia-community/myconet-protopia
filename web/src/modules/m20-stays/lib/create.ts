@@ -4,8 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StayInput } from './input'
-import { ensurePlaceholder, logStay } from './server'
-import { hashToken, newToken } from './tokens'
+import { ensurePlaceholder, issueLink, logStay } from './server'
 
 export interface CreateStayOptions {
   enteredVia: 'link' | 'portal' | 'hand'
@@ -39,13 +38,10 @@ export async function createStay(service: SupabaseClient, input: StayInput, opts
   }).select('id, ref').single()
   if (error || !stay) throw new Error(`Could not save the stay (${error?.message ?? 'no row'})`)
 
-  const token = newToken()
-  const hash = await hashToken(token)
   const { data: people, error: pe } = await service.from('stay_people').insert(input.people.map((p, i) => ({
     stay_id: stay.id, profile_id: profiles[i], is_booker: i === 0,
     first_name: p.firstName, last_name: p.lastName || null, email: p.isChild ? null : p.email,
     is_child: p.isChild, age: p.age, sort_order: i,
-    link_hash: i === 0 ? hash : null,
     // A link the booker opened by being signed in, or that an admin made, counts as opened when it's theirs
     link_opened_at: i === 0 && opts.bookerProfileId ? new Date().toISOString() : null,
   }))).select('id, is_booker')
@@ -54,6 +50,7 @@ export async function createStay(service: SupabaseClient, input: StayInput, opts
     throw new Error(`Could not save who's coming (${pe?.message ?? 'no rows'})`)
   }
   const booker = people.find(p => p.is_booker)!
+  const token = await issueLink(service, booker.id)
   if (input.phone) await service.from('stay_contacts').insert({ person_id: booker.id, phone: input.phone })
   await logStay(service, stay.id, 'created', {
     by: opts.createdBy,

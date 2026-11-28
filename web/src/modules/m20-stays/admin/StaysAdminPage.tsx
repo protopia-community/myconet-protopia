@@ -1,26 +1,42 @@
 import Link from 'next/link'
 import { Button, EmptyState, Icon, List, ListRow, PageHeader, Result } from '@/core/components/v4'
-import { requestClashes } from '../lib/overlaps'
-import { BOOKED, FOLDED, PIPELINE, STAGE_LABEL } from '../lib/stages'
-import { addDays, dates, day, fullName, money, partyName, sourceLabel, todayKey } from '../lib/show'
+import { BOOKED, FOLDED, PIPELINE, STAGE_LABEL, OPEN } from '../lib/stages'
+import { addDays, dates, day, fullName, partyName, todayKey } from '../lib/show'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
 import { UnmatchedMoney } from './UnmatchedMoney'
-import { ContactsTable } from './ContactsTable'
-import { loadContacts } from './contacts-server'
+import { ActionList, ContactsTable } from './ContactsTable'
+import { loadContacts, type ContactRow } from './contacts-server'
 import { STAY_SETTINGS } from '../lib/config'
+import { requestClashes } from '../lib/overlaps'
 import { StaysLocked } from './StaysLocked'
 import '../stays-admin.css'
 
-export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals'
+export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar'
 const VIEWS: { key: StaysView; label: string }[] = [
-  { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' }, { key: 'arrivals', label: 'Arrivals' },
+  { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' },
+  { key: 'arrivals', label: 'Arrivals' }, { key: 'payments', label: 'Payments' }, { key: 'calendar', label: 'Calendar' },
 ]
 
+/** What needs someone today: the rows with something waiting, a hold ending, a balance due soon or an arrival close */
+function todayRows(rows: ContactRow[], today: string): ContactRow[] {
+  const soon = addDays(today, 1), twoWeeks = addDays(today, 14), twoDays = addDays(today, 2)
+  return rows.filter(r => {
+    const s = r.stay
+    if (!s) return false
+    if (r.needs.length) return true
+    if (s.stage === 'confirmed' && s.holdUntil && s.holdUntil.slice(0, 10) <= soon) return true
+    if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && s.checkIn && s.checkIn <= twoWeeks) return true
+    if (['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage) && s.checkIn && s.checkIn >= today && s.checkIn <= twoDays) return true
+    return false
+  })
+}
+
 /**
- * Admin › Stays: everyone who asked for or booked a stay, with the actions in the row (Contacts, the first view;
- * Sonia, 28 Nov), what needs someone now, every stay by stage, and who arrives this week.
+ * Admin › Stays, the CRM (Sonia, 28 Nov): Contacts (everyone, each with their next action), Today (only what needs
+ * someone now), Pipeline (by stage), Arrivals (this week, for the kitchen), Payments (what to check, what's due, money
+ * with no stay) and Calendar (who stays where, holds and requests), each tab with its count.
  */
 export async function renderStaysAdmin(view: StaysView, everyone = false) {
   const gate = await requireStaysTeam()
@@ -29,28 +45,58 @@ export async function renderStaysAdmin(view: StaysView, everyone = false) {
   const today = todayKey()
   const peopleOf = groupPeople(data.people)
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
+  const rows = await loadContacts(gate.supabase, data, view === 'contacts' && everyone)
+  const ctx = { access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }
+  const todays = todayRows(rows, today)
+  const weekEnd = addDays(today, 7)
+  const counts: Record<StaysView, number> = {
+    contacts: rows.filter(r => r.needs.length).length,
+    today: todays.length + data.unmatched.length,
+    pipeline: data.stays.filter(s => OPEN.includes(s.stage)).length,
+    arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
+    payments: rows.filter(r => r.toCheck).length + data.unmatched.length,
+    calendar: 0,
+  }
 
   return (
     <div className="v4-page sty">
       <PageHeader
         title="Stays"
-        subtitle="Every stay, from the first request to the day they leave."
-        actions={<>
-          <Button variant="secondary" size="sm" icon="calendar" href="/admin/bookings">Who stays where</Button>
-          <Button size="sm" icon="plus" href="/admin/stays/new">Add a stay</Button>
-        </>}
+        subtitle="Everyone who wants to come, and the one thing to do next for each."
+        actions={<Button size="sm" icon="plus" href="/admin/stays/new">Add a stay</Button>}
       />
       <nav className="v4-seg v4-seg--links sty-views" aria-label="Views">
         {VIEWS.map(v => (
-          <Link key={v.key} href={v.key === 'contacts' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>{v.label}</Link>
+          <Link key={v.key} href={v.key === 'contacts' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>
+            {v.label}{counts[v.key] > 0 && <span className="sty-tabn">{counts[v.key]}</span>}
+          </Link>
         ))}
       </nav>
-      {view === 'today' && <Today data={data} today={today} peopleOf={peopleOf} roomName={roomName} admin={gate.access.admin} />}
+      {view === 'contacts' && <ContactsTable rows={rows} {...ctx} everyone={everyone} />}
+      {view === 'today' && <>
+        {data.unmatched.length > 0 && (
+          <section className="ct-sec">
+            <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
+            <UnmatchedMoney rows={data.unmatched} admin={gate.access.admin} />
+          </section>
+        )}
+        <ActionList rows={todays} {...ctx} title="To do now"
+          empty={data.unmatched.length ? undefined : { title: 'Nothing needs anyone today', text: 'New requests, payments to check, late next steps, holds ending and arrivals show up here.' }} />
+      </>}
       {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
         {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
-      {view === 'contacts' && <ContactsTable rows={await loadContacts(gate.supabase, data, everyone)} access={gate.access} today={today}
-        everyone={everyone} meetLink={STAY_SETTINGS?.meetLink ?? ''} holdDays={STAY_SETTINGS?.holdDays ?? 3} />}
+      {view === 'payments' && <>
+        <ActionList rows={rows.filter(r => r.toCheck)} {...ctx} title="To check"
+          empty={{ title: 'No payment to check', text: 'A guest\'s "I paid" and money Wise reports for a stay wait here for an admin.' }} />
+        <section className="ct-sec">
+          <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
+          {data.unmatched.length ? <UnmatchedMoney rows={data.unmatched} admin={gate.access.admin} /> : <p className="sty-quiet">Every payment Wise reported has its stay.</p>}
+        </section>
+        <ActionList rows={rows.filter(r => r.stay?.stage === 'confirmed' && !r.toCheck)} {...ctx} title="Deposits due" sortByUrgency={false} />
+        <ActionList rows={rows.filter(r => r.stay && ['deposit_paid', 'arriving', 'on_site'].includes(r.stay.stage) && (r.stay.due ?? 0) > 0 && !r.toCheck)} {...ctx} title="Balances due" sortByUrgency={false} />
+      </>}
+      {view === 'calendar' && <StayTimeline data={data} today={today} peopleOf={peopleOf} />}
     </div>
   )
 }
@@ -73,66 +119,6 @@ export function pipelineCards(data: StaysData, peopleOf: Map<string, StayPersonR
     late: !!next.get(s.id)?.next_step_on && next.get(s.id)!.next_step_on! <= todayKey(),
     clash: clashes.has(s.id),
   }))
-}
-
-/* ── Today: what needs someone now ─────────────────────────────────────────── */
-
-export function Today({ data, today, peopleOf, roomName, admin = false }: { data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string>; admin?: boolean }) {
-  const byId = new Map(data.stays.map(s => [s.id, s]))
-  const clashes = requestClashes(data.stays)
-  const name = (s: StayRow) => partyName(peopleOf.get(s.id) ?? [])
-  const nowIso = new Date().toISOString()
-  const soon = new Date(Date.now() + 24 * 3600e3).toISOString()
-  const dayAgo = new Date(Date.now() - 24 * 3600e3).toISOString()
-
-  const groups: { title: string; rows: { stay: StayRow; meta: string; tone?: 'attention' | 'bad' | 'good'; flag?: string }[] }[] = [
-    { title: 'New requests', rows: data.stays.filter(s => s.stage === 'new').map(s => ({
-      stay: s, meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : 'Nothing free', sourceLabel(s.source_channel, s.source_note)].filter(Boolean).join(' · '),
-      ...(clashes.has(s.id) ? { tone: 'attention' as const, flag: `Same room and nights as ${clashes.get(s.id)!.join(', ')}` } : {}),
-    })) },
-    { title: 'Payments to check', rows: data.payments.filter(p => (p.claimed_at || p.wise_seen) && !p.checked_at).flatMap(p => {
-      const s = byId.get(p.stay_id)
-      return s ? [{ stay: s, meta: `${p.claimed_at ? 'Says they paid' : 'Wise received'} ${money(p.amount, p.currency)} · ${s.ref}`, tone: p.wise_seen ? 'good' as const : 'attention' as const, flag: p.wise_seen ? 'Wise saw it' : 'Not seen in Wise yet' }] : []
-    }) },
-    { title: 'Links never opened', rows: data.stays.filter(s => !['not_coming', 'left'].includes(s.stage)).flatMap(s => {
-      const b = (peopleOf.get(s.id) ?? []).find(p => p.is_booker)
-      return b && b.link_sent_at && !b.link_opened_at && b.link_sent_at < dayAgo ? [{ stay: s, meta: `Sent ${day(b.link_sent_at)} to ${b.email ?? 'them'}` }] : []
-    }) },
-    { title: 'Holds ending', rows: data.stays.filter(s => s.stage === 'confirmed' && s.hold_until && s.hold_until < soon).map(s => ({
-      stay: s, meta: `Not paid yet · ${s.ref}`, tone: s.hold_until! < nowIso ? 'bad' as const : 'attention' as const, flag: `Hold ${s.hold_until! < nowIso ? 'ended' : 'ends'} ${day(s.hold_until)}`,
-    })) },
-    { title: 'Arriving in the next 48 hours', rows: data.stays.filter(s => BOOKED.includes(s.stage) && s.check_in && s.check_in >= today && s.check_in <= addDays(today, 2)).map(s => ({
-      stay: s, meta: [day(s.check_in), s.item_id ? roomName.get(s.item_id) : null].filter(Boolean).join(' · '),
-    })) },
-    { title: 'Next steps due', rows: data.staff.filter(x => x.next_step && x.next_step_on && x.next_step_on <= today).flatMap(x => {
-      const s = byId.get(x.stay_id)
-      return s && !['not_coming', 'left'].includes(s.stage) ? [{ stay: s, meta: `${x.next_step} · ${day(x.next_step_on)}`, tone: x.next_step_on! < today ? 'bad' as const : undefined }] : []
-    }) },
-  ].filter(g => g.rows.length)
-
-  const noStay = data.unmatched.length > 0 && (
-    <section className="sty-group">
-      <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
-      <UnmatchedMoney rows={data.unmatched} admin={admin} />
-    </section>
-  )
-  if (!groups.length && !noStay) return <EmptyState icon="check" title="Nothing needs anyone today" text="New requests, payments to check and arrivals show here." />
-  return (
-    <div className="sty-today">
-      {noStay}
-      {groups.map(g => (
-        <section key={g.title} className="sty-group">
-          <h2 className="sty-h2">{g.title} <span className="sty-n">{g.rows.length}</span></h2>
-          <List>
-            {g.rows.map(r => (
-              <ListRow key={`${g.title}-${r.stay.id}`} href={`/admin/stays/${r.stay.id}`} title={name(r.stay)}
-                meta={<>{r.meta}{r.flag && <span className="sty-flag"><Result tone={r.tone ?? 'neutral'}>{r.flag}</Result></span>}</>} />
-            ))}
-          </List>
-        </section>
-      ))}
-    </div>
-  )
 }
 
 /* ── Arrivals: the kitchen's view, no phone or email ──────────────────────── */
@@ -168,6 +154,47 @@ export function Arrivals({ data, today, peopleOf, roomName, ready, food }: {
       {!ready && <p className="sty-quiet"><Icon name="info" size={14} /> Diet and allergies show here once Edit profile asks for them.</p>}
       {block('Arriving this week', arriving, s => s.check_in)}
       {block('Leaving this week', leaving, s => s.check_out)}
+    </div>
+  )
+}
+
+/* ── Calendar: who stays where, the next 8 weeks, holds and requests ───────── */
+
+const DAYS = 56
+export function StayTimeline({ data, today, peopleOf }: { data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]> }) {
+  const end = addDays(today, DAYS)
+  const t0 = Date.parse(`${today}T00:00:00Z`)
+  const at = (d: string) => Math.max(0, Math.min(DAYS, Math.round((Date.parse(`${d.slice(0, 10)}T00:00:00Z`) - t0) / 86400000)))
+  const shown = data.stays.filter(s => s.item_id && s.check_in && s.check_out && s.check_out > today && s.check_in < end && !['left', 'not_coming'].includes(s.stage))
+  const clashes = requestClashes(data.stays)
+  const rooms = data.rooms.filter(r => shown.some(s => s.item_id === r.id))
+  const weeks = Array.from({ length: DAYS / 7 }, (_, i) => addDays(today, i * 7))
+  const kind = (s: StayRow) => (BOOKED.includes(s.stage) ? (s.stage === 'confirmed' ? 'hold' : 'booked') : 'request')
+  return (
+    <div className="stl">
+      <p className="sty-quiet">The next 8 weeks. <span className="stl-key stl-key--booked" /> booked · <span className="stl-key stl-key--hold" /> confirmed, held until paid · <span className="stl-key stl-key--request" /> a request (holds nothing). Every room and the inventory: <Link href="/admin/places">Places</Link>.</p>
+      {rooms.length === 0 ? <EmptyState icon="calendar" title="No stays in the next 8 weeks" text="Confirmed stays and requests with a room show here by room." /> : (
+        <div className="stl-grid">
+          <div className="stl-row stl-row--head"><span />{<span className="stl-track">{weeks.map(w => <i key={w} style={{ left: `${(at(w) / DAYS) * 100}%` }}>{day(w)}</i>)}</span>}</div>
+          {rooms.map(r => (
+            <div key={r.id} className="stl-row">
+              <b>{r.name}</b>
+              <span className="stl-track">
+                {shown.filter(s => s.item_id === r.id).map(s => {
+                  const left = at(s.check_in!), width = Math.max(1, at(s.check_out!) - left)
+                  return (
+                    <Link key={s.id} href={`/admin/stays/${s.id}`} className={`stl-bar stl-bar--${kind(s)}${clashes.has(s.id) ? ' stl-bar--clash' : ''}`}
+                      style={{ left: `${(left / DAYS) * 100}%`, width: `${(width / DAYS) * 100}%` }}
+                      title={`${partyName(peopleOf.get(s.id) ?? [])} · ${dates(s.check_in, s.check_out)} · ${STAGE_LABEL[s.stage]}${s.stage === 'confirmed' && s.hold_until ? ` · held until ${day(s.hold_until)}` : ''}`}>
+                      {(peopleOf.get(s.id) ?? []).find(p => p.is_booker)?.first_name ?? STAGE_LABEL[s.stage]}
+                    </Link>
+                  )
+                })}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

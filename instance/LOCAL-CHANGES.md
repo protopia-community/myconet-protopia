@@ -13,7 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
-## 2026-11-28 — Stays: Contacts table with row actions, Plan a stay links (Claude, for Sonia) · **core exception**
+## 2026-11-28 — Admin around what the team does; Stays as a CRM; Plan a stay links (Claude, for Sonia) · **core exception**
+- Also (Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
+  CRM with immediate actions outlined"): Admin is Stays, Places (`/admin/places`), People (`/admin/people`),
+  Applications while one waits; old addresses redirect (`web/next.config.ts`); each person's next action as one button,
+  Today as a list of actions, Payments and Calendar tabs with counts; decision #109, LEXICON. Files also:
+  `web/src/app/admin/{places,people}/page.tsx`, `web/src/core/lib/{nav,menu-server,bell}.ts`,
+  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/BookingsClient.tsx`,
+  `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`.
 - What: Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions" and "how do i access the
   booking link from within platform?". Admin › Stays opens on Contacts (one row per person, actions in the row; the
   People view folds into it); "Plan a stay" on the space page, each place to stay's pop-up, the Dashboard and joining's

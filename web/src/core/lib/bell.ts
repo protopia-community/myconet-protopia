@@ -119,7 +119,7 @@ export async function loadBell(supabase: SupabaseClient, userId: string, role: s
   const apps = appsRes.count ?? 0
   if (apps) needs.push({ key: 'applications', icon: 'inbox', title: `${plural(apps, 'join application')} to review`, line: 'Circle leads and admins', href: '/admin/applications' })
   const bookings = bookingsRes.count ?? 0
-  if (bookings) needs.push({ key: 'bookings', icon: 'bed', title: `${plural(bookings, 'booking request')} to answer`, line: 'Admins', href: '/admin/bookings' })
+  if (bookings) needs.push({ key: 'bookings', icon: 'bed', title: `${plural(bookings, 'booking request')} to answer`, line: 'Admins', href: '/admin/places' })
 
   // ── Activity (last 7 days) ──
   const weekAgo = Date.now() - 7 * DAY

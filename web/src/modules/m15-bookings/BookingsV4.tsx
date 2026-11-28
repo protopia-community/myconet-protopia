@@ -86,8 +86,8 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
     <div className="v4-page">
       <PageHeader
         eyebrow={vm.admin ? 'Admin' : 'Community'}
-        title={vm.admin ? 'Bookings' : vm.heading}
-        subtitle={vm.admin ? 'Who stays where, the requests waiting for you, and the inventory.' : counts}
+        title={vm.admin ? 'Places' : vm.heading}
+        subtitle={vm.admin ? 'Rooms and their prices, tools and spaces, who stays where, and the requests for them.' : counts}
         actions={(STAYS_ON && !vm.admin) || vm.isManager ? <>
           {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Plan a stay</Button>}
           {vm.isManager && <Button icon="plus" variant={STAYS_ON && !vm.admin ? 'secondary' : 'primary'} onClick={vm.add}>Add item</Button>}
@@ -145,7 +145,7 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
 function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
   const router = useRouter()
   // An old link to /amenities?tab=manage opens Admin › Bookings, where requests and the inventory now live
-  useEffect(() => { if (vm.tab === 'manage') router.replace('/admin/bookings') }, [vm.tab, router])
+  useEffect(() => { if (vm.tab === 'manage') router.replace('/admin/places') }, [vm.tab, router])
   const kindCount = (c: BookingCategory) => vm.activeItems.filter(i => i.category === c).length + (c === 'spaces' ? vm.around.length : 0)
   const inKind = (c: BookingCategory | null) => vm.activeItems.filter(i => !c || i.category === c)
   const on: SpaceView = vm.tab === 'mine' ? 'mine' : 'places'

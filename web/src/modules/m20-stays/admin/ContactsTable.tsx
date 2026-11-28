@@ -1,15 +1,19 @@
 'use client'
 
 /**
- * Admin › Stays › Contacts: everyone who asked for or booked a stay, one row each, with the actions in the row (no
- * page change). The database decides who may do what (notes, next step, the early stages: the team; confirm,
- * decline, checked: admins); the row only offers what the person may do. On a phone each row is a card and the
- * actions sit behind one "Actions" button; the table never scrolls sideways.
+ * Admin › Stays, the CRM (Sonia, 28 Nov: "a beautiful rich CRM with immediate actions outlined"). Every person who asked
+ * for or booked a stay, one row each. Each row shows its **one next action** as a clear button (Reply on WhatsApp,
+ * Check payment, Confirm, Send the Finish booking link, Follow up: link not opened…) and the rest under More, all done
+ * in the row. The database decides who may do what (notes, next step, the early stages: the team; confirm, decline,
+ * checked: admins); a row offers only what the person may do.
+ *
+ * `ContactsTable` is the Contacts view (filters, a dense table on computers, cards on phones); `ActionList` is the same
+ * rows as a short list of cards, for Today and Payments.
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
-import { Icon, Result, Tag } from '@/core/components/v4'
+import { EmptyState, Icon, Result, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
 import { canMoveStage, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
@@ -18,10 +22,36 @@ import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import '../contacts.css'
 
-const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step overdue', link: 'Link not opened' }
+const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step late', link: 'Link not opened' }
 const ACCOUNT: Record<Account, string> = { none: 'Link not opened', guest: 'Guest', account: 'Has an account', shown: 'Shown to members' }
-type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet'
+/** Pastel stage tags: new (blue), talking (yellow), booked (green), here (violet), over (grey), not coming (red) */
+const TONE: Record<Stage, string> = {
+  new: 'new', talking: 'talk', call_booked: 'talk', waiting_list: 'wait', confirmed: 'book', deposit_paid: 'book', fully_paid: 'book',
+  arriving: 'here', on_site: 'here', left: 'over', not_coming: 'no',
+}
+
+type ActionKey = 'wa' | 'email' | 'meet' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'link' | 'open'
+type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
 type Sort = 'next' | 'touch' | 'name'
+interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
+
+/** The one thing to do next for this person, in words a busy host acts on */
+export function nextAction(r: ContactRow, c: Pick<Ctx, 'access'>): { key: ActionKey; label: string } {
+  const s = r.stay
+  if (!s) return r.email ? { key: 'email', label: 'Email' } : { key: 'open', label: 'Open' }
+  if (r.toCheck) return c.access.admin ? { key: 'check', label: 'Check payment' } : { key: 'open', label: 'See the payment' }
+  if (s.stage === 'new') return r.phone ? { key: 'wa', label: 'Reply on WhatsApp' } : r.email ? { key: 'email', label: 'Reply by email' } : { key: 'open', label: 'Open' }
+  if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Follow up: link not opened' }
+  if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}` }
+  if (['talking', 'call_booked', 'waiting_list'].includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Confirm' }
+  if (s.stage === 'confirmed' && r.email && s.isBooker) return { key: 'link', label: 'Send the Finish booking link' }
+  if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && r.email && s.isBooker) return { key: 'link', label: 'Remind about the balance' }
+  if (r.nextStep) return { key: 'next', label: `Next step: ${r.nextStep}` }
+  if (s.stage === 'talking' && r.phone) return { key: 'wa', label: 'Message on WhatsApp' }
+  return { key: 'open', label: 'Open' }
+}
+/** How soon an action matters, for Today's order */
+const URGENCY: Record<ActionKey, number> = { check: 0, wa: 1, email: 2, link: 3, confirm: 4, next: 5, meet: 6, note: 7, stage: 7, decline: 8, open: 9 }
 
 export function ContactsTable({ rows, access, today, everyone, meetLink, holdDays }: {
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number
@@ -53,6 +83,9 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
   }, [rows, q, stage, needsOnly, sort])
 
   const stageChips = [...STAGES.filter(s => counts.get(s)), ...(counts.get('none') ? ['none' as const] : [])]
+  const ctx: Ctx = { access, today, meetLink, holdDays }
+
+  if (!rows.length) return <EmptyState icon="users" title="Nobody has asked for a stay yet" text="Share the booking link (/book), or add a stay by hand for a request that came by WhatsApp." action={{ href: '/admin/stays/new', label: '+ Add a stay' }} />
 
   return (
     <div className="ct">
@@ -76,29 +109,49 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       </div>
 
       {shown.length === 0 ? (
-        <p className="ct-empty">{needsOnly ? <>Nothing needs action. <button type="button" onClick={() => setNeedsOnly(false)}>Show everyone</button></> : 'Nobody here yet.'}</p>
+        needsOnly ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
+          : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage('') }}>Clear the search</button></p>
       ) : (
         <div className="ct-table" role="table" aria-label="Contacts">
           <div className="ct-head" role="row">
-            {['Name', 'Where they are', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch', ''].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
+            {['Name', 'Where they are', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
           </div>
-          {shown.map(r => <Row key={r.key} r={r} access={access} today={today} meetLink={meetLink} holdDays={holdDays} />)}
+          {shown.map(r => <Row key={r.key} r={r} ctx={ctx} />)}
         </div>
       )}
+      {needsOnly && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone with a stay</button></p>}
     </div>
   )
 }
 
-function Row({ r, access, today, meetLink, holdDays }: { r: ContactRow; access: StayAccess; today: string; meetLink: string; holdDays: number }) {
+/** The same rows as a short list of cards, most urgent first (Today, Payments) */
+export function ActionList({ rows, access, today, meetLink, holdDays, title, empty, sortByUrgency = true }: {
+  rows: ContactRow[]; access: StayAccess; today: string; meetLink: string; holdDays: number
+  title?: string; empty?: { title: string; text: string }; sortByUrgency?: boolean
+}) {
+  const ctx: Ctx = { access, today, meetLink, holdDays }
+  const list = sortByUrgency ? [...rows].sort((a, b) => URGENCY[nextAction(a, ctx).key] - URGENCY[nextAction(b, ctx).key] || (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999')) : rows
+  if (!list.length) return empty ? <section className="ct-sec">{title && <h2 className="sty-h2">{title}</h2>}<EmptyState icon="check" title={empty.title} text={empty.text} /></section> : null
+  return (
+    <section className="ct-sec">
+      {title && <h2 className="sty-h2">{title} <span className="sty-n">{list.length}</span></h2>}
+      <div className="ct-table ct-table--list">{list.map(r => <Row key={r.key} r={r} ctx={ctx} />)}</div>
+    </section>
+  )
+}
+
+function Row({ r, ctx }: { r: ContactRow; ctx: Ctx }) {
   const router = useRouter()
   const supabase = createClient()
+  const { access, today, meetLink, holdDays } = ctx
   const [panel, setPanel] = useState<Panel>('')
-  const [actionsOpen, setActionsOpen] = useState(false)
+  const [more, setMore] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
   const s = r.stay
   const late = !!r.nextStepOn && r.nextStepOn < today
+  const primary = nextAction(r, ctx)
 
   async function go(label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) {
     setBusy(true); setError('')
@@ -106,14 +159,36 @@ function Row({ r, access, today, meetLink, holdDays }: { r: ContactRow; access: 
       const res = await fn()
       if (res instanceof Response) { if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `Failed (${res.status})`) }
       else if (res.error) throw new Error(res.error.message)
-      setPanel(''); setDone(label); router.refresh()
-      setTimeout(() => setDone(''), 2500)
+      setPanel(''); setMore(false); setDone(label); router.refresh()
+      setTimeout(() => setDone(''), 3000)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
   }
-  const log = (kind: 'whatsapp' | 'call' | 'note', body: string) => s ? void supabase.from('stay_events').insert({ stay_id: s.id, kind, body }) : undefined
+  const log = (kind: 'whatsapp' | 'call', body: string) => s ? void supabase.from('stay_events').insert({ stay_id: s.id, kind, body }) : undefined
   const toggle = (p: Panel) => { setError(''); setPanel(panel === p ? '' : p) }
   const wa = whatsappLink(r.phone)
   const stages = s ? STAGES.filter(x => x !== s.stage && canMoveStage(s.stage, x, access)) : []
+
+  // Every action this row offers; the next one is drawn as the main button, the others sit under More
+  const actions: { key: ActionKey; label: string; icon: IconName; href?: string; external?: boolean; onClick?: () => void }[] = []
+  if (wa) actions.push({ key: 'wa', label: 'WhatsApp', icon: 'chat', href: wa, external: true, onClick: () => log('whatsapp', 'Opened WhatsApp') })
+  if (r.email) actions.push({ key: 'email', label: 'Email', icon: 'mail', href: `mailto:${r.email}` })
+  if (s && meetLink && (wa || r.email)) actions.push({ key: 'meet', label: 'Send the Meet link', icon: 'calendar', onClick: () => toggle('meet') })
+  if (s && !['left', 'not_coming'].includes(s.stage) && r.email && s.isBooker) actions.push({ key: 'link', label: s.stage === 'confirmed' ? 'Send the Finish booking link' : 'Send their link', icon: 'link', onClick: () => toggle('link') })
+  if (s) actions.push({ key: 'note', label: 'Add a note', icon: 'pencil', onClick: () => toggle('note') })
+  if (s) actions.push({ key: 'next', label: 'Set the next step', icon: 'clock', onClick: () => toggle('next') })
+  if (s && stages.length) actions.push({ key: 'stage', label: 'Move the stage', icon: 'board', onClick: () => toggle('stage') })
+  if (s && access.admin && s.canConfirm) actions.push({ key: 'confirm', label: 'Confirm', icon: 'check', onClick: () => toggle('confirm') })
+  if (s && access.admin && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage)) actions.push({ key: 'decline', label: 'Decline', icon: 'x', onClick: () => toggle('decline') })
+  if (s && access.admin && r.toCheck) actions.push({ key: 'check', label: 'Check payment', icon: 'check-circle', onClick: () => toggle('check') })
+  if (s) actions.push({ key: 'open', label: 'Open the stay', icon: 'right', href: `/admin/stays/${s.id}` })
+  const main = actions.find(a => a.key === primary.key) ?? actions.find(a => a.key === 'open')
+  const rest = actions.filter(a => a !== main)
+
+  const btn = (a: (typeof actions)[number], cls: string, label = a.label) => a.href
+    ? (a.external
+      ? <a key={a.key} className={cls} href={a.href} target="_blank" rel="noopener" onClick={a.onClick}><Icon name={a.icon} size={15} /><em>{label}</em></a>
+      : <Link key={a.key} className={cls} href={a.href} onClick={a.onClick}><Icon name={a.icon} size={15} /><em>{label}</em></Link>)
+    : <button key={a.key} type="button" className={cls} onClick={a.onClick}><Icon name={a.icon} size={15} /><em>{label}</em></button>
 
   return (
     <div className={`ct-row${r.needs.length ? ' ct-row--needs' : ''}`} role="row">
@@ -124,38 +199,39 @@ function Row({ r, access, today, meetLink, holdDays }: { r: ContactRow; access: 
           {r.needs.length > 0 && <small className="ct-needs">{r.needs.map(n => NEEDS[n]).join(' · ')}</small>}
         </span>
       </span>
-      <span role="cell" className="ct-c ct-stage" data-label="Where they are"><Tag>{s ? STAGE_LABEL[s.stage] : 'No stay'}</Tag>{r.stays > 1 && <small>{r.stays} stays</small>}</span>
-      <span role="cell" className="ct-c" data-label="Stay">{s ? <>{dates(s.checkIn, s.checkOut)}<small>{s.room ?? (s.nothingFree ? 'Nothing free' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}</small></> : ''}</span>
+      <span role="cell" className="ct-c ct-stage" data-label="Where they are">
+        <span className={`ct-st ct-st--${s ? TONE[s.stage] : 'none'}`}>{s ? STAGE_LABEL[s.stage] : 'No stay'}</span>{r.stays > 1 && <small>{r.stays} stays</small>}
+      </span>
+      <span role="cell" className="ct-c" data-label="Stay">{s ? <>{dates(s.checkIn, s.checkOut)}<small>{s.room ?? (s.nothingFree ? 'Nothing free' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}{s.stage === 'confirmed' && s.holdUntil ? ` · held to ${day(s.holdUntil)}` : ''}</small></> : ''}</span>
       <span role="cell" className="ct-c" data-label="Next step">{r.nextStep ? <>{r.nextStep}{r.nextStepOn && <small className={late ? 'ct-late' : undefined}>{late ? 'Late · ' : ''}{day(r.nextStepOn)}</small>}</> : ''}</span>
       <span role="cell" className="ct-c" data-label="Money">{r.money && <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>}</span>
-      <span role="cell" className="ct-c" data-label="Came from">{r.cameFrom ?? ''}</span>
-      <span role="cell" className="ct-c" data-label="Account">{ACCOUNT[r.account]}</span>
+      <span role="cell" className="ct-c ct-wide-only" data-label="Came from">{r.cameFrom ?? ''}</span>
+      <span role="cell" className="ct-c ct-wide-only" data-label="Account">{ACCOUNT[r.account]}</span>
       <span role="cell" className="ct-c" data-label="Last touch">{r.lastTouch ? <>{r.lastTouch.what}<small>{day(r.lastTouch.at.slice(0, 10))}</small></> : ''}</span>
 
       <span role="cell" className="ct-act">
-        <button type="button" className="ct-more" aria-expanded={actionsOpen} onClick={() => setActionsOpen(v => !v)}>Actions</button>
-        <span className={`ct-btns${actionsOpen ? ' open' : ''}`}>
-          {wa && <a className="ct-btn" href={wa} target="_blank" rel="noopener" title="WhatsApp" onClick={() => log('whatsapp', 'Opened WhatsApp')}><Icon name="chat" size={16} /><em>WhatsApp</em></a>}
-          {r.email && <a className="ct-btn" href={`mailto:${r.email}`} title="Email"><Icon name="mail" size={16} /><em>Email</em></a>}
-          {s && meetLink && (wa || r.email) && <button type="button" className="ct-btn" title="Send the Meet link" onClick={() => toggle('meet')}><Icon name="calendar" size={16} /><em>Meet link</em></button>}
-          {s && <button type="button" className="ct-btn" title="Add a note" onClick={() => toggle('note')}><Icon name="pencil" size={16} /><em>Note</em></button>}
-          {s && <button type="button" className="ct-btn" title="Set the next step" onClick={() => toggle('next')}><Icon name="clock" size={16} /><em>Next step</em></button>}
-          {s && stages.length > 0 && <button type="button" className="ct-btn" title="Move the stage" onClick={() => toggle('stage')}><Icon name="board" size={16} /><em>Stage</em></button>}
-          {s && access.admin && s.canConfirm && <button type="button" className="ct-btn" title="Confirm" onClick={() => toggle('confirm')}><Icon name="check" size={16} /><em>Confirm</em></button>}
-          {s && access.admin && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage) && <button type="button" className="ct-btn" title="Decline" onClick={() => toggle('decline')}><Icon name="x" size={16} /><em>Decline</em></button>}
-          {access.admin && r.toCheck && s && <button type="button" className="ct-btn ct-btn--go" title="Checked" onClick={() => toggle('check')}><Icon name="check-circle" size={16} /><em>Checked</em></button>}
-          {s && <Link className="ct-btn" href={`/admin/stays/${s.id}`} title="Open the stay"><Icon name="right" size={16} /><em>Open</em></Link>}
-        </span>
-        {done && <small className="ct-done" role="status">{done}</small>}
+        {main && btn(main, `ct-main${main.key === 'open' ? ' ct-main--quiet' : ''}`, main.key === primary.key ? primary.label : main.label)}
+        {rest.length > 0 && <button type="button" className="ct-more" aria-expanded={more} onClick={() => setMore(v => !v)}>More <Icon name="down" size={14} /></button>}
+        {done && <small className="ct-done" role="status"><Icon name="check" size={14} /> {done}</small>}
+        {more && <span className="ct-btns">{rest.map(a => btn(a, 'ct-btn'))}</span>}
       </span>
 
       {panel && s && (
         <div className="ct-panel">
-          {panel === 'meet' && <MeetPanel r={r} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setDone('Meet link sent') }} />}
+          {panel === 'meet' && <MeetPanel r={r} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setMore(false); setDone('Meet link sent') }} />}
+          {panel === 'link' && (
+            <div className="ct-form">
+              <span>Email {r.name.split(' ')[0]} {s.stage === 'confirmed' ? <>their link to <b>finish booking</b>{s.holdUntil ? ` (room held to ${day(s.holdUntil)})` : ''}</> : ['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 ? <>a reminder of the <b>{money(s.due, s.currency)}</b> still to pay</> : <>their <b>private link</b> to the request</>}?</span>
+              <div className="ct-choices">
+                <button type="button" className="ct-chip ct-chip--go" disabled={busy} onClick={() => go('Email sent', () => fetch(`/api/stays/admin/${s.id}/send-link`, { method: 'POST' }))}>Send the email</button>
+                <button type="button" className="ct-chip" onClick={() => setPanel('')}>Not now</button>
+              </div>
+            </div>
+          )}
           {panel === 'note' && <NotePanel busy={busy} onSave={(kind, body) => go('Note added', async () => await supabase.from('stay_events').insert({ stay_id: s.id, kind, body }))} />}
-          {panel === 'next' && <NextPanel r={r} busy={busy} onSave={(text, on) => go('Next step set', async () => {
+          {panel === 'next' && <NextPanel r={r} busy={busy} onSave={(text, on) => go(text ? 'Next step set' : 'Next step done', async () => {
             const res = await supabase.from('stay_staff').upsert({ stay_id: s.id, next_step: text || null, next_step_on: on || null })
-            if (!res.error && text) await supabase.from('stay_events').insert({ stay_id: s.id, kind: 'next_step', body: `${text}${on ? ` · by ${day(on)}` : ''}` })
+            if (!res.error) await supabase.from('stay_events').insert({ stay_id: s.id, kind: 'next_step', body: text ? `${text}${on ? ` · by ${day(on)}` : ''}` : `Done: ${r.nextStep ?? ''}` })
             return res
           })} />}
           {panel === 'stage' && (
@@ -164,11 +240,11 @@ function Row({ r, access, today, meetLink, holdDays }: { r: ContactRow; access: 
               <div className="ct-choices">{stages.map(x => <button key={x} type="button" className="ct-chip" disabled={busy} onClick={() => go(`Moved to ${STAGE_LABEL[x]}`, async () => await supabase.from('stays').update({ stage: x }).eq('id', s.id))}>{STAGE_LABEL[x]}</button>)}</div>
             </div>
           )}
-          {panel === 'confirm' && <ConfirmPanel r={r} busy={busy} holdDays={holdDays} onConfirm={body => go('Confirmed', () => fetch(`/api/stays/admin/${s.id}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))} />}
+          {panel === 'confirm' && <ConfirmPanel r={r} busy={busy} holdDays={holdDays} onConfirm={body => go('Confirmed: Finish booking link sent', () => fetch(`/api/stays/admin/${s.id}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))} />}
           {panel === 'decline' && <DeclinePanel busy={busy} onDecline={reason => go('Declined', () => fetch(`/api/stays/admin/${s.id}/decline`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }) }))} />}
           {panel === 'check' && r.toCheck && (
             <div className="ct-form">
-              <span>Mark <b>{money(r.toCheck.amount, r.toCheck.currency)}</b> as checked? Only once you&apos;ve seen it in Wise. The guest is told they&apos;re coming.</span>
+              <span>Mark <b>{money(r.toCheck.amount, r.toCheck.currency)}</b> as checked? Only once you&apos;ve seen it in Wise. {r.name.split(' ')[0]} is told they&apos;re coming.</span>
               <div className="ct-choices">
                 <button type="button" className="ct-chip ct-chip--go" disabled={busy} onClick={() => go('Payment checked', () => fetch(`/api/stays/admin/${s.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: r.toCheck!.id }) }))}>Yes, it&apos;s in</button>
                 <button type="button" className="ct-chip" onClick={() => setPanel('')}>Not yet</button>
@@ -220,6 +296,7 @@ function NextPanel({ r, busy, onSave }: { r: ContactRow; busy: boolean; onSave: 
         <input className="v4-input" value={text} onChange={e => setText(e.target.value)} placeholder="e.g. Send the Meet link" aria-label="Next step" autoFocus />
         <input className="v4-input ct-date" type="date" value={on} onChange={e => setOn(e.target.value)} aria-label="By" />
         <button type="button" className="ct-chip ct-chip--go" disabled={busy} onClick={() => onSave(text.trim(), on)}>Save</button>
+        {r.nextStep && <button type="button" className="ct-chip" disabled={busy} onClick={() => onSave('', '')}>Done</button>}
       </div>
     </div>
   )

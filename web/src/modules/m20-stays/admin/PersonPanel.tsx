@@ -1,0 +1,123 @@
+'use client'
+
+/**
+ * One person in a side panel, without leaving the table (Sonia, 28 Nov: "the database should also look much nicer like
+ * airtable"): who they are, their stay, where they are (the team's word over the bookings), every action, and the
+ * stay's log. "Open full page" goes to the stay's own page. Opened from a Contacts row, an Applications to review card
+ * or a Calendar bar. On a phone it fills the screen.
+ */
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { Icon, Result } from '@/core/components/v4'
+import { createClient } from '@/core/lib/supabase/client'
+import { dates, day } from '../lib/show'
+import type { ContactRow } from './contacts-server'
+import { Row, type Ctx } from './ContactsTable'
+import { StatusPill } from './StatusPill'
+import '../panel.css'
+
+import { PRESENCE, PresenceBadge } from './PresenceBadge'
+const EVENT: Record<string, string> = {
+  created: 'Request', stage: 'Status', note: 'Note', whatsapp: 'WhatsApp', call: 'Call', next_step: 'Next step', email: 'Email',
+  email_not_sent: 'Email not sent', link_sent: 'Link sent', link_opened: 'Opened their link', changed: 'Changed', confirmed: 'Approved',
+  declined: 'Declined', cancelled: 'Cancelled', agreed: 'Agreed', paid: 'Says they paid', wise: 'Wise', checked: 'Payment checked', deal: 'Deal', warning: 'Warning',
+}
+
+export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: Ctx; stayId?: string; onClose: () => void }) {
+  const s = r.stay
+  const openId = stayId ?? s?.id
+  const [log, setLog] = useState<{ id: number; at: string; kind: string; body: string | null }[] | null>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  useEffect(() => {
+    if (!openId) return
+    let live = true
+    void createClient().from('stay_events').select('id, at, kind, body').eq('stay_id', openId).order('at', { ascending: false }).limit(40)
+      .then(({ data }) => { if (live) setLog((data ?? []) as never) })
+    return () => { live = false }
+  }, [openId])
+
+  return (
+    <div className="pp" role="dialog" aria-modal="true" aria-label={r.name}>
+      <button type="button" className="pp-scrim" aria-label="Close" onClick={onClose} />
+      <aside className="pp-sheet">
+        <header className="pp-head">
+          {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
+          <span className="pp-who"><b>{r.name}</b><span className="pp-tags"><StatusPill status={s?.status ?? null} missing={s?.missing} /><PresenceBadge p={r.presence} /></span></span>
+          <button type="button" className="pp-x" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button>
+        </header>
+        <div className="pp-body">
+          {s && (
+            <dl className="pp-facts">
+              <dt>Stay</dt><dd>{s.ref} · {s.checkIn ? dates(s.checkIn, s.checkOut) : 'No dates yet'}</dd>
+              <dt>Room</dt><dd>{s.room ?? (s.nothingFree ? 'Nothing free (waitlist)' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}</dd>
+              {r.money && <><dt>Money</dt><dd><Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result></dd></>}
+              {r.nextStep && <><dt>Next step</dt><dd>{r.nextStep}{r.nextStepOn ? ` · ${day(r.nextStepOn)}` : ''}</dd></>}
+              {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.hours ? ` · ${r.sheet.hours} h a week` : ''}</dd></>}
+              {r.cameFrom && <><dt>Came from</dt><dd>{r.cameFrom}</dd></>}
+              <dt>Contact</dt><dd>{[r.email, r.phone].filter(Boolean).join(' · ') || 'No contact details'}</dd>
+            </dl>
+          )}
+          {!s && <p className="sty-quiet">{r.email ?? 'No email'}{r.phone ? ` · ${r.phone}` : ''}. No stay yet.</p>}
+
+          <section className="pp-sec"><h3>Actions</h3><Row r={r} ctx={ctx} actionsOnly /></section>
+          {r.profileId && (ctx.access.admin || ctx.access.host) && <Presence r={r} />}
+
+          {openId && (
+            <section className="pp-sec">
+              <h3>Log</h3>
+              {log === null ? <p className="sty-quiet">Loading…</p> : log.length === 0 ? <p className="sty-quiet">Nothing logged yet.</p> : (
+                <ol className="pp-log">
+                  {log.map(e => (
+                    <li key={e.id}><small>{new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {EVENT[e.kind] ?? e.kind}</small>{e.body && <span>{e.body}</span>}</li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          )}
+        </div>
+        {openId && <footer className="pp-foot"><Link className="v4-btn v4-btn--secondary v4-btn--sm" href={`/admin/stays/${openId}`}><span>Open full page</span></Link></footer>}
+      </aside>
+    </div>
+  )
+}
+
+/** Where they are, by the team's word: from the bookings (no override), on site, away, or a test account; with a note */
+function Presence({ r }: { r: ContactRow }) {
+  const router = useRouter()
+  const [pick, setPick] = useState<'' | 'on_site' | 'away' | 'test'>(r.presence?.kind ?? '')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const changed = pick !== (r.presence?.kind ?? '')
+  async function save() {
+    setBusy(true); setMsg('')
+    const { error } = await createClient().rpc('set_presence', { p_profile: r.profileId, p_presence: pick || null, p_note: note.trim() || null })
+    setBusy(false)
+    if (error) return setMsg(error.message)
+    setNote(''); setMsg('Saved'); router.refresh()
+  }
+  return (
+    <section className="pp-sec">
+      <h3>Where they are</h3>
+      {r.presence && <p className="sty-quiet">{PRESENCE[r.presence.kind]}: {r.presence.note}</p>}
+      <div className="ct-choices" role="radiogroup" aria-label="Where they are">
+        {([['', 'From bookings'], ['on_site', 'On site'], ['away', 'Away'], ['test', 'Test account']] as const).map(([k, label]) => (
+          <button key={k} type="button" role="radio" aria-checked={pick === k} className={`ct-chip${pick === k ? ' on' : ''}`} onClick={() => setPick(k)}>{label}</button>
+        ))}
+      </div>
+      {changed && (
+        <div className="ct-line">
+          <input className="v4-input" value={note} onChange={e => setNote(e.target.value)} maxLength={300} placeholder={pick ? 'Why, in a few words (required)' : 'Why (optional)'} aria-label="Why" />
+          <button type="button" className="ct-chip ct-chip--go" disabled={busy || (!!pick && !note.trim())} onClick={() => void save()}>Save</button>
+        </div>
+      )}
+      {msg && <p className={msg === 'Saved' ? 'sty-quiet' : 'ct-error'} role="status">{msg}</p>}
+      <p className="sty-quiet">Test accounts are left out of every list and count; the change is logged.</p>
+    </section>
+  )
+}

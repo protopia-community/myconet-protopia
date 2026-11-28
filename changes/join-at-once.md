@@ -24,6 +24,6 @@ community's config (off for everyone else), on top of the design review. Decisio
   approved, so listing is then the person's own choice.
 - `/auth/signup`, `/` for visitors, the confirmation link and the Dashboard's explorer card point to the new flow.
 
-**Migration:** `supabase/migrations/20261230000000_join_at_once.sql` (two columns, two triggers, `join_now()`,
+**Migration:** `supabase/migrations/20261231000100_join_at_once.sql` (two columns, two triggers, `join_now()`,
 `community_settings.join_at_once`). A community that turns the switch on also sets `join_at_once = true` in its own
 migration. Apply before deploying: with the switch on, Members filters on the new column.

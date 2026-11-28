@@ -110,7 +110,8 @@ select tests.ok('member: can''t read someone else''s choices', tests.rows('selec
 select tests.ok('member: can''t write someone else''s choices',
   tests.err($q$insert into public.profile_visibility (user_id, skills) values ('00000000-0000-0000-0000-0000000000f2', 'anyone')$q$) = '42501');
 select tests.ok('member: pill counts are counts only, everyone''s',
-  (select people = 2 from public.pill_counts() where pill = 'Composting'));
+  (select people = 2 from public.pill_counts() where pill = 'Composting' and with_pill is null)
+   and (select people = 1 from public.pill_counts() where pill = 'Composting' and with_pill = 'Fermentation'));
 
 -- An explorer: members' sections refused
 select tests.as_user('00000000-0000-0000-0000-0000000000f6');

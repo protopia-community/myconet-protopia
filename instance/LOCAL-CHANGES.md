@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays, part 3: the stay request (Claude, for Sonia) · **core exception**
+- What: "Coming to Protopia" step 4, on top of parts 1 and 2. `/book` (the public booking link with no account, and
+  Plan a stay signed in), `/stay/<token>` (the private request page), `/stay/lost`, the emails (logged on the stay
+  when no sender is set up), Turnstile and limits. Confirm and Decline now email the guest.
+- Files (core): `web/src/modules/m20-stays/book/` (new), `lib/{messages,mail,notify,guard}.ts`, `book.css`;
+  `web/src/app/book/`, `web/src/app/stay/`, `web/src/app/api/stays/{request,link,lost-link,admin/[id]/send-link}`;
+  `web/src/core/components/shell/AppShell.tsx` (hands `/book` and `/stay/…` to the module's frame, only with the
+  switch on); `design/screenshots/stays-request-2026-11-28/`.
+- New secret when it goes live: `TURNSTILE_SECRET_KEY` (and `stayRequests.turnstileSiteKey` in the config).
+- Core later? Yes, with parts 1 and 2.
+
 ## 2026-11-28 — Stays, part 2: Admin › Stays (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 5, on top of part 1. `/admin/stays`: Today, Pipeline, Arrivals, People; a stay's page;
   Add a stay by hand. A "Stays" item under Admin in the v4 menu, only with `stayRequests` on.

@@ -290,3 +290,12 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
 - Live: #244 (place first), #246 (Confirm refresh, no #418 on PROTO-5656), #247 (25 hours). main 5f4de737.
 - #245 (People and Bookings redesign) waits for Sonia to look at its screenshots, then: merge main, merge, protopia-deploy, log.
 - The Stays session is building, from main: (1) the stay page in sections + the email fixes, (2) the wizard: experience panel, country code, Who sees you, visual pass, whole dollars.
+
+## Update from the coordinator session (new subscription, 28 Nov evening)
+- Live: #245 (People and Bookings), #248 (stay page in sections, emails), #251 (wizard pass), #250 (stays follow beds,
+  migration applied), #243 (profile eyes, migration applied, switch **off**). main 2bd9656a, Worker 8118945f.
+  Log: `instance/log/2026-11-28-five-prs-live.md`.
+- Core PR regen-Tribe/myconet#185 (migrations:check catches same-number files) is open for Oscar.
+- So 5.A items 1–6 are built and live; 5.C is live but off; 5.B's check found nothing to correct (tiers still off).
+- Still open: a signed-in check of People/Bookings/stay page; the whole stay journey end to end (needs section 7's
+  config: agreements, Wise details, meet link); switching tiers and the eyes on; D (documents); E (upstream).

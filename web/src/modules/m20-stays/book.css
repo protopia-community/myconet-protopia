@@ -156,3 +156,119 @@
   .pl-card__pick { position: relative; }
   .pl-card__on { top: 0; right: 0; }
 }
+
+/* The wizard's visual pass (Sonia, 28 Nov: "in general all slides of wizard should be nicer", more visual; decision
+   #117): a mark per screen, a stepped track, big tiles for a choice, a segmented control for a short one, cards for
+   people, Check and send as a summary card. Still one phone screen per step (#102). */
+.sb-progress--steps { height: auto; background: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.sb-progress--steps i { height: 4px; border-radius: 4px; background: var(--ctl, #e3e8f4); transition: background .2s; }
+.sb-progress--steps i.on { background: var(--ink); }
+.sb-head { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
+.sb-step { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+.sb-badge { width: 40px; height: 40px; border-radius: 999px; flex: none; display: grid; place-items: center; color: var(--ink); background: var(--blue, #d6e4ff); }
+.sb-badge--violet { background: var(--violet, #e5dcff); }
+.sb-badge--yellow { background: var(--yellow, #fff0b3); }
+.sb-badge--green { background: var(--green, #d3f1dc); }
+.sb-chip svg { flex: none; }
+.sb-back { display: inline-flex; align-items: center; gap: 6px; }
+.sb-go { gap: 8px; }
+.sb-label--wa { display: flex; align-items: center; gap: 6px; margin: 4px 0 -2px; }
+
+/* A choice as two big tiles */
+.sb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sb-tile { position: relative; display: grid; justify-items: start; align-content: start; gap: 4px; padding: 14px; border: 0; border-radius: 20px; background: var(--surface, #fff); text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.sb-tile .sb-badge { margin-bottom: 6px; }
+.sb-tile b { font-size: 15px; font-weight: 600; }
+.sb-tile small { font-size: 13px; color: var(--ink-3); }
+.sb-tile.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.sb-tile__on { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 999px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+
+/* Hours a week: number tiles */
+.sb-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 8px; }
+.sb-num { display: grid; justify-items: center; gap: 0; padding: 8px 0; border: 0; border-radius: 14px; background: var(--surface, #fff); font: inherit; color: var(--ink); cursor: pointer; }
+.sb-num b { font-size: 18px; font-weight: 600; line-height: 1.2; }
+.sb-num small { font-size: 11px; color: var(--ink-3); }
+.sb-num.on { background: var(--ink); color: #fff; }
+.sb-num.on small { color: rgba(255,255,255,.75); }
+
+/* A short choice: one segmented control */
+.sb-seg { display: grid; gap: 4px; padding: 4px; border-radius: 999px; background: var(--ctl, #e3e8f4); }
+.sb-seg button { height: 40px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 15px; color: var(--ink-2); cursor: pointer; }
+.sb-seg button.on { background: var(--surface, #fff); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17,19,23,.08); }
+
+/* The panel that opens under a Yes */
+.sb-panel { display: grid; gap: 6px; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--surface, #fff); }
+.sb-panel label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+/* People as cards */
+.sb-who { display: grid; gap: 8px; }
+.sb-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--surface, #fff); color: var(--ink); }
+.sb-card > svg { color: var(--ink-3); flex: none; }
+.sb-card__txt { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; }
+.sb-card__txt b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-card__txt small { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+.sb-av { width: 40px; height: 40px; border-radius: 999px; flex: none; display: grid; place-items: center; background: var(--green, #d3f1dc); color: var(--ink); font-weight: 600; font-size: 16px; }
+.sb-av--violet { background: var(--violet, #e5dcff); }
+.sb-av--yellow { background: var(--yellow, #fff0b3); }
+.sb-card.sb-person { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px 10px; }
+.sb-card.sb-person .sb-av { grid-row: span 2; align-self: start; margin-top: 4px; }
+.sb-card.sb-person .sb-x { grid-column: 3; grid-row: 1; }
+.sb-card.sb-person .sb-person__email, .sb-card.sb-person .sb-age { grid-column: 2 / 4; }
+.sb-card.sb-person .sb-age { max-width: 110px; }
+.sb-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sb-add button { height: 48px; border: 1.5px dashed var(--rule, rgba(17,19,23,.18)); border-radius: 16px; background: none; font: inherit; font-size: 15px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+
+/* WhatsApp: the country's code (a native list over a short box), then the number */
+.sb-phone { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
+.sb-phone__cc { position: relative; display: block; }
+.sb-phone__cc select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sb-phone__cc select:disabled { cursor: default; }
+.sb-phone__code { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 12px 0 14px; border-radius: 12px; background: var(--surface, #fff); box-shadow: inset 0 0 0 1px var(--rule-soft, rgba(17,19,23,.12)); font-size: 16px; font-weight: 600; pointer-events: none; }
+.sb-phone__code svg { color: var(--ink-3); }
+.sb-phone__cc select:focus-visible + .sb-phone__code { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; }
+.sb-phone__num { display: block; }
+.sb-phone__num input { width: 100%; }
+
+/* A question above its field */
+.sb-q { display: grid; gap: 6px; }
+.sb-q > span { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+/* Who sees you: the name card, then the switch */
+.sb-share { display: grid; gap: 10px; }
+.sb-switch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 20px; background: var(--surface, #fff); font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.sb-switch__track { flex: none; width: 52px; height: 32px; border-radius: 999px; background: var(--ink-4, #9aa0ad); padding: 3px; box-sizing: border-box; transition: background .15s; }
+.sb-switch__track i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.sb-switch[aria-checked='true'] .sb-switch__track { background: var(--btn, #2e6b45); }
+.sb-switch[aria-checked='true'] .sb-switch__track i { transform: translateX(20px); }
+.sb-switch:focus-visible, .sb-tile:focus-visible, .sb-num:focus-visible, .sb-seg button:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; }
+
+/* Check and send: one summary card */
+.sb-sum { background: var(--surface, #fff); border-radius: 20px; overflow: hidden; }
+.sb-sum__place { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; background: var(--blue, #d6e4ff); }
+.sb-sum__place img, .sb-sum__ph { width: 88px; height: 72px; border-radius: 12px; object-fit: cover; display: grid; place-items: center; background: rgba(255,255,255,.6); color: var(--ink-3); }
+.sb-sum__txt { display: grid; gap: 2px; min-width: 0; }
+.sb-sum__txt small { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+.sb-sum__txt b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sb-sum__txt em { font-style: normal; font-size: 13px; color: var(--ink-2); }
+.sb-sum__edit, .sb-sum .sb-line button { border: 0; background: none; font: inherit; font-size: 13px; text-decoration: underline; color: var(--ink-2); cursor: pointer; flex: none; padding: 6px 2px; }
+.sb-sum__rows { padding: 2px 14px 4px; }
+.sb-sum .sb-line { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; }
+.sb-line__icon { width: 32px; height: 32px; border-radius: 999px; background: var(--ctl, #e3e8f4); display: grid; place-items: center; color: var(--ink-2); }
+.sb-sum .sb-line__txt { display: grid; gap: 1px; min-width: 0; }
+.sb-sum .sb-turnstile { margin: 4px 14px 12px; }
+
+/* Wider screens: a little more room around the step */
+@media (min-width: 640px) {
+  .sb-body { padding: 20px 24px 8px; }
+  .sb-progress { margin: 0 24px; }
+  .sb-bar { padding-left: 24px; padding-right: 24px; }
+  .sb-badge { width: 44px; height: 44px; }
+  .sb-title { font-size: 28px; }
+}
+/* Short phones (667 tall): the mark and track tighter, so the step fits */
+@media (max-height: 700px) {
+  .sb-head { margin-bottom: 6px; }
+  .sb-badge { width: 34px; height: 34px; }
+  .sb-title { font-size: 22px; }
+  .sb-help { margin-bottom: 10px; }
+}

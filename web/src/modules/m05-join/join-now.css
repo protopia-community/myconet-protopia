@@ -111,3 +111,7 @@ html[data-review] .jn :is(.jn-choice):focus-visible { outline: 2px solid var(--b
 /* With the two ways in the footer is taller: the picture gives way, so the welcome text never scrolls */
 html[data-review] .jn[data-screen='welcome']:has(.jn-choice) .jn-phone { grid-template-rows: minmax(110px, 30%) minmax(0, 1fr) auto; }
 html[data-review] .jn-foot:has(.jn-choice) { gap: 8px; }
+
+/* Member tiers: the two numbers a visitor may see on Welcome (core/lib/tiers.ts) */
+html[data-review] .jn-counts { margin: 2px 0 0; font-size: 14px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jn-counts b { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink, #111317); }

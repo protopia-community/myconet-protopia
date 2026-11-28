@@ -118,6 +118,8 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_DESIGN_REVIEW: cfg.designReview ? '1' : '',
     // Joining is instant, in six short screens, with no steward (core/lib/instance.ts › JOIN_AT_ONCE): "1" = on
     NEXT_PUBLIC_JOIN_AT_ONCE: cfg.joinAtOnce ? '1' : '',
+    // Member tiers: who is on site and who is extended community, and who sees whom (core/lib/instance.ts › MEMBER_TIERS)
+    NEXT_PUBLIC_MEMBER_TIERS: cfg.tiers ? '1' : '',
     // Who edits the Blueprint: "admins" = admins only; empty = admins and circle leads (core/lib/roles › canEditBlueprint)
     NEXT_PUBLIC_BLUEPRINT_EDITORS: cfg.blueprintEditors ?? '',
     NEXT_PUBLIC_BRAND_MARK: cfg.brandMark ?? '',

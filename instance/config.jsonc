@@ -47,6 +47,9 @@
   // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
   // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
   "joinAtOnce": true,
+  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). Off until Sonia has tried it;
+  // turn on with community_settings.member_tiers (instance/migrations/20270108900000_protopia_member_tiers.sql)
+  "tiers": false,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql

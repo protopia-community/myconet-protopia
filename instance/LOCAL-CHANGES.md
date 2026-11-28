@@ -13,6 +13,10 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: up to 25 hours a week (Claude, for Sonia) · **core exception**
+- What: Sonia: "should be 25 hours instead of 30+". Files: `web/src/modules/m20-stays/book/BookFlow.tsx`,
+  `changes/wizard-25-hours.md`. Behind `"stays"`; no migration.
+
 ## 2026-11-28 — Stay page: refresh after Confirm; times in the community's zone (Claude, for Sonia) · **core exception**
 - What: two bugs from the live test (PROTO-5656): the page didn't change after Confirm, and React error #418 (times drawn
   in different zones on the server and in the browser). Behind `"stays"`; no migration; a new generated public

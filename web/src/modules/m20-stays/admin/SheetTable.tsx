@@ -6,7 +6,6 @@
  * (the team's own field, stay_staff.guest_type; empty = worked out from nights and hours). Download as CSV and Copy
  * for Google Sheets give his Contacts tab's columns in his order, so both can run side by side.
  */
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useStored } from '../lib/stored'
@@ -92,7 +91,7 @@ const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' 
 
 /** Default column widths in px; dragging a header's edge changes them, remembered on this device */
 const WIDTH: Record<Col | 'name', number> = {
-  name: 200, status: 150, action: 190, code: 104, type: 150, arrival: 88, departure: 92, days: 60, nights: 68, total: 80, paid: 72,
+  name: 210, status: 200, action: 200, code: 104, type: 150, arrival: 88, departure: 92, days: 60, nights: 68, total: 80, paid: 72,
   toBePaid: 92, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
 }
 export type GroupBy = '' | 'status' | 'type' | 'month'

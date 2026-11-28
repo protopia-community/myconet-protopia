@@ -17,12 +17,16 @@ import { useStored } from '../lib/stored'
 import { EmptyState, Icon, Result, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
-import { canMoveStage, STAGES, STAGE_LABEL, STATUSES, STATUS_LABEL, type Status } from '../lib/stages'
+import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
+import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
+import { PHASES, stc } from './status-ui'
+import { PersonPanel } from './PersonPanel'
+import '../status.css'
 import { dates, day, money, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
-import { SheetTable } from './SheetTable'
+import { SheetTable, type GroupBy } from './SheetTable'
 import { StatusPill } from './StatusPill'
 import '../contacts.css'
 
@@ -33,31 +37,48 @@ type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 
 type Sort = 'next' | 'touch' | 'name'
 export interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
 
-export function ContactsTable({ rows, access, today, everyone, meetLink, holdDays }: {
+export interface JoinApp { id: string; name: string; status: string; at: string }
+
+export function ContactsTable({ rows: all, access, today, everyone, meetLink, holdDays, review = [], joins = [] }: {
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number
+  /** Applications to review (stay requests before a yes whose action is due), shown as a strip on top */
+  review?: ContactRow[]
+  /** Join applications waiting for a steward */
+  joins?: JoinApp[]
 }) {
   const [q, setQ] = useState('')
   const [stage, setStage] = useState<Status | 'none' | ''>('')
-  const [needsOnly, setNeedsOnly] = useState(rows.some(r => r.needs.length > 0))
+  const [needsOnly, setNeedsOnly] = useState(all.some(r => r.needs.length > 0))
   const [sort, setSort] = useState<Sort>('next')
-  // Alban's sheet, column for column (Sonia, 28 Nov); remembered on this device
+  const [type, setType] = useState<GuestType | ''>('')
+  const [month, setMonth] = useState('')
+  const [showTest, setShowTest] = useState(false)
+  const [openKey, setOpenKey] = useState('')
+  // The grid (Alban's sheet's columns) is the default; Cards has every action in the row. Both remembered on this device
   const [sheetStored, storeSheet] = useStored('stays-sheet')
-  // The table (Alban's sheet's columns) is the default; Cards has every action in the row
   const sheet = sheetStored !== '0'
   const setSheet = (on: boolean) => { storeSheet(on ? '1' : '0'); if (on) setNeedsOnly(false) }
+  const [groupStored, storeGroup] = useStored('stays-group-by')
+  const groupBy = (['status', 'type', 'month'].includes(groupStored ?? '') ? groupStored : '') as GroupBy
 
+  // Test accounts (member tiers' override) are left out of every list and count, unless asked for
+  const tests = all.filter(r => r.presence?.kind === 'test').length
+  const rows = useMemo(() => (showTest ? all : all.filter(r => r.presence?.kind !== 'test')), [all, showTest])
   const counts = useMemo(() => {
     const c = new Map<string, number>()
     for (const r of rows) { const k = r.stay?.status ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
     return c
   }, [rows])
   const needing = rows.filter(r => r.needs.length > 0).length
+  const months = useMemo(() => [...new Set(rows.map(r => r.stay?.checkIn?.slice(0, 7)).filter(Boolean) as string[])].sort(), [rows])
 
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase()
     const list = rows.filter(r =>
       (!needsOnly || sheet || r.needs.length > 0)
       && (!stage || (stage === 'none' ? !r.stay : r.stay?.status === stage))
+      && (!type || r.sheet?.guestType === type)
+      && (!month || r.stay?.checkIn?.slice(0, 7) === month)
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
       next: (a, b) => (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999') || b.needs.length - a.needs.length || a.name.localeCompare(b.name),
@@ -65,42 +86,70 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return [...list].sort(by[sort])
-  }, [rows, q, stage, needsOnly, sheet, sort])
+  }, [rows, q, stage, needsOnly, sheet, sort, type, month])
 
-  const stageChips = [...STATUSES.filter(s => counts.get(s)), ...(counts.get('none') ? ['none' as const] : [])]
   const ctx: Ctx = { access, today, meetLink, holdDays }
+  const open = all.find(r => r.key === openKey) ?? review.find(r => r.key === openKey) ?? null
+  const filtered = !!(stage || type || month || q)
 
-  if (!rows.length) return <EmptyState icon="users" title="Nobody has asked for a stay yet" text="Share the booking link (/book), or add a stay by hand for a request that came by WhatsApp." action={{ href: '/admin/stays/new', label: '+ Add a stay' }} />
+  if (!all.length && !joins.length) return <EmptyState icon="users" title="Nobody has asked for a stay yet" text="Share the booking link (/book), or add a stay by hand for a request that came by WhatsApp." action={{ href: '/admin/stays/new', label: '+ Add a stay' }} />
 
   return (
     <div className="ct">
+      {(review.length > 0 || joins.length > 0) && <ReviewStrip review={review} joins={joins} ctx={ctx} onOpen={r => setOpenKey(r.key)} />}
+
+      <h2 className="sty-h2">Contacts</h2>
       <div className="ct-tools">
         <label className="ct-search"><Icon name="search" size={16} /><input className="v4-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email, reference" aria-label="Search contacts" /></label>
         <button type="button" className={`ct-chip${needsOnly && !sheet ? ' on' : ''}`} aria-pressed={needsOnly && !sheet} onClick={() => { if (sheet) { setSheet(false); setNeedsOnly(true) } else setNeedsOnly(v => !v) }}>Needs action <span>{needing}</span></button>
         <Link className={`ct-chip${everyone ? ' on' : ''}`} href={everyone ? '/admin/people' : '/admin/people?everyone=1'} aria-pressed={everyone}>Everyone</Link>
+        {tests > 0 && <button type="button" className={`ct-chip${showTest ? ' on' : ''}`} aria-pressed={showTest} onClick={() => setShowTest(v => !v)}>Test accounts <span>{tests}</span></button>}
         <span className="ct-seg" role="group" aria-label="Show as">
-          <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(true)}><Icon name="list" size={14} />Table</button>
+          <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(true)}><Icon name="list" size={14} />Grid</button>
           <button type="button" className={`ct-chip${!sheet ? ' on' : ''}`} aria-pressed={!sheet} onClick={() => setSheet(false)}><Icon name="board" size={14} />Cards</button>
         </span>
-        <label className="ct-sort">Sort
-          <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
-            <option value="next">Next step date</option><option value="touch">Last touch</option><option value="name">Name</option>
-          </select>
-        </label>
       </div>
-      <div className="ct-stages" role="group" aria-label="Status">
+
+      {/* The status chips are the legend: one colour per status, grouped by phase */}
+      <div className="phs" role="group" aria-label="Status">
         <button type="button" className={`ct-chip${!stage ? ' on' : ''}`} onClick={() => setStage('')}>All <span>{rows.length}</span></button>
-        {stageChips.map(s => (
-          <button key={s} type="button" className={`ct-chip${stage === s ? ' on' : ''}`} aria-pressed={stage === s} onClick={() => setStage(stage === s ? '' : s)}>
-            {s === 'none' ? 'No stay' : STATUS_LABEL[s]} <span>{counts.get(s)}</span>
-          </button>
-        ))}
+        {PHASES.map(ph => {
+          const here = ph.statuses.filter(st => counts.get(st))
+          if (!here.length) return null
+          return (
+            <span key={ph.key} className="phs-group"><b>{ph.label}</b>
+              {here.map(st => (
+                <button key={st} type="button" className={`ct-chip ${stc(st)}${stage === st ? ' on' : ''}`} aria-pressed={stage === st} onClick={() => setStage(stage === st ? '' : st)}>
+                  <i className="stc-dot" aria-hidden="true" />{STATUS_LABEL[st]} <span>{counts.get(st)}</span>
+                </button>
+              ))}
+            </span>
+          )
+        })}
+        {counts.get('none') ? <button type="button" className={`ct-chip${stage === 'none' ? ' on' : ''}`} onClick={() => setStage(stage === 'none' ? '' : 'none')}>No stay <span>{counts.get('none')}</span></button> : null}
+      </div>
+
+      {/* A filter bar, read as a sentence: Type is … · Arrival in … · Group by … · Sort */}
+      <div className="ct-fbar">
+        <label>Type is <select className="v4-select" value={type} onChange={e => setType(e.target.value as GuestType | '')}>
+          <option value="">any</option>{GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
+        </select></label>
+        <label>Arrival in <select className="v4-select" value={month} onChange={e => setMonth(e.target.value)}>
+          <option value="">any month</option>{months.map(m => <option key={m} value={m}>{new Date(`${m}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</option>)}
+        </select></label>
+        {sheet && <label>Group by <select className="v4-select" value={groupBy} onChange={e => storeGroup(e.target.value)}>
+          <option value="">nothing</option><option value="status">status</option><option value="type">type</option><option value="month">arrival month</option>
+        </select></label>}
+        <label>Sort by <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
+          <option value="next">next step date</option><option value="touch">last touch</option><option value="name">name</option>
+        </select></label>
+        {filtered && <button type="button" className="ct-clear" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear</button>}
       </div>
 
       {shown.length === 0 ? (
-        needsOnly ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
-          : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage('') }}>Clear the search</button></p>
-      ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} access={access} today={today} /> : (
+        needsOnly && !sheet ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
+          : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear the filters</button></p>
+      ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} access={access} today={today} onOpen={r => setOpenKey(r.key)} groupBy={groupBy} /> : (
         <div className="ct-table" role="table" aria-label="Contacts">
           <div className="ct-head" role="row">
             {['Name', 'Status', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
@@ -109,7 +158,46 @@ export function ContactsTable({ rows, access, today, everyone, meetLink, holdDay
         </div>
       )}
       {needsOnly && !sheet && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone with a stay</button></p>}
+      {open && <PersonPanel r={open} ctx={ctx} onClose={() => setOpenKey('')} />}
     </div>
+  )
+}
+
+/**
+ * Applications to review (Sonia, 28 Nov: "the 'to review' should be horizontal slice"): one compact card per
+ * application, side by side, scrolling sideways when there are more; a short list on a phone. The card opens the
+ * person; its button is their one next action.
+ */
+function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joins: JoinApp[]; ctx: Ctx; onOpen: (r: ContactRow) => void }) {
+  return (
+    <section className="rv" aria-labelledby="rv-h">
+      <h2 id="rv-h" className="sty-h2">Applications to review <span className="sty-n">{review.length + joins.length}</span></h2>
+      <div className="rv-strip">
+        {joins.map(a => (
+          <article key={a.id} className="rv-card">
+            <span className="rv-who"><i aria-hidden="true">{a.name.slice(0, 1).toUpperCase()}</i><b>{a.name}</b></span>
+            <span className={`ct-st ${stc(a.status === 'reviewing' ? 'talking' : 'new')}`}>{a.status === 'reviewing' ? 'In review' : 'Applied'}</span>
+            <small>Wants to join · {day(a.at)}</small>
+            <Link className="rv-go" href="/admin/applications">Review the application</Link>
+          </article>
+        ))}
+        {review.map(r => {
+          const a = nextAction(r, ctx)
+          const s = r.stay!
+          const wa = a.key === 'wa' ? whatsappLink(r.phone) : null
+          return (
+            <article key={r.key} className="rv-card" onClick={e => { if (!(e.target as HTMLElement).closest('a, button')) onOpen(r) }}>
+              <span className="rv-who">{r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}<b>{r.name}</b></span>
+              <StatusPill status={s.status} />
+              <small>{s.checkIn ? dates(s.checkIn, s.checkOut) : 'No dates yet'}{s.room ? ` · ${s.room}` : ''}</small>
+              {wa ? <a className="rv-go" href={wa} target="_blank" rel="noopener">{a.label}</a>
+                : a.key === 'email' && r.email ? <a className="rv-go" href={`mailto:${r.email}`}>{a.label}</a>
+                : <button type="button" className="rv-go" onClick={() => onOpen(r)}>{a.label}</button>}
+            </article>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 

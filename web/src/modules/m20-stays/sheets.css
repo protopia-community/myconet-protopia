@@ -84,3 +84,20 @@ span.sh-type { padding-right: 9px; background-image: none; cursor: default; }
 .sh-type--apprentice { --ty-bg: #fdebd3; --ty-ink: #85510f; }
 .sh-type--event { --ty-bg: #fbe3f1; --ty-ink: #8c2f68; }
 .sh-grid .sh-act { height: 24px; border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Bookings' Calendar (decision #116): one filter row, rows grouped by kind of room, bars in their status's colour */
+.mg-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--ink-3); }
+.mg-month { display: inline-flex; align-items: center; gap: 8px; }
+.mg-month b { font-size: 16px; color: var(--ink); min-width: 120px; text-align: center; }
+.mg-f { display: inline-flex; align-items: center; gap: 6px; }
+.mg .mg-f .v4-select { height: 30px; font-size: 13px; }
+.mg-toggle input { width: 16px; height: 16px; accent-color: var(--ink); }
+.mg-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.mg-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.mg-row--group { background: var(--bg, #f1f4fc); }
+.mg-row--group .mg-room { background: var(--bg, #f1f4fc); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.mg-row--group .mg-room small { font-weight: 400; color: var(--ink-4); margin-left: 6px; }
+.mg-n.full { color: var(--red-ink, #a3321f); font-weight: 600; }
+.mg .mg-bar.stc { background: var(--st-bg); color: var(--st-ink); border: 0; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
+.mg .mg-bar.stc.mg-bar--ask { background: color-mix(in srgb, var(--st-bg) 45%, transparent); border: 1px dashed var(--st-dot); color: var(--st-ink); font-weight: 500; }
+.mg-block { display: contents; }

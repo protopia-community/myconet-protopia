@@ -144,6 +144,15 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 - **Calendar** (`StayTimeline`): the next 8 weeks by room: booked, confirmed and held until paid, and requests (which
   hold nothing); two requests for the same nights are outlined in red. Every room and the inventory: Places.
 
+## The look (decision #116)
+
+One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
+Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
+widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: stay, actions, where they
+are, log). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
+`set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
+
 ## The pages (`admin/`)
 
 People and Bookings are for admins and the hospitality lead (anyone else signed in sees one line saying who it's for). In the v4 menu under

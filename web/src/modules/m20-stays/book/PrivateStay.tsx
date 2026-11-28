@@ -10,6 +10,7 @@ import type { BookData } from './book-server'
 import type { PrivateView } from './private-server'
 import { AccountBox, KeepPosted } from './AccountBox'
 import { FinishFlow, type FinishExtras } from './FinishFlow'
+import { RequestSent } from './RequestSent'
 
 /** Where the stay is, in the guest's words */
 export function guestState(v: PrivateView): { label: string; tone?: 'good' | 'bad'; line: string } {
@@ -49,6 +50,11 @@ export function PrivateStay({ v, token, book, x, children }: { v: PrivateView; t
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? 'Could not cancel it.')
     setCancelling(false)
     router.refresh()
+  }
+
+  // While it waits for an answer: the wizard's look, with the summary card (RequestSent; decision #119)
+  if ([...EARLY, 'waiting_list'].includes(s.stage)) {
+    return <>{children}<RequestSent v={v} book={book} waiting={s.stage === 'waiting_list'} canChange={canChange} canCancel={canCancel} onChange={() => setEditing(true)} onCancel={cancel} error={error} /></>
   }
 
   return (

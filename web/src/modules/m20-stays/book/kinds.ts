@@ -91,7 +91,7 @@ export function chosenLabel(room: Pick<BookRoom, 'name' | 'tags' | 'capacity'>, 
 /* ── Free nights (shared by the place cards, the calendar and "free on these dates") ─────────────────────────── */
 
 /** A night as a local YYYY-MM-DD key */
-function key(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+export function key(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 /** The nights a place is held, as local YYYY-MM-DD keys */
 export function nightsOf(taken: BookRoom['taken']): Set<string> {
@@ -169,6 +169,13 @@ export function nicestFirst(a: KindInfo, b: KindInfo): number {
   return rankOf(a) - rankOf(b) || perNight(b.prices) - perNight(a.prices) || b.family - a.family || a.name.localeCompare(b.name, undefined, { numeric: true })
 }
 
+/** How many of a card's places have a tag ("ensuite" counts as a private bathroom) */
+export function shareOf(k: Pick<RoomKind, 'rooms'>, tag: 'desk' | 'private-bathroom'): 'all' | 'some' | 'none' {
+  const has = (r: BookRoom) => r.tags.includes(tag) || (tag === 'private-bathroom' && r.tags.includes('ensuite'))
+  const n = k.rooms.filter(has).length
+  return n === 0 ? 'none' : n === k.rooms.length ? 'all' : 'some'
+}
+
 /** What's included, in plain words, from the tags and the capacity */
 export function included(k: KindInfo): string[] {
   const t = new Set(k.tags)
@@ -177,8 +184,47 @@ export function included(k: KindInfo): string[] {
   else if (t.has('private-room')) out.push('A private room')
   else if (t.has('cabin')) out.push('A whole cabin to yourself')
   if (k.capacity) out.push(k.capacity === 1 ? 'Sleeps one' : `Sleeps up to ${k.capacity}`)
-  if (t.has('private-bathroom') || t.has('ensuite')) out.push('Its own bathroom')
-  else if (t.has('shared-bathroom') || t.has('dorm-bed')) out.push('Shared bathrooms')
+  // Only what a place has: no tag, nothing said (Sonia, 28 Nov: "a private bathroom", "which rooms have a desk")
+  const bath = shareOf(k, 'private-bathroom'), desk = shareOf(k, 'desk')
+  if (bath !== 'none') out.push(bath === 'all' ? (k.rooms.length > 1 ? 'Each has its own bathroom with a shower' : 'Your own bathroom with a shower') : 'Some have their own bathroom with a shower')
+  if (desk !== 'none') out.push(desk === 'all' ? (k.rooms.length > 1 ? 'Each has a desk to work at' : 'A desk to work at') : 'Some have a desk to work at')
   if (k.rooms.length > 1) out.push(`${k.rooms.length} ${t.has('dorm-bed') ? 'beds' : 'like this'}`)
+  return out
+}
+
+/**
+ * Free nights ahead, for More about it (Sonia, 28 Nov: "display availability here underneath"): for each night from
+ * the Monday of this week, how many of the card's places are free (a whole place: 1 or 0). From the nights the page
+ * already loaded, no query of its own.
+ */
+export function freeAhead(rooms: BookRoom[], today: string, days = 42): { day: string; free: number; past: boolean }[] {
+  const sets = rooms.map(r => nightsOf(r.taken))
+  const d = new Date(`${today}T00:00`)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  const out: { day: string; free: number; past: boolean }[] = []
+  for (let i = 0; i < days; i++) {
+    const k = key(d)
+    out.push({ day: k, free: sets.filter(s => !s.has(k)).length, past: k < today })
+    d.setDate(d.getDate() + 1)
+  }
+  return out
+}
+
+/** The free stretches among those nights, in words: "28 Nov – 9 Dec", "from 14 Dec" (still free at the end) */
+export function freeStretches(nights: { day: string; free: number; past: boolean }[], fmt: (d: string) => string): string[] {
+  const out: string[] = []
+  let start: string | null = null
+  nights.filter(n => !n.past).forEach((n, i, all) => {
+    if (n.free > 0 && !start) start = n.day
+    const last = i === all.length - 1
+    if (start && (n.free === 0 || last)) {
+      if (n.free > 0 && last) out.push(`from ${fmt(start)}`)
+      else {
+        const end = new Date(`${n.day}T00:00`) // the morning they leave: the first taken night
+        out.push(`${fmt(start)} – ${fmt(key(end))}`)
+      }
+      start = null
+    }
+  })
   return out
 }

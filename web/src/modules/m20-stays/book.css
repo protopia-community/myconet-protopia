@@ -219,16 +219,16 @@
 .sb-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sb-add button { height: 48px; border: 1.5px dashed var(--rule, rgba(17,19,23,.18)); border-radius: 16px; background: none; font: inherit; font-size: 15px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 
-/* WhatsApp: the country's code (a native list over a short box), then the number */
-.sb-phone { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
-.sb-phone__cc { position: relative; display: block; }
-.sb-phone__cc select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.sb-phone__cc select:disabled { cursor: default; }
-.sb-phone__code { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 12px 0 14px; border-radius: 12px; background: var(--ctl, #e3e8f4); font-size: 16px; font-weight: 600; pointer-events: none; }
-.sb-phone__code svg { color: var(--ink-3); }
-.sb-phone__cc select:focus-visible + .sb-phone__code { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; }
-.sb-phone__num { display: block; }
-.sb-phone__num input { width: 100%; }
+/* WhatsApp: the country's code (the v4 ComboBox, with flags) joined to the number in one field */
+.sb-phone { display: flex; align-items: stretch; border-radius: 12px; background: var(--ctl, #e3e8f4); }
+.sb-phone:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+.sb-phone__cc { flex: none; }
+.sb-phone__cc .cb-field { background: none; padding: 0 8px 0 12px; gap: 6px; border-radius: 12px 0 0 12px; }
+.sb-phone__cc .cb-field b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-phone__num { flex: 1; min-width: 0; min-height: 48px; border: 0; border-left: 1px solid var(--rule, rgba(17,19,23,.14)); background: none; padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.sb-flag { font-size: 20px; line-height: 1; width: 24px; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.sb-nowa { display: flex; align-items: flex-start; gap: 10px; margin-top: 2px; font-size: 15px; color: var(--ink-2); cursor: pointer; }
+.sb-nowa input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
 
 /* A question above its field */
 .sb-q { display: grid; gap: 6px; }
@@ -275,12 +275,51 @@
   .sb-help { margin-bottom: 10px; }
 }
 
+/* A question inside the answers (Sonia, 28 Nov: "questions should be slightly bigger"): one style for every step */
+.sb-ask { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.sb-ask small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.sb-fields > .sb-ask:first-child, .sb-time > .sb-ask:first-child, .sb-about > .sb-q:first-child .sb-ask { margin-top: 0; }
+.sb-about { gap: 0; }
+.sb-about .sb-q { margin-top: 18px; }
+.sb-about .sb-q:first-child { margin-top: 0; }
+.sb-about .sb-q .sb-ask { margin: 0 0 8px; }
+.sb-miss { margin: 6px 0 0; font-size: 13px; color: var(--red-ink, #a3321f); }
+.sb .v4-input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--red-ink, #a3321f); }
+
+/* Where would you like to help: each circle with its seal; picked is filled, with a check */
+.sb-circles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sb-circle { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px 8px 8px; border: 0; border-radius: 16px; background: var(--surface, #fff); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--ink); text-align: left; cursor: pointer; }
+.sb-circle > svg, .sb-circle > span:first-child { flex: none; }
+.sb-circle.on { background: var(--ink); color: #fff; }
+.sb-circle__on { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 999px; background: #fff; color: var(--ink); display: grid; place-items: center; }
+.sb-circle.on span:last-of-type { padding-right: 18px; }
+.sb-circle:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 2px; }
+.sb-time .sb-ask + .sb-tiles { margin-top: 0; }
+
+/* The private page while a request waits (RequestSent): the reference with Copy, what happens next */
+.rs-ref { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; padding: 10px 12px 10px 14px; border-radius: 16px; background: var(--surface, #fff); }
+.rs-ref span { display: grid; gap: 1px; }
+.rs-ref small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+.rs-ref b { font-size: 18px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.rs-ref button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ctl, #e3e8f4); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.rs-next { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 0; }
+.rs-next li { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink-3); }
+.rs-next li + li::before { content: ''; position: absolute; left: 11px; top: -6px; height: 12px; width: 2px; background: var(--ctl, #e3e8f4); }
+.rs-next i { width: 24px; height: 24px; flex: none; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 600; background: var(--ctl, #e3e8f4); color: var(--ink-3); }
+.rs-next li.done { color: var(--ink); }
+.rs-next li.done i { background: var(--green, #d3f1dc); color: var(--green-ink, #2e7a4a); }
+.rs-next li.now { color: var(--ink); font-weight: 600; }
+.rs-next li.now i { background: var(--ink); color: #fff; }
+.rs-ask { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-2); flex-wrap: wrap; }
+
 /* Desktop (Sonia, 28 Nov: "this should be desktop size on desktop and mobile maintained"; decision #118). Phones and
    tablets keep the one column above. From 1024px the wizard uses the screen: the place step is a gallery under its
    title (four cards a row); every other step puts the question on the left and the answers on the right, with Back
    and Continue right under the answers. Still one screen per step (#102): only the answers scroll. */
 @media (min-width: 1024px) {
   .sx-main:has(.sb--flow) { max-width: 1320px; }
+  /* The private page: the steps' column holds the reference and what happens next */
+  .rs .sb-content { padding-top: 72px; }
   /* The page scrolls, never a box inside it (Sonia, 28 Nov: "i cannot scroll down"; decision #119): the step grows with
      its answers, the page (.sx-main) scrolls, and Back and Continue stay pinned to the bottom of the screen */
   .sb--flow { flex: 1 0 auto; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 64px; padding: 4px 48px 0; }
@@ -295,7 +334,6 @@
   .sb--flow .sb-title { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px; }
   .sb--flow .sb-help { font-size: 15px; line-height: 1.5; }
   /* Answers keep a readable width; the calendar and the summary use the whole column */
-  .sb--split :is(.sb-fields, .sb-who, .sb-time, .sb-share) { max-width: 640px; }
   .sb--split .sb-tile { padding: 18px; }
 
   /* The place step: a compact title, then three places a row, sized from the screen's height so both rows, the title and
@@ -323,6 +361,21 @@
   .sb--gallery .sb-bar .pl-none { display: inline-flex; margin: 0; }
   .sb--gallery .sb-content > .v4-input { max-width: 560px; margin-top: 14px; display: block; }
 
+  /* Two-column steps, centred (Sonia, 28 Nov: "can we center this better?"): the block sits in the middle of the space
+     under the track, the answers column's top on the question's line, the column a set width so tiles fill it, Back and
+     Continue at its right edge. A tall step (the calendar, Check and send) starts at the top and the page scrolls. */
+  .sb--split { grid-template-columns: minmax(260px, 380px) minmax(0, 760px); justify-content: center; grid-template-rows: auto 1fr auto auto auto 1fr; }
+  .sb--split .sb-intro { grid-row: 3 / 6; }
+  .sb--split .sb-content { grid-row: 3; padding-top: 72px; }
+  .sb--split .sb-error { grid-row: 4; }
+  .sb--split .sb-bar { grid-row: 5; }
+  .sb--split .sb-progress { margin-bottom: 8px; }
+  .sb--split :is(.sb-fields, .sb-who, .sb-time, .sb-share) { max-width: none; }
+  .sb--split .sb-circles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sb--split .sb-ask { font-size: 18px; }
+  .sb--split .sb-about textarea.v4-input { min-height: 8.6em; }
+  .sb--split .sb-panel textarea.v4-input { min-height: 6em; }
+
   /* Check and send: the place larger, the answers in two columns */
   .sb--split .sb-sum__place { grid-template-columns: 160px minmax(0, 1fr) auto; padding: 12px; }
   .sb--split .sb-sum__place img, .sb--split .sb-sum__ph { width: 160px; height: 112px; }
@@ -332,3 +385,24 @@
   .sb--split .sb-sum .sb-line:nth-child(-n+2) { border-top: 0; }
   .sb--split .sb-sum .sb-turnstile { margin: 4px 18px 14px; }
 }
+
+/* More about it: when it's free (Sonia, 28 Nov: "display availability here underneath"), six weeks of nights */
+.pl-av { display: grid; gap: 8px; }
+.pl-av__say { margin: 0; font-size: 15px; color: var(--ink); font-weight: 500; }
+.pl-av__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pl-av__wd { font-size: 11px; color: var(--ink-4); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.pl-av__d { position: relative; display: grid; place-items: center; height: 34px; border-radius: 8px; font-size: 12px; color: var(--ink-2); background: var(--surface, #fff); }
+.pl-av__d small { position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 700; color: var(--green-ink, #2e7a4a); }
+.pl-av__d--free { background: var(--green, #d3f1dc); color: var(--green-ink, #2e7a4a); font-weight: 600; }
+.pl-av__d--some { background: color-mix(in srgb, var(--green, #d3f1dc) 45%, var(--surface, #fff)); color: var(--green-ink, #2e7a4a); }
+.pl-av__d--taken { color: var(--ink-4); text-decoration: line-through; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(17,19,23,.05) 5px 7px), var(--surface, #fff); }
+.pl-av__d--past { background: none; color: var(--ink-4); opacity: .5; }
+.pl-av__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 12px; color: var(--ink-3); }
+.pl-av__key i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; }
+
+/* A card's marks: a desk, a private bathroom (tags "desk", "private-bathroom") */
+.pl-card__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pl-card__name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-marks { display: inline-flex; gap: 4px; flex: none; }
+.pl-mark { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: var(--blue, #d6e4ff); color: var(--ink); }
+.pl-mark--some { background: none; box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.18)); color: var(--ink-3); }

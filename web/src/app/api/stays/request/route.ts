@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { kindOf } from '@/modules/m20-stays/book/kinds'
 import { createClient } from '@/core/lib/supabase/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
@@ -44,11 +45,16 @@ export async function POST(req: NextRequest) {
   }
 
   // The room must be a place to stay that's open for booking
+  // For the team's email: the place as they chose it. They choose a kind ("Female dorm"); when it has several beds or
+  // rooms the system picked one, so it says "Female dorm, any bed" rather than naming that bed
   let roomName: string | null = null
   if (input.itemId) {
-    const { data: item } = await service.from('booking_items').select('name, category, is_active').eq('id', input.itemId).maybeSingle()
+    const { data: item } = await service.from('booking_items').select('name, category, is_active, tags').eq('id', input.itemId).maybeSingle()
     if (!item || item.category !== 'accommodation' || !item.is_active) return NextResponse.json({ error: 'That room can no longer be booked. Pick another.' }, { status: 400 })
-    roomName = item.name
+    const { data: all } = await service.from('booking_items').select('name').eq('category', 'accommodation').eq('is_active', true)
+    const kind = kindOf(item.name)
+    const many = (all ?? []).filter(x => kindOf(x.name as string) === kind).length > 1
+    roomName = many ? `${kind}, any ${(item.tags as string[] | null)?.includes('dorm-bed') ? 'bed' : 'one'}` : item.name
   }
 
   // Where it came from: the link says (a channel, or the member who shared it); a signed-in person needs no link
@@ -76,7 +82,8 @@ export async function POST(req: NextRequest) {
   await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link), 'guest')
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
   await sendStayMessage(service, stay.id, await teamEmails(service),
-    toTeam.newRequest(name, s, roomName, input.hoursPerWeek, sourceLabel(source.channel, source.note), `${appUrl()}/admin/stays/${stay.id}`), 'team')
+    toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
+      sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
   return NextResponse.json({ ok: true, email: input.people[0].email, waiting, link: user ? `/stay/${stay.token}` : null })

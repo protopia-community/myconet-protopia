@@ -111,7 +111,7 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
             return (
               <button key={k.name} type="button" className="pl-nf__alt" onClick={() => onSwitch(k, rooms[0].id)}>
                 {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={18} /></span>}
-                <span><b>{k.name}</b><small>{e ? `About ${fmtMoney(e.total)} in all` : fromNight(k)}</small></span>
+                <span><b>{k.name}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all` : fromNight(k)}</small></span>
                 <Icon name="right" size={16} />
               </button>
             )

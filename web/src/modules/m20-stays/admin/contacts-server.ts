@@ -179,7 +179,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,
       money,
       toCheck: pending ? { id: pending.id, amount: pending.amount, currency: pending.currency } : null,
-      cameFrom: s.source_channel || s.source_note ? sourceLabel(s.source_channel, s.source_note) : null,
+      cameFrom: s.source_channel || s.source_note ? sourceLabel(s.source_channel, s.source_note, null, s.answers?.heard_from) : null,
       account: accountOf(pid),
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,

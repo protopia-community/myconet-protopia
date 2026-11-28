@@ -20,6 +20,31 @@ create function tests.ok(label text, pass boolean) returns void language sql as 
   insert into tests.results (label, pass) values (label, coalesce(pass, false)) $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
+-- ── The server's first write, before anything else runs ───────────────────────
+-- Postgres keeps a trigger's compiled expressions for the rest of the transaction, so once the seed below has run
+-- private.stays_guard() as the owner, a missing grant no longer shows. That hid a live bug (service_role had no
+-- usage on the private schema, and new_stay_ref() was revoked from it: no stay could be saved; fixed by
+-- 20270107000000). So the service role touches every stays trigger first, here, then it's rolled back.
+savepoint first_touch;
+set local role service_role;
+select tests.err($q$insert into public.stays (check_in, check_out, source_channel) values ('2027-06-01', '2027-06-05', 'website')$q$) as svc_stay \gset
+select coalesce((select id::text from public.stays order by created_at desc limit 1), '00000000-0000-0000-0000-000000000000') as svc_id \gset
+select tests.err(format($q$insert into public.stay_events (stay_id, kind, body) values (%L, 'created', 'first touch')$q$, :'svc_id')) as svc_event,
+       tests.err(format($q$insert into public.stay_staff (stay_id, next_step) values (%L, 'Call')$q$, :'svc_id')) as svc_staff,
+       tests.err(format($q$insert into public.stay_payments (stay_id, amount, claimed_at) values (%L, 100, now())$q$, :'svc_id')) as svc_payment,
+       tests.err($q$insert into public.stay_incoming_payments (message_id) values ('first-touch')$q$) as svc_incoming \gset
+rollback to savepoint first_touch;
+select tests.ok('server, first write of the session: saves a stay (stays_guard, new_stay_ref)', :'svc_stay' = 'ok');
+select tests.ok('server, first write of the session: logs an event', :'svc_event' = 'ok');
+select tests.ok('server, first write of the session: sets a next step', :'svc_staff' = 'ok');
+select tests.ok('server, first write of the session: records "I paid"', :'svc_payment' = 'ok');
+select tests.ok('server, first write of the session: keeps a Wise email', :'svc_incoming' = 'ok');
+select tests.ok('server: no non-definer function calls one the server or members may not run', not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_proc r join pg_namespace rn on rn.oid = r.pronamespace
+  where n.nspname in ('public', 'private') and not p.prosecdef and rn.nspname = 'private'
+    and (not has_function_privilege('service_role', r.oid, 'execute') or not has_function_privilege('authenticated', r.oid, 'execute'))
+    and p.prosrc ~ ('private\.' || r.proname || '\s*\(')));
+
 -- ── Made-up people ────────────────────────────────────────────────────────────
 -- a admin · h hospitality lead · k kitchen lead · m booker · c companion · o another member · g general manager · x explorer
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -87,6 +112,7 @@ select tests.ok('booker: reads the people on it', (select count(*) from public.s
 select tests.ok('booker: no phone or arrival details', (select count(*) from public.stay_contacts) = 0);
 select tests.ok('booker: no emergency contacts', (select count(*) from public.stay_emergency) = 0);
 select tests.ok('booker: no next step', (select count(*) from public.stay_staff) = 0);
+select tests.ok('booker: cannot set a guest type', tests.rows($q$update public.stay_staff set guest_type = 'event'$q$) = 0);
 select tests.ok('booker: no payments table (the server shows hers)', (select count(*) from public.stay_payments) = 0);
 select tests.ok('booker: no log', (select count(*) from public.stay_events) = 0);
 select tests.ok('booker: no private-link hashes, not even her own', tests.err('select * from public.stay_links') = '42501');
@@ -152,6 +178,11 @@ select tests.ok('host: cannot log a confirmation', tests.err($q$insert into publ
 select tests.ok('host: cannot rewrite the log', tests.rows($q$update public.stay_events set body = 'x'$q$) = 0);
 select tests.ok('host: sets the next step', tests.rows($q$update public.stay_staff set next_step = 'Send the Meet link', next_step_on = '2027-02-02' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_staff (stay_id, next_step) values ('00000000-0000-0000-0000-0000000000b2', 'Wait for the link')$q$) = 'ok');
+select tests.ok('host: moves a stay back to Lead and on to Applied (Miro''s statuses)', tests.rows($q$update public.stays set stage = 'lead' where id = '00000000-0000-0000-0000-0000000000b2' and stage in ('new','talking','call_booked')$q$) = 1
+  and tests.rows($q$update public.stays set stage = 'new' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = 1);
+select tests.ok('host: cannot approve a lead', tests.err($q$update public.stays set stage = 'confirmed' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = '42501');
+select tests.ok('host: sets the guest type and a role (Alban''s sheet)', tests.rows($q$update public.stay_staff set guest_type = 'volunteer', role = 'Kitchen' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
+select tests.ok('host: an unknown guest type is refused', tests.err($q$update public.stay_staff set guest_type = 'vip' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = '23514');
 select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('host: no private-link hashes', tests.err('select * from public.stay_links') = '42501');
 select tests.ok('host: reads money with no stay found', (select count(*) from public.stay_incoming_payments) = 1);

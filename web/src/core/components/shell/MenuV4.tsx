@@ -139,6 +139,9 @@ function Item({ item, active, locked, count, onClose, collapsed, signedIn = true
   )
 }
 
+/** With Stays on, Applications shows in the Admin menu only while one is pending (Sonia, 28 Nov) */
+const STAYS_MENU = !!process.env.NEXT_PUBLIC_STAY_REQUESTS
+
 export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, collapsed = false, onToggleCollapse }: {
   mobileOpen?: boolean; onClose?: () => void; role: string; isLoggedIn: boolean; state: MenuState
   collapsed?: boolean; onToggleCollapse?: () => void
@@ -194,7 +197,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
   const countFor = (key: string): number | undefined => {
     if (key === 'dashboard') return joined ? state.counts.tasks : undefined
     if (key === 'applications') return state.counts.applications || undefined
-    if (key === 'bookings') return state.counts.bookings || undefined
+    if (key === 'bookings' || key === 'places') return state.counts.bookings || undefined
     return undefined
   }
 
@@ -226,7 +229,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
           // Design review: a visitor's home is About, so My dashboard (which would send them there) isn't listed
           const items = g.items.filter(i => (!i.admin || isCircleAdmin(role)) && !(DESIGN_REVIEW && !isLoggedIn && i.key === 'dashboard')
             // With joining at once nobody waits for a steward: Applications leaves the menu once none is pending (the page still opens)
-            && !(JOIN_AT_ONCE && i.key === 'applications' && !state.counts.applications))
+            && !((JOIN_AT_ONCE || STAYS_MENU) && i.key === 'applications' && !state.counts.applications))
           if (!items.length) return null
           return (
             <div key={g.label} role="group" aria-label={g.label} className="mv4-group">

@@ -14,11 +14,14 @@ import { localDateInput } from '@/modules/m15-bookings/lib/inventory'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { dates as showDates } from '../lib/show'
 import type { BookData, BookRoom } from './book-server'
+import { groupKinds, kindOf, unitOf } from './kinds'
 import '../book.css'
 
 export interface Person { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
 export interface BookValues {
   checkIn: string; checkOut: string; itemId: string; nothingFree: boolean; wish: string
+  /** They chose this bed or room themselves; otherwise any free one of its kind is fine */
+  pickedUnit?: boolean
   booker: Person; others: Person[]; phone: string
   contribute: boolean | null; hoursPerWeek: number | null; skills: string[]; exchange: '' | 'yes' | 'no'; dailyWork: '' | 'no' | 'part_time' | 'full_time'
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
@@ -87,9 +90,28 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     return s
   }, [signedIn, data.known, mode, v.contribute])
   const [i, setI] = useState(mode === 'edit' ? steps.length - 1 : 0)
-  const step = steps[i]
+  const step = steps[Math.min(i, steps.length - 1)]
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollTo({ top: 0 }) }, [i])
+
+  // A reload keeps the answers (the planning session's live test, 28 Nov): kept in this tab only, until sent
+  const saveKey = useRef('')
+  useEffect(() => {
+    if (mode !== 'new') return
+    saveKey.current = `stays-book:${window.location.pathname}`
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(saveKey.current) ?? 'null') as { v?: Partial<BookValues>; i?: number } | null
+      if (saved?.v) {
+        const p = data.prefill
+        setV(o => ({ ...o, ...saved.v, ...(p.room ? { itemId: p.room } : {}), ...(p.checkIn ? { checkIn: p.checkIn, checkOut: p.checkOut ?? '' } : {}) }))
+        if (typeof saved.i === 'number' && saved.i > 0) setI(saved.i)
+      }
+    } catch { /* private browsing: nothing kept */ }
+  }, [mode, data.prefill])
+  useEffect(() => {
+    if (mode !== 'new' || !saveKey.current) return
+    try { sessionStorage.setItem(saveKey.current, JSON.stringify({ v, i })) } catch { /* full or private */ }
+  }, [mode, v, i])
 
   const room = data.rooms.find(r => r.id === v.itemId) ?? null
   const calendarStays = useMemo(() => (data.prefill.room && room ? room.taken : []), [data.prefill.room, room])
@@ -144,6 +166,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       return
     }
     if (mode === 'edit') { onDone?.(); router.refresh(); return }
+    try { sessionStorage.removeItem(saveKey.current) } catch { /* nothing kept */ }
+    saveKey.current = ''
     setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting })
   }
 
@@ -183,22 +207,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         )}
 
         {step === 'room' && (
-          <div className="sb-rooms">
-            {data.rooms.filter(r => freeFor(r, v.checkIn, v.checkOut)).map(r => {
-              const est = v.checkIn && v.checkOut ? estimateStay(ratesFor(r.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)) : null
-              const on = v.itemId === r.id && !v.nothingFree
-              return (
-                <button key={r.id} type="button" className={`sb-room${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, itemId: r.id, nothingFree: false }))}>
-                  {r.photo ? <img src={r.photo} alt="" /> : <span className="sb-room__ph"><Icon name="bed" size={20} /></span>}
-                  <span className="sb-room__txt"><b>{r.name}</b><small>{est ? `About ${fmtMoney(est.total)} in all` : fromPrice(r.prices) ?? 'Price on request'}</small></span>
-                  {on && <Icon name="check" size={18} />}
-                </button>
-              )
-            })}
-            {data.rooms.filter(r => freeFor(r, v.checkIn, v.checkOut)).length === 0 && <p className="sb-note">Nothing is free on all those nights.</p>}
-            <label className="sb-tick"><input type="checkbox" checked={v.nothingFree} onChange={e => setV(o => ({ ...o, nothingFree: e.target.checked, itemId: e.target.checked ? '' : o.itemId }))} /> Nothing I want is free</label>
-            {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => set('wish', e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
-          </div>
+          <RoomStep data={data} v={v} adults={adults} onPick={(itemId, picked) => setV(o => ({ ...o, itemId, pickedUnit: picked, nothingFree: false }))}
+            onNothingFree={on => setV(o => ({ ...o, nothingFree: on, itemId: on ? '' : o.itemId }))} onWish={w => set('wish', w)} />
         )}
 
         {step === 'who' && (
@@ -273,7 +283,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         {step === 'check' && (
           <div className="sb-check">
             <Line label="Dates" value={showDates(v.checkIn, v.checkOut)} onEdit={() => setI(steps.indexOf('dates'))} />
-            <Line label="Room" value={v.nothingFree ? `Nothing free: ${v.wish}` : room?.name ?? ''} onEdit={() => setI(steps.indexOf('room'))} />
+            <Line label="Room" value={v.nothingFree ? `Nothing free: ${v.wish}` : roomLabel(data, room, !!v.pickedUnit)} onEdit={() => setI(steps.indexOf('room'))} />
             <Line label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => setI(steps.indexOf('who'))} />
             <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek === 30 ? '30+' : v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
             {steps.includes('contact') && <Line label="You" value={[[v.booker.firstName, v.booker.lastName].filter(Boolean).join(' '), signedIn ? null : v.booker.email, cleanPhone(v.phone)].filter(Boolean).join(' · ')} onEdit={() => setI(steps.indexOf('contact'))} />}
@@ -349,4 +359,82 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string)
     return () => { if (id && w.turnstile) w.turnstile.remove(id) }
   }, [siteKey, onToken])
   return <div ref={box} className="sb-turnstile" />
+}
+
+/** "Female dorm, any free bed" unless they chose the bed */
+function roomLabel(data: BookData, room: BookRoom | null, picked: boolean) {
+  if (!room) return ''
+  const kind = kindOf(room.name)
+  const many = data.rooms.filter(r => kindOf(r.name) === kind).length > 1
+  if (!many || picked) return room.name
+  return `${kind}, any free ${room.capacity === 1 ? 'bed' : 'one'}`
+}
+
+/**
+ * Where to stay, one row per kind (Glass house, Bamboo house, Female dorm…), cheapest first, with how many are free on
+ * those nights and the estimate; one photo per kind. Choosing a kind takes a free place of it; the bed or room itself
+ * is chosen only if it matters to them (the team can move them at Confirm).
+ */
+function RoomStep({ data, v, adults, onPick, onNothingFree, onWish }: {
+  data: BookData; v: BookValues; adults: number
+  onPick: (itemId: string, picked: boolean) => void; onNothingFree: (on: boolean) => void; onWish: (w: string) => void
+}) {
+  const [choose, setChoose] = useState(!!v.pickedUnit)
+  const kinds = useMemo(() => groupKinds(data.rooms).map(k => {
+    const free = k.rooms.filter(r => freeFor(r, v.checkIn, v.checkOut))
+    const first = free[0] ?? k.rooms[0]
+    const est = v.checkIn && v.checkOut ? estimateStay(ratesFor(first.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)) : null
+    return { ...k, free, est, photo: k.rooms.find(r => r.photo)?.photo ?? null, sortBy: est?.total ?? first.prices?.night ?? Infinity }
+  }).filter(k => k.free.length).sort((a, b) => a.sortBy - b.sortBy || a.name.localeCompare(b.name)), [data.rooms, v.checkIn, v.checkOut, adults])
+  const current = data.rooms.find(r => r.id === v.itemId)
+  const currentKind = current && !v.nothingFree ? kindOf(current.name) : ''
+
+  return (
+    <div className="sb-rooms">
+      {kinds.map(k => {
+        const on = k.name === currentKind
+        const many = k.rooms.length > 1
+        const unit = k.rooms[0].capacity === 1 ? (k.free.length === 1 ? 'bed' : 'beds') : ''
+        return (
+          <div key={k.name} className={`sb-kind${on ? ' on' : ''}`}>
+            <button type="button" className={`sb-room${on ? ' on' : ''}`} aria-pressed={on}
+              onClick={() => { if (!on) { onPick(k.free[0].id, false); setChoose(false) } }}>
+              {k.photo ? <img src={k.photo} alt="" /> : <span className="sb-room__ph"><Icon name="bed" size={20} /></span>}
+              <span className="sb-room__txt">
+                <b>{k.name}</b>
+                <small>
+                  {many && <>{k.free.length}{unit ? ` ${unit}` : ''} free · </>}
+                  {k.est ? `About ${fmtMoney(k.est.total)} in all` : fromPrice(k.free[0].prices) ?? 'Price on request'}
+                </small>
+              </span>
+              {on && <Icon name="check" size={18} />}
+            </button>
+            {on && k.free.length > 1 && (
+              <div className="sb-units">
+                {!choose ? (
+                  <button type="button" className="sb-link" onClick={() => setChoose(true)}>
+                    We&apos;ll give you a free {unit ? 'bed' : 'one'} · Choose one yourself
+                  </button>
+                ) : (
+                  <>
+                    <span className="sb-units__label">Choose {unit ? 'a bed' : 'one'}, if it matters to you</span>
+                    <div className="sb-chips">
+                      {k.free.map(r => (
+                        <button key={r.id} type="button" className={`sb-chip${v.pickedUnit && v.itemId === r.id ? ' on' : ''}`} aria-pressed={!!v.pickedUnit && v.itemId === r.id}
+                          onClick={() => onPick(r.id, true)}>{unitOf(r.name)}</button>
+                      ))}
+                      <button type="button" className={`sb-chip${!v.pickedUnit ? ' on' : ''}`} aria-pressed={!v.pickedUnit} onClick={() => onPick(k.free[0].id, false)}>Any</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+      {kinds.length === 0 && <p className="sb-note">Nothing is free on all those nights.</p>}
+      <label className="sb-tick"><input type="checkbox" checked={v.nothingFree} onChange={e => onNothingFree(e.target.checked)} /> Nothing I want is free</label>
+      {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => onWish(e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
+    </div>
+  )
 }

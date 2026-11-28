@@ -69,3 +69,12 @@ export function addDays(key: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
 }
+
+/**
+ * An email we can write to: people brought in from the old sheets have a stand-in address on a domain that can't
+ * receive mail (`…@unclaimed.protopia.invalid`, ghost profiles), which counts as no email at all
+ */
+export function realEmail(e: string | null | undefined): string | null {
+  const t = e?.trim()
+  return t && !/\.invalid$/i.test(t) ? t : null
+}

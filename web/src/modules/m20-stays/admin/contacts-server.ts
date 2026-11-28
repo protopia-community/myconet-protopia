@@ -7,13 +7,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue } from '../lib/deal'
-import { addDays, fullName, sourceLabel, todayKey } from '../lib/show'
-import type { Stage } from '../lib/stages'
+import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
+import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
+import { kindOf } from '../book/kinds'
+import { statusOf, type Stage, type Status } from '../lib/stages'
 import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
 
 export type Account = 'guest' | 'account' | 'shown' | 'none'
-export type Needs = 'new' | 'payment' | 'overdue' | 'link'
+export type Needs = 'new' | 'payment' | 'overdue' | 'link' | 'missing'
 
 export interface ContactRow {
   key: string
@@ -24,11 +26,19 @@ export interface ContactRow {
   profileId: string | null
   /** The current or next stay, else the latest one; null = no stay */
   stay: null | {
-    id: string; ref: string; stage: Stage; checkIn: string | null; checkOut: string | null; room: string | null
+    id: string; ref: string; stage: Stage
+    /** The status (Miro's list): the stage, with Declined told apart from Cancelled */
+    status: Status
+    /** Ready to arrive with something still missing (the Miro board's "Missing items"): agreements, balance… */
+    missing: string[]
+    checkIn: string | null; checkOut: string | null; room: string | null
     nothingFree: boolean; isBooker: boolean; people: number
     total: number | null; deposit: number | null; currency: string
     /** Admins confirm a stay that has a room and dates */
     canConfirm: boolean
+    holdUntil: string | null
+    /** What's still to pay after checked payments */
+    due: number | null
   }
   stays: number
   nextStep: string | null
@@ -41,6 +51,19 @@ export interface ContactRow {
   account: Account
   lastTouch: { at: string; what: string } | null
   needs: Needs[]
+  /** Alban's sheet's columns (Sonia, 28 Nov: "match the files Alban is already using"); null without a stay */
+  sheet: null | {
+    guestType: GuestType; guestTypeLabel: string; guestTypeSet: boolean
+    nights: number | null; days: number | null
+    paid: number; toBePaid: number | null
+    /** The kind of place ("Female dorm", "Glass house"), his "accommodation" */
+    roomType: string | null
+    /** Only where it was asked: a women's or men's dorm bed */
+    gender: 'F' | 'M' | null
+    hours: number | null
+    role: string | null
+    payMethod: string | null
+  }
 }
 
 const EVENT: Record<string, string> = {
@@ -57,17 +80,19 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   const bookerIds = data.people.filter(p => p.is_booker).map(p => p.id)
   const [{ data: events }, { data: contacts }] = await Promise.all([
     stayIds.length ? supabase.from('stay_events').select('stay_id, at, kind, body').order('at', { ascending: false }).limit(3000) : Promise.resolve({ data: [] }),
-    bookerIds.length ? supabase.from('stay_contacts').select('person_id, phone').in('person_id', data.people.map(p => p.id)) : Promise.resolve({ data: [] }),
+    bookerIds.length ? supabase.from('stay_contacts').select('person_id, phone, arrival').in('person_id', data.people.map(p => p.id)) : Promise.resolve({ data: [] }),
   ])
   const lastEvent = new Map<string, Pick<StayEventRow, 'at' | 'kind' | 'body'>>()
   for (const e of (events ?? []) as StayEventRow[]) if (!lastEvent.has(e.stay_id)) lastEvent.set(e.stay_id, e)
   const phoneOf = new Map(((contacts ?? []) as { person_id: string; phone: string | null }[]).map(c => [c.person_id, c.phone]))
+  const arrivalOf = new Map(((contacts ?? []) as { person_id: string; arrival: unknown }[]).map(c => [c.person_id, c.arrival]))
 
   // Who has an account (a confirmed email that isn't a placeholder): the sign-in list, one call per 1,000 people
   const accounts = new Map<string, { email: string | null; confirmed: boolean }>()
   try {
     const { data: list } = await createServiceClient().auth.admin.listUsers({ page: 1, perPage: 1000 })
-    for (const u of list?.users ?? []) accounts.set(u.id, { email: u.email ?? null, confirmed: !!u.email_confirmed_at && !u.user_metadata?.placeholder })
+    // Ghost profiles (people from the old sheets, app_metadata.ghost) have no account and no email we can write to
+    for (const u of list?.users ?? []) accounts.set(u.id, { email: realEmail(u.email), confirmed: !!u.email_confirmed_at && !u.user_metadata?.placeholder && !u.app_metadata?.ghost })
   } catch { /* without it, everyone with a profile shows as "guest" */ }
 
   // Profiles of everyone on a stay (photo, shown to members), and with "Everyone" the rest of the portal
@@ -82,6 +107,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
   const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
+  const roomTags = new Map(data.rooms.map(r => [r.id, r.tags ?? []]))
   const countOn = new Map<string, number>()
   for (const p of data.people) countOn.set(p.stay_id, (countOn.get(p.stay_id) ?? 0) + 1)
 
@@ -125,19 +151,29 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     if (s.stage === 'new') needs.push('new')
     if (pending) needs.push('payment')
     if (staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
-    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -1) && OPEN.includes(s.stage)) needs.push('link')
+    // The Miro board's "Missing items" before arrival: a flag on Ready to arrive
+    const missing: string[] = []
+    if (s.stage === 'arriving') {
+      if (!s.agreed_at) missing.push('agreements')
+      if (due && due > 0) missing.push('balance')
+      if (booker && !arrivalOf.get(booker.id)) missing.push('arrival time')
+      if (booker && !phoneOf.get(booker.id)) missing.push('WhatsApp')
+    }
+    if (missing.length) needs.push('missing')
+    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')
     rows.push({
       key,
       name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),
       avatar: prof?.avatar_url ?? null,
-      email: list.find(x => x.email)?.email ?? (pid ? accounts.get(pid)?.email ?? null : null),
+      email: list.map(x => realEmail(x.email)).find(Boolean) ?? (pid ? accounts.get(pid)?.email ?? null : null),
       phone: list.map(x => phoneOf.get(x.id)).find(Boolean) ?? null,
       profileId: pid,
       stay: {
-        id: s.id, ref: s.ref, stage: s.stage, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
+        holdUntil: s.hold_until, due,
       },
       stays: mine.length,
       nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,
@@ -147,6 +183,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       account: accountOf(pid),
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
+      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
     })
   }
 
@@ -158,11 +195,27 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       rows.push({
         key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, profileId: p.id,
         stay: null, stays: 0, nextStep: null, nextStepOn: null, money: null, toCheck: null, cameFrom: null,
-        account: accountOf(p.id), lastTouch: null, needs: [],
+        account: accountOf(p.id), lastTouch: null, needs: [], sheet: null,
       })
     }
   }
   return rows
+}
+
+function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[]): ContactRow['sheet'] {
+  const nights = nightsBetween(s.check_in, s.check_out)
+  const gt = guestTypeOf(nights, s.hours_per_week, staff?.guest_type)
+  const paid = pays.filter(p => p.checked_at).reduce((n, p) => n + Number(p.amount ?? 0), 0)
+  const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
+  return {
+    guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
+    nights, days: nights === null ? null : nights + 1,
+    paid, toBePaid: s.total_amount === null ? null : Math.max(0, Number(s.total_amount) - paid),
+    roomType: room ? kindOf(room) : null,
+    gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
+    hours: s.hours_per_week, role: staff?.role ?? null,
+    payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
+  }
 }
 
 function fmt(n: number, currency: string) {

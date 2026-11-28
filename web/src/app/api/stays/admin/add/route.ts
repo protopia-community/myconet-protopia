@@ -14,7 +14,9 @@ export async function POST(req: NextRequest) {
   const gate = await staysTeamApi()
   if (gate instanceof NextResponse) return gate
   const body = await req.json().catch(() => ({})) as Record<string, unknown>
-  const parsed = parseStayInput(body, { needEmail: true })
+  // A lead (from a DM, no request yet): no dates or room, and a WhatsApp number is enough
+  const lead = body.lead === true
+  const parsed = parseStayInput(body, { needEmail: !lead, lead })
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   const channel = typeof body.source === 'string' && body.source.trim() ? body.source.trim().toLowerCase().slice(0, 40) : 'website-form'
   try {

@@ -56,9 +56,9 @@ Where its names differ from the table above, these win, and each has its own add
 | **Months** / **Log** · **Contributions** | People tabs · a Bookings tab | his Monthly Arrivals and Totals · his Interactions Log · his Contributions tab | Monthly totals, Interactions, Volunteers |
 | **Rooms** / **Tools & spaces** | `/admin/bookings/rooms` · `/admin/bookings/tools` | the places to stay (prices, photos, approval, who stays where, room requests) · the tools and spaces (requests and inventory) | Places, Bookings › Manage |
 | **Applications** | `/admin/applications` | join applications; with joining at once it shows in the menu only while one is pending | join applications in the menu, Join › admin review |
-| **Stay with us** | `/book` (the menu, the Dashboard's first card, the Welcome, the space page) | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
-| **Your stay** | `/stay/me` (opens the person's private stay page) | My booking, My stay |
-| **Join the portal** | the Welcome's second way in (Sign up) | Sign up (as the choice on the Welcome) |
+| **Stay with us** | `/book`: a button (v4 primary or secondary), never a text link or menu row: the menu's top, a strip under the top bar on phones, the top of the Dashboard, the Welcome, the space page | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
+| **Your stay** | `/stay/me`: the button (with short dates, "Your stay · 10–24 Jan") that replaces Stay with us once someone has a current or upcoming stay | My booking, My stay |
+| **Join the portal** | a button for visitors and explorers, first, beside Stay with us (the Welcome, the menu, the phone strip, the Dashboard) | Sign up (as the choice), Create account (as this button) |
 
 With v4, the old addresses (`/blueprint`, `/accommodation`, `/resources`, `/admin/users`) redirect permanently to
 these. Without v4 they stay as they are. Achievements leaves the menu (under your name, until badges show on

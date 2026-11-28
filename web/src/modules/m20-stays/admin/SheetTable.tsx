@@ -13,8 +13,8 @@ import { Icon } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { STATUSES, STATUS_LABEL, type Status } from '../lib/stages'
-import { stc } from './status-ui'
+import { STATUS_LABEL, type Status } from '../lib/stages'
+import { ACTION_ORDER, stc } from './status-ui'
 import { PresenceBadge } from './PresenceBadge'
 import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
@@ -151,7 +151,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
   if (!groupBy) groups.push({ key: 'all', label: '', rows })
   else {
     const keyOf = (r: ContactRow) => groupBy === 'status' ? (r.stay?.status ?? 'none') : groupBy === 'type' ? (r.sheet?.guestType ?? 'none') : (r.stay?.checkIn?.slice(0, 7) ?? '9999')
-    const order = groupBy === 'status' ? [...STATUSES, 'none'] : groupBy === 'type' ? [...GUEST_TYPES, 'none'] : [...new Set(rows.map(keyOf))].sort()
+    const order = groupBy === 'status' ? [...ACTION_ORDER, 'none'] : groupBy === 'type' ? [...GUEST_TYPES, 'none'] : [...new Set(rows.map(keyOf))].sort()
     for (const k of order) {
       const list = rows.filter(r => keyOf(r) === k)
       if (!list.length) continue

@@ -21,8 +21,8 @@ Nothing here is lost if these three are pushed first. Each is one command for th
 | What | Where | State | Do |
 |---|---|---|---|
 | ~~Stays design pass~~ | — | ✅ **Saved: PR #245**, head `9f3dd2d7`, screenshots in the PR | Nothing; take it live (5.A, step 0) |
-| **Stay page and bugs** (started after #245) | worktree `stays-record-1f199c`, branch `claude/stay-page-bugs-1f199c` | being written, not on GitHub at 18:35 | Commit and `git push -u origin claude/stay-page-bugs-1f199c` before switching |
-| **Profile visibility fixes** | worktree `mystifying-cray-e33e0d`, branch `claude/profile-visibility-b77a45` (PR #243) | 8 files **modified, not committed** (migration, boundary test, profile page) | Commit and push to the PR branch |
+| **Stay page and bugs** (started after #245) | worktree `stays-record-1f199c`, branch `claude/stay-page-bugs-1f199c` | on GitHub since 18:40 (`27a39c19`), still being written | The Stays session pushes as it goes; push once more before switching |
+| ~~Profile visibility fixes~~ | PR #243 | ✅ **Saved**: pushed as `d864586b` (the Stayed at line; visitors read a profile only when something is shared with Anyone; 49 of 49) | Nothing |
 | **The #244 deploy** | the planning session | running at 18:02 | Check the live sha matches `b186b09b` and log it in `instance/log/` |
 
 ---

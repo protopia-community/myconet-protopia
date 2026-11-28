@@ -16,9 +16,10 @@ per bed, prospects as "?Name", a Contributions tab). Only with `"stays": { "requ
   28+ nights = Digital nomad · else Guest; Event only when the team sets it.
 - **Sheet view** (`admin/SheetTable.tsx`): his columns plus Room, Gender (only for a women's or men's dorm bed), Days,
   Payment method, Stage, Next step; Columns, Sheet view (his order), All columns, remembered on the device; the type is
-  set from the table. **Export**: one row per stay, his Contacts tab column for column (number, code, guest type or
+  set from the table. **Export**: one row per stay, his Contacts tab column for column (number, name, code, guest type or
   event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone,
-  payment method), CSV (UTF-8) or tab-separated for pasting into Google Sheets.
+  payment method), with **Name** second (to confirm with Alban: the note of his columns didn't list it), CSV (UTF-8
+  with a byte-order mark, so accents open right) or tab-separated for pasting into Google Sheets.
 - **Calendar** (`admin/SheetViews.tsx › MonthGrid`, `?view=calendar&month=YYYY-MM`): a row per bed, a column per
   night; booked green, confirmed (held) yellow, requests dashed "?Name" on a line of their own; room bookings with no
   stay (from Rooms, or from the Availability sheet before the import) show as booked. Per night: free beds, free if

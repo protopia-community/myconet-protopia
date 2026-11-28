@@ -66,10 +66,11 @@ function cell(r: ContactRow, c: Col, forExport = false): string {
   }
 }
 
-/** His Contacts tab, column for column: number, code, guest type or event, arrival, departure, days, nights, total,
- *  paid, to be paid, accommodation, gender, source, email, phone, payment method */
-const EXPORT: { head: string; col: Col | 'n' }[] = [
-  { head: 'Number', col: 'n' }, { head: 'Code', col: 'code' }, { head: 'Guest type or event', col: 'type' },
+/** His Contacts tab, column for column: number, name (to confirm with Alban: the note of his columns didn't list
+ *  it), code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender,
+ *  source, email, phone, payment method */
+const EXPORT: { head: string; col: Col | 'n' | 'name' }[] = [
+  { head: 'Number', col: 'n' }, { head: 'Name', col: 'name' }, { head: 'Code', col: 'code' }, { head: 'Guest type or event', col: 'type' },
   { head: 'Arrival', col: 'arrival' }, { head: 'Departure', col: 'departure' }, { head: 'Days', col: 'days' },
   { head: 'Nights', col: 'nights' }, { head: 'Total', col: 'total' }, { head: 'Paid', col: 'paid' },
   { head: 'To be paid', col: 'toBePaid' }, { head: 'Accommodation', col: 'roomType' }, { head: 'Gender', col: 'gender' },
@@ -78,7 +79,7 @@ const EXPORT: { head: string; col: Col | 'n' }[] = [
 ]
 function table(rows: ContactRow[]): string[][] {
   const withStay = rows.filter(r => r.stay)
-  return [EXPORT.map(e => e.head), ...withStay.map((r, i) => EXPORT.map(e => (e.col === 'n' ? String(i + 1) : cell(r, e.col, true))))]
+  return [EXPORT.map(e => e.head), ...withStay.map((r, i) => EXPORT.map(e => (e.col === 'n' ? String(i + 1) : e.col === 'name' ? r.name : cell(r, e.col, true))))]
 }
 const csv = (t: string[][]) => t.map(row => row.map(v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')).join('\r\n')
 const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' ')).join('\t')).join('\n')
@@ -150,7 +151,7 @@ export function SheetTable({ rows, canSet }: { rows: ContactRow[]; canSet: boole
           </tbody>
         </table>
       </div>
-      <p className="sty-quiet">The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it.</p>
+      <p className="sty-quiet">The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it.</p>
     </div>
   )
 }

@@ -8,3 +8,6 @@
   Member tiers has 20270108000000 (the bookings → stays import).
 - Stand-in emails (`@unclaimed.protopia.invalid`, ghost profiles) count as no email: no Email action, nothing sent.
 - Checked at 1280 and 375 px with made-up people (a local preview page, not committed); boundary test 116 pass.
+- Then: **Name** added as the export's second column (to confirm with Alban). Tried in local dev with made-up stays:
+  Download as CSV gives `stays-contacts-<date>.csv` (UTF-8 with BOM, quotes and commas escaped, people with no stay
+  left out, no email left blank); Copy for Google Sheets gives the same rows tab-separated and says "Copied".

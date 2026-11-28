@@ -35,7 +35,7 @@ const ABOUT_LINE = COMMUNITY_DESCRIPTION ? `${COMMUNITY_DESCRIPTION.trim().repla
 // Where the invite link's name waits between Welcome and Sign up, and across a reload
 const INVITE_KEY = 'jn-invite'
 
-export default function JoinNow({ userId, role, profile, email, inviter, banner, initialScreen, placeholder = false, preview = false }: {
+export default function JoinNow({ userId, role, profile, email, inviter, banner, initialScreen, placeholder = false, preview = false, counts = null }: {
   userId: string | null
   role: string
   profile: JoinNowProfile | null
@@ -48,6 +48,8 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
   placeholder?: boolean
   /** Local development: a made-up person, nothing saved or sent */
   preview?: boolean
+  /** Member tiers: the two numbers a visitor may see on Welcome (core/lib/tiers.ts) */
+  counts?: { onSite: number; members: number } | null
 }) {
   const router = useRouter()
   const supabase = createClient()
@@ -212,6 +214,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               <h1 className="jn-title jn-title--big">Welcome to {COMMUNITY_NAME}</h1>
               {ABOUT_LINE && <p className="jn-text">{ABOUT_LINE}</p>}
               <p className="jn-text">The {PORTAL} is where its people meet, plan and decide together.</p>
+              {counts && <p className="jn-counts"><b>{counts.onSite}</b> on site now<span aria-hidden="true"> · </span><b>{counts.members}</b> members</p>}
               {inviter && <p className="jn-invited"><Icon name="heart" size={16} />{inviter.first_name || inviter.username} invited you</p>}
             </main>
             {STAYS_ON ? (

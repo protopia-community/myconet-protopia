@@ -48,6 +48,8 @@ ${c.note ? `<p class="muted" style="margin:12px 0 0;font-family:${FONT};font-siz
 }
 
 export function renderEmail(m: StayMessage, portal: string, siteUrl: string) {
+  const lines = m.lines.slice(0, 3).map(l => `<p class="text" style="margin:0 0 10px;font-family:${FONT};font-size:16px;line-height:24px;color:${C.text}">${esc(l)}</p>`).join('\n')
+  // The team's emails put the facts first, to act fast (the card right under the headline)
   const links = (m.links ?? []).map(l => `<a href="${esc(l.url)}" style="color:${C.green};font-weight:600;text-decoration:underline">${esc(l.label)}</a>`).join(' &nbsp;·&nbsp; ')
   const html = `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -83,10 +85,11 @@ ${BRAND_MARK ? `<td valign="middle" style="padding-right:10px"><table role="pres
 <tr><td class="main" style="background:${C.card};border-radius:18px">
 <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
 <tr><td class="px" style="padding:30px 28px 0">
-<h1 class="h1" style="margin:0 0 12px;font-family:${FONT};font-size:24px;line-height:30px;font-weight:700;color:${C.text}">${esc(m.headline)}</h1>
-${m.lines.slice(0, 3).map(l => `<p class="text" style="margin:0 0 10px;font-family:${FONT};font-size:16px;line-height:24px;color:${C.text}">${esc(l)}</p>`).join('\n')}
+<h1 class="h1" style="margin:0 0 ${m.cardFirst ? '0' : '12px'};font-family:${FONT};font-size:24px;line-height:30px;font-weight:700;color:${C.text}">${esc(m.headline)}</h1>
+${m.cardFirst ? '' : lines}
 </td></tr>
 ${card(m)}
+${m.cardFirst && m.lines.length ? `<tr><td class="px" style="padding:18px 28px 0">${lines}</td></tr>` : ''}
 <tr><td align="center" class="px" style="padding:24px 28px ${links ? '10px' : '6px'}">${button(m.button.label, m.button.url)}</td></tr>
 ${links ? `<tr><td align="center" class="px" style="padding:4px 28px 6px;font-family:${FONT};font-size:14px;line-height:20px">${links}</td></tr>` : ''}
 ${m.next ? `<tr><td class="px" style="padding:18px 28px 0"><table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
@@ -115,8 +118,9 @@ ${m.next ? `<tr><td class="px" style="padding:18px 28px 0"><table role="presenta
   ] : []
   const text = [
     m.headline, '',
+    ...(m.cardFirst ? [...rows.slice(1), ''] : []),
     ...m.lines.slice(0, 3),
-    ...rows,
+    ...(m.cardFirst ? [] : rows),
     '', `${m.button.label}: ${m.button.url}`,
     ...(m.links ?? []).map(l => `${l.label}: ${l.url}`),
     ...(m.next ? ['', `What happens next: ${m.next}`] : []),

@@ -21,6 +21,15 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   PersonPanel.tsx,PresenceBadge.tsx,CalendarBoard.tsx,SheetViews.tsx,StaysAdminPage.tsx,contacts-server.ts}`,
   `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
   `changes/stays-design-pass.md`.
+## 2026-11-28 — Booking wizard: country code, experience panel, Who sees you, the visual pass (Claude, for Sonia) · **core exception**
+- What: Sonia's wizard feedback (handover 5.A item 4): a Yes to experience opens a panel; WhatsApp as country code then
+  number (one +number saved); Who sees you as its own screen, shared by default; every screen nicer (decision #117),
+  Check and send as a summary card. Joining at once's last screen shows the same Who sees you line. Behind `"stays"`;
+  no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,PhoneField.tsx,private-server.ts}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `web/src/core/lib/who-sees.ts`,
+  `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`, `design/decisions.md` (#117), `changes/wizard-visual-pass.md`.
+
 ## 2026-11-28 — Booking: up to 25 hours a week (Claude, for Sonia) · **core exception**
 - What: Sonia: "should be 25 hours instead of 30+". Files: `web/src/modules/m20-stays/book/BookFlow.tsx`,
   `changes/wizard-25-hours.md`. Behind `"stays"`; no migration.

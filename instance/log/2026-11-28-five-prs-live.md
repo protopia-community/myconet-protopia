@@ -9,7 +9,8 @@
   in `schema_migrations`, merged a26f7a2a. #243 profile eyes: `20270111000000_profile_visibility` dry run, applied and
   recorded, merged 2bd9656a. Deployed 2bd9656a (Worker 8118945f).
 - Switches unchanged: `tiers` false, `sectionVisibility` false (and `section_visibility` false in the database).
-- Checked live, signed out: `/book` on a phone shows the new wizard (Step 1 of 8). **Not yet checked signed in**:
-  People, Bookings, the stay page (Claude in Chrome wasn't connected; needs Sonia's sign-in).
+- Checked live: signed out, `/book` on a phone shows the new wizard (Step 1 of 8). Signed in as admin (Chrome): People
+  (review strip, phase chips, grid, side panel), a stay page in sections (whole dollars, no React #418) and Bookings
+  (filter row, room groups with free beds, Manage places) load with no console errors. Not tried: the presence override.
 - Next: signed-in check; before switching tiers on run `private.stays_from_bookings(false)`; switch the eyes on
   (`section_visibility = true` + `"sectionVisibility": true`, deploy) when Sonia wants; test the whole stay journey.

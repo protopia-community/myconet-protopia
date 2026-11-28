@@ -297,5 +297,5 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
   Log: `instance/log/2026-11-28-five-prs-live.md`.
 - Core PR regen-Tribe/myconet#185 (migrations:check catches same-number files) is open for Oscar.
 - So 5.A items 1–6 are built and live; 5.C is live but off; 5.B's check found nothing to correct (tiers still off).
-- Still open: a signed-in check of People/Bookings/stay page; the whole stay journey end to end (needs section 7's
+- Signed-in check done (People, stay page, Bookings: no errors). Still open: the whole stay journey end to end (needs section 7's
   config: agreements, Wise details, meet link); switching tiers and the eyes on; D (documents); E (upstream).

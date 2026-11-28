@@ -58,7 +58,11 @@ function ResetPasswordForm() {
       setError(error.message)
     } else {
       setDone(true)
-      setTimeout(() => router.push('/members'), 2000)
+      // Signing up with an address that was already known (a guest who booked) sends this link: it makes the
+      // profile theirs, and the onboarding carries on (JoinNow, CLAIM_KEY)
+      let claim = false
+      try { claim = window.localStorage.getItem('jn-claim') === '1'; window.localStorage.removeItem('jn-claim') } catch { /* private mode */ }
+      setTimeout(() => router.push(claim ? '/join' : '/members'), 2000)
     }
     setLoading(false)
   }
@@ -67,7 +71,7 @@ function ResetPasswordForm() {
   if (DESIGN_REVIEW) {
     if (done) return (
       <AuthNotice icon="check-circle" title="Password updated">
-        <p>Taking you to Members…</p>
+        <p>Taking you on…</p>
       </AuthNotice>
     )
     return (

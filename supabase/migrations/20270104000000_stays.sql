@@ -1,13 +1,13 @@
 -- Stays: the record behind every stay (modules/m20-stays). A stay exists on its own, next to room bookings,
 -- and can exist before it has a room (the waiting list). Used only where a community turns on
--- "stayRequests" in instance/config.jsonc; the tables are harmless and empty everywhere else.
+-- "stays": { "requests": true } in instance/config.jsonc; the tables are harmless and empty everywhere else.
 --
 -- Who reads and writes what:
 --   - a person reads their own stays (as the booker or one of the people on it) and the people on them;
 --     never the staff tables below. Guests with no account never touch tables: server routes check the
 --     private link's token and use the service role.
 --   - admins read and do everything.
---   - the hospitality lead (a circle lead of stay_settings.hospitality_circle) reads every stay, its
+--   - the hospitality lead (a lead of a circle with the 'hosting' duty: step 2's private.hosts_guests()) reads every stay, its
 --     contacts, payments and log; writes notes and the next step; and moves a stay between New, Talking
 --     and Call booked. Only admins confirm, decline, set the total or mark a payment checked.
 --   - the emergency contact: only admins and stay_settings.general_managers.
@@ -20,8 +20,6 @@
 
 create table if not exists public.stay_settings (
   id                  boolean primary key default true check (id),
-  -- The circle whose leads are the hospitality lead(s)
-  hospitality_circle  text references public.circles(slug) on update cascade on delete set null,
   -- The people who may read emergency contacts, besides admins
   general_managers    uuid[] not null default '{}',
   -- The start of each stay's payment reference: PROTO-4821
@@ -37,15 +35,11 @@ create or replace function private.stays_admin()
  returns boolean language sql stable security definer set search_path to ''
 as $$ select coalesce((select private.my_role()) = 'admin', false) $$;
 
+-- Admins and the hospitality lead: a lead of a circle with the 'hosting' duty (step 2, circles.duties). One definition
+-- for the whole portal: the same people read guests' diet and allergies (20270103000000_profile_questions.sql)
 create or replace function private.stays_host()
  returns boolean language sql stable security definer set search_path to ''
-as $$
-  select coalesce((select private.my_role()) = 'admin', false)
-      or (coalesce((select private.my_role()) = 'circle_lead', false)
-          and exists (select 1 from public.stay_settings s
-                       where s.hospitality_circle is not null
-                         and s.hospitality_circle = any (private.my_lead_circles())))
-$$;
+as $$ select coalesce((select private.hosts_guests()), false) $$;
 
 create or replace function private.stays_gm()
  returns boolean language sql stable security definer set search_path to ''
@@ -110,6 +104,10 @@ create table if not exists public.stays (
   deposit_amount   numeric(10,2) check (deposit_amount >= 0),
   currency         text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
   deal_note        text check (length(deal_note) <= 500),
+  -- The Wise payment links an admin made for this stay (named with the stay's reference): the deposit or the whole
+  -- stay, and the balance. Empty = the guest sees the account details from the config
+  pay_link         text check (pay_link ~ '^https://' and length(pay_link) <= 500),
+  balance_link     text check (balance_link ~ '^https://' and length(balance_link) <= 500),
   hold_until       timestamptz,
   decided_by       uuid references public.user_profiles(id) on delete set null,
   decided_at       timestamptz,
@@ -206,6 +204,8 @@ create table if not exists public.stay_payments (
   id              uuid primary key default gen_random_uuid(),
   stay_id         uuid not null references public.stays(id) on delete cascade,
   kind            text not null default 'deposit' check (kind in ('deposit', 'balance', 'full')),
+  -- Where it came from: the guest's "I paid", an admin recording money received, or (later) the Wise email reader
+  source          text not null default 'guest' check (source in ('guest', 'manual', 'wise-email')),
   amount          numeric(10,2) check (amount >= 0),
   currency        text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
   claimed_at      timestamptz,
@@ -500,7 +500,8 @@ grant select, update on public.stay_settings to authenticated;
 -- Confirm: set the deal, book the room for the booker (it holds the nights) and hold it for Finish booking.
 -- The room booking can't overlap another (bookings_no_overlap): a taken room fails here, never later.
 create or replace function public.stay_confirm(
-  p_stay uuid, p_total numeric, p_deposit numeric, p_hold_days int default 3, p_note text default null
+  p_stay uuid, p_total numeric, p_deposit numeric, p_hold_days int default 3, p_note text default null,
+  p_pay_link text default null, p_balance_link text default null
 ) returns public.stays
  language plpgsql security definer set search_path to ''
 as $$
@@ -541,6 +542,7 @@ begin
 
   update public.stays set
     booking_id = v_booking, total_amount = p_total, deposit_amount = p_deposit, deal_note = p_note,
+    pay_link = nullif(trim(p_pay_link), ''), balance_link = nullif(trim(p_balance_link), ''),
     hold_until = now() + make_interval(days => greatest(coalesce(p_hold_days, 3), 1)),
     decided_by = (select auth.uid()), decided_at = now(), stage = 'confirmed'
   where id = p_stay returning * into v;
@@ -598,9 +600,9 @@ begin
   return v;
 end $$;
 
-revoke all on function public.stay_confirm(uuid, numeric, numeric, int, text), public.stay_decline(uuid, text),
+revoke all on function public.stay_confirm(uuid, numeric, numeric, int, text, text, text), public.stay_decline(uuid, text),
   public.stay_payment_check(uuid, numeric) from public, anon;
-grant execute on function public.stay_confirm(uuid, numeric, numeric, int, text), public.stay_decline(uuid, text),
+grant execute on function public.stay_confirm(uuid, numeric, numeric, int, text, text, text), public.stay_decline(uuid, text),
   public.stay_payment_check(uuid, numeric) to authenticated;
 
 -- Forget what is due: declined requests after 6 months, phone, arrival and emergency contact after 12.

@@ -37,6 +37,17 @@
   // Protopia tries it first; other communities turn it on once it's ready (Sonia, 2026-11-22).
   "designReview": true,
 
+  // Protopia hosts people on site: Edit profile asks what brings you, daily work, experience with work exchange,
+  // ideas to start here, diet and allergies, and "Keep me posted" (core HOSTING_QUESTIONS; needs the design review).
+  // "Coming to Protopia", step 2 (Sonia, 2026-11-28). Diet and allergies are read only by the person, admins, the
+  // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
+  "hostingQuestions": true,
+  // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
+  // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
+  // Live but OFF until Sonia has tried it (as agreed 28 Nov). To turn it on: true here AND
+  // `update public.community_settings set join_at_once = true where id;` on the database, then deploy.
+  "joinAtOnce": false,
+
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql
   "blueprintEditors": "admins",
@@ -54,7 +65,31 @@
       "Guests who help with shared chores 5 hours a week get 10% off.",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is due when you arrive.",
       "Volunteers and apprentices contribute differently: ask the team."
-    ]
+    ],
+
+    // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
+    // booking link and Finish booking. "requests" stays false until the planning session says it's this one's turn.
+    // In the database: the reference prefix (PROTO-4821, stay_settings) and the hospitality lead (the circle with the
+    // "hosting" duty). Secrets, never here: TURNSTILE_SECRET_KEY, STAYS_SMTP_PASSWORD, STAYS_DAILY_SECRET.
+    "requests": false,
+    // A Google Meet booking page, sent when there's more to talk about (Alban's Google Calendar booking page)
+    "meetLink": "",
+    // Deposit: this much, or this percent of the total, whichever is less (as the notes above say)
+    "deposit": { "max": 500, "percent": 50 },
+    // How long a confirmed stay holds its room for Finish booking
+    "holdDays": 3,
+    // Protopia's Wise account details, shown with copy buttons only when an admin hasn't pasted a Wise payment link
+    // for the stay. Each line: { "label": "Account holder", "value": "…" }. Empty = "not set up yet" (admins only)
+    "wise": { "details": [] },
+    // What a guest agrees to before paying: the values (from the Blueprint) and this document. The version is kept
+    // with each stay. The draft is in Sonia's Notion (private): set the url once it's shared
+    "agreements": { "version": "", "url": "", "title": "Community Agreements" },
+    // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
+    // the public link stays closed; signed-in "Plan a stay" still works
+    "turnstileSiteKey": "",
+    // Stays' emails, from Protopia's Gmail (password: the STAYS_SMTP_PASSWORD secret). With no secret, each message
+    // is written into the stay's log instead
+    "email": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465 }
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
@@ -74,27 +109,6 @@
 
   // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.
   // Stays off until the MEETINGS_SMTP_PASSWORD secret (a Gmail app password) is set.
-  // Stays (core m20-stays, Coming to Protopia steps 3–6): the record behind every stay, Admin › Stays, the booking link
-  // and Finish booking. "on" stays false until the planning session ("Coming to Protopia") says it's this one's turn.
-  // The hospitality circle and the reference prefix (PROTO-4821) are in the database (stay_settings,
-  // instance/migrations/20270104900000_protopia_stays.sql). Wise details: Sonia fills them in; empty = the payment
-  // screen says "not set up yet". The Turnstile secret is the TURNSTILE_SECRET_KEY secret, never here.
-  "stayRequests": {
-    "on": false,
-    // A Google Meet booking page, sent when there's more to talk about (Alban's Google Calendar booking page)
-    "meetLink": "",
-    // Deposit: this much, or this percent of the total, whichever is less
-    "deposit": { "max": 500, "percent": 50 },
-    // How long a confirmed stay holds its room for Finish booking
-    "holdDays": 3,
-    // How Protopia is paid: each line gets a copy button; payLink opens Wise (and is the QR code)
-    "wise": { "details": [], "payLink": "" },
-    // Cloudflare Turnstile on the public booking link (the site key is public)
-    "turnstileSiteKey": "",
-    // What a guest agrees to before paying, after an admin says yes: the values (from the Blueprint) and this document.
-    // The version is kept with each stay. The draft is in Sonia's Notion (private): set the url once it's shared.
-    "agreements": { "version": "", "url": "", "title": "Community Agreements" }
-  },
 
   "meetings": { "notesEmail": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }
 }

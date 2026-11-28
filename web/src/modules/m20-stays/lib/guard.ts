@@ -19,14 +19,16 @@ export const clientIp = (req: Request) =>
   req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || ''
 
 /**
- * Turnstile's answer (https://developers.cloudflare.com/turnstile/get-started/server-side-validation/): required once
- * the community has a site key and the TURNSTILE_SECRET_KEY secret. Without a site key the check is off (local dev,
- * or a community that hasn't set it up yet: the limits below still apply).
+ * The public booking link is open only with Turnstile set up: the site key (instance config stays.turnstileSiteKey) and
+ * the TURNSTILE_SECRET_KEY secret. Without both it stays closed; signed-in "Plan a stay" still works. (Local dev: use
+ * Cloudflare's test keys, 1x00000000000000000000AA and 1x0000000000000000000000000000000AA.)
  */
+export const publicBookingOpen = () => !!STAY_SETTINGS?.turnstileSiteKey && !!process.env.TURNSTILE_SECRET_KEY
+
+/** Turnstile's answer (https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) */
 export async function turnstileOk(token: unknown, ip: string): Promise<boolean> {
-  if (!STAY_SETTINGS?.turnstileSiteKey) return true
   const secret = process.env.TURNSTILE_SECRET_KEY
-  if (!secret) return false
+  if (!STAY_SETTINGS?.turnstileSiteKey || !secret) return false
   if (typeof token !== 'string' || !token || token.length > 2048) return false
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {

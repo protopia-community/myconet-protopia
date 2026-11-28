@@ -34,7 +34,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/book/`, `web/src/app/stay/`, `web/src/app/api/stays/{request,link,lost-link,admin/[id]/send-link}`;
   `web/src/core/components/shell/AppShell.tsx` (hands `/book` and `/stay/…` to the module's frame, only with the
   switch on); `design/screenshots/stays-request-2026-11-28/`.
-- New secret when it goes live: `TURNSTILE_SECRET_KEY` (and `stayRequests.turnstileSiteKey` in the config).
+- New secrets when it goes live: `TURNSTILE_SECRET_KEY` (and `stays.turnstileSiteKey` in the config; without both the
+  public link stays closed) and `STAYS_SMTP_PASSWORD` (stays' own Gmail app password; without it messages are logged).
 - Core later? Yes, with parts 1 and 2.
 
 ## 2026-11-28 — Stays, part 2: Admin › Stays (Claude, for Sonia) · **core exception**
@@ -47,16 +48,32 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 
 ## 2026-11-28 — Stays, part 1: the record behind every stay (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 3. A new core module, M20 Stays (`web/src/modules/m20-stays/`), behind a new switch
-  `"stayRequests"` (here `"on": false` until the planning session says it's this one's turn). The tables, database
-  rules, placeholder profiles made by the server, the private link's token (hash only), retention dates. No screens yet.
+  `"stays": { "requests": false }` (in the same key as the prices; off until the planning session says it's this one's
+  turn). The tables, database rules, placeholder profiles made by the server, private links (hashes only), retention
+  dates, the Wise payment links an admin pastes, a payment's source. The hospitality lead = a lead of the circle with
+  the `hosting` duty (step 2). No screens yet.
 - Why only here (for now): Sonia, 28 Nov: "first protopia, then we push as it is updated". Goes upstream with
   `npm run upstream` once it works on Protopia, switched off for other communities.
 - Files (core): `supabase/migrations/20270104000000_stays.sql`, `supabase/tests/` (new: a local Postgres harness and
   `stays-boundary.sql`), `web/src/modules/m20-stays/` (new), `web/src/modules/README.md`, `web/scripts/instance.mjs`
   (`NEXT_PUBLIC_STAY_REQUESTS`, checks), `instance.example/config.jsonc`, `changes/stays-record.md`.
-- Files (Protopia): `instance/config.jsonc` (`stayRequests`), `instance/migrations/20270104900000_protopia_stays.sql`
-  (hospitality circle, `PROTO-` references). Neither migration is applied to the live database.
+- Files (Protopia): `instance/config.jsonc` (`stays`: `requests`, meet link, deposit, hold days, Wise details, agreements,
+  Turnstile site key, email sender), `instance/migrations/20270104900000_protopia_stays.sql` (`PROTO-` references). Neither migration is applied to the live database.
 - Core later? Yes: PR #227 first, then upstream.
+
+## 2026-11-28 — Join at once: joining the Protopia Portal in six short screens, no steward (Sonia, via Claude) · **core exception**
+- What: step 1 of "Coming to Protopia" (decision #107), behind `"joinAtOnce": true`. `/join` is Welcome, Sign up, Check your email, A photo and one line, What are you up to in this world?, A bit more about you, You're in. Finishing makes the person a joining member at once (no application, no steward, no values step). "Show me to other members" is the person's own switch (`show_to_members`); Members, search and counts list only people who said yes. Who invited someone comes from `/join?invite=<username>`. A known address (a guest who booked) gets a set-password link that claims the profile.
+- Why only here: Sonia, 28 Nov: build each step for Protopia first behind a switch, then upstream to core.
+- Files (core, behind the switch): `supabase/migrations/20270101000000_join_at_once.sql`; `web/src/modules/m05-join/{JoinNow.tsx,JoinNowPage.tsx,join-now.css}` (new); `web/src/core/lib/listed.ts` (new); `web/src/core/lib/{instance.ts,join-path.ts,menu-server.ts}`; `web/scripts/instance.mjs`; `web/src/app/{layout.tsx,page.tsx,join/page.tsx}` (the tab title and link preview say "Protopia Portal"); `web/src/app/auth/{signup/page.tsx,callback/route.ts,login/page.tsx,reset-password/page.tsx}`; `web/src/core/components/shell/{AppShell.tsx,TopBarSearch.tsx}`; the Members, Home and Dashboard queries (`LISTED`); `web/src/modules/m00-dashboard/DashboardV4.tsx`; `LEXICON.md`; `design/decisions.md`; `changes/join-at-once.md`.
+- Instance: `"joinAtOnce"` in `instance/config.jsonc` and `instance/migrations/20270101900000_protopia_join_at_once.sql`: shipped **off** on 28 Nov until Sonia has tried it; turning it on needs both (config true, `community_settings.join_at_once = true`).
+- Core later? Yes: `npm run upstream` once it works on Protopia (switch off for other communities).
+## 2026-11-28 — Coming to Protopia, step 2: Edit profile's hosting questions (Sonia, via Claude) · **core exception**
+- What: module C's new questions, behind `"hostingQuestions": true` (needs the design review). Edit profile gets a **You and Protopia** tab after Offers and requests, with three groups (Coming here: what brings you, daily work · Food: diet, allergies · Experience and ideas: work exchange, farms or communities; ideas, each one "Suggest as a task" into the board's Ideas), and **Keep me posted** on Links. "Still to add" and the menu's next step count four of them. Decision #108, `LEXICON.md`.
+- Who reads: diet and allergies (`user_food`) only the person, admins, the leads of a circle with the `hosting` duty and members of a `kitchen` circle; the other answers (`user_intake`) the person, admins and the hosting leads. Proven on a local Postgres (`supabase/tests/profile-questions-boundary.sh`, 37 checks).
+- Why only here first: decided 28 Nov, each step of the newcomer journey is built for Protopia first behind a switch, then sent to core.
+- Files (core, behind the switch): `supabase/migrations/20270103000000_profile_questions.sql`, `supabase/tests/profile-questions-boundary.sh`, `web/src/core/lib/hosting-questions.ts` (new), `web/src/core/lib/instance.ts`, `web/scripts/instance.mjs`, `web/src/core/lib/profile-completion.ts`, `web/src/modules/m01-network/{HostingQuestions.tsx,hosting-questions.css}` (new), `m01-network/lib/profile-missing.ts`, `m01-network/ProfileReview.tsx`, `web/src/app/profile/edit/page.tsx`, `web/src/app/u/[username]/{page.tsx,UserProfileClient.tsx}`, `instance.example/config.jsonc`, `LEXICON.md`, `design/decisions.md`, `changes/hosting-questions.md`.
+- Protopia's own: `instance/config.jsonc` (`"hostingQuestions": true`), `instance/migrations/20270103900000_protopia_hosting_duties.sql` (hospitality hosts, kitchen cooks).
+- Core: sent as https://github.com/regen-Tribe/myconet/pull/183 (switched off for other communities); this entry goes once it ships.
 
 ## 2026-11-23 — Design review: a person's profile and Edit profile (Sonia, via Claude) · **core exception**
 - What: decisions #60–#64, behind `"designReview": true`. `/u/<name>` is one page you scroll: photo (or initial on grey), the name, headline and place, circles as seal tags, then Offers and Requests, then skills and long text; no tabs; empty sections hidden. Your own profile has one next step, "Finish your profile · 91%" with "Still to add: …". Edit profile has the completion meter, with each missing item a link to its field (`/profile/edit?add=<key>`), lexicon words (Edit profile, Save, Save & continue →, + Add request) and fields without outlines.

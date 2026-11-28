@@ -1,10 +1,10 @@
 /**
- * The community's stay settings, from instance/config.jsonc › "stayRequests" (scripts/instance.mjs passes the public
- * part as NEXT_PUBLIC_STAY_REQUESTS, only when "on" is true). Empty = the Stays module is off: its pages answer 404
- * and nothing in the menu mentions it.
+ * The community's stay settings, from instance/config.jsonc › "stays" (the same key as the prices; scripts/instance.mjs
+ * passes the public part as NEXT_PUBLIC_STAY_REQUESTS, only when "stays.requests" is true). Empty = the Stays module
+ * is off: its pages answer 404 and nothing in the menu mentions it.
  *
- * What the database needs to decide (the hospitality circle, the reference prefix, the general managers) lives in
- * public.stay_settings instead, set by the community's own migration.
+ * What the database needs to decide lives there instead: the reference prefix and the general managers
+ * (public.stay_settings) and the hospitality lead (a lead of a circle with the "hosting" duty).
  */
 
 export interface StayDetail { label: string; value: string }
@@ -16,9 +16,9 @@ export interface StaySettings {
   deposit: { max: number; percent: number }
   /** Days a confirmed stay holds its room for Finish booking */
   holdDays: number
-  /** How to pay: each line gets a copy button; payLink opens the bank (and is the QR code) */
-  wise: { details: StayDetail[]; payLink: string }
-  /** Cloudflare Turnstile site key for the public booking link; empty = no bot check (local dev) */
+  /** The account details, each with a copy button, shown only when an admin hasn't pasted a Wise link for the stay */
+  wise: { details: StayDetail[] }
+  /** Cloudflare Turnstile site key for the public booking link; empty = the public link stays closed */
   turnstileSiteKey: string
   /** What a guest agrees to before paying: the community's values (from the Blueprint) and this document. The version
    *  is kept with each stay; empty = "draft" */
@@ -37,7 +37,6 @@ function read(): StaySettings | null {
       holdDays: Number(v.holdDays) >= 1 ? Math.round(Number(v.holdDays)) : 3,
       wise: {
         details: Array.isArray(v.wise?.details) ? v.wise.details.filter(d => d && typeof d.label === 'string').map(d => ({ label: d.label, value: String(d.value ?? '') })) : [],
-        payLink: typeof v.wise?.payLink === 'string' ? v.wise.payLink : '',
       },
       turnstileSiteKey: typeof v.turnstileSiteKey === 'string' ? v.turnstileSiteKey : '',
       agreements: {

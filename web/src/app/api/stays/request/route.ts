@@ -3,7 +3,7 @@ import { createClient } from '@/core/lib/supabase/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { createStay } from '@/modules/m20-stays/lib/create'
-import { clientIp, turnstileOk, withinLimits } from '@/modules/m20-stays/lib/guard'
+import { clientIp, publicBookingOpen, turnstileOk, withinLimits } from '@/modules/m20-stays/lib/guard'
 import { parseStayInput, parseVia } from '@/modules/m20-stays/lib/input'
 import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
 import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
@@ -29,6 +29,8 @@ export async function POST(req: NextRequest) {
     const people = Array.isArray(body.people) ? [...body.people] : []
     people[0] = { ...(people[0] as object ?? {}), firstName: (people[0] as { firstName?: string })?.firstName || me?.first_name || 'Me', lastName: me?.last_name ?? '', email: user.email, isChild: false }
     body.people = people
+  } else if (!publicBookingOpen()) {
+    return NextResponse.json({ error: 'Booking online opens soon. Write to us on WhatsApp, or sign in to plan a stay.' }, { status: 403 })
   } else if (!(await turnstileOk(body.turnstile, ip))) {
     return NextResponse.json({ error: 'We could not check that you are not a robot. Please try again.' }, { status: 400 })
   }

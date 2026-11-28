@@ -1,7 +1,7 @@
 /**
  * Every message a stay sends (proposal "Coming to Protopia" › Every message): the subject says what happened, for
  * which place and dates, with the stay's reference; a short warm headline, three lines at most, the summary card
- * (the place's photo, dates, nights, who's coming, the reference, the estimate), one button (always to the portal:
+ * (the place's photo when the portal's own host serves it, dates, nights, who's coming, the reference, the estimate), one button (always to the portal:
  * guests land on their private link, the team on the stay's page), what happens next, and a footer saying how to
  * reach the team and why they got it. Plain words, guest words for where a stay stands, whole dollars, "Protopia
  * Portal" (never MyCoNet). The look is `email-layout.ts`; what it knows about the stay is `email-facts.ts`.
@@ -18,8 +18,6 @@ export interface StayCard { title?: string; photo?: string | null; status?: { la
 
 export interface StayMessage {
   subject: string
-  /** The inbox's preview line (hidden in the email) */
-  preview?: string
   headline: string
   lines: string[]
   card?: StayCard
@@ -145,7 +143,6 @@ export const toGuest = {
     const d = when(f, s)
     return {
       subject: withRef(f.place ? `Your request for ${f.place}, ${shortRange(d.checkIn, d.checkOut)}` : `Your stay request, ${shortRange(d.checkIn, d.checkOut)}`, f),
-      preview: f.noWhatsapp ? "Thank you! We'll be in touch within 48 hours." : "Thank you! We'll write to you on WhatsApp within 48 hours.",
       headline: `Thank you${hi(f)}! We got your request.`,
       lines: ['We read every request ourselves. You can still change yours on your private link until we answer.'],
       card: guestCard(f, s),
@@ -158,7 +155,6 @@ export const toGuest = {
   },
   waitingList: (s: S, link: string): StayEmail => (f = NO_FACTS) => ({
     subject: withRef(`You're on our waiting list for ${month(when(f, s).checkIn)}`, f),
-    preview: "Nothing you wanted was free, so we'll look for something that fits.",
     headline: `You're on our waiting list${hi(f)}`,
     lines: ["Thank you! Nothing you wanted was free on those dates, so we'll look for something that fits.", 'Open your private link to confirm your email and see your request.'],
     card: guestCard(f, s, { price: false }),
@@ -185,7 +181,6 @@ export const toGuest = {
     const cur = f.ref ? f.currency : s.currency
     return {
       subject: withRef(`Confirmed: ${f.place ? `${f.place}, ` : ''}${shortRange(d.checkIn, d.checkOut)}${hold ? `. Finish booking by ${hold}` : ''}`, f),
-      preview: hold ? `Your room is held until ${hold}. Finish booking to keep it.` : 'Finish booking to keep your room.',
       headline: `Good news${hi(f)}: we'd love to have you!`,
       lines: [
         `Your ${f.place ? 'place' : 'room'} is held for you${hold ? ` until ${hold}` : ''}.`,
@@ -204,7 +199,6 @@ export const toGuest = {
     const hold = dayAt(f.holdUntil ?? s.hold_until)
     return {
       subject: withRef(`Your room is held until ${hold}: finish booking`, f),
-      preview: 'Your stay is confirmed and waiting for you.',
       headline: 'Your room is waiting for you',
       lines: ['Your stay is confirmed and waiting for you to finish booking: the agreements and the deposit take a few minutes.'],
       card: guestCard(f, s, { extra: [{ label: 'Held until', value: hold, strong: true }] }),
@@ -218,7 +212,6 @@ export const toGuest = {
     const paid = amount !== null ? whole(amount, f.ref ? f.currency : s.currency) : ''
     return {
       subject: withRef("Almost booked: we're checking your payment", f),
-      preview: 'Thank you! We check every payment by hand.',
       headline: `Almost booked${hi(f)}!`,
       lines: [`Thank you for paying${paid ? ` ${paid}` : ''}. We check every payment by hand in our account.`],
       card: guestCard(f, s, { status: { label: 'Almost booked', tone: 'good' }, extra: [{ label: 'You paid', value: paid, strong: true }] }),
@@ -256,7 +249,6 @@ export const toGuest = {
     const d = when(f, s)
     return {
       subject: withRef(`You're coming! ${f.place ? `${f.place}, ` : ''}${shortRange(d.checkIn, d.checkOut)}`, f),
-      preview: "We checked your payment: your stay is booked.",
       headline: `You're coming${hi(f)}!`,
       lines: ["We checked your payment: your stay is booked. We're excited to have you."],
       card: guestCard(f, s, { status: { label: "You're coming!", tone: 'good' } }),
@@ -269,7 +261,6 @@ export const toGuest = {
     const amt = whole(amount, f.ref ? f.currency : s.currency)
     return {
       subject: withRef(`The rest of your stay, ${amt}, is due by ${day(by)}`, f),
-      preview: `${amt} is still to pay for your stay.`,
       headline: 'The rest of your stay is due',
       lines: [`${amt} is still to pay for your stay, by ${day(by)}.`, 'Your private link has the payment details and the reference to use.'],
       card: guestCard(f, s, { extra: [{ label: 'Still to pay', value: amt, strong: true }, { label: 'Due by', value: day(by) }] }),
@@ -306,7 +297,6 @@ export const toTeam = {
     if (!f.ref) card.rows.push({ label: 'Hours a week', value: hours ? `${hours} h` : '' }, { label: 'Found us', value: source })
     return teamMsg(f, {
       subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
-      preview: `${fullName}, ${dates(d.checkIn, d.checkOut)}${place ? `, ${place}` : ''}`,
       headline: `New stay request from ${fullName}`,
       // The card says it all (who, when, where): no sentence repeating it
       lines: [],

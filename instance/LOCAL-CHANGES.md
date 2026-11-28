@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay emails reach the inbox again (Claude, for Sonia) · **core exception**
+- What: the guest's "Confirmed: … Finish booking" email in the new layout (#262) went to Gmail's Spam. The layout no
+  longer has a hidden preview line, images from another host than the portal (logo, place photo on Supabase storage)
+  or a second link in the footer. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/lib/{email-layout.ts,messages.ts}`, `web/src/modules/m20-stays/README.md`,
+  `design/screenshots/stay-emails-2026-11-28/`, `changes/stay-emails-spam.md`.
+
 ## 2026-11-28 — Booking on a desktop: place photos keep their shape, more margin (Claude, for Sonia) · **core exception**
 - What: Sonia: "we dont want them horizontal in dimensions / change the ratio of height and width to what it was before /
   … maintain more margin for the whole booking wizard on desktop". Photos 16:10 again; the place step's width follows

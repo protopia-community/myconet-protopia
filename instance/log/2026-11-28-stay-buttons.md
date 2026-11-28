@@ -1,4 +1,4 @@
-# 2026-11-28 — Stay with us as a real button (PR pending, not merged, not deployed)
+# 2026-11-28 — Stay with us as a real button (PR #242, not merged, not deployed)
 - Sonia, about #238 (live): "it is a button, should show up as such. And for people that have not joined there should
   also be a button prompting them too. People that joined but are not currently booked to stay should see the stay
   with us button."

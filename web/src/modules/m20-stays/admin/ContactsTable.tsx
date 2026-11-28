@@ -19,7 +19,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
 import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { PHASES, stc } from './status-ui'
+import { actionRank, PHASES, stc } from './status-ui'
 import { PersonPanel } from './PersonPanel'
 import '../status.css'
 import { dates, day, money, smsLink, telLink, whatsappLink } from '../lib/show'
@@ -34,7 +34,7 @@ const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to 
 const ACCOUNT: Record<Account, string> = { none: 'Link not opened', guest: 'Guest', account: 'Has an account', shown: 'Shown to members' }
 
 type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
-type Sort = 'next' | 'touch' | 'name'
+type Sort = 'action' | 'next' | 'touch' | 'name'
 export interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
 
 export interface JoinApp { id: string; name: string; status: string; at: string }
@@ -49,7 +49,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const [q, setQ] = useState('')
   const [stage, setStage] = useState<Status | 'none' | ''>('')
   const [needsOnly, setNeedsOnly] = useState(all.some(r => r.needs.length > 0))
-  const [sort, setSort] = useState<Sort>('next')
+  const [sort, setSort] = useState<Sort>('action')
   const [type, setType] = useState<GuestType | ''>('')
   const [month, setMonth] = useState('')
   const [showTest, setShowTest] = useState(false)
@@ -80,13 +80,19 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
       && (!type || r.sheet?.guestType === type)
       && (!month || r.stay?.checkIn?.slice(0, 7) === month)
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
+    // Needs action: by status (Applied, then waiting on money, Fully paid, Staying, the closed ones); within one, what's
+    // due now first, the most urgent first; then by arrival (Departed: the most recent first)
+    const due = (r: ContactRow) => { const a = nextAction(r, { access, today }); return a.now ? URGENCY[a.key] : 99 }
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
+      action: (a, b) => actionRank(a.stay?.status) - actionRank(b.stay?.status) || due(a) - due(b)
+        || (a.stay?.status === 'left' ? (b.stay?.checkOut ?? '').localeCompare(a.stay?.checkOut ?? '') : (a.stay?.checkIn ?? '9999').localeCompare(b.stay?.checkIn ?? '9999'))
+        || a.name.localeCompare(b.name),
       next: (a, b) => (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999') || b.needs.length - a.needs.length || a.name.localeCompare(b.name),
       touch: (a, b) => (b.lastTouch?.at ?? '').localeCompare(a.lastTouch?.at ?? ''),
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return [...list].sort(by[sort])
-  }, [rows, q, stage, needsOnly, sheet, sort, type, month])
+  }, [rows, q, stage, needsOnly, sheet, sort, type, month, access, today])
 
   const ctx: Ctx = { access, today, meetLink, holdDays }
   const open = all.find(r => r.key === openKey) ?? review.find(r => r.key === openKey) ?? null
@@ -141,7 +147,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
           <option value="">nothing</option><option value="status">status</option><option value="type">type</option><option value="month">arrival month</option>
         </select></label>}
         <label>Sort by <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
-          <option value="next">next step date</option><option value="touch">last touch</option><option value="name">name</option>
+          <option value="action">what needs action</option><option value="next">next step date</option><option value="touch">last touch</option><option value="name">name</option>
         </select></label>
         {filtered && <button type="button" className="ct-clear" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear</button>}
       </div>

@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking step 1 on a desktop: scrolls, three a row, fits the screen; clear card names (Claude, for Sonia) · **core exception**
+- What: Sonia's live test: "i cannot scroll down / also make it 3 each row / fully visible on the page without
+  scrolling / … make it clear 'Private rooms' 'Female dorm bed'". On a desktop the page scrolls with Back and Continue
+  pinned; step 1 is three a row sized from the screen's height; grouped cards say "Private rooms", "Female dorm bed".
+  Decision #119. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,kinds.ts,places.tsx}`, `web/src/modules/m20-stays/{book.css,
+  lib/messages.ts,README.md}`, `design/decisions.md` (#119), `changes/wizard-step1-fit.md`.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

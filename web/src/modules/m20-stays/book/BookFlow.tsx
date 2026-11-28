@@ -14,7 +14,7 @@ import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
-import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, type KindInfo } from './kinds'
+import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, oneIn, type KindInfo } from './kinds'
 import { NotFree, PlaceCards, PlacePop } from './places'
 import { PhoneField, showPhone } from './PhoneField'
 import '../book.css'
@@ -136,7 +136,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (k === 'room' && !chosen && !v.nothingFree) return 'Choose a place, or tap "None of these work for me".'
     if (k === 'room' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
     if (k === 'dates' && !(v.checkIn && v.checkOut)) return 'Tap the day you arrive, then the day you leave.'
-    if (k === 'dates' && !v.nothingFree && !placeId) return `${chosen || 'That place'} isn't free on all those nights: pick one that is, change the dates, or tell us what would work.`
+    if (k === 'dates' && !v.nothingFree && !placeId) return `${chosenKind?.one ?? 'That place'} isn't free on all those nights: pick one that is, change the dates, or tell us what would work.`
     if (k === 'dates' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
     if (k === 'who') {
       for (const p of v.others) {
@@ -202,7 +202,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
-    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
+    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
     who: 'Someone with different dates books on their own.',
     time: 'Discounts or a full exchange depend on the hours.',
@@ -250,7 +250,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                   return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
                 })} />
               {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-                <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
+                <p className="pl-ok"><Icon name="check" size={16} /> {chosenKind?.one ?? chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
               ) : (
                 <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                   onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
@@ -394,7 +394,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       <div className="sb-bar">
         {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}><Icon name="left" size={16} /> Back</button>
           : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}><Icon name="left" size={16} /> Back</button>
-          : mode === 'edit' ? <button type="button" className="sb-back" onClick={() => onDone?.()}>Cancel</button> : <span />}
+          : mode === 'edit' ? <button type="button" className="sb-back" onClick={() => onDone?.()}>Cancel</button>
+          // The first step: on a desktop "None of these work for me" sits here, beside Continue (decision #119)
+          : <span>{step === 'room' && <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>}</span>}
         <button type="button" className="sb-go" disabled={busy} onClick={next}>
           {busy ? 'Sending…' : step === 'check' ? (mode === 'edit' ? 'Save changes' : 'Send request') : mode === 'edit' ? 'Done' : 'Continue'}
           {!busy && step !== 'check' && mode === 'new' && <Icon name="right" size={16} />}

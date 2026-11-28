@@ -38,8 +38,13 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
   title, a stepped track, big tiles for yes or no, number tiles for the hours, a segmented control for short choices,
   people as cards.
-- **On a desktop** (decision #118, from 1024px): the place step is a gallery, four places a row; every other step puts
-  the question on the left and the answers, then Back and Continue, on the right. Phones and tablets keep one column.
+- **On a desktop** (decisions #118, #119, from 1024px): the place step is a gallery, three places a row sized from the
+  screen's height so both rows fit from 1280x720 up; every other step puts the question on the left and the answers on
+  the right. The page scrolls (never a box inside it) and Back and Continue stay pinned to the bottom. Phones and
+  tablets keep one column.
+- **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
+  bed" or "Private room, any one".
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers

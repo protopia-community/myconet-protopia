@@ -273,3 +273,44 @@
   .sb-title { font-size: 22px; }
   .sb-help { margin-bottom: 10px; }
 }
+
+/* Desktop (Sonia, 28 Nov: "this should be desktop size on desktop and mobile maintained"; decision #118). Phones and
+   tablets keep the one column above. From 1024px the wizard uses the screen: the place step is a gallery under its
+   title (four cards a row); every other step puts the question on the left and the answers on the right, with Back
+   and Continue right under the answers. Still one screen per step (#102): only the answers scroll. */
+@media (min-width: 1024px) {
+  .sx-main:has(.sb--flow) { max-width: 1320px; }
+  .sb--flow { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: auto minmax(0, auto) auto auto 1fr; column-gap: 64px; padding: 8px 48px 0; }
+  .sb--flow .sb-progress { grid-column: 1 / -1; grid-row: 1; margin: 0 0 28px; }
+  .sb--flow .sb-body { display: contents; }
+  .sb--flow .sb-intro { grid-column: 1; grid-row: 2 / -1; align-self: start; }
+  .sb--flow .sb-content { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; padding: 4px 4px 8px; }
+  .sb--flow .sb-error { grid-column: 2; grid-row: 3; padding: 4px 4px 0; }
+  .sb--flow .sb-bar { grid-column: 2; grid-row: 4; justify-content: flex-end; gap: 20px; padding: 16px 4px 28px; background: none; }
+  .sb--flow .sb-head { margin-bottom: 16px; }
+  .sb--flow .sb-badge { width: 52px; height: 52px; }
+  .sb--flow .sb-title { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .sb--flow .sb-help { font-size: 15px; line-height: 1.5; }
+  /* Answers keep a readable width; the calendar and the summary use the whole column */
+  .sb--split :is(.sb-fields, .sb-who, .sb-time, .sb-share) { max-width: 640px; }
+  .sb--split .sb-tile { padding: 18px; }
+  /* The place step: the title across the top, the places as a gallery */
+  .sb--gallery { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, auto) auto auto 1fr; }
+  .sb--gallery .sb-intro { grid-row: 2; max-width: 760px; }
+  .sb--gallery .sb-help { margin-bottom: 18px; }
+  .sb--gallery .sb-content { grid-column: 1; grid-row: 3; }
+  .sb--gallery .sb-error { grid-column: 1; grid-row: 4; }
+  .sb--gallery .sb-bar { grid-column: 1; grid-row: 5; }
+  .sb--gallery .pl-cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .sb--gallery .pl-card__pick img, .sb--gallery .pl-card__ph { height: 170px; }
+  .sb--gallery .pl-none { margin-top: 16px; }
+  .sb--gallery .pl-none + .v4-input { max-width: 560px; margin-top: 10px; display: block; }
+  /* Check and send: the place larger, the answers in two columns */
+  .sb--split .sb-sum__place { grid-template-columns: 160px minmax(0, 1fr) auto; padding: 12px; }
+  .sb--split .sb-sum__place img, .sb--split .sb-sum__ph { width: 160px; height: 112px; }
+  .sb--split .sb-sum__txt b { font-size: 18px; }
+  .sb--split .sb-sum__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding: 4px 18px 8px; }
+  .sb--split .sb-sum .sb-line { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); padding: 10px 0; }
+  .sb--split .sb-sum .sb-line:nth-child(-n+2) { border-top: 0; }
+  .sb--split .sb-sum .sb-turnstile { margin: 4px 18px 14px; }
+}

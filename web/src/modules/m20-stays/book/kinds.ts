@@ -86,7 +86,22 @@ export function kindInfos(rooms: BookRoom[]): KindInfo[] {
       capacity: k.rooms[0].capacity, pin: k.rooms.find(r => r.pin)?.pin ?? null,
       prices: k.rooms.find(r => r.prices)?.prices ?? null,
     }
-  }).sort((a, b) => (a.prices?.night ?? Infinity) - (b.prices?.night ?? Infinity) || a.name.localeCompare(b.name))
+  }).sort(nicestFirst)
+}
+
+/**
+ * The nicest places first (Sonia, 28 Nov: "also show the nicest accommodations first"): whole places (glass houses,
+ * the bamboo house, cabins: tag "cabin"), then private rooms (or no tag), then dorm beds; within each, the highest
+ * price a night first; at the same price, the kind with more places, then by name. Read from the tags and prices
+ * each place has, never from names.
+ */
+export function rankOf(k: Pick<KindInfo, 'tags'>): number {
+  const t = new Set(k.tags)
+  return t.has('cabin') ? 0 : t.has('dorm-bed') ? 2 : 1
+}
+const perNight = (p: KindInfo['prices']) => p?.night ?? (p?.week !== undefined ? p.week / 7 : p?.month !== undefined ? p.month / 30 : -1)
+export function nicestFirst(a: KindInfo, b: KindInfo): number {
+  return rankOf(a) - rankOf(b) || perNight(b.prices) - perNight(a.prices) || b.rooms.length - a.rooms.length || a.name.localeCompare(b.name)
 }
 
 /** What's included, in plain words, from the tags and the capacity */

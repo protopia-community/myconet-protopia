@@ -1,4 +1,4 @@
-# 2026-11-28 — Booking: the place first, then the dates (PR pending, not merged, not deployed)
+# 2026-11-28 — Booking: the place first, then the dates (PR #244, not merged, not deployed)
 - Sonia, looking at the live room step: "people should be able to see all about the accommodation first - popup with
   more info, photos etc. And maybe we should let them choose accommodation first and then dates".
 - Step 1 is one card per kind with More about it (photos, what's included, prices, the map pin); step 2 is the calendar

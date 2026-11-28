@@ -1,4 +1,4 @@
-# 2026-11-28 — Admin around what the team does, Stays as a CRM, the room step by kind (PR pending, not merged, not deployed)
+# 2026-11-28 — Admin around what the team does, Stays as a CRM, the room step by kind (PR #236, not merged, not deployed)
 - Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich CRM with
   immediate actions outlined" (relayed by the planning session), plus the planning session's live test findings.
 - #234 merged only its first commit; the CRM commit is carried over from main into this new PR.

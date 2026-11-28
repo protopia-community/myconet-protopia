@@ -597,6 +597,23 @@ begin
 end $$;
 revoke all on function private.stays_forget() from public, anon, authenticated;
 
+-- ── Placeholder profiles (v4.118's approved = false), made by the server ──────
+
+-- The profile that already has this email, if any: for the server only (the service role), after the guest has
+-- proven the address by opening their private link, or when an admin adds a stay. Never callable from a browser,
+-- so nobody can use it to learn whether an email has an account.
+create or replace function public.stays_profile_by_email(p_email text)
+ returns table (id uuid, placeholder boolean)
+ language sql stable security definer set search_path to ''
+as $$
+  select p.id, not p.approved as placeholder
+    from auth.users u join public.user_profiles p on p.id = u.id
+   where lower(u.email) = lower(trim(p_email))
+   limit 1
+$$;
+revoke all on function public.stays_profile_by_email(text) from public, anon, authenticated;
+grant execute on function public.stays_profile_by_email(text) to service_role;
+
 -- ── Screenshots of payments: a private bucket, the team reads ─────────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('stay-payments', 'stay-payments', false, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'])

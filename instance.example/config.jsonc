@@ -48,6 +48,13 @@
   // boards (Circle-only ones only in that circle); leads and admins: also the notes people write by hand.
   // "assistant": { "secondBrain": true },
 
+  // Optional: stays (core m20-stays): a record per stay, Admin › Stays, a public booking link that needs no account,
+  // a private link per request, and Finish booking (agreements, payment by bank transfer with a reference, "I paid").
+  // Off unless "on" is true. The hospitality circle and the payment reference's prefix are in the database
+  // (stay_settings). Secret: TURNSTILE_SECRET_KEY (bot protection on the booking link).
+  // "stayRequests": { "on": false, "meetLink": "", "deposit": { "max": 500, "percent": 50 }, "holdDays": 3,
+  //   "wise": { "details": [{ "label": "Account holder", "value": "" }], "payLink": "" }, "turnstileSiteKey": "" },
+
   // Optional: email a meeting's notes to its circle's leads (needs MEETINGS_SMTP_PASSWORD, e.g. a
   // Gmail app password for `from`). alwaysTo: portal usernames who get every meeting's notes.
   // "meetings": { "notesEmail": { "from": "you@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }

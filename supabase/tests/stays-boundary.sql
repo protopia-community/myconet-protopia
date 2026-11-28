@@ -87,6 +87,7 @@ select tests.ok('booker: cannot change her stay directly', tests.rows($q$update 
 select tests.ok('booker: cannot add a stay directly', tests.err($q$insert into public.stays (booker_id) values ('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
 select tests.ok('booker: cannot add herself a payment', tests.err($q$insert into public.stay_payments (stay_id, amount) values ('00000000-0000-0000-0000-0000000000b1', 1)$q$) = '42501');
 select tests.ok('booker: cannot confirm', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1, 1)$q$) = '42501');
+select tests.ok('booker: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('booker: cannot check a payment', tests.err($q$select public.stay_payment_check('00000000-0000-0000-0000-0000000000d1')$q$) = '42501');
 
 -- ── Cal, on Mia's stay ────────────────────────────────────────────────────────
@@ -139,6 +140,7 @@ select tests.ok('host: cannot log a confirmation', tests.err($q$insert into publ
 select tests.ok('host: cannot rewrite the log', tests.rows($q$update public.stay_events set body = 'x'$q$) = 0);
 select tests.ok('host: sets the next step', tests.rows($q$update public.stay_staff set next_step = 'Send the Meet link', next_step_on = '2027-02-02' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_staff (stay_id, next_step) values ('00000000-0000-0000-0000-0000000000b2', 'Wait for the link')$q$) = 'ok');
+select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('host: cannot change the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'XX'$q$) = 0);
 
 -- ── Ada, an admin ─────────────────────────────────────────────────────────────
@@ -172,6 +174,8 @@ reset role;
 set local role service_role;
 select set_config('request.jwt.claim.sub', '', true);
 select tests.ok('server: adds a request from the booking link', tests.err($q$insert into public.stays (check_in, check_out, source_channel) values ('2027-06-01', '2027-06-05', 'website')$q$) = 'ok');
+select tests.ok('server: finds a profile by email', (select count(*) from public.stays_profile_by_email('M@Example.test ')) = 1);
+select tests.ok('server: says whether it is a placeholder', (select placeholder from public.stays_profile_by_email('m@example.test')) = false);
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
 reset role;
 

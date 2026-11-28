@@ -54,6 +54,13 @@ export function loadInstance() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.from ?? '')) problems.push('meetings.notesEmail.from: an email address')
     if (!mail.smtpHost) problems.push('meetings.notesEmail.smtpHost is required (e.g. "smtp.gmail.com")')
   }
+  const sr = cfg.stayRequests
+  if (sr) {
+    if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stayRequests.meetLink: an https:// link')
+    if (sr.wise?.payLink && !/^https:\/\//.test(sr.wise.payLink)) problems.push('stayRequests.wise.payLink: an https:// link')
+    if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stayRequests.deposit: { "max": 500, "percent": 50 }')
+    if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stayRequests.holdDays: a whole number of days, 1–30')
+  }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
 }
@@ -78,6 +85,18 @@ function wranglerConfig(cfg) {
 
 function gitSha() {
   try { return execSync('git rev-parse HEAD', { cwd: WEB, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' }
+}
+
+/** What the browser may see of "stayRequests" (no secrets live there; this keeps only the known keys) */
+function stayRequestsPublic(sr) {
+  const details = Array.isArray(sr.wise?.details) ? sr.wise.details.filter(d => d && typeof d.label === 'string').map(d => ({ label: d.label, value: String(d.value ?? '') })) : []
+  return {
+    meetLink: sr.meetLink ?? '',
+    deposit: { max: Number(sr.deposit?.max ?? 500), percent: Number(sr.deposit?.percent ?? 50) },
+    holdDays: Number(sr.holdDays ?? 3),
+    wise: { details, payLink: sr.wise?.payLink ?? '' },
+    turnstileSiteKey: sr.turnstileSiteKey ?? '',
+  }
 }
 
 function publicEnv(cfg) {
@@ -111,6 +130,8 @@ function publicEnv(cfg) {
       MEETINGS_SMTP_PORT: String(cfg.meetings.notesEmail.smtpPort ?? 465),
       MEETINGS_EMAIL_ALWAYS_TO: (cfg.meetings.notesEmail.alwaysTo ?? []).join(','),
     } : {}),
+    // Stays (modules/m20-stays/lib/config.ts): the public part of "stayRequests", only when it's on
+    NEXT_PUBLIC_STAY_REQUESTS: cfg.stayRequests?.on ? JSON.stringify(stayRequestsPublic(cfg.stayRequests)) : '',
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
   }

@@ -40,6 +40,10 @@
   // and which cooks in your own migration (circles.duties: 'hosting', 'kitchen'): they, and admins, are the only
   // ones who read the answers. Off by default.
   "hostingQuestions": false,
+  // Each person chooses who sees each section of their profile: an eye on every Edit profile tab, Anyone · Members ·
+  // On site with me · Only me; no wizard. Needs the design review, and community_settings.section_visibility = true
+  // on the database (20270110000000_profile_visibility.sql). Off by default.
+  "sectionVisibility": false,
   // Joining is instant: six short screens, no application or steward; people choose to be shown to members
   // (decision #107). Needs designReview and `community_settings.join_at_once = true` in the database.
   "joinAtOnce": false,

@@ -15,7 +15,7 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 | 1 · The stay record | Tables, rules, placeholder profiles, the private link's token, retention | this PR |
 | 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | built (PR 2) |
 | 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | built (PR 3) |
-| 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | next |
+| 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | built (PR 4) |
 
 ## Booking a stay (`book/`, `/book`, `/stay/<token>`)
 
@@ -48,14 +48,35 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
 
+## Finish booking (`book/FinishFlow.tsx`, on the private link)
+
+Once an admin confirms (the room is booked and held `holdDays`), the booker's private page says "Finish booking by
+<date>". One screen each: **check your answers** (about, what brings them, WhatsApp, and "Create your Protopia Portal
+account?") → **your room** ("Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **your
+volunteer hours** (only with hours) → **our agreements** (the Blueprint's values and `stayRequests.agreements`' link;
+one "I agree"; the version and time are kept: `agreements_version`, `agreed_at`) → **payment** (the deposit,
+`deposit.max` or `deposit.percent` whichever is less, or the whole stay; the reference; "Open Wise to pay"; each
+detail from `stayRequests.wise.details` with Copy; a QR code of `wise.payLink`, made on the server; with no details
+set: "the team will send them on WhatsApp") → **I paid** (an optional screenshot into the private `stay-payments`
+bucket) → **Almost booked!** ("Keep me posted"; keep visiting as a guest, or create your account). After the deposit
+is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the same two boxes.
+
+- **Routes**: `/api/stays/link/<token>/finish` (answers, room, hours, agree, posted), `/paid` (multipart),
+  `/account` (sets a password on a placeholder only, then `stays_promote`), and for admins
+  `/api/stays/admin/<id>/check` (Checked or record-and-check; sends "You're coming!" the first time).
+- **Members** (`20270105000000_stays_members.sql`): when an admin checks a stay's deposit, everyone on it with an
+  account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
+  later is promoted then. Without an account they stay a guest. Nobody is moved down.
+
 ## Messages (`lib/messages.ts`, `lib/mail.ts`)
 
 The proposal's list: subject says what happened and to whom, three lines at most, one button to the portal; guests
 get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. Sent with the
 community's outgoing email (the meeting notes' SMTP settings and `MEETINGS_SMTP_PASSWORD`), as "<community> Portal".
 **When no sender is set up, or sending fails, the message goes into the stay's log as "email not sent"** (subject
-only, never the link), and nothing else stops. Sent so far: request sent / waiting list, added by someone, confirmed,
-declined, lost link; to the team: new request, changes, cancelled. Finish booking (part 4) adds the rest.
+only, never the link), and nothing else stops. Sent: request sent / waiting list, added by someone, confirmed, declined, you're coming, lost link; to the team: new
+request, changes wanted, "says they paid", cancelled. Waiting for the daily timer (step 7): the hold reminder, the
+balance due, the morning summary, "Wise received".
 
 ## Admin › Stays (`admin/`, `/admin/stays`)
 

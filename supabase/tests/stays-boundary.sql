@@ -91,6 +91,7 @@ select tests.ok('booker: cannot change her stay directly', tests.rows($q$update 
 select tests.ok('booker: cannot add a stay directly', tests.err($q$insert into public.stays (booker_id) values ('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
 select tests.ok('booker: cannot add herself a payment', tests.err($q$insert into public.stay_payments (stay_id, amount) values ('00000000-0000-0000-0000-0000000000b1', 1)$q$) = '42501');
 select tests.ok('booker: cannot confirm', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1, 1)$q$) = '42501');
+select tests.ok('booker: cannot promote anyone', tests.err($q$select public.stays_promote('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
 select tests.ok('booker: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('booker: cannot check a payment', tests.err($q$select public.stay_payment_check('00000000-0000-0000-0000-0000000000d1')$q$) = '42501');
 
@@ -158,7 +159,19 @@ select tests.ok('admin: and holds it for about 3 days', (select hold_until betwe
 select tests.ok('admin: a second stay cannot take the same nights', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b3', 300, 150)$q$) = '23P01');
 select tests.ok('admin: a stay with no profile yet cannot be confirmed', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b2', 300, 150)$q$) = '22023');
 select tests.ok('admin: a deposit above the total is refused', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 100, 500)$q$) = '22023');
+-- Cal (on Mia's stay) has a confirmed account and is a joining member; Mia is a member already; make Cal joining
+reset role;
+update public.user_profiles set role = 'joining' where id = '00000000-0000-0000-0000-00000000000e';
+update auth.users set email_confirmed_at = now() where id in ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000e');
+-- A placeholder on the same stay: no confirmed email, so it stays a guest
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000012', 'p@example.test');
+insert into public.stay_people (stay_id, profile_id, first_name, email) values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000012', 'Pia', 'p@example.test');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 select tests.ok('admin: checking the deposit makes it Deposit paid', (select stage from public.stay_payment_check('00000000-0000-0000-0000-0000000000d1')) = 'deposit_paid');
+select tests.ok('members: a joining member with an account on the stay becomes a member', (select role from public.user_profiles where id = '00000000-0000-0000-0000-00000000000e') = 'member');
+select tests.ok('members: a placeholder (no account) stays a guest', (select role from public.user_profiles where id = '00000000-0000-0000-0000-000000000012') = 'explorer');
+select tests.ok('members: an admin is never moved', (select role from public.user_profiles where id = '00000000-0000-0000-0000-00000000000a') = 'admin');
 select tests.ok('admin: the check is signed', (select checked_by from public.stay_payments where id = '00000000-0000-0000-0000-0000000000d1') = '00000000-0000-0000-0000-00000000000a');
 insert into public.stay_payments (id, stay_id, kind, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000b1', 'balance', 500, now());
 select tests.ok('admin: checking the rest makes it Fully paid', (select stage from public.stay_payment_check('00000000-0000-0000-0000-0000000000d2')) = 'fully_paid');
@@ -183,6 +196,14 @@ select tests.ok('server: adds a request from the booking link', tests.err($q$ins
 select tests.ok('server: finds a profile by email', (select count(*) from public.stays_profile_by_email('M@Example.test ')) = 1);
 select tests.ok('server: says whether it is a placeholder', (select placeholder from public.stays_profile_by_email('m@example.test')) = false);
 select tests.ok('server: finds a person by the hash of their link', (select count(*) from public.stay_links where hash = repeat('a', 64)) = 1);
+reset role;
+update auth.users set email_confirmed_at = now() where id = '00000000-0000-0000-0000-000000000012';
+update public.stays set stage = 'on_site' where id = '00000000-0000-0000-0000-0000000000b1';
+set local role service_role;
+select tests.ok('server: a guest who makes their account after the deposit becomes a member', public.stays_promote('00000000-0000-0000-0000-000000000012') = 'member');
+reset role;
+update public.stays set stage = 'left' where id = '00000000-0000-0000-0000-0000000000b1';
+set local role service_role;
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
 reset role;
 

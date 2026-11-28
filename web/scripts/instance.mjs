@@ -58,6 +58,7 @@ export function loadInstance() {
   if (sr) {
     if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stayRequests.meetLink: an https:// link')
     if (sr.wise?.payLink && !/^https:\/\//.test(sr.wise.payLink)) problems.push('stayRequests.wise.payLink: an https:// link')
+    if (sr.agreements?.url && !/^https:\/\//.test(sr.agreements.url)) problems.push('stayRequests.agreements.url: an https:// link')
     if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stayRequests.deposit: { "max": 500, "percent": 50 }')
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stayRequests.holdDays: a whole number of days, 1–30')
   }
@@ -96,6 +97,7 @@ function stayRequestsPublic(sr) {
     holdDays: Number(sr.holdDays ?? 3),
     wise: { details, payLink: sr.wise?.payLink ?? '' },
     turnstileSiteKey: sr.turnstileSiteKey ?? '',
+    agreements: { version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements' },
   }
 }
 

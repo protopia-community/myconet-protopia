@@ -51,6 +51,12 @@ export interface StayAnswers {
   heard_from?: string
   /** "Show my profile to other members?" */
   show_profile?: boolean
+  /** "Keep me posted": news and events by email (also on the profile, step 2) */
+  keep_posted?: boolean
+  /** "Create your Protopia Portal account?", ticked on Finish booking's first screen */
+  want_account?: boolean
+  /** Finish booking: when each step was confirmed */
+  finish?: { answers_at?: string; room_at?: string; hours_at?: string }
 }
 
 export interface StayPersonRow {

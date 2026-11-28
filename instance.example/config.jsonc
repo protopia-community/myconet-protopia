@@ -58,7 +58,8 @@
   // Off unless "on" is true. The hospitality circle and the payment reference's prefix are in the database
   // (stay_settings). Secret: TURNSTILE_SECRET_KEY (bot protection on the booking link).
   // "stayRequests": { "on": false, "meetLink": "", "deposit": { "max": 500, "percent": 50 }, "holdDays": 3,
-  //   "wise": { "details": [{ "label": "Account holder", "value": "" }], "payLink": "" }, "turnstileSiteKey": "" },
+  //   "wise": { "details": [{ "label": "Account holder", "value": "" }], "payLink": "" }, "turnstileSiteKey": "",
+  //   "agreements": { "version": "1.0", "url": "https://…", "title": "Community Agreements" } },
 
   // Optional: email a meeting's notes to its circle's leads (needs MEETINGS_SMTP_PASSWORD, e.g. a
   // Gmail app password for `from`). alwaysTo: portal usernames who get every meeting's notes.

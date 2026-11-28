@@ -249,7 +249,7 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
             <small>{[p.claimed_at && `says paid ${day(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
             {p.screenshot_path && <Button size="sm" variant="quiet" onClick={() => open(p.screenshot_path!)}>Screenshot</Button>}
             {p.checked_at ? <Result tone="good">Checked {day(p.checked_at)}</Result>
-              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', async () => await supabase.rpc('stay_payment_check', { p_payment: p.id }))}>Checked</Button>
+              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', () => fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: p.id }) }))}>Checked</Button>
               : <Result tone="attention">To check</Result>}
           </li>
         ))}
@@ -258,11 +258,9 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
         <div className="sty-row">
           <input className="v4-input sty-input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" />
           <Button size="sm" variant="secondary" disabled={!!busy || !(Number(amount) > 0)} onClick={() => run('pay', async () => {
-            const kind = d.payments.some(p => p.checked_at) ? 'balance' : 'deposit'
-            const r = await supabase.from('stay_payments').insert({ stay_id: d.stay.id, kind, amount: Number(amount), currency: d.stay.currency }).select('id').single()
-            if (r.error) return r
-            setAmount('')
-            return await supabase.rpc('stay_payment_check', { p_payment: r.data.id })
+            const r = await fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ record: Number(amount) }) })
+            if (r.ok) setAmount('')
+            return r
           })}>Record and check</Button>
         </div>
       )}

@@ -20,6 +20,9 @@ export interface StaySettings {
   wise: { details: StayDetail[]; payLink: string }
   /** Cloudflare Turnstile site key for the public booking link; empty = no bot check (local dev) */
   turnstileSiteKey: string
+  /** What a guest agrees to before paying: the community's values (from the Blueprint) and this document. The version
+   *  is kept with each stay; empty = "draft" */
+  agreements: { version: string; url: string; title: string }
 }
 
 function read(): StaySettings | null {
@@ -37,6 +40,11 @@ function read(): StaySettings | null {
         payLink: typeof v.wise?.payLink === 'string' ? v.wise.payLink : '',
       },
       turnstileSiteKey: typeof v.turnstileSiteKey === 'string' ? v.turnstileSiteKey : '',
+      agreements: {
+        version: typeof v.agreements?.version === 'string' && v.agreements.version.trim() ? v.agreements.version.trim().slice(0, 40) : 'draft',
+        url: typeof v.agreements?.url === 'string' ? v.agreements.url : '',
+        title: typeof v.agreements?.title === 'string' && v.agreements.title ? v.agreements.title : 'Community Agreements',
+      },
     }
   } catch {
     return null

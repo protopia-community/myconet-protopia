@@ -90,7 +90,10 @@
     // How Protopia is paid: each line gets a copy button; payLink opens Wise (and is the QR code)
     "wise": { "details": [], "payLink": "" },
     // Cloudflare Turnstile on the public booking link (the site key is public)
-    "turnstileSiteKey": ""
+    "turnstileSiteKey": "",
+    // What a guest agrees to before paying, after an admin says yes: the values (from the Blueprint) and this document.
+    // The version is kept with each stay. The draft is in Sonia's Notion (private): set the url once it's shared.
+    "agreements": { "version": "", "url": "", "title": "Community Agreements" }
   },
 
   "meetings": { "notesEmail": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }

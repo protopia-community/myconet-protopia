@@ -25,8 +25,8 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 
 | Screen | Asks |
 |---|---|
-| Dates | #181's calendar (`m15-bookings/StayCalendar`); with `?room=` it shows that room's taken nights |
-| Room | One row per kind of place free on those nights (`book/kinds.ts`: the name without its number, so "Female dorm – bed 3" is Female dorm), with "N free" and an estimate (`m15-bookings/lib/pricing`), cheapest first; a free place of the kind is taken, and the bed or room is chosen only if it matters ("Any" by default); or "Nothing I want is free" + one line |
+| Place | One card per kind of place (photo, one line, "from $X a night", **More about it**: photos, what's included, prices, where it is, Choose this); or "None of these work for me" + one line (`book/places.tsx`) |
+| Dates | #181's calendar (`m15-bookings/StayCalendar`) for the chosen kind (a night is taken when all its beds are); the estimate; when it isn't free, the kinds that are, Change dates, Choose another place, None of these |
 | Who's coming | Other adults (name, email for their invite) and children (name, age) |
 | Contribute time | Yes or no; hours a week; daily work for their own projects |
 | Where would you like to help | The circles, and work exchange before (only after a yes) |

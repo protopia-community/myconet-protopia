@@ -9,12 +9,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@/core/components/v4'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
-import { estimateStay, fmtMoney, fromPrice, ratesFor } from '@/modules/m15-bookings/lib/pricing'
-import { localDateInput } from '@/modules/m15-bookings/lib/inventory'
+import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { dates as showDates } from '../lib/show'
 import type { BookData, BookRoom } from './book-server'
-import { groupKinds, kindOf, unitOf } from './kinds'
+import { freeFor, fullNights, kindInfos, kindOf, type KindInfo } from './kinds'
+import { NotFree, PlaceCards, PlacePop } from './places'
 import '../book.css'
 
 export interface Person { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
@@ -22,6 +22,8 @@ export interface BookValues {
   checkIn: string; checkOut: string; itemId: string; nothingFree: boolean; wish: string
   /** They chose this bed or room themselves; otherwise any free one of its kind is fine */
   pickedUnit?: boolean
+  /** The kind of place chosen first ("Glass house", "Female dorm"); the team picks the bed or room at Confirm */
+  kind?: string
   booker: Person; others: Person[]; phone: string
   contribute: boolean | null; hoursPerWeek: number | null; skills: string[]; exchange: '' | 'yes' | 'no'; dailyWork: '' | 'no' | 'part_time' | 'full_time'
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
@@ -32,25 +34,8 @@ const blankPerson = (isChild = false): Person => ({ firstName: '', lastName: '',
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+[1-9]\d{6,14}$/
 const cleanPhone = (v: string) => v.replace(/[\s().-]/g, '').replace(/^00/, '+')
-const HOURS = [5, 10, 15, 20, 30]
-
-/** The nights a room is held, as local YYYY-MM-DD keys */
-function nightsOf(taken: BookRoom['taken']) {
-  const s = new Set<string>()
-  for (const t of taken) {
-    const d = new Date(t.starts_at); d.setHours(0, 0, 0, 0)
-    const end = new Date(t.ends_at)
-    for (let i = 0; d < end && i < 3660; i++) { s.add(localDateInput(d)); d.setDate(d.getDate() + 1) }
-  }
-  return s
-}
-function freeFor(room: BookRoom, checkIn: string, checkOut: string) {
-  if (!checkIn || !checkOut) return true
-  const taken = nightsOf(room.taken)
-  const d = new Date(`${checkIn}T00:00`)
-  while (localDateInput(d) < checkOut) { if (taken.has(localDateInput(d))) return false; d.setDate(d.getDate() + 1) }
-  return true
-}
+/** Hours a week (Sonia, 28 Nov: "should be 25 hours instead of 30+"); a request that already says another number keeps it */
+const HOURS = [5, 10, 15, 20, 25]
 
 export function emptyValues(data: BookData): BookValues {
   return {
@@ -82,7 +67,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
   // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp
   const steps: StepKey[] = useMemo(() => {
-    const s: StepKey[] = ['dates', 'room', 'who', 'time']
+    // The place first, then the dates (Sonia, 28 Nov)
+    const s: StepKey[] = ['room', 'dates', 'who', 'time']
     if (v.contribute) s.push('help')
     if (!signedIn || !data.known?.phone || mode === 'edit') s.push('contact')
     if (!signedIn || !data.known?.about || !data.known?.whatBrings || mode === 'edit') s.push('about')
@@ -103,24 +89,44 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       const saved = JSON.parse(sessionStorage.getItem(saveKey.current) ?? 'null') as { v?: Partial<BookValues>; i?: number } | null
       if (saved?.v) {
         const p = data.prefill
-        setV(o => ({ ...o, ...saved.v, ...(p.room ? { itemId: p.room } : {}), ...(p.checkIn ? { checkIn: p.checkIn, checkOut: p.checkOut ?? '' } : {}) }))
+        const linked = p.room ? data.rooms.find(x => x.id === p.room) : null
+        setV(o => ({ ...o, ...saved.v, ...(linked ? { itemId: linked.id, kind: kindOf(linked.name) } : {}), ...(p.checkIn ? { checkIn: p.checkIn, checkOut: p.checkOut ?? '' } : {}) }))
         if (typeof saved.i === 'number' && saved.i > 0) setI(saved.i)
       }
     } catch { /* private browsing: nothing kept */ }
-  }, [mode, data.prefill])
+  }, [mode, data.prefill, data.rooms])
   useEffect(() => {
     if (mode !== 'new' || !saveKey.current) return
     try { sessionStorage.setItem(saveKey.current, JSON.stringify({ v, i })) } catch { /* full or private */ }
   }, [mode, v, i])
 
   const room = data.rooms.find(r => r.id === v.itemId) ?? null
-  const calendarStays = useMemo(() => (data.prefill.room && room ? room.taken : []), [data.prefill.room, room])
   const adults = 1 + v.others.filter(p => !p.isChild).length
+  // One card per kind; the chosen kind (or the kind of a ?room= link) decides what the calendar shows
+  const kinds = useMemo(() => kindInfos(data.rooms), [data.rooms])
+  const chosen = v.kind || (room ? kindOf(room.name) : '')
+  const chosenKind = kinds.find(k => k.name === chosen) ?? null
+  // The calendar of a kind: a night is taken only when every bed or room of that kind is
+  const calendarStays = useMemo(() => (chosenKind ? fullNights(chosenKind.rooms) : []), [chosenKind])
+  const [more, setMore] = useState<KindInfo | null>(null)
+  /** A free place of the kind on those dates (the first), or none */
+  const freeOf = (k: KindInfo | null, a: string, b: string) => (k ? k.rooms.find(x => freeFor(x, a, b))?.id ?? '' : '')
+  // The place that will be asked for: the one already set if it's of the chosen kind and free on those dates, else any
+  // free one of the kind (answers kept on a reload may have gone out of date); '' when the kind is full
+  const placeId = (() => {
+    if (v.nothingFree) return ''
+    const ok = room && (!chosenKind || chosenKind.rooms.some(x => x.id === room.id)) && freeFor(room, v.checkIn, v.checkOut)
+    return ok ? room.id : freeOf(chosenKind, v.checkIn, v.checkOut)
+  })()
+  const place = data.rooms.find(x => x.id === placeId) ?? null
+  const choose = (k: KindInfo) => setV(o => ({ ...o, kind: k.name, itemId: freeOf(k, o.checkIn, o.checkOut) || (o.checkIn ? '' : k.rooms[0].id), pickedUnit: false, nothingFree: false }))
 
   function problem(k: StepKey): string {
-    if (k === 'dates' && !(v.checkIn && v.checkOut)) return 'Tap the day you arrive, then the day you leave.'
-    if (k === 'room' && !v.itemId && !v.nothingFree) return 'Pick a room, or tick "Nothing I want is free".'
+    if (k === 'room' && !chosen && !v.nothingFree) return 'Choose a place, or tap "None of these work for me".'
     if (k === 'room' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
+    if (k === 'dates' && !(v.checkIn && v.checkOut)) return 'Tap the day you arrive, then the day you leave.'
+    if (k === 'dates' && !v.nothingFree && !placeId) return `${chosen || 'That place'} isn't free on all those nights: pick one that is, change the dates, or tell us what would work.`
+    if (k === 'dates' && v.nothingFree && !v.wish.trim()) return 'Tell us in one line what you would like.'
     if (k === 'who') {
       for (const p of v.others) {
         if (!p.firstName.trim()) return p.isChild ? 'Each child needs a first name.' : 'Each person needs a first name.'
@@ -146,7 +152,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (step !== 'check') return setI(i + 1)
     setBusy(true)
     const body = {
-      checkIn: v.checkIn, checkOut: v.checkOut, itemId: v.nothingFree ? null : v.itemId, nothingFree: v.nothingFree, wish: v.wish,
+      checkIn: v.checkIn, checkOut: v.checkOut, itemId: v.nothingFree ? null : placeId || null, nothingFree: v.nothingFree, wish: v.wish,
       people: [{ ...v.booker, isChild: false, age: null }, ...v.others.map(p => ({ ...p, age: p.isChild ? Number(p.age) : null, email: p.isChild ? '' : p.email }))],
       phone: cleanPhone(v.phone), contribute: !!v.contribute, hoursPerWeek: v.contribute ? v.hoursPerWeek : null, skills: v.contribute ? v.skills : [],
       answers: {
@@ -184,8 +190,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
-    dates: 'Tap the day you arrive, then the day you leave.',
-    room: v.checkIn ? `Free from ${showDates(v.checkIn, v.checkOut)}. Prices are an estimate.` : 'Prices are an estimate.',
+    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
+    room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
     who: 'Someone with different dates books on their own.',
     time: 'Discounts or a full exchange depend on the hours.',
     help: 'Pick any that fit. We\'ll talk it through.',
@@ -201,14 +207,32 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         <h1 className="sb-title">{title[step]}</h1>
         <p className="sb-help">{help[step]}</p>
 
-        {step === 'dates' && (
-          <StayCalendar stays={calendarStays} today={new Date(`${data.today}T00:00`)} checkIn={v.checkIn} checkOut={v.checkOut}
-            onChange={(a, b) => setV(o => ({ ...o, checkIn: a, checkOut: b, itemId: o.itemId && b && room && !freeFor(room, a, b) ? '' : o.itemId }))} />
+        {step === 'room' && (
+          <>
+            <PlaceCards kinds={kinds} chosen={v.nothingFree ? '' : chosen} onChoose={choose} onMore={setMore} />
+            <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>
+            {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => set('wish', e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
+            {more && <PlacePop k={more} siteMapUrl={data.siteMapUrl} onClose={() => setMore(null)} onChoose={() => { choose(more); setMore(null); setError(''); setI(steps.indexOf('dates')) }} />}
+          </>
         )}
 
-        {step === 'room' && (
-          <RoomStep data={data} v={v} adults={adults} onPick={(itemId, picked) => setV(o => ({ ...o, itemId, pickedUnit: picked, nothingFree: false }))}
-            onNothingFree={on => setV(o => ({ ...o, nothingFree: on, itemId: on ? '' : o.itemId }))} onWish={w => set('wish', w)} />
+        {step === 'dates' && (
+          <>
+            <StayCalendar stays={calendarStays} today={new Date(`${data.today}T00:00`)} checkIn={v.checkIn} checkOut={v.checkOut}
+              onChange={(a, b) => setV(o => {
+                const keep = o.itemId && chosenKind?.rooms.some(x => x.id === o.itemId) && freeFor(chosenKind.rooms.find(x => x.id === o.itemId)!, a, b)
+                return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
+              })} />
+            {v.checkIn && v.checkOut && chosenKind && (placeId ? (
+              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{(() => { const e = estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)); return e ? ` · about ${fmtMoney(e.total)} in all` : '' })()}. Prices are an estimate.</p>
+            ) : (
+              <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
+                onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
+                onChangeDates={() => setV(o => ({ ...o, checkIn: '', checkOut: '' }))}
+                onChooseAgain={() => { setError(''); setI(steps.indexOf('room')) }}
+                onNothingFree={on => setV(o => ({ ...o, nothingFree: on }))} onWish={w => set('wish', w)} />
+            ))}
+          </>
         )}
 
         {step === 'who' && (
@@ -238,7 +262,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
             </div>
             {v.contribute && <>
               <p className="sb-label">Hours a week</p>
-              <div className="sb-row">{HOURS.map(h => <button key={h} type="button" className={`sb-chip${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} onClick={() => set('hoursPerWeek', h)}>{h === 30 ? '30+' : h}</button>)}</div>
+              <div className="sb-row">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => <button key={h} type="button" className={`sb-chip${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} onClick={() => set('hoursPerWeek', h)}>{h}</button>)}</div>
               <p className="sb-label">Daily work for your own projects?</p>
               <div className="sb-row">{([['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']] as const).map(([k, l]) => <button key={k} type="button" className={`sb-chip${v.dailyWork === k ? ' on' : ''}`} aria-pressed={v.dailyWork === k} onClick={() => set('dailyWork', k)}>{l}</button>)}</div>
             </>}
@@ -282,10 +306,10 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
         {step === 'check' && (
           <div className="sb-check">
+            <Line label="Place" value={v.nothingFree ? `None of these: ${v.wish}` : roomLabel(data, place, false)} onEdit={() => setI(steps.indexOf('room'))} />
             <Line label="Dates" value={showDates(v.checkIn, v.checkOut)} onEdit={() => setI(steps.indexOf('dates'))} />
-            <Line label="Room" value={v.nothingFree ? `Nothing free: ${v.wish}` : roomLabel(data, room, !!v.pickedUnit)} onEdit={() => setI(steps.indexOf('room'))} />
             <Line label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => setI(steps.indexOf('who'))} />
-            <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek === 30 ? '30+' : v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
+            <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
             {steps.includes('contact') && <Line label="You" value={[[v.booker.firstName, v.booker.lastName].filter(Boolean).join(' '), signedIn ? null : v.booker.email, cleanPhone(v.phone)].filter(Boolean).join(' · ')} onEdit={() => setI(steps.indexOf('contact'))} />}
             {steps.includes('about') && <Line label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => setI(steps.indexOf('about'))} />}
             {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
@@ -368,73 +392,4 @@ function roomLabel(data: BookData, room: BookRoom | null, picked: boolean) {
   const many = data.rooms.filter(r => kindOf(r.name) === kind).length > 1
   if (!many || picked) return room.name
   return `${kind}, any free ${room.capacity === 1 ? 'bed' : 'one'}`
-}
-
-/**
- * Where to stay, one row per kind (Glass house, Bamboo house, Female dorm…), cheapest first, with how many are free on
- * those nights and the estimate; one photo per kind. Choosing a kind takes a free place of it; the bed or room itself
- * is chosen only if it matters to them (the team can move them at Confirm).
- */
-function RoomStep({ data, v, adults, onPick, onNothingFree, onWish }: {
-  data: BookData; v: BookValues; adults: number
-  onPick: (itemId: string, picked: boolean) => void; onNothingFree: (on: boolean) => void; onWish: (w: string) => void
-}) {
-  const [choose, setChoose] = useState(!!v.pickedUnit)
-  const kinds = useMemo(() => groupKinds(data.rooms).map(k => {
-    const free = k.rooms.filter(r => freeFor(r, v.checkIn, v.checkOut))
-    const first = free[0] ?? k.rooms[0]
-    const est = v.checkIn && v.checkOut ? estimateStay(ratesFor(first.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)) : null
-    return { ...k, free, est, photo: k.rooms.find(r => r.photo)?.photo ?? null, sortBy: est?.total ?? first.prices?.night ?? Infinity }
-  }).filter(k => k.free.length).sort((a, b) => a.sortBy - b.sortBy || a.name.localeCompare(b.name)), [data.rooms, v.checkIn, v.checkOut, adults])
-  const current = data.rooms.find(r => r.id === v.itemId)
-  const currentKind = current && !v.nothingFree ? kindOf(current.name) : ''
-
-  return (
-    <div className="sb-rooms">
-      {kinds.map(k => {
-        const on = k.name === currentKind
-        const many = k.rooms.length > 1
-        const unit = k.rooms[0].capacity === 1 ? (k.free.length === 1 ? 'bed' : 'beds') : ''
-        return (
-          <div key={k.name} className={`sb-kind${on ? ' on' : ''}`}>
-            <button type="button" className={`sb-room${on ? ' on' : ''}`} aria-pressed={on}
-              onClick={() => { if (!on) { onPick(k.free[0].id, false); setChoose(false) } }}>
-              {k.photo ? <img src={k.photo} alt="" /> : <span className="sb-room__ph"><Icon name="bed" size={20} /></span>}
-              <span className="sb-room__txt">
-                <b>{k.name}</b>
-                <small>
-                  {many && <>{k.free.length}{unit ? ` ${unit}` : ''} free · </>}
-                  {k.est ? `About ${fmtMoney(k.est.total)} in all` : fromPrice(k.free[0].prices) ?? 'Price on request'}
-                </small>
-              </span>
-              {on && <Icon name="check" size={18} />}
-            </button>
-            {on && k.free.length > 1 && (
-              <div className="sb-units">
-                {!choose ? (
-                  <button type="button" className="sb-link" onClick={() => setChoose(true)}>
-                    We&apos;ll give you a free {unit ? 'bed' : 'one'} · Choose one yourself
-                  </button>
-                ) : (
-                  <>
-                    <span className="sb-units__label">Choose {unit ? 'a bed' : 'one'}, if it matters to you</span>
-                    <div className="sb-chips">
-                      {k.free.map(r => (
-                        <button key={r.id} type="button" className={`sb-chip${v.pickedUnit && v.itemId === r.id ? ' on' : ''}`} aria-pressed={!!v.pickedUnit && v.itemId === r.id}
-                          onClick={() => onPick(r.id, true)}>{unitOf(r.name)}</button>
-                      ))}
-                      <button type="button" className={`sb-chip${!v.pickedUnit ? ' on' : ''}`} aria-pressed={!v.pickedUnit} onClick={() => onPick(k.free[0].id, false)}>Any</button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        )
-      })}
-      {kinds.length === 0 && <p className="sb-note">Nothing is free on all those nights.</p>}
-      <label className="sb-tick"><input type="checkbox" checked={v.nothingFree} onChange={e => onNothingFree(e.target.checked)} /> Nothing I want is free</label>
-      {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => onWish(e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
-    </div>
-  )
 }

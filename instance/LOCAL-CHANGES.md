@@ -21,6 +21,23 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   PersonPanel.tsx,PresenceBadge.tsx,CalendarBoard.tsx,SheetViews.tsx,StaysAdminPage.tsx,contacts-server.ts}`,
   `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
   `changes/stays-design-pass.md`.
+## 2026-11-28 — Booking: up to 25 hours a week (Claude, for Sonia) · **core exception**
+- What: Sonia: "should be 25 hours instead of 30+". Files: `web/src/modules/m20-stays/book/BookFlow.tsx`,
+  `changes/wizard-25-hours.md`. Behind `"stays"`; no migration.
+
+## 2026-11-28 — Stay page: refresh after Confirm; times in the community's zone (Claude, for Sonia) · **core exception**
+- What: two bugs from the live test (PROTO-5656): the page didn't change after Confirm, and React error #418 (times drawn
+  in different zones on the server and in the browser). Behind `"stays"`; no migration; a new generated public
+  variable, `NEXT_PUBLIC_COMMUNITY_TIME_ZONE`.
+- Files: `web/scripts/instance.mjs`, `web/src/modules/m20-stays/{lib/show.ts,admin/StayPage.tsx,admin/LogList.tsx}`,
+  `changes/stay-page-fixes.md`.
+
+## 2026-11-28 — Booking: the place first, then the dates (Claude, for Sonia) · **core exception**
+- What: Sonia: "let them choose accommodation first and then dates - then if it is not available - show me available
+  in those dates - or choose again accommodation". One card per kind of place with More about it (photos, included,
+  prices, map), then a calendar of that kind, and alternatives when it isn't free. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,book-server.ts}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `changes/booking-place-first.md`.
 
 ## 2026-11-28 — Member tiers: on site, extended community, who sees whom (Claude, for Sonia) · **core exception**
 - What: Sonia: "we need a way to know who is booked for a stay already and who is not … on-site members … extended

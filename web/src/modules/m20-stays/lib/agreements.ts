@@ -9,9 +9,10 @@
  * are filled from the stay; a table row whose value is empty and a {{#if key}}…{{/if}} block whose key is empty are
  * left out. Each note's `version` (front matter) is what the stay keeps when the guest agrees.
  *
- * Light on purpose (Workers free plan): one GitHub call per note, kept 5 minutes per isolate.
+ * Light on purpose (Workers free plan): one GitHub call per note, kept 5 minutes per isolate. A failed read isn't kept
+ * (the next Finish booking tries again) and is logged with GitHub's status, never the token: `wrangler tail` shows why.
  */
-import { readFile, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
+import { secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
 import { STAY_SETTINGS } from './config'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from './guest-type'
 import { fullName, money } from './show'
@@ -34,12 +35,53 @@ const TTL_MS = 5 * 60_000
 const cache = new Map<string, { at: number; text: string | null }>()
 
 async function fetchNote(path: string): Promise<string | null> {
-  if (!path || !secondBrainOn()) return null
+  if (!path) return null
+  if (!secondBrainOn()) {
+    const missing = ['KNOWLEDGE_REPO', 'SECOND_BRAIN_GITHUB_TOKEN'].filter(k => !process.env[k])
+    console.warn(`[stays] agreements not read (${path}): second brain off, missing ${missing.join(' and ')}`)
+    return null
+  }
   const hit = cache.get(path)
   if (hit && Date.now() - hit.at < TTL_MS) return hit.text
-  const text = await readFile(path).catch(() => null)
-  cache.set(path, { at: Date.now(), text })
+  const text = await readNote(path)
+  if (text !== null) cache.set(path, { at: Date.now(), text })
   return text
+}
+
+const enc = (p: string) => p.split('/').map(encodeURIComponent).join('/')
+
+/**
+ * The note from GitHub, as second-brain.ts › readFile reads it, but saying why when it can't: the status, GitHub's
+ * message and the permissions it wanted (x-accepted-github-permissions), so a token without access, a moved note or a
+ * rate limit shows in the Worker's logs instead of the guest silently getting the fallback.
+ */
+async function readNote(path: string): Promise<string | null> {
+  const repo = process.env.KNOWLEDGE_REPO
+  const branch = process.env.KNOWLEDGE_BRANCH || 'main'
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/${enc(path)}?ref=${encodeURIComponent(branch)}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.SECOND_BRAIN_GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github.raw+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'myconet-agent',
+      },
+      cache: 'no-store',
+    })
+    if (res.ok) return await res.text()
+    const body = await res.text().catch(() => '')
+    let message = body.slice(0, 160)
+    try { message = (JSON.parse(body) as { message?: string }).message ?? message } catch { /* not JSON */ }
+    console.warn('[stays] agreements not read: GitHub ' + res.status + ' ' + JSON.stringify({
+      repo, branch, path, message,
+      wanted: res.headers.get('x-accepted-github-permissions'),
+      rateLimitLeft: res.headers.get('x-ratelimit-remaining'),
+    }))
+    return null
+  } catch (e) {
+    console.warn('[stays] agreements not read: fetch failed ' + JSON.stringify({ repo, branch, path, error: String(e) }))
+    return null
+  }
 }
 
 /** The two notes as they are in the second brain now, filled for this stay (the stay agreement); null when not set up */

@@ -1,4 +1,7 @@
 # 2026-11-28 — The four documents for people who stay, drafted in Notion (private drafts, not shared)
+- **Superseded (Sonia, 28 Nov):** the documents to work on are the review session's private claude.ai docs and their .md
+  copies in the second brain (see `2026-11-28-stay-documents.md`). Sonia wants them as artifacts and .md files, not Notion.
+  The Notion pages below stay as private references only; don't build on them.
 - The set from `2026-11-28-stay-documents.md`, drafted after the planning session passed on Sonia's word to use best
   judgment while she was away. All four are private pages in Sonia's Notion, each with a version and a date:
   - **Pre-arrival guide v0.1:** https://app.notion.com/p/426e735b63d9818ab148d093a620d887. Entry requirements, flights,

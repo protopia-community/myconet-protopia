@@ -1,4 +1,7 @@
 # 2026-11-28 — Community Agreements: a first draft in Notion (draft only, not shared)
+- **Superseded (Sonia, 28 Nov):** the documents to work on are the review session's private claude.ai docs and their .md
+  copies in the second brain (see `2026-11-28-stay-documents.md`). Sonia wants them as artifacts and .md files, not Notion.
+  The Notion pages below stay as private references only; don't build on them.
 - Draft v0.2: https://app.notion.com/p/426e735b63d981a7b44ddacba539eabf (a private page in Sonia's Notion, not shared).
   Built on the structure of the ComLab X Community Agreements, which Sonia gave as an example only
   (https://communitylabx.notion.site/ComLab-X-Community-Agreements-fcdf843d3000497696309d82392c82f4).

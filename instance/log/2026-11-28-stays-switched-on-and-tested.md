@@ -19,3 +19,15 @@
   the test harness's stub grants differ from Supabase.
 - **Team emails** go to admins and hospitality-circle leads: albangeci, protopiaadmin, sonia, alex, oscar.
 - **Q&A and a step-by-step test guide** are on the proposal page (version 18), "Your questions" and "How to test".
+
+## Later: Stays › Contacts live
+
+- PR #234 merged (986e8690) after main plus #234 passed lint (0 errors) and tsc; deployed (Worker a0130a07).
+  Admin › Stays opens on **Contacts**: one row per person, search, Needs action (default), Everyone, stage chips,
+  sort; row actions WhatsApp, Email, Meet link, Note, Next step, Stage, and for admins Confirm, Decline, Checked.
+  "Plan a stay" now links to /book from The space, each place's pop-up (room and dates filled in), the Dashboard and
+  You're in. With Stays on, a place to stay's pop-up asks for a stay instead of booking the room directly (tools and
+  spaces unchanged). Add a stay by hand is open to the hospitality lead. Applications leaves the menu while none waits.
+- Checked live as Sonia (hospitality lead): Contacts shows the test request first, Everyone lists 35 people.
+- Next (Stays session): Admin reorganised as Stays · Places · People; one primary action per row; rooms grouped by
+  kind; answers kept on reload; test stubs matching Supabase's grants.

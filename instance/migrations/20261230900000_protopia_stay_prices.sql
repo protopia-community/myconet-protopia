@@ -24,8 +24,9 @@ update public.booking_items
 set stay_prices = '{"night": 100, "week": 720, "month": 2500, "two": {"night": 130, "week": 920, "month": 3200}}'::jsonb
 where category = 'accommodation' and name in ('Glass house 1', 'Glass house 2', 'Bamboo house');
 
--- Every stay is a request an admin (or the circle lead who looks after the place) approves (Sonia, 2026-11-27).
+-- Every stay is a request, and only an admin approves it (Sonia, 2026-11-27: "Admins only").
+-- Needs core's 20261231000000_admins_approve.sql first.
 -- Stays already confirmed stay confirmed; this only changes new ones.
 update public.booking_items
-set requires_approval = true
-where category = 'accommodation' and not requires_approval;
+set requires_approval = true, admins_approve = true
+where category = 'accommodation' and (not requires_approval or not admins_approve);

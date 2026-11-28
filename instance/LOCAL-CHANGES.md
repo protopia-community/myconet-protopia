@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
+- What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
+  card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email
+  names the house. Behind `"stays"`; no migration. Data: Glass house 1 has no `cabin` tag (Glass house 2 has); it's
+  treated as whole through its kind, and adding the tag in Manage places would make the data match.
+- Files: `web/src/modules/m20-stays/book/{kinds.ts,BookFlow.tsx}`, `web/src/app/api/stays/request/route.ts`,
+  `web/src/modules/m20-stays/{lib/messages.ts,README.md}`, `changes/whole-places.md`.
+
 ## 2026-11-28 — Shop becomes a subcircle of Incubator (Claude, for Sonia)
 - What: Sonia: "make shop a subcircle of incubator". Adds Shop under Incubator (an `org_units` team, with Shop's
   description) and archives the Shop circle. Shop had no tasks, events, members, leads or join requests.

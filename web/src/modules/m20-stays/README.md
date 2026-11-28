@@ -25,7 +25,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 
 | Screen | Asks |
 |---|---|
-| Place | One card per kind of place, the nicest first (`kinds.ts › nicestFirst`: tag `cabin`, then private rooms, then dorm beds; the highest price a night first) (photo, one line, "from $X a night", **More about it**: photos, what's included, prices, where it is, Choose this); or "None of these work for me" + one line (`book/places.tsx`) |
+| Place | One card per kind of place, and one per whole place (a kind with the `cabin` tag: each glass house, the bamboo house, booked as itself: `kinds.ts › groupKinds`), the nicest first (`kinds.ts › nicestFirst`: tag `cabin`, then private rooms, then dorm beds; the highest price a night first) (photo, one line, "from $X a night", **More about it**: photos, what's included, prices, where it is, Choose this); or "None of these work for me" + one line (`book/places.tsx`) |
 | Dates | #181's calendar (`m15-bookings/StayCalendar`) for the chosen kind (a night is taken when all its beds are); the estimate; when it isn't free, the kinds that are, Change dates, Choose another place, None of these |
 | Who's coming | Other adults (name, email for their invite) and children (name, age) |
 | Contribute time | Yes or no; hours a week; daily work for their own projects |

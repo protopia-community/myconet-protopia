@@ -26,7 +26,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Screen | Asks |
 |---|---|
 | Dates | #181's calendar (`m15-bookings/StayCalendar`); with `?room=` it shows that room's taken nights |
-| Room | The rooms free on those nights, each with an estimate (`m15-bookings/lib/pricing`), or "Nothing I want is free" + one line |
+| Room | One row per kind of place free on those nights (`book/kinds.ts`: the name without its number, so "Female dorm – bed 3" is Female dorm), with "N free" and an estimate (`m15-bookings/lib/pricing`), cheapest first; a free place of the kind is taken, and the bed or room is chosen only if it matters ("Any" by default); or "Nothing I want is free" + one line |
 | Who's coming | Other adults (name, email for their invite) and children (name, age) |
 | Contribute time | Yes or no; hours a week; daily work for their own projects |
 | Where would you like to help | The circles, and work exchange before (only after a yes) |
@@ -34,6 +34,8 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say), "Show my profile to other members" (no account) |
 | Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
 
+- **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
+  private link's edit mode doesn't keep them.
 - **The public link**: `/book?via=instagram` (a channel), `?via=member:<username>` or `?via=<username>` (who shared it),
   `&room=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD` to fill in. Read, never asked. **It is closed until Turnstile is set
   up** (`stays.turnstileSiteKey` + the `TURNSTILE_SECRET_KEY` secret): visitors see "Booking online opens soon"
@@ -95,11 +97,13 @@ Six tabs, each with its count: **Contacts** (default) · **Today** · **Pipeline
 **Calendar**. Admin is organised around what the team does: Stays first, then Places (`/admin/places`, was Bookings),
 People (`/admin/people`, was Permissions) and Applications only while one waits (decision #109).
 
-- **Every person's next action** (`ContactsTable.tsx › nextAction`) is one clear button; the rest are under **More**,
-  all done in the row (no page change), asking first where it can't be undone:
-  Check payment (admins) · Reply on WhatsApp / by email (new request) · Follow up: link not opened · Next step: … (late)
-  · Confirm (admins, a request with a room and dates) · Send the Finish booking link (confirmed) · Remind about the
-  balance (deposit paid) · Open. More: WhatsApp, Email, Send the Meet link, Send their link (the email that fits the
+- **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
+  are under **More**, all done in the row (no page change), asking first where it can't be undone:
+  Check payment (admins) · Reply on WhatsApp / by email (New) · Send the link again (sent 2+ days ago, not opened) ·
+  Next step: … (late) · Confirm (admins; Talking, Call booked, Waiting list with a room and dates) · Send the Finish
+  booking link (confirmed) · Remind about the balance (deposit paid) · Next step: … · Set a next step (an open stay with
+  none) · Open. **Today** lists the rows whose action is due now (a Finish booking link when the hold ends tomorrow, a
+  balance two weeks before arrival, Set a next step only for Talking, Call booked, Waiting list), most urgent first. More: WhatsApp, Email, Send the Meet link, Send their link (the email that fits the
   stage: `/api/stays/admin/<id>/send-link`), Add a note, Set the next step (and Done), Move the stage (the hospitality
   lead: New, Talking, Call booked), Confirm, Decline, Check payment, Open the stay.
 - **Contacts** (`ContactsTable`, `contacts-server.ts`): one row per person who asked for or booked a stay (bookers and

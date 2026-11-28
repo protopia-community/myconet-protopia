@@ -20,6 +20,31 @@ create function tests.ok(label text, pass boolean) returns void language sql as 
   insert into tests.results (label, pass) values (label, coalesce(pass, false)) $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
+-- ── The server's first write, before anything else runs ───────────────────────
+-- Postgres keeps a trigger's compiled expressions for the rest of the transaction, so once the seed below has run
+-- private.stays_guard() as the owner, a missing grant no longer shows. That hid a live bug (service_role had no
+-- usage on the private schema, and new_stay_ref() was revoked from it: no stay could be saved; fixed by
+-- 20270107000000). So the service role touches every stays trigger first, here, then it's rolled back.
+savepoint first_touch;
+set local role service_role;
+select tests.err($q$insert into public.stays (check_in, check_out, source_channel) values ('2027-06-01', '2027-06-05', 'website')$q$) as svc_stay \gset
+select coalesce((select id::text from public.stays order by created_at desc limit 1), '00000000-0000-0000-0000-000000000000') as svc_id \gset
+select tests.err(format($q$insert into public.stay_events (stay_id, kind, body) values (%L, 'created', 'first touch')$q$, :'svc_id')) as svc_event,
+       tests.err(format($q$insert into public.stay_staff (stay_id, next_step) values (%L, 'Call')$q$, :'svc_id')) as svc_staff,
+       tests.err(format($q$insert into public.stay_payments (stay_id, amount, claimed_at) values (%L, 100, now())$q$, :'svc_id')) as svc_payment,
+       tests.err($q$insert into public.stay_incoming_payments (message_id) values ('first-touch')$q$) as svc_incoming \gset
+rollback to savepoint first_touch;
+select tests.ok('server, first write of the session: saves a stay (stays_guard, new_stay_ref)', :'svc_stay' = 'ok');
+select tests.ok('server, first write of the session: logs an event', :'svc_event' = 'ok');
+select tests.ok('server, first write of the session: sets a next step', :'svc_staff' = 'ok');
+select tests.ok('server, first write of the session: records "I paid"', :'svc_payment' = 'ok');
+select tests.ok('server, first write of the session: keeps a Wise email', :'svc_incoming' = 'ok');
+select tests.ok('server: no non-definer function calls one the server or members may not run', not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_proc r join pg_namespace rn on rn.oid = r.pronamespace
+  where n.nspname in ('public', 'private') and not p.prosecdef and rn.nspname = 'private'
+    and (not has_function_privilege('service_role', r.oid, 'execute') or not has_function_privilege('authenticated', r.oid, 'execute'))
+    and p.prosrc ~ ('private\.' || r.proname || '\s*\(')));
+
 -- ── Made-up people ────────────────────────────────────────────────────────────
 -- a admin · h hospitality lead · k kitchen lead · m booker · c companion · o another member · g general manager · x explorer
 insert into auth.users (id, email, raw_user_meta_data) values

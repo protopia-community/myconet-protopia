@@ -85,3 +85,4 @@
   .ct-table--list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-table--list .ct-row { align-content: start; }
 }
+.ct-c .v4-result { white-space: normal; height: auto; min-height: 24px; max-width: 100%; line-height: 1.25; padding-top: 3px; padding-bottom: 3px; }

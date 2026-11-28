@@ -7,7 +7,8 @@ import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-s
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
 import { UnmatchedMoney } from './UnmatchedMoney'
 import { ActionList, ContactsTable } from './ContactsTable'
-import { loadContacts, type ContactRow } from './contacts-server'
+import { loadContacts } from './contacts-server'
+import { todayRows } from './next-action'
 import { STAY_SETTINGS } from '../lib/config'
 import { requestClashes } from '../lib/overlaps'
 import { StaysLocked } from './StaysLocked'
@@ -18,20 +19,6 @@ const VIEWS: { key: StaysView; label: string }[] = [
   { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' },
   { key: 'arrivals', label: 'Arrivals' }, { key: 'payments', label: 'Payments' }, { key: 'calendar', label: 'Calendar' },
 ]
-
-/** What needs someone today: the rows with something waiting, a hold ending, a balance due soon or an arrival close */
-function todayRows(rows: ContactRow[], today: string): ContactRow[] {
-  const soon = addDays(today, 1), twoWeeks = addDays(today, 14), twoDays = addDays(today, 2)
-  return rows.filter(r => {
-    const s = r.stay
-    if (!s) return false
-    if (r.needs.length) return true
-    if (s.stage === 'confirmed' && s.holdUntil && s.holdUntil.slice(0, 10) <= soon) return true
-    if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && s.checkIn && s.checkIn <= twoWeeks) return true
-    if (['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage) && s.checkIn && s.checkIn >= today && s.checkIn <= twoDays) return true
-    return false
-  })
-}
 
 /**
  * Admin › Stays, the CRM (Sonia, 28 Nov): Contacts (everyone, each with their next action), Today (only what needs
@@ -47,7 +34,7 @@ export async function renderStaysAdmin(view: StaysView, everyone = false) {
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const rows = await loadContacts(gate.supabase, data, view === 'contacts' && everyone)
   const ctx = { access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }
-  const todays = todayRows(rows, today)
+  const todays = todayRows(rows, gate.access, today)
   const weekEnd = addDays(today, 7)
   const counts: Record<StaysView, number> = {
     contacts: rows.filter(r => r.needs.length).length,
@@ -80,8 +67,8 @@ export async function renderStaysAdmin(view: StaysView, everyone = false) {
             <UnmatchedMoney rows={data.unmatched} admin={gate.access.admin} />
           </section>
         )}
-        <ActionList rows={todays} {...ctx} title="To do now"
-          empty={data.unmatched.length ? undefined : { title: 'Nothing needs anyone today', text: 'New requests, payments to check, late next steps, holds ending and arrivals show up here.' }} />
+        <ActionList rows={todays} {...ctx} title="To do now" sortByUrgency={false}
+          empty={data.unmatched.length ? undefined : { title: 'Nothing needs anyone today', text: 'Each person\'s next action shows up here when it\'s due: a new request, a payment to check, a link not opened, a stay to confirm, a late next step.' }} />
       </>}
       {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}

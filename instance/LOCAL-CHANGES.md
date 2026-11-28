@@ -13,14 +13,24 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
-## 2026-11-28 — Admin around what the team does; Stays as a CRM; Plan a stay links (Claude, for Sonia) · **core exception**
-- Also (Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
-  CRM with immediate actions outlined"): Admin is Stays, Places (`/admin/places`), People (`/admin/people`),
-  Applications while one waits; old addresses redirect (`web/next.config.ts`); each person's next action as one button,
-  Today as a list of actions, Payments and Calendar tabs with counts; decision #109, LEXICON. Files also:
-  `web/src/app/admin/{places,people}/page.tsx`, `web/src/core/lib/{nav,menu-server,bell}.ts`,
-  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/BookingsClient.tsx`,
-  `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`.
+## 2026-11-28 — Admin around what the team does; Stays as a CRM; the room step by kind (Claude, for Sonia) · **core exception**
+- What: Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
+  CRM with immediate actions outlined", and the planning session's live test. Admin is Stays (Contacts, Today, Pipeline,
+  Arrivals, Payments, Calendar, with counts), Places (`/admin/places`, was Bookings), People (`/admin/people`, was
+  Permissions) and Applications only while one is pending; the old addresses redirect. Each person's one next action is
+  the row's button (Reply on WhatsApp, Confirm, Check payment, Send the link again after 2 days unopened, Set a next
+  step…), the rest under More; Today lists those actions when they're due. The booking's room step shows one row per
+  kind with how many are free (a bed only if it matters) and keeps the answers on reload (this tab, until sent).
+  The boundary test now runs the stays triggers as the server first in its session (the check that would have caught
+  the live grants bug). Decision #109, LEXICON. No migration.
+- Files: `web/src/modules/m20-stays/` (admin/next-action.ts, admin/ContactsTable.tsx, admin/StaysAdminPage.tsx,
+  admin/contacts-server.ts, book/BookFlow.tsx, book/kinds.ts, CSS, README), `web/src/app/admin/{places,people}/page.tsx`,
+  `web/next.config.ts`, `web/src/core/lib/{nav,menu-server,bell}.ts`, `web/src/core/components/shell/MenuV4.tsx`,
+  `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4}.tsx`,
+  `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`,
+  `supabase/tests/{stays-boundary,supabase-stub}.sql`, `changes/stays-admin-crm.md`.
+
+## 2026-11-28 — Stays: Contacts table with row actions, Plan a stay links (Claude, for Sonia) · **core exception**
 - What: Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions" and "how do i access the
   booking link from within platform?". Admin › Stays opens on Contacts (one row per person, actions in the row; the
   People view folds into it); "Plan a stay" on the space page, each place to stay's pop-up, the Dashboard and joining's

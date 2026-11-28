@@ -58,7 +58,11 @@ export async function POST(req: NextRequest) {
       if (claims?.length) continue // they say they paid: the team checks first
       // The stay lets go of its bed first, so the bed's cancel doesn't log "no bed" on it
       await service.from('stays').update({ stage: 'talking', hold_until: null, booking_id: null }).eq('id', s.id)
-      if (s.booking_id) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
+      // A room another open stay shares stays booked for them
+      const { count: sharing } = s.booking_id
+        ? await service.from('stays').select('id', { count: 'exact', head: true }).eq('booking_id', s.booking_id).not('stage', 'in', '(left,not_coming)')
+        : { count: 0 }
+      if (s.booking_id && !sharing) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
       await logStay(service, s.id, 'changed', { body: 'The hold ran out without a payment: the room is free again', data: { job: 'hold_ended' } })
       await sendStayMessage(service, s.id, await teamEmails(service), toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team')
       count('hold_ended')

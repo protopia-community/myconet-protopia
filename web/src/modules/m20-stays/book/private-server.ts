@@ -11,6 +11,7 @@ import { stayLink } from '../lib/tokens'
 import type { StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import { STAY_SETTINGS } from '../lib/config'
 import { balanceDue } from '../lib/deal'
+import { loadAgreements, stayValues } from '../lib/agreements'
 import type { BookValues } from './BookFlow'
 import type { FinishExtras } from './FinishFlow'
 
@@ -86,9 +87,16 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
   }
 }
 
-/** What Finish booking needs: the values to agree to, the payment details, whether they have an account */
+/** What Finish booking needs: the values and agreements to agree to, the payment details, whether they have an account */
 export async function finishExtras(service: SupabaseClient, v: PrivateView): Promise<FinishExtras> {
-  const { data: values } = await service.from('community_values').select('title, description').order('sort_order')
+  const [{ data: values }, firstRead] = await Promise.all([
+    service.from('community_values').select('title, description').order('sort_order'),
+    loadAgreements(),
+  ])
+  // The stay agreement filled in for this stay (the Community Agreements' version goes into it; the notes are cached)
+  const agreements = firstRead.stay
+    ? await loadAgreements(stayValues(v.stay, v.people, v.roomName, firstRead.community?.version ?? ''))
+    : firstRead
   let hasAccount = false
   if (v.me.profile_id) {
     const { data } = await service.auth.admin.getUserById(v.me.profile_id)
@@ -96,6 +104,7 @@ export async function finishExtras(service: SupabaseClient, v: PrivateView): Pro
   }
   return {
     settings: STAY_SETTINGS ? { wise: STAY_SETTINGS.wise, agreements: STAY_SETTINGS.agreements } : null,
+    agreements,
     values: (values ?? []).map(x => ({ title: x.title as string, description: (x.description as string | null) ?? null })),
     hasAccount,
     due: balanceDue(v.stay.total_amount, v.payments) ?? 0,

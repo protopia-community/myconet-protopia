@@ -99,7 +99,11 @@ function staysPublic(sr) {
     holdDays: Number(sr.holdDays ?? 3),
     wise: { details },
     turnstileSiteKey: sr.turnstileSiteKey ?? '',
-    agreements: { version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements' },
+    agreements: {
+      version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements',
+      note: sr.agreements?.note ?? '', stayNote: sr.agreements?.stayNote ?? '',
+    },
+    food: { perDay: Number(sr.food?.perDay ?? 0), fromHours: Number(sr.food?.fromHours ?? 20) },
   }
 }
 

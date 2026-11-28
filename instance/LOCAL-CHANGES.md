@@ -19,6 +19,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   or a second link in the footer. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/lib/{email-layout.ts,messages.ts}`, `web/src/modules/m20-stays/README.md`,
   `design/screenshots/stay-emails-2026-11-28/`, `changes/stay-emails-spam.md`.
+
 ## 2026-11-28 — Stay page: errors by their button, a warning before Confirm, fresh after Save (Claude, for Sonia) · **core exception**
 - What: from the planning session's live test on test stay PROTO-3910. An action's error shows beside its button and
   scrolls into view; Confirm warns and is disabled when the room is already booked on those nights, with Change room
@@ -26,12 +27,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `router.refresh()` or a full reload, keeping the forms. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts}`, `web/src/modules/m20-stays/stays-admin.css`,
   `web/src/app/api/stays/admin/[id]/route.ts`, `changes/stay-page-errors.md`.
+
 ## 2026-11-28 — Finish booking: log why the agreements didn't load; label Check your answers (Claude, for Sonia) · **core exception**
 - What: the coordinator's live test showed the agreements fallback with no log. The read in `lib/agreements.ts` now
   logs GitHub's status, message and wanted permissions (never the token), and doesn't keep a failed read. "Check your
   answers" labels its three boxes. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/lib/agreements.ts`, `web/src/modules/m20-stays/book/FinishFlow.tsx`,
   `changes/agreements-read-log.md`, `design/screenshots/finish-answers-labels-2026-11-28/`.
+
 ## 2026-11-28 — The guest's private page: one look in every state (Claude, for Sonia) · **core exception**
 - What: the confirmed, almost booked, you're coming, here, thank you, waiting list and cancelled states get the
   request-sent page's look (summary card, reference, journey) with one main action each (Finish booking by <date>, Pay
@@ -92,16 +95,19 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   The Departed-early log line says the real day. Migration `20270114000000_stays_shared_beds.sql` (not applied).
 - Files: `supabase/migrations/20270114000000_stays_shared_beds.sql`, `supabase/tests/tiers-boundary.sql`,
   `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `changes/stays-shared-beds.md`.
+
 ## 2026-11-28 — People shows what needs action first (Claude, for Sonia) · **core exception**
 - What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
   Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
 - Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
+
 ## 2026-11-28 — A count of stay requests beside People in the menu (Claude, for Sonia) · **core exception**
 - What: Sonia: "where would Alban see the new applications in the left nav bar?" … "Yes, add it". Behind `"stays"`: the
   menu's People item counts the stay requests at Applied (the top of People's "Applications to review"), for admins and
   the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
 - Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
   `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
+
 ## 2026-11-28 — Stay emails: one layout with a summary of the stay (Claude, for Sonia) · **core exception**
 - What: Sonia: "let's improve the formatting of the emails". Every stay email (to guests and the team) uses one
   email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),
@@ -212,6 +218,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m05-join/{JoinNow,JoinNowPage}.tsx`, `web/src/modules/m05-join/join-now.css`,
   `LEXICON.md`, `design/decisions.md`, `changes/member-tiers.md`.
 - Core later? yes: `npm run upstream` once Sonia has tried it.
+
 ## 2026-11-28 — Stay with us as a real button, by who's looking (Claude, for Sonia) · **core exception**
 - What: Sonia: "it is a button, should show up as such… for people that have not joined there should also be a button
   prompting them too". Join the portal / Stay with us / Your stay as v4 buttons in the menu's top, a phone strip under
@@ -265,6 +272,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/admin/{AdminTabs,UsersAdminClient}.tsx`, `web/src/modules/m15-bookings/{BookingsClient,BookingsV4,BookingsPage}.tsx`, `web/src/app/admin/stays/{page,rooms/page}.tsx`,
   `web/src/app/api/stays/admin/[id]/send-link/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `supabase/tests/{stays-boundary,supabase-stub}.sql`, `changes/stays-admin-crm.md`.
+
 ## 2026-11-28 — Stay with us: how people find booking (Claude, for Sonia) · **core exception**
 - What: Sonia: "when sent direct link to book (from the website) it takes them straight to the booking form; when on
   the portal as a new user they should have an option to 'stay with us' or 'join the portal'; for portal members that
@@ -346,6 +354,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files (core, behind the switch): `supabase/migrations/20270101000000_join_at_once.sql`; `web/src/modules/m05-join/{JoinNow.tsx,JoinNowPage.tsx,join-now.css}` (new); `web/src/core/lib/listed.ts` (new); `web/src/core/lib/{instance.ts,join-path.ts,menu-server.ts}`; `web/scripts/instance.mjs`; `web/src/app/{layout.tsx,page.tsx,join/page.tsx}` (the tab title and link preview say "Protopia Portal"); `web/src/app/auth/{signup/page.tsx,callback/route.ts,login/page.tsx,reset-password/page.tsx}`; `web/src/core/components/shell/{AppShell.tsx,TopBarSearch.tsx}`; the Members, Home and Dashboard queries (`LISTED`); `web/src/modules/m00-dashboard/DashboardV4.tsx`; `LEXICON.md`; `design/decisions.md`; `changes/join-at-once.md`.
 - Instance: `"joinAtOnce"` in `instance/config.jsonc` and `instance/migrations/20270101900000_protopia_join_at_once.sql`: shipped **off** on 28 Nov until Sonia has tried it; turning it on needs both (config true, `community_settings.join_at_once = true`).
 - Core later? Yes: `npm run upstream` once it works on Protopia (switch off for other communities).
+
 ## 2026-11-28 — Coming to Protopia, step 2: Edit profile's hosting questions (Sonia, via Claude) · **core exception**
 - What: module C's new questions, behind `"hostingQuestions": true` (needs the design review). Edit profile gets a **You and Protopia** tab after Offers and requests, with three groups (Coming here: what brings you, daily work · Food: diet, allergies · Experience and ideas: work exchange, farms or communities; ideas, each one "Suggest as a task" into the board's Ideas), and **Keep me posted** on Links. "Still to add" and the menu's next step count four of them. Decision #108, `LEXICON.md`.
 - Who reads: diet and allergies (`user_food`) only the person, admins, the leads of a circle with the `hosting` duty and members of a `kitchen` circle; the other answers (`user_intake`) the person, admins and the hosting leads. Proven on a local Postgres (`supabase/tests/profile-questions-boundary.sh`, 37 checks).
@@ -367,6 +376,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files (core): new `web/src/modules/m18-meetings/MeetingsReview.tsx`; `m18-meetings/{MeetingsList.tsx,MeetingDetail.tsx,SummaryCards.tsx,meetings-v4.css}`; `web/src/app/meetings/page.tsx` (passes role and lead circles); `web/src/core/components/v4/CircleFilter.tsx` (new `compact` option, off by default); `web/src/app/v4-review.css` (§ 7, the circle picker's list). Screenshots: `design/screenshots/review-meetings-2026-11-23/`.
 - Why only here: the design review runs on Protopia first (#9, #18).
 - Core later? Yes, with the rest of the review release (switch off for other communities).
+
 ## 2026-11-22 — Governance on the design review layer (Sonia)
 - What: Governance (`/governance`) clear at a glance, only with `"designReview": true` (core files, behind `DESIGN_REVIEW`):
   - tabs **Voting · Decided** with black counts; a proposal is decided once approved (2 of 3 people checks) or when its voting time is over, and never shows under Voting;
@@ -381,6 +391,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: the review is tried on Protopia first; other communities get it when they turn the switch on.
 - Files (core): `web/src/modules/m09-governance/GovernanceClient.tsx`, new `web/src/modules/m09-governance/governance-review.css`. Screenshots: `design/review-2026-11-22/governance/`.
 - Core later? yes, with the rest of the review.
+
 ## 2026-11-23 — Calendar keeps its colour per event type (Sonia, decision #44) — **core exception**
 - What: under `designReview`, events get main's colours back: daily green, core violet, community hosted pink, tasks orange, and the Focus hours / Food / Movement colours. Week and month grids show them exactly as main does; phone agenda cards get a pale tint and a left stripe in the type's colour; type and category tags are tinted to match (they win over the one control fill of #37). The legend is inside Filter: each type with its colour, count and description, each category with its colour dot. Circle seals stay. Everything else from the 22 Nov entry below stays.
 - Why: Sonia on PR #176, "we had color coding for specific types of events before - let's keep it as such". Calendar is the one named exception to "colour = status" (#44 replaces #24).
@@ -431,6 +442,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m07-ops/ops-v4.css`, `design/decisions.md`, `LEXICON.md` (watch),
   `design/screenshots/review-task-page-2026-11-23/`.
 - Core later? Yes, with the other review PRs (switch off for other communities).
+
 ## 2026-11-22 — Design review: Members shows people first (Sonia, via Claude) · **core exception**
 - What: decision #22, behind `"designReview": true`. `/members` is the title and its line, one toolbar row (the views as a segmented control: Everyone · Matches for you · Discover · More, with My offers, My requests and My profile in More; on a phone Discover moves into More), search (an icon on phones that opens the field) and one Filter button with a black count (circles, offers and requests, kinds of offer, skills; a bottom sheet on phones), then the people. No second "Everyone" heading; "Your best matches" is the Matches view; the green profile card goes (the menu's next step); "Members activity" is "New this week" under the people (3 rows + Show more; "Lately" when nothing is from this week). Cards: photo, name, one line (first offer, else what they do), circle seals at 16; empty values hidden. The other Members pages show the views under their heading; the tabs above the title are gone.
 - Measured on a 390px phone, signed in: the first person card started at 929px (below the 844px screen); now at 240px (the top third ends at 281px). At 1280px: 651px → 252px.
@@ -446,6 +458,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Sonia chose to try the review on Protopia first. Every change is behind the switch, so other communities see nothing until they turn it on.
 - Files (core): `web/src/core/components/v4/{icon-size.ts,icon-meanings.ts,icons.ts,index.tsx,lucide-compat.tsx,SiteMap.tsx}`, `web/src/app/v4-review.css` (block "Icons and decorative colour"), `web/src/app/design/page.tsx`, shell `TabBarV4.tsx`, `TopBarSearch.tsx`, `AppSideNav.tsx`, `SpaceTabs.tsx`, `DraftBadge.tsx`, and screens in admin, assistant, home, m00, m01, m04, m06, m09, m15, m17, m19, login and profiles. Not touched: `m07-ops`, `m05-join`, `m14-events`, `AppTopBar.tsx`, `globals.css`.
 - Core later? Yes: upstream with the rest of the design review once Sonia is happy with it on Protopia.
+
 ## 2026-11-22 — Design review: onboarding and orientation (Sonia's review, section 4; built by Claude) — **core exception**
 - What: behind core's `DESIGN_REVIEW` (`"designReview": true`, on for Protopia only): one home per role (`/`, `/home` and
   `/dashboard` send a visitor to About and a signed-in person to My dashboard); the menu's next step chosen per person

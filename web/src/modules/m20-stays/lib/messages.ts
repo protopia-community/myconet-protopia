@@ -96,6 +96,20 @@ export const toTeam = {
   }),
 }
 
+export const toTeamDaily = {
+  holdEnded: (name: string, url: string): StayMessage => ({
+    subject: `${name}'s room hold ran out: the room is free again`,
+    lines: ['They didn\'t finish booking in time. The stay is back in Talking; confirm it again to hold a room.'],
+    button: { label: 'Open the stay', url },
+  }),
+  /** The morning summary, only when there's something to do */
+  morning: (lines: string[], url: string): StayMessage => ({
+    subject: `${COMMUNITY_NAME} stays today: ${lines.join(', ')}`,
+    lines: ['Everything waiting is on Today in Admin › Stays.'],
+    button: { label: "Open today's list", url },
+  }),
+}
+
 /* ── As an email ──────────────────────────────────────────────────────────── */
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))

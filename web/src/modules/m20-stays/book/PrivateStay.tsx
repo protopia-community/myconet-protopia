@@ -8,6 +8,8 @@ import { EARLY } from '../lib/stages'
 import { BookFlow } from './BookFlow'
 import type { BookData } from './book-server'
 import type { PrivateView } from './private-server'
+import { AccountBox, KeepPosted } from './AccountBox'
+import { FinishFlow, type FinishExtras } from './FinishFlow'
 
 /** Where the stay is, in the guest's words */
 export function guestState(v: PrivateView): { label: string; tone?: 'good' | 'bad'; line: string } {
@@ -26,9 +28,10 @@ export function guestState(v: PrivateView): { label: string; tone?: 'good' | 'ba
   }
 }
 
-export function PrivateStay({ v, token, book, children }: { v: PrivateView; token: string; book: BookData; children?: React.ReactNode }) {
+export function PrivateStay({ v, token, book, x, children }: { v: PrivateView; token: string; book: BookData; x: FinishExtras; children?: React.ReactNode }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
+  const [finishing, setFinishing] = useState<'' | 'all' | 'balance'>('')
   const [cancelling, setCancelling] = useState(false)
   const [error, setError] = useState('')
   const s = v.stay
@@ -37,6 +40,8 @@ export function PrivateStay({ v, token, book, children }: { v: PrivateView; toke
   const canCancel = v.me.is_booker && !['on_site', 'left', 'not_coming'].includes(s.stage)
 
   if (editing) return <BookFlow data={book} siteKey="" mode="edit" initial={v.values} token={token} onDone={() => setEditing(false)} />
+  if (finishing) return <FinishFlow v={v} token={token} x={x} balance={finishing === 'balance'} onClose={() => setFinishing('')} />
+  const booked = ['deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage)
 
   async function cancel() {
     setError('')
@@ -53,6 +58,32 @@ export function PrivateStay({ v, token, book, children }: { v: PrivateView; toke
         <h1>{v.me.is_booker ? 'Your stay at ' : `Your stay with ${v.people.find(p => p.is_booker)?.first_name ?? 'friends'} at `}{COMMUNITY_NAME}</h1>
         <p>{st.line}</p>
       </section>
+
+      {s.stage === 'confirmed' && v.me.is_booker && (
+        <section className="sp-card">
+          {x.waiting ? <>
+            <h2 className="sp-h2">Almost booked!</h2>
+            <p>We&apos;ll confirm as soon as we see your payment. We&apos;re excited to have you.</p>
+          </> : <>
+            <h2 className="sp-h2">Finish booking</h2>
+            <p>Check your answers, agree to our agreements and pay {s.agreed_at ? 'the deposit' : ''} by {day(s.hold_until)}. A few minutes.</p>
+            <div className="sp-actions"><button type="button" className="sb-go" onClick={() => setFinishing('all')}>{s.agreed_at ? 'Go on with payment' : 'Finish booking'}</button></div>
+          </>}
+        </section>
+      )}
+      {booked && v.me.is_booker && x.due > 0 && !x.waiting && (
+        <section className="sp-card">
+          <h2 className="sp-h2">{money(x.due, s.currency)} still to pay</h2>
+          <p>Due before you arrive. Use the reference {s.ref}.</p>
+          <div className="sp-actions"><button type="button" className="sb-go" onClick={() => setFinishing('balance')}>Pay the rest</button></div>
+        </section>
+      )}
+      {(booked || (s.stage === 'confirmed' && x.waiting)) && (
+        <section className="sp-card">
+          {v.me.is_booker && <KeepPosted token={token} initial={!!s.answers.keep_posted} />}
+          {!x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} open={!!s.answers.want_account && v.me.is_booker} />}
+        </section>
+      )}
 
       {children}
 

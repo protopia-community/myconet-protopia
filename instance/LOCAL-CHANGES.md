@@ -13,6 +13,22 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays, part 4: Finish booking (Claude, for Sonia) · **core exception**
+- What: "Coming to Protopia" step 6, on top of parts 1–3. On the private link after an admin's yes: check your answers,
+  room, volunteer hours, agreements (version kept), payment (deposit or whole stay, one "Pay with Wise" button to the
+  Wise link the admin made for the stay, or the account details with copy buttons), "I paid" with a screenshot, "Almost booked!", "You're coming!" once checked; Keep me posted;
+  "Create your Protopia Portal account". Members at a checked deposit with an account.
+- Daily jobs: `/api/stays/daily` (new secret at go-live: `STAYS_DAILY_SECRET`; what calls it each morning is decided
+  then).
+- Files (core): `supabase/migrations/20270105000000_stays_members.sql`, `20270105000100_stays_daily.sql`,
+  `web/src/app/api/stays/daily/`, `supabase/tests/` (more checks),
+  `web/src/modules/m20-stays/book/{FinishFlow,AccountBox}.tsx`, `book/private-server.ts`, `PrivateStay.tsx`,
+  `lib/{config,types}.ts`, `web/src/app/api/stays/link/[token]/{finish,paid,account}`, `api/stays/admin/[id]/check`,
+  `instance.example/config.jsonc`,
+  `design/screenshots/stays-finish-2026-11-28/`.
+- Files (Protopia): `instance/config.jsonc` (`stays.agreements`, empty until the agreements are shared).
+- Core later? Yes, with parts 1–3.
+
 ## 2026-11-28 — Stays, part 3: the stay request (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 4, on top of parts 1 and 2. `/book` (the public booking link with no account, and
   Plan a stay signed in), `/stay/<token>` (the private request page), `/stay/lost`, the emails (logged on the stay

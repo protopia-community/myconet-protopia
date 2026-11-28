@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Button, Result, Tag } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
+import { paymentReady } from '../lib/config'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, whatsappLink } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
@@ -187,7 +188,9 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
         <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 10% off for 5 hours a week" /></label>
         <label className="sty-wide">Wise payment link for the deposit<input className="v4-input" type="url" value={payLink} onChange={e => setPayLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
         <label className="sty-wide">Wise link for the balance (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
-        <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. Without a link the guest sees the account details.</p>
+        <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. {paymentReady()
+          ? 'Without a link the guest sees the account details.'
+          : 'Not set up yet: the config has no Wise account details, so without a link the guest is told you\'ll send them on WhatsApp.'}</p>
       </div>
       <div className="sty-row">
         <Button disabled={!ready || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>
@@ -254,7 +257,7 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
             <small>{[p.source === 'manual' ? 'recorded by the team' : p.source === 'wise-email' ? 'from a Wise email' : null, p.claimed_at && `says paid ${day(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
             {p.screenshot_path && <Button size="sm" variant="quiet" onClick={() => open(p.screenshot_path!)}>Screenshot</Button>}
             {p.checked_at ? <Result tone="good">Checked {day(p.checked_at)}</Result>
-              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', async () => await supabase.rpc('stay_payment_check', { p_payment: p.id }))}>Checked</Button>
+              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', () => fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: p.id }) }))}>Checked</Button>
               : <Result tone="attention">To check</Result>}
           </li>
         ))}
@@ -263,11 +266,9 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
         <div className="sty-row">
           <input className="v4-input sty-input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" />
           <Button size="sm" variant="secondary" disabled={!!busy || !(Number(amount) > 0)} onClick={() => run('pay', async () => {
-            const kind = d.payments.some(p => p.checked_at) ? 'balance' : 'deposit'
-            const r = await supabase.from('stay_payments').insert({ stay_id: d.stay.id, kind, amount: Number(amount), currency: d.stay.currency }).select('id').single()
-            if (r.error) return r
-            setAmount('')
-            return await supabase.rpc('stay_payment_check', { p_payment: r.data.id })
+            const r = await fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ record: Number(amount) }) })
+            if (r.ok) setAmount('')
+            return r
           })}>Record and check</Button>
         </div>
       )}

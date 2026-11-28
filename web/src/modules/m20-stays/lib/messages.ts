@@ -60,7 +60,7 @@ const hi = (f: StayFacts) => (f.booker?.first ? `, ${f.booker.first}` : '')
 
 /* ── The summary cards ───────────────────────────────────────────────────── */
 
-/** Where the stay stands, in the guest's words (as on their private link, PrivateStay › guestState) */
+/** Where the stay stands, in the guest's words (as on their private link, StayStatus) */
 function guestStatus(f: StayFacts): StayCard['status'] {
   switch (f.stage) {
     case 'lead': case 'new': case 'talking': case 'call_booked': return { label: 'Request sent' }

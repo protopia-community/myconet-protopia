@@ -32,6 +32,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   answers" labels its three boxes. Behind `"stays"`; no migration.
 - Files: `web/src/modules/m20-stays/lib/agreements.ts`, `web/src/modules/m20-stays/book/FinishFlow.tsx`,
   `changes/agreements-read-log.md`, `design/screenshots/finish-answers-labels-2026-11-28/`.
+## 2026-11-28 — The guest's private page: one look in every state (Claude, for Sonia) · **core exception**
+- What: the confirmed, almost booked, you're coming, here, thank you, waiting list and cancelled states get the
+  request-sent page's look (summary card, reference, journey) with one main action each (Finish booking by <date>, Pay
+  the rest, Ask for other dates). `RequestSent.tsx` becomes `StayStatus.tsx`; `PrivateStay.tsx` only routes. Decision
+  #122. `FinishFlow.tsx` untouched. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{StayStatus.tsx (was RequestSent.tsx),PrivateStay.tsx}`,
+  `web/src/modules/m20-stays/{book.css,README.md,lib/stages.ts,lib/messages.ts,lib/my-stay.ts}` (comments),
+  `design/decisions.md` (#122), `changes/stay-page-states.md`.
 
 ## 2026-11-28 — Booking on a desktop: place photos keep their shape, more margin (Claude, for Sonia) · **core exception**
 - What: Sonia: "we dont want them horizontal in dimensions / change the ratio of height and width to what it was before /

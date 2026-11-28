@@ -28,7 +28,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | **Pipeline** (`?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
 | **Arrivals** (`?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
 | **People** (`?view=people`) | Everyone who has booked, with or without an account, and their stays | `StaysAdminPage.tsx › People` |
-| **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm, Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
+| **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a stay** (`/admin/stays/new`) | Admins: the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,

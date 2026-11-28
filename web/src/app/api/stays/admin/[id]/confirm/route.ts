@@ -13,8 +13,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const gate = await staysTeamApi({ admin: true })
   if (gate instanceof NextResponse) return gate
   const { id } = await params
-  const body = await req.json().catch(() => ({})) as { total?: number; deposit?: number; holdDays?: number; note?: string | null }
+  const body = await req.json().catch(() => ({})) as { total?: number; deposit?: number; holdDays?: number; note?: string | null; payLink?: string; balanceLink?: string }
   if (!(Number(body.total) >= 0) || !(Number(body.deposit) >= 0)) return NextResponse.json({ error: 'Set the total and the deposit.' }, { status: 400 })
+  const link = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  for (const l of [link(body.payLink), link(body.balanceLink)]) {
+    if (l && (!/^https:\/\/\S+$/.test(l) || l.length > 500)) return NextResponse.json({ error: 'A Wise link starts with https://' }, { status: 400 })
+  }
 
   const service = createServiceClient()
   const { data: stay } = await gate.mine.from('stays').select('id, booker_id').eq('id', id).maybeSingle()
@@ -35,6 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data, error } = await gate.mine.rpc('stay_confirm', {
     p_stay: id, p_total: Number(body.total), p_deposit: Number(body.deposit), p_hold_days: Math.round(Number(body.holdDays) || 3), p_note: body.note ?? null,
+    p_pay_link: link(body.payLink) || null, p_balance_link: link(body.balanceLink) || null,
   })
   if (error) {
     const taken = error.code === '23P01'

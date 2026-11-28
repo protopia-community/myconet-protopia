@@ -211,3 +211,27 @@ and Bookings redesigned around stays).
   waits for core draft PR #181 (calendar and prices). Core #180 and #182 are merged.
 - The Community Agreements session put draft v0.2 in Sonia's Notion (private); its two log commits are on
   `claude/community-agreements-6f2805`, unpushed.
+
+## 28 Nov, night: Sonia's go-ahead, and how the build runs while she sleeps
+
+Sonia: "let's drive this to fruition ... i need you to push it by yourself. you shouldnt ask for anything ... use your
+best judgment", then to "May I merge, apply migrations to the live database and deploy overnight?": **"Yes, go live"**.
+- Going live, as told to her: profile fields switched on; instant joining live but switched off until she has tried it;
+  core PR #181 (stay calendar, prices, only admins approve) shipped by its own session, which was waiting on her yes.
+- Sessions: step 1 join at once; step 2 profile fields; steps 3–6 Stays (record, admin, request, finish booking), one
+  session because it is one module. None merges or deploys by itself: the planning session lets one go live at a time.
+- Decided with best judgment (on the proposal page, version 15, for her to overrule): values at booking not at joining;
+  "joining member" keeps its name; member = deposit checked and has an account; a request holds no room, a confirmed
+  stay holds it 3 days; health dropped, gender only for dorm beds; second person name and email; phone and emergency
+  contact deleted 12 months after a stay, declined requests after 6.
+- Access checked (no values printed): GitHub push on both repos; Bitwarden unlocked; Protopia's Cloudflare deploy
+  token and Supabase token both answer (72 migrations applied, newest 20261229000000). The Worker has no
+  email-sending secret: stays emails get their own, `STAYS_SMTP_PASSWORD` (Protopia's Gmail app password, in
+  Bitwarden), set when that part goes live; `MEETINGS_SMTP_PASSWORD` stays unset. No Turnstile widget yet; no cron.
+- Waiting on Sonia or Alban, none blocking: Wise details for the payment page; a real Wise email and the payments
+  mailbox; Alban's Google Meet booking link; the Community Agreements text; which inbox sends and receives
+  (config says protopiaregenhood@gmail.com, the board says protopiacr@gmail.com).
+- 06:20 UTC: **v4.150.0 live** (core PR #181, the stay calendar with prices, estimate and admins-only approval;
+  its session applied the migration and deployed; `/`, `/amenities`, `/join`, `/members`, `/home` answer 200).
+  Step 1 (#224) and step 2 (#225) are open as draft intent PRs while their code is written. Payment page changed to
+  the Wise payment link admins already make per deposit (18 Nov hospitality meeting), bank details only as fallback.

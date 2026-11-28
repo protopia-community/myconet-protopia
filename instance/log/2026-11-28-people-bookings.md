@@ -1,4 +1,4 @@
-# 2026-11-28 — Admin is People and Bookings; Miro's statuses (PR pending, not merged, not deployed)
+# 2026-11-28 — Admin is People and Bookings; Miro's statuses (PR #240, not merged, not deployed)
 - Sonia: "a people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his
   split. And for people we have applications on top if any to review with a status - we need to extract statuses
   based on the Miro board" (relayed by the planning session).

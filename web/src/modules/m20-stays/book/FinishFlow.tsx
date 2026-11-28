@@ -16,7 +16,8 @@ import { dates, day, money } from '../lib/show'
 import type { StaySettings } from '../lib/config'
 import type { PrivateView } from './private-server'
 import { AccountBox, KeepPosted } from './AccountBox'
-import { DocHead, Folds, Md } from './AgreementText'
+import { DocHead, Folds, Md, ValueCards } from './AgreementText'
+import { PhoneField } from './PhoneField'
 import type { Agreements } from '../lib/agreements'
 
 type Step = 'answers' | 'stay' | 'live' | 'terms' | 'pay' | 'paid' | 'almost'
@@ -51,6 +52,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
   const [about, setAbout] = useState(s.answers.about ?? '')
   const [brings, setBrings] = useState(s.answers.what_brings_you ?? '')
   const [phone, setPhone] = useState(v.phone ?? '')
+  const [noWa, setNoWa] = useState(s.answers.no_whatsapp === true)
   const [wantAccount, setWantAccount] = useState(!!s.answers.want_account)
   const [change, setChange] = useState<'' | 'stay'>('')
   const [note, setNote] = useState('')
@@ -80,7 +82,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
   async function next() {
     setError(''); setBusy(true)
     try {
-      if (step === 'answers') await post({ action: 'answers', about, whatBrings: brings, phone, wantAccount })
+      if (step === 'answers') await post({ action: 'answers', about, whatBrings: brings, phone, noWhatsapp: noWa, wantAccount })
       if (step === 'stay' && change === 'stay') {
         await post({ action: 'stay', ok: false, note }); setTold(true); setBusy(false); return
       }
@@ -135,8 +137,10 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
               <textarea id="fin-about" className="v4-input" rows={2} value={about} onChange={e => setAbout(e.target.value)} maxLength={1000} placeholder="What you're doing in this life" />
               <label className="sb-q" htmlFor="fin-brings"><span className="sb-ask">What brings you to {COMMUNITY_NAME}?</span></label>
               <textarea id="fin-brings" className="v4-input" rows={2} value={brings} onChange={e => setBrings(e.target.value)} maxLength={1000} placeholder="A line or two" />
-              <label className="sb-q" htmlFor="fin-phone"><span className="sb-ask">Your WhatsApp</span></label>
-              <input id="fin-phone" className="v4-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g. +506 8888 7777" autoComplete="tel" />
+              {/* The same country-code picker and "no WhatsApp" box as the booking wizard's step 6 */}
+              <div className="sb-q"><span className="sb-ask">{noWa ? 'Your phone number' : 'Your WhatsApp'}</span></div>
+              <PhoneField value={phone} onChange={setPhone} label={noWa ? 'Phone number' : 'WhatsApp number'} />
+              <label className="sb-nowa"><input type="checkbox" checked={noWa} onChange={e => setNoWa(e.target.checked)} /> I don&apos;t have WhatsApp. This is my phone number</label>
             </div>
             {!x.hasAccount && <label className="sb-tick"><input type="checkbox" checked={wantAccount} onChange={e => setWantAccount(e.target.checked)} /> Create your {COMMUNITY_NAME} Portal account?</label>}
           </div>
@@ -163,7 +167,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
           <div className="sb-fields">
             {x.values.length > 0 && <>
               <p className="ag-kicker">Our values</p>
-              <div className="ag-values">{x.values.map(val => <div key={val.title} className="ag-value"><b>{val.title}</b>{val.description && <span>{val.description}</span>}</div>)}</div>
+              <ValueCards values={x.values} />
             </>}
             {ca
               ? <>

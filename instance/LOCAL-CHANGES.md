@@ -226,3 +226,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   is unreachable and unchanged. About's hero now has a quiet Sign in beside Create account for visitors
   (`web/src/modules/m04-blueprint/AboutV4.tsx`, `about-v4.css`).
 - Core later? Yes, with the rest of the review (switch off for other communities).
+
+## 2026-11-28 — Stays: the server can save a stay (planning session, for Sonia) · **core exception**
+- What: `supabase/migrations/20270107000000_stays_server_grants.sql` grants the server role use of the `private` schema
+  and `private.new_stay_ref()` (also to signed-in users). Without it no stay could be saved: the booking link answered
+  "We could not save your request" (found by a test booking on the live portal).
+- Core later? Yes, with the Stays module (`npm run upstream`).

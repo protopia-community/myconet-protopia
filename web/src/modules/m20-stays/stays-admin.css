@@ -50,7 +50,8 @@
 .sty-people, .sty-pays, .sty-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sty-people li, .sty-pays li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .sty-people small, .sty-pays small { flex-basis: 100%; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
-.sty-log { margin-top: 12px; max-height: 420px; overflow-y: auto; }
+.sty-log { margin-top: 12px; }
+.sty-log + .v4-btn { margin-top: 10px; }
 .sty-log li { display: grid; gap: 2px; font-size: 13px; }
 .sty-log small { color: var(--ink-4); font-size: 11px; }
 .sty-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: 15px; }

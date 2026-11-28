@@ -231,3 +231,7 @@ best judgment", then to "May I merge, apply migrations to the live database and 
 - Waiting on Sonia or Alban, none blocking: Wise details for the payment page; a real Wise email and the payments
   mailbox; Alban's Google Meet booking link; the Community Agreements text; which inbox sends and receives
   (config says protopiaregenhood@gmail.com, the board says protopiacr@gmail.com).
+- 06:20 UTC: **v4.150.0 live** (core PR #181, the stay calendar with prices, estimate and admins-only approval;
+  its session applied the migration and deployed; `/`, `/amenities`, `/join`, `/members`, `/home` answer 200).
+  Step 1 (#224) and step 2 (#225) are open as draft intent PRs while their code is written. Payment page changed to
+  the Wise payment link admins already make per deposit (18 Nov hospitality meeting), bank details only as fallback.

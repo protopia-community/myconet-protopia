@@ -7,7 +7,7 @@ import type { StayAccess, StayEventRow, StayPaymentRow, StayPersonRow, StayRow }
 import type { Unmatched } from './UnmatchedMoney'
 
 export interface StaffRow { stay_id: string; next_step: string | null; next_step_on: string | null; guest_type?: string | null; role?: string | null }
-export interface RoomRow { id: string; name: string; tags?: string[]; is_active?: boolean }
+export interface RoomRow { id: string; name: string; tags?: string[]; is_active?: boolean; photo_url?: string | null; stay_prices?: unknown }
 export interface ProfileLite { id: string; username: string | null; approved: boolean }
 
 export interface StaysData {
@@ -69,7 +69,8 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     supabase.from('stay_staff').select('stay_id, next_step, next_step_on').eq('stay_id', id).maybeSingle(),
     supabase.from('stay_payments').select('*').eq('stay_id', id).order('created_at'),
     supabase.from('stay_events').select('*').eq('stay_id', id).order('at', { ascending: false }).limit(200),
-    supabase.from('booking_items').select('id, name').eq('category', 'accommodation').order('name'),
+    // The place's photo and prices too, for the stay page's Accommodation section
+    supabase.from('booking_items').select('id, name, photo_url, stay_prices, tags').eq('category', 'accommodation').order('name'),
   ])
   const personIds = (people.data ?? []).map(p => p.id)
   const { data: contacts } = personIds.length

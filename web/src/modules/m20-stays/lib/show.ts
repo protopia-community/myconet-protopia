@@ -44,8 +44,24 @@ export const whatsappLink = (phone: string | null | undefined, text?: string) =>
   phone ? `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}` : null
 
 /** Where a stay came from, in words */
-export function sourceLabel(channel: string | null, note: string | null, byName?: string | null): string {
+/** What the guest typed in "How did you hear about us?", made readable: "insta" → "Instagram (they said)" */
+export function heardLabel(text: string | null | undefined): string | null {
+  const t = text?.trim()
+  if (!t) return null
+  const k = t.toLowerCase()
+  const known: [RegExp, string][] = [
+    [/^(ig|insta|instagram)\b/, 'Instagram'], [/^(fb|facebook)\b/, 'Facebook'], [/^google\b/, 'Google'], [/^(whatsapp|wa)\b/, 'WhatsApp'],
+    [/^(tiktok|tik tok)\b/, 'TikTok'], [/^(youtube|yt)\b/, 'YouTube'], [/^(workaway)\b/, 'Workaway'], [/^(worldpackers)\b/, 'Worldpackers'],
+    [/^(friend|a friend|friends|word of mouth)\b/, 'A friend'], [/^(website|web|site)\b/, 'The website'],
+  ]
+  const hit = known.find(([re]) => re.test(k))
+  return hit ? `${hit[1]} (they said)` : `Asked: ${t.slice(0, 60)}`
+}
+
+export function sourceLabel(channel: string | null, note: string | null, byName?: string | null, heardFrom?: string | null): string {
   const c = (channel ?? '').toLowerCase()
+  // "asked": the link didn't say, so the booking asked them; their own words, made readable
+  if (c === 'asked') return heardLabel(heardFrom) ?? 'They didn\'t say'
   const named: Record<string, string> = {
     website: 'The website', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', google: 'Google',
     newsletter: 'The newsletter', 'website-form': 'The old website form', member: 'A member', portal: 'Stay with us, in the portal',

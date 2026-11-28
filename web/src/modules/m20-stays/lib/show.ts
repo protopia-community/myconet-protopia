@@ -78,3 +78,25 @@ export function realEmail(e: string | null | undefined): string | null {
   const t = e?.trim()
   return t && !/\.invalid$/i.test(t) ? t : null
 }
+
+/**
+ * The community's time zone, the same on the server and in the browser (the browser's own zone would draw a different
+ * time than the server did, and React stops with error #418)
+ */
+export const COMMUNITY_TZ = process.env.NEXT_PUBLIC_COMMUNITY_TIME_ZONE || process.env.COMMUNITY_TIME_ZONE || 'UTC'
+
+/** "12 Jan" for a moment (a timestamp), in the community's time zone */
+export function dayAt(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const t = new Date(iso)
+  if (Number.isNaN(t.getTime())) return ''
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: COMMUNITY_TZ }).format(t)
+}
+
+/** "12 Jan, 14:05" for a moment, in the community's time zone */
+export function when(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const t = new Date(iso)
+  if (Number.isNaN(t.getTime())) return ''
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: COMMUNITY_TZ }).format(t)
+}

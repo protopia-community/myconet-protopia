@@ -22,6 +22,27 @@ export function DocHead({ doc, label }: { doc: AgreementDoc; label?: string }) {
   )
 }
 
+/** "Our values" as cards. On a phone (under 480px) one column, each value its title and first sentence, the rest
+ *  behind "More" (the coordinator's 375px check, 28 Nov: twelve cards in two narrow columns were a long, cramped
+ *  scroll); wider, every card shows its whole text and "More" is hidden. */
+export function ValueCards({ values }: { values: { title: string; description: string | null }[] }) {
+  return <div className="ag-values">{values.map(val => <ValueCard key={val.title} title={val.title} text={val.description ?? ''} />)}</div>
+}
+
+function ValueCard({ title, text }: { title: string; text: string }) {
+  const [open, setOpen] = useState(false)
+  const m = text.trim().match(/^(.+?[.!?])\s+(\S[\s\S]*)$/)
+  const [first, rest] = m ? [m[1], m[2]] : [text.trim(), '']
+  return (
+    // On a phone the whole card opens it too (a bigger target than the word); the button is what keyboards reach
+    <div className={`ag-value${open ? ' open' : ''}`} onClick={e => { if (rest && !(e.target as HTMLElement).closest('button') && matchMedia('(max-width: 479px)').matches) setOpen(o => !o) }}>
+      <b>{title}</b>
+      {first && <span>{first}{rest && <span className="ag-value__rest"> {rest}</span>}
+        {rest && <> <button type="button" className="ag-value__more no-min-height" aria-expanded={open} aria-label={`${open ? 'Less' : 'More'} about ${title}`} onClick={() => setOpen(o => !o)}>{open ? 'Less' : 'More'}</button></>}</span>}
+    </div>
+  )
+}
+
 /** Sections folded to their titles; a section holding a table (the stay's summary) shows open, as a card */
 export function Folds({ parts, open: openFirst = false }: { parts: { title: string; sections: AgreementSection[] }[]; open?: boolean }) {
   const all = parts.flatMap(p => p.sections.filter(s => !isCard(s.md)).map(s => `${p.title}/${s.title}`))

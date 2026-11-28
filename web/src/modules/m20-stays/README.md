@@ -83,10 +83,10 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 
 Once an admin confirms (the room is booked and held `holdDays`), the booker's private page says "Finish booking by
-<date>". One screen each: **check your answers** (about, what brings them, WhatsApp, and "Create your Protopia Portal
-account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
+<date>". One screen each: **check your answers** (about, what brings them, WhatsApp with the wizard's country code and "I don't have WhatsApp" box, and "Create your
+Protopia Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
 "Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
-values as cards, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
+values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
 (its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
 `community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
 `deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy; one

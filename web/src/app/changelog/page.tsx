@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.152.0',
+    date: '2026-11-28',
+    title: 'Joining at once, in six short screens (communities that turn it on)',
+    items: ['A community can make joining its portal instant: Welcome, then six short screens that each fit one phone screen, and you\'re in, with no application to wait on.', 'On "You\'re in" you choose yourself whether other members see you. Members, search and the counts show only people who said yes.', 'Who invited you is read from their invite link, and "Invite someone" copies your own.'],
+  },
+  {
     version: 'v4.151.0',
     date: '2026-11-28',
     title: 'Edit profile asks what brings you, daily work, experience, ideas, diet and allergies (communities that host people)',

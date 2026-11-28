@@ -2,8 +2,8 @@
 
 The record behind every stay, for a community that hosts guests, volunteers and people staying a while.
 Built for Protopia first ("Coming to Protopia", Nov 2026: proposal https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz,
-Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stayRequests": { "on": true, … }` in
-`instance/config.jsonc` (`lib/config.ts › STAYS_ON`).
+Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stays": { …, "requests": true }` in `instance/config.jsonc`, the same key
+as the prices (`lib/config.ts › STAYS_ON`).
 
 A **stay** exists on its own, next to room bookings (M15). It can exist before it has a room (the waiting list),
 holds everyone coming, and only becomes a room booking when an admin confirms it.
@@ -28,13 +28,14 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 | `stay_contacts` | Phone (with country code, for WhatsApp), arrival details, media consent | admins, the hospitality lead |
 | `stay_emergency` | The emergency contact | admins, `stay_settings.general_managers` |
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
-| `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when | admins, the hospitality lead |
+| `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
-| `stay_settings` | One row: the hospitality circle, the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
+| `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
 
 **Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff
 tables. **Only admins** confirm (`stay_confirm`), decline (`stay_decline`), set the total and mark a payment checked
-(`stay_payment_check`). The **hospitality lead** (a circle lead of `stay_settings.hospitality_circle`) reads
+(`stay_payment_check`). The **hospitality lead** (a lead of a circle with the `hosting` duty, step 2's
+`private.hosts_guests()`; Protopia: Hospitality) reads
 everything but the emergency contacts, writes notes (`stay_events`, kinds note · whatsapp · call · next_step) and the
 next step, and moves a stay between New, Talking and Call booked. **Guests with no account never touch the tables**:
 server routes check the private link's token and use the service role. The rules are in the database
@@ -43,7 +44,8 @@ server routes check the private link's token and use the service role. The rules
 **Stages** (`lib/stages.ts`): New → Talking → Call booked → Confirmed → Deposit paid → Fully paid → Arriving → On site
 → Left, or Not coming (`closed_as`: declined or cancelled), or Waiting list. Every change is logged by the database.
 
-**Confirming** (`stay_confirm`, admins): sets the total and deposit, books the room for the booker on those nights
+**Confirming** (`stay_confirm`, admins): sets the total and deposit, the Wise payment links the admin made for this
+stay (`pay_link`, `balance_link`), books the room for the booker on those nights
 (`bookings`, so the calendar shows it taken, and `bookings_no_overlap` refuses a room that's taken), and holds it
 `holdDays` (3) for Finish booking (`hold_until`). A request on its own holds nothing: two open requests for the same
 room and nights are flagged to admins (`lib/overlaps.ts`).

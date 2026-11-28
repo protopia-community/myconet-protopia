@@ -55,12 +55,13 @@ export function loadInstance() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.from ?? '')) problems.push('meetings.notesEmail.from: an email address')
     if (!mail.smtpHost) problems.push('meetings.notesEmail.smtpHost is required (e.g. "smtp.gmail.com")')
   }
-  const sr = cfg.stayRequests
+  const sr = cfg.stays
   if (sr) {
-    if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stayRequests.meetLink: an https:// link')
-    if (sr.wise?.payLink && !/^https:\/\//.test(sr.wise.payLink)) problems.push('stayRequests.wise.payLink: an https:// link')
-    if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stayRequests.deposit: { "max": 500, "percent": 50 }')
-    if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stayRequests.holdDays: a whole number of days, 1–30')
+    if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stays.meetLink: an https:// link')
+    if (sr.agreements?.url && !/^https:\/\//.test(sr.agreements.url)) problems.push('stays.agreements.url: an https:// link')
+    if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stays.deposit: { "max": 500, "percent": 50 }')
+    if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
+    if (sr.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sr.email.from ?? '')) problems.push('stays.email.from: an email address')
   }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
@@ -88,15 +89,16 @@ function gitSha() {
   try { return execSync('git rev-parse HEAD', { cwd: WEB, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' }
 }
 
-/** What the browser may see of "stayRequests" (no secrets live there; this keeps only the known keys) */
-function stayRequestsPublic(sr) {
+/** What the browser may see of the stays module's settings ("stays"; nothing secret lives there): the known keys only */
+function staysPublic(sr) {
   const details = Array.isArray(sr.wise?.details) ? sr.wise.details.filter(d => d && typeof d.label === 'string').map(d => ({ label: d.label, value: String(d.value ?? '') })) : []
   return {
     meetLink: sr.meetLink ?? '',
     deposit: { max: Number(sr.deposit?.max ?? 500), percent: Number(sr.deposit?.percent ?? 50) },
     holdDays: Number(sr.holdDays ?? 3),
-    wise: { details, payLink: sr.wise?.payLink ?? '' },
+    wise: { details },
     turnstileSiteKey: sr.turnstileSiteKey ?? '',
+    agreements: { version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements' },
   }
 }
 
@@ -121,7 +123,7 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_BRAND_MARK: cfg.brandMark ?? '',
     // What a stay costs on top of each place's own rates: "stays": { currency, vatPercent, longStay, notes }
     // (modules/m15-bookings/lib/pricing.ts › STAY_RULES)
-    NEXT_PUBLIC_STAY_RULES: cfg.stays ? JSON.stringify(cfg.stays) : '',
+    NEXT_PUBLIC_STAY_RULES: cfg.stays ? JSON.stringify({ currency: cfg.stays.currency, vatPercent: cfg.stays.vatPercent, longStay: cfg.stays.longStay, notes: cfg.stays.notes }) : '',
     // The community's time zone, for dates said in meetings ("by Friday") and task times
     COMMUNITY_TIME_ZONE: cfg.timeZone ?? 'UTC',
     // The community's second brain on GitHub (meeting notes are saved there); the token is the
@@ -136,8 +138,12 @@ function publicEnv(cfg) {
       MEETINGS_SMTP_PORT: String(cfg.meetings.notesEmail.smtpPort ?? 465),
       MEETINGS_EMAIL_ALWAYS_TO: (cfg.meetings.notesEmail.alwaysTo ?? []).join(','),
     } : {}),
-    // Stays (modules/m20-stays/lib/config.ts): the public part of "stayRequests", only when it's on
-    NEXT_PUBLIC_STAY_REQUESTS: cfg.stayRequests?.on ? JSON.stringify(stayRequestsPublic(cfg.stayRequests)) : '',
+    // The stays module (modules/m20-stays/lib/config.ts): its public settings, only when "stays.requests" is on
+    NEXT_PUBLIC_STAY_REQUESTS: cfg.stays?.requests === true ? JSON.stringify(staysPublic(cfg.stays)) : '',
+    // Its emails (server only; the password is the STAYS_SMTP_PASSWORD secret)
+    ...(cfg.stays?.requests === true && cfg.stays.email ? {
+      STAYS_EMAIL_FROM: cfg.stays.email.from, STAYS_SMTP_HOST: cfg.stays.email.smtpHost ?? 'smtp.gmail.com', STAYS_SMTP_PORT: String(cfg.stays.email.smtpPort ?? 465),
+    } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
     // The community hosts people on site: Edit profile asks what brings you, daily work, experience, ideas, diet

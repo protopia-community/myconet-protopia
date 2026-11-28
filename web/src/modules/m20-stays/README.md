@@ -38,8 +38,21 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
   title, a stepped track, big tiles for yes or no, number tiles for the hours, a segmented control for short choices,
   people as cards.
-- **On a desktop** (decision #118, from 1024px): the place step is a gallery, four places a row; every other step puts
-  the question on the left and the answers, then Back and Continue, on the right. Phones and tablets keep one column.
+- **On a desktop** (decisions #118, #119, from 1024px): the place step is a gallery, three places a row sized from the
+  screen's height so both rows fit from 1280x720 up; every other step puts the question on the left and the answers on
+  the right. The page scrolls (never a box inside it) and Back and Continue stay pinned to the bottom. Phones and
+  tablets keep one column.
+- **More about it** shows six weeks of free nights (`places.tsx › Availability`); **desk** and **private-bathroom** tags
+  show in What's included and as marks on the card (`kinds.ts › shareOf`).
+- **No WhatsApp** (`answers.no_whatsapp`): the words say phone; the stay page, People and the team's email offer Call and
+  Text, never wa.me (`admin/next-action.ts` key `call`).
+- **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`), with
+  a next step by who's looking: Explore the portal / Join the portal, or Go back to the portal.
+- **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
+  your booking by <date>, Booked, You're here.
+- **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
+  bed" or "Private room, any one".
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
@@ -65,9 +78,11 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 
 Once an admin confirms (the room is booked and held `holdDays`), the booker's private page says "Finish booking by
 <date>". One screen each: **check your answers** (about, what brings them, WhatsApp, and "Create your Protopia Portal
-account?") → **your room** ("Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **your
-volunteer hours** (only with hours) → **our agreements** (the Blueprint's values and `stays.agreements`' link;
-one "I agree"; the version and time are kept: `agreements_version`, `agreed_at`) → **payment** (the deposit,
+account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
+"Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
+values as cards, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
+(its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
+`community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
 `deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy; one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows
@@ -76,7 +91,15 @@ page tells admins it's not set up) → **I paid** (an optional screenshot into t
 bucket) → **Almost booked!** ("Keep me posted"; keep visiting as a guest, or create your account). After the deposit
 is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the same two boxes.
 
-- **Routes**: `/api/stays/link/<token>/finish` (answers, room, hours, agree, posted), `/paid` (multipart, source
+- **The agreements' text** (`lib/agreements.ts`, `book/AgreementText.tsx`; Sonia, 28 Nov): read live from the second
+  brain (`knowledge.repo`; paths in `stays.agreements.note` and `.stayNote`; kept 5 minutes), so an edit there shows on
+  the next Finish booking. Guests get the part above the first `---` line, without the review marks (`(approved)`,
+  `(draft)`, `*(new)*`, **To fill** and **To decide** lines, italic notes). The stay agreement's `{{placeholders}}`
+  come from the stay (`stayValues`: reference, people, kind of stay, dates, place, room price, hours, food, total,
+  deposit, balance); an empty table row or `{{#if key}}…{{/if}}` block is left out. **Food** (`stays.food`: USD 20 a
+  day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Without the notes:
+  the values and `agreements.url`, one "I agree", as before.
+- **Routes**: `/api/stays/link/<token>/finish` (answers, stay, agree, posted; room and hours for links already open), `/paid` (multipart, source
   `guest`), `/account` (sets a password on a placeholder only, then `stays_promote`), and for admins
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
   coming!" the first time). **Payment is tracked by hand**: an admin taps Checked. The Wise email reader comes later

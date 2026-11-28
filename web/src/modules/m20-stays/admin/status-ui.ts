@@ -15,3 +15,15 @@ export const PHASES: { key: string; label: string; statuses: Status[] }[] = [
 
 /** The class that gives an element its status's colours (as --st-bg and --st-ink) */
 export const stc = (s: Status) => `stc stc--${s}`
+
+/**
+ * The order rows come in when nothing else is asked for (Sonia, 28 Nov: "from top Applied, then Fully paid, then
+ * Staying, in order from which ones require action"): requests to answer, then stays waiting on money, then ready to
+ * arrive, then who is here, then the closed ones. Group by status uses it too.
+ */
+export const ACTION_ORDER: Status[] = [
+  'new', 'talking', 'call_booked', 'lead', 'confirmed', 'deposit_paid', 'waiting_list', 'fully_paid', 'arriving',
+  'on_site', 'left', 'not_coming', 'declined',
+]
+/** Where a row's status sits in ACTION_ORDER (no stay goes last) */
+export const actionRank = (s: Status | null | undefined) => (s ? ACTION_ORDER.indexOf(s) : ACTION_ORDER.length)

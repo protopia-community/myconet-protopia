@@ -12,7 +12,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
 import { paymentReady } from '../lib/config'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
-import { dates, day, fullName, money, sourceLabel, whatsappLink, dayAt, when } from '../lib/show'
+import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 
@@ -68,14 +68,18 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
   const stages = STAGES.filter(s => s === stay.stage || canMoveStage(stay.stage, s, access))
 
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
-  const wa = whatsappLink(phone)
+  // "I don't have WhatsApp": Call and Text instead of wa.me
+  const noWa = stay.answers?.no_whatsapp === true
+  const wa = noWa ? null : whatsappLink(phone)
   const toCheck = d.payments.find(p => !p.checked_at && (p.claimed_at || p.wise_seen))
   const canDecide = access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage)
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const logWa = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })
-  const primary: { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock'; href?: string; onClick?: () => void } =
+  const logCall = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Called' })
+  const primary: { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock' | 'phone'; href?: string; onClick?: () => void } =
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
+    : stay.stage === 'new' && noWa && phone ? { label: 'Call them (no WhatsApp)', icon: 'phone', href: telLink(phone)!, onClick: logCall }
     : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Confirm', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
     : stay.stage === 'confirmed' && booker?.email ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
@@ -95,6 +99,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
         <div className="sty-actions">
           <Button size="sm" icon={primary.icon} href={primary.href} onClick={primary.onClick} disabled={!!busy}>{primary.label}</Button>
           {wa && primary.href !== wa && <Button size="sm" variant="secondary" icon="chat" href={wa} onClick={logWa}>WhatsApp</Button>}
+          {noWa && phone && <>{primary.href !== telLink(phone) && <Button size="sm" variant="secondary" icon="phone" href={telLink(phone)!} onClick={logCall}>Call</Button>}<Button size="sm" variant="secondary" icon="chat" href={smsLink(phone)!}>Text</Button></>}
           <details className="sty-more">
             <summary className="v4-btn v4-btn--secondary v4-btn--sm"><span>More</span></summary>
             <div className="sty-more__menu">
@@ -132,7 +137,9 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
           <Section icon="chat" title="Contact">
             <dl className="sty-dl">
               <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : <span className="sty-quiet">No email</span>}</dd>
-              <dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd>
+              {noWa
+                ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{phone}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
+                : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
               <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Guest profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
               {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}

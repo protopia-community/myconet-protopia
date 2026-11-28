@@ -318,6 +318,75 @@ select tests.ok('beds: the old leaving date is in the log',
            where s.booking_id = '00000000-0000-0000-0000-0000000000d9' and e.data->>'was_check_out' = (tests.today() + 5)::text));
 set constraints all deferred;
 
+-- ── A room two stays share (20270114000000) ───────────────────────────────────
+-- Two people in one room, one leaving earlier: Departed early keeps the room for the one still here
+insert into public.bookings (id, item_id, user_id, starts_at, ends_at) values
+  ('00000000-0000-0000-0000-0000000000db', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-000000000011',
+   (tests.today() - 3)::timestamp, (tests.today() + 20)::timestamp);
+insert into public.stays (id, booker_id, item_id, check_in, check_out, stage, booking_id) values
+  ('00000000-0000-0000-0000-0000000000bb', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000a2',
+   tests.today() - 3, tests.today() + 20, 'on_site', '00000000-0000-0000-0000-0000000000db'),
+  ('00000000-0000-0000-0000-0000000000bc', '00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000000a2',
+   tests.today() - 3, tests.today() + 10, 'on_site', '00000000-0000-0000-0000-0000000000db');
+set constraints all immediate;
+select tests.ok('shared: a room two stays share makes no third stay',
+  (select count(*) from public.stays where booking_id = '00000000-0000-0000-0000-0000000000db') = 2);
+set constraints all deferred;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.stays set stage = 'left' where id = '00000000-0000-0000-0000-0000000000bc';
+set constraints all immediate;
+reset role;
+select tests.ok('shared: Departed early ends that stay today',
+  (select check_out = tests.today() from public.stays where id = '00000000-0000-0000-0000-0000000000bc'));
+select tests.ok('shared: and the room stays booked for the one still here',
+  (select private.booking_day(ends_at) = tests.today() + 20 and status = 'confirmed' from public.bookings where id = '00000000-0000-0000-0000-0000000000db'));
+select tests.ok('shared: the log says the room stays booked',
+  exists (select 1 from public.stay_events where stay_id = '00000000-0000-0000-0000-0000000000bc' and body like '%room stays booked for the others'));
+set constraints all deferred;
+
+-- The shared room moved in Bookings: each stay moves the ends it had in common with the room
+insert into public.bookings (id, item_id, user_id, starts_at, ends_at) values
+  ('00000000-0000-0000-0000-0000000000dc', '00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-000000000011',
+   (tests.today() + 300)::timestamp, (tests.today() + 320)::timestamp);
+insert into public.stays (id, booker_id, item_id, check_in, check_out, stage, booking_id) values
+  ('00000000-0000-0000-0000-0000000000bd', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000a3',
+   tests.today() + 300, tests.today() + 320, 'confirmed', '00000000-0000-0000-0000-0000000000dc'),
+  ('00000000-0000-0000-0000-0000000000be', '00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000000a3',
+   tests.today() + 300, tests.today() + 310, 'confirmed', '00000000-0000-0000-0000-0000000000dc');
+set constraints all immediate;
+set constraints all deferred;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.bookings set starts_at = starts_at + interval '2 days', ends_at = ends_at + interval '2 days'
+ where id = '00000000-0000-0000-0000-0000000000dc';
+set constraints all immediate;
+reset role;
+select tests.ok('shared: a room moved in Bookings moves the stay that fills it',
+  (select check_in = tests.today() + 302 and check_out = tests.today() + 322 from public.stays where id = '00000000-0000-0000-0000-0000000000bd'));
+select tests.ok('shared: and the shorter stay keeps its own last day',
+  (select check_in = tests.today() + 302 and check_out = tests.today() + 310 from public.stays where id = '00000000-0000-0000-0000-0000000000be'));
+set constraints all deferred;
+
+-- One of two moved to Not coming keeps the room; the last one lets it go
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+update public.stays set stage = 'not_coming' where id = '00000000-0000-0000-0000-0000000000be';
+set constraints all immediate;
+reset role;
+select tests.ok('shared: one of two moved to Cancelled keeps the room booked',
+  (select status = 'confirmed' from public.bookings where id = '00000000-0000-0000-0000-0000000000dc')
+  and exists (select 1 from public.stay_events where stay_id = '00000000-0000-0000-0000-0000000000be' and body like 'Shares its room%'));
+set constraints all deferred;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select public.stay_decline('00000000-0000-0000-0000-0000000000bd', 'test');
+set constraints all immediate;
+reset role;
+select tests.ok('shared: declining the last one lets the room go',
+  (select status = 'cancelled' from public.bookings where id = '00000000-0000-0000-0000-0000000000dc'));
+set constraints all deferred;
+
 -- A stay made from a bed while the tiers are on, to follow once they're off
 insert into public.bookings (id, item_id, user_id, starts_at, ends_at) values
   ('00000000-0000-0000-0000-0000000000da', '00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-00000000000e',

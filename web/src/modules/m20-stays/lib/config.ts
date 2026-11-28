@@ -20,9 +20,12 @@ export interface StaySettings {
   wise: { details: StayDetail[] }
   /** Cloudflare Turnstile site key for the public booking link; empty = the public link stays closed */
   turnstileSiteKey: string
-  /** What a guest agrees to before paying: the community's values (from the Blueprint) and this document. The version
-   *  is kept with each stay; empty = "draft" */
-  agreements: { version: string; url: string; title: string }
+  /** What a guest agrees to before paying: the community's values (from the Blueprint), the Community Agreements and
+   *  the stay agreement. `note` and `stayNote` are paths in the second brain (knowledge.repo), read live
+   *  (lib/agreements.ts) and versioned by their front matter; without them, `url` is linked and `version` kept */
+  agreements: { version: string; url: string; title: string; note: string; stayNote: string }
+  /** Food for people who don't pay for accommodation: `perDay`, from `fromHours` hours a week (0 = off) */
+  food: { perDay: number; fromHours: number }
 }
 
 function read(): StaySettings | null {
@@ -43,7 +46,10 @@ function read(): StaySettings | null {
         version: typeof v.agreements?.version === 'string' && v.agreements.version.trim() ? v.agreements.version.trim().slice(0, 40) : 'draft',
         url: typeof v.agreements?.url === 'string' ? v.agreements.url : '',
         title: typeof v.agreements?.title === 'string' && v.agreements.title ? v.agreements.title : 'Community Agreements',
+        note: typeof v.agreements?.note === 'string' ? v.agreements.note.trim() : '',
+        stayNote: typeof v.agreements?.stayNote === 'string' ? v.agreements.stayNote.trim() : '',
       },
+      food: { perDay: Number(v.food?.perDay) > 0 ? Number(v.food?.perDay) : 0, fromHours: Number(v.food?.fromHours) > 0 ? Number(v.food?.fromHours) : 20 },
     }
   } catch {
     return null

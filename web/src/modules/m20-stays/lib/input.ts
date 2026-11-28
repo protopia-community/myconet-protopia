@@ -34,7 +34,7 @@ export function cleanPhone(v: unknown): string | null {
   return /^\+[1-9]\d{6,14}$/.test(s) ? s : null
 }
 
-export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPhone?: boolean; today?: string; lead?: boolean } = {}): { ok: true; value: StayInput } | { ok: false; error: string } {
+export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPhone?: boolean; needAbout?: boolean; today?: string; lead?: boolean } = {}): { ok: true; value: StayInput } | { ok: false; error: string } {
   const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const checkIn = DATE.test(str(b.checkIn, 10)) ? str(b.checkIn, 10) : null
   const checkOut = DATE.test(str(b.checkOut, 10)) ? str(b.checkOut, 10) : null
@@ -66,8 +66,8 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (new Set(emails).size !== emails.length) return { ok: false, error: 'Each person needs their own email.' }
 
   const phone = cleanPhone(b.phone)
-  if (str(b.phone, 40) && !phone) return { ok: false, error: 'Your WhatsApp number needs its country code, like +506 8888 7777.' }
-  if (opts.needPhone && !phone) return { ok: false, error: 'We need your WhatsApp number, with its country code.' }
+  if (str(b.phone, 40) && !phone) return { ok: false, error: 'Your number needs its country code, like +506 8888 7777.' }
+  if (opts.needPhone && !phone) return { ok: false, error: 'We need your WhatsApp or phone number, with its country code.' }
   if (opts.lead && !phone && !people[0]?.email) return { ok: false, error: 'A WhatsApp number or an email, so the team can reach them.' }
 
   const hours = b.contribute === false ? null : Math.round(Number(b.hoursPerWeek))
@@ -82,6 +82,11 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (str(a.exchange_experience, 500)) answers.exchange_experience = str(a.exchange_experience, 500)
   if (str(a.heard_from, 200)) answers.heard_from = str(a.heard_from, 200)
   if (typeof a.show_profile === 'boolean') answers.show_profile = a.show_profile
+  if (typeof a.no_whatsapp === 'boolean') answers.no_whatsapp = a.no_whatsapp
+
+  // A new request answers both questions about them (Sonia, 28 Nov); changes to an older request don't need them
+  if (opts.needAbout && (answers.about ?? '').length < 3) return { ok: false, error: 'Tell us what you\'re up to in this world: a line or two is plenty.' }
+  if (opts.needAbout && (answers.what_brings_you ?? '').length < 3) return { ok: false, error: 'Tell us what brings you here: a line or two is plenty.' }
 
   return { ok: true, value: { lead: !!opts.lead, checkIn, checkOut, itemId, nothingFree, wish: nothingFree ? str(b.wish, 500) || null : null, people, phone, hoursPerWeek, skills, answers } }
 }

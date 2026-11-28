@@ -6,25 +6,25 @@
  * with its own "+" (or "00") wins over the list, so a country that isn't listed still works.
  */
 import { useState } from 'react'
-import { Icon } from '@/core/components/v4'
+import { ComboBox, type ComboOption } from '@/core/components/v4/ComboBox'
 
-/** Name, calling code (digits only). The common ones first, then A to Z */
-const FIRST: [string, string][] = [
-  ['Costa Rica', '506'], ['United States / Canada', '1'], ['Mexico', '52'], ['Panama', '507'], ['Nicaragua', '505'],
-  ['Germany', '49'], ['United Kingdom', '44'], ['France', '33'], ['Spain', '34'], ['Netherlands', '31'], ['Israel', '972'],
+/** Name, calling code (digits only), ISO code (for the flag). The common ones first, then A to Z */
+const FIRST: [string, string, string][] = [
+  ['Costa Rica', '506', 'CR'], ['United States / Canada', '1', 'US'], ['Mexico', '52', 'MX'], ['Panama', '507', 'PA'], ['Nicaragua', '505', 'NI'],
+  ['Germany', '49', 'DE'], ['United Kingdom', '44', 'GB'], ['France', '33', 'FR'], ['Spain', '34', 'ES'], ['Netherlands', '31', 'NL'], ['Israel', '972', 'IL'],
 ]
-const REST: [string, string][] = [
-  ['Argentina', '54'], ['Australia', '61'], ['Austria', '43'], ['Belgium', '32'], ['Belize', '501'], ['Bolivia', '591'],
-  ['Brazil', '55'], ['Bulgaria', '359'], ['Chile', '56'], ['China', '86'], ['Colombia', '57'], ['Croatia', '385'],
-  ['Cuba', '53'], ['Czechia', '420'], ['Denmark', '45'], ['Dominican Republic', '1'], ['Ecuador', '593'], ['Egypt', '20'],
-  ['El Salvador', '503'], ['Estonia', '372'], ['Finland', '358'], ['Greece', '30'], ['Guatemala', '502'], ['Honduras', '504'],
-  ['Hungary', '36'], ['Iceland', '354'], ['India', '91'], ['Indonesia', '62'], ['Ireland', '353'], ['Italy', '39'],
-  ['Japan', '81'], ['Kenya', '254'], ['Latvia', '371'], ['Lithuania', '370'], ['Luxembourg', '352'], ['Malaysia', '60'],
-  ['Morocco', '212'], ['New Zealand', '64'], ['Nigeria', '234'], ['Norway', '47'], ['Paraguay', '595'], ['Peru', '51'],
-  ['Philippines', '63'], ['Poland', '48'], ['Portugal', '351'], ['Puerto Rico', '1'], ['Romania', '40'], ['Russia', '7'],
-  ['Serbia', '381'], ['Singapore', '65'], ['Slovakia', '421'], ['Slovenia', '386'], ['South Africa', '27'],
-  ['South Korea', '82'], ['Sweden', '46'], ['Switzerland', '41'], ['Taiwan', '886'], ['Thailand', '66'], ['Turkey', '90'],
-  ['Ukraine', '380'], ['United Arab Emirates', '971'], ['Uruguay', '598'], ['Venezuela', '58'], ['Vietnam', '84'],
+const REST: [string, string, string][] = [
+  ['Argentina', '54', 'AR'], ['Australia', '61', 'AU'], ['Austria', '43', 'AT'], ['Belgium', '32', 'BE'], ['Belize', '501', 'BZ'], ['Bolivia', '591', 'BO'],
+  ['Brazil', '55', 'BR'], ['Bulgaria', '359', 'BG'], ['Chile', '56', 'CL'], ['China', '86', 'CN'], ['Colombia', '57', 'CO'], ['Croatia', '385', 'HR'],
+  ['Cuba', '53', 'CU'], ['Czechia', '420', 'CZ'], ['Denmark', '45', 'DK'], ['Dominican Republic', '1', 'DO'], ['Ecuador', '593', 'EC'], ['Egypt', '20', 'EG'],
+  ['El Salvador', '503', 'SV'], ['Estonia', '372', 'EE'], ['Finland', '358', 'FI'], ['Greece', '30', 'GR'], ['Guatemala', '502', 'GT'], ['Honduras', '504', 'HN'],
+  ['Hungary', '36', 'HU'], ['Iceland', '354', 'IS'], ['India', '91', 'IN'], ['Indonesia', '62', 'ID'], ['Ireland', '353', 'IE'], ['Italy', '39', 'IT'],
+  ['Japan', '81', 'JP'], ['Kenya', '254', 'KE'], ['Latvia', '371', 'LV'], ['Lithuania', '370', 'LT'], ['Luxembourg', '352', 'LU'], ['Malaysia', '60', 'MY'],
+  ['Morocco', '212', 'MA'], ['New Zealand', '64', 'NZ'], ['Nigeria', '234', 'NG'], ['Norway', '47', 'NO'], ['Paraguay', '595', 'PY'], ['Peru', '51', 'PE'],
+  ['Philippines', '63', 'PH'], ['Poland', '48', 'PL'], ['Portugal', '351', 'PT'], ['Puerto Rico', '1', 'PR'], ['Romania', '40', 'RO'], ['Russia', '7', 'RU'],
+  ['Serbia', '381', 'RS'], ['Singapore', '65', 'SG'], ['Slovakia', '421', 'SK'], ['Slovenia', '386', 'SI'], ['South Africa', '27', 'ZA'],
+  ['South Korea', '82', 'KR'], ['Sweden', '46', 'SE'], ['Switzerland', '41', 'CH'], ['Taiwan', '886', 'TW'], ['Thailand', '66', 'TH'], ['Turkey', '90', 'TR'],
+  ['Ukraine', '380', 'UA'], ['United Arab Emirates', '971', 'AE'], ['Uruguay', '598', 'UY'], ['Venezuela', '58', 'VE'], ['Vietnam', '84', 'VN'],
 ]
 const ALL = [...FIRST, ...REST]
 const CODES = [...new Set(ALL.map(([, c]) => c))].sort((a, b) => b.length - a.length)
@@ -55,7 +55,14 @@ export function joinPhone(code: string, number: string): string {
   return local ? `+${code}${local}` : ''
 }
 
-export function PhoneField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+/** A flag from the ISO code: two regional-indicator letters (no images; Sonia, 28 Nov: "here we should add flags") */
+const flag = (iso: string) => String.fromCodePoint(...[...iso.toUpperCase()].map(c => 0x1f1e6 + c.charCodeAt(0) - 65))
+const OPTIONS: ComboOption[] = [
+  ...FIRST.map(([n, c, i]) => ({ value: n, label: n, hint: `+${c}`, lead: <span className="sb-flag" aria-hidden="true">{flag(i)}</span>, group: 'Common', keywords: i })),
+  ...REST.map(([n, c, i]) => ({ value: n, label: n, hint: `+${c}`, lead: <span className="sb-flag" aria-hidden="true">{flag(i)}</span>, group: 'All countries', keywords: i })),
+]
+
+export function PhoneField({ value, onChange, label = 'WhatsApp number' }: { value: string; onChange: (v: string) => void; label?: string }) {
   // The list's choice is kept here: "+1" is shared by several countries, so the name picked stays picked
   const [start] = useState(() => splitPhone(value))
   const [pick, setPick] = useState(() => ALL.find(([, c]) => c === start[0])?.[0] ?? FIRST[0][0])
@@ -64,23 +71,12 @@ export function PhoneField({ value, onChange }: { value: string; onChange: (v: s
   const own = /^(\+|00)/.test(number.trim())
   return (
     <div className="sb-phone">
-      <label className="sb-phone__cc">
-        <select className="v4-input" value={pick} disabled={own} aria-label="Country code"
-          onChange={e => { setPick(e.target.value); onChange(joinPhone(ALL.find(([n]) => n === e.target.value)?.[1] ?? DEFAULT, number)) }}>
-          <optgroup label="Common">
-            {FIRST.map(([n, c]) => <option key={n} value={n}>{n} +{c}</option>)}
-          </optgroup>
-          <optgroup label="All countries">
-            {REST.map(([n, c]) => <option key={n} value={n}>{n} +{c}</option>)}
-          </optgroup>
-        </select>
-        <b className="sb-phone__code" aria-hidden="true">{own ? '+' : `+${code}`}<Icon name="down" size={16} /></b>
-      </label>
-      <label className="sb-phone__num">
-        <input className="v4-input" type="tel" inputMode="tel" value={number} autoComplete="tel-national" aria-label="WhatsApp number"
-          placeholder={code === '506' ? 'Number, e.g. 8888 7777' : 'Number'}
-          onChange={e => { setNumber(e.target.value); onChange(joinPhone(code, e.target.value)) }} />
-      </label>
+      <ComboBox className="sb-phone__cc" label="Country code" searchLabel="Search countries or +code" options={OPTIONS} value={pick} disabled={own}
+        renderValue={o => <><span className="sb-flag" aria-hidden="true">{own ? '' : flag(ALL.find(([n]) => n === o?.value)?.[2] ?? 'CR')}</span><b>{own ? '+' : `+${code}`}</b></>}
+        onChange={n => { setPick(n); onChange(joinPhone(ALL.find(([x]) => x === n)?.[1] ?? DEFAULT, number)) }} />
+      <input className="sb-phone__num" type="tel" inputMode="tel" value={number} autoComplete="tel-national" aria-label={label}
+        placeholder={code === '506' ? 'Number, e.g. 8888 7777' : 'Number'}
+        onChange={e => { setNumber(e.target.value); onChange(joinPhone(code, e.target.value)) }} />
     </div>
   )
 }

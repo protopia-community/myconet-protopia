@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'We could not check that you are not a robot. Please try again.' }, { status: 400 })
   }
 
-  const parsed = parseStayInput(body, { needEmail: true, needPhone: true, today: todayKey() })
+  const parsed = parseStayInput(body, { needEmail: true, needPhone: true, needAbout: true, today: todayKey() })
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   const input = parsed.value
   if (!user) {
@@ -79,11 +79,11 @@ export async function POST(req: NextRequest) {
   const link = stayLink(appUrl(), stay.token)
   const s = { check_in: input.checkIn, check_out: input.checkOut }
   const waiting = input.nothingFree && !input.itemId
-  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link), 'guest')
+  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link, !!input.answers.no_whatsapp), 'guest')
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
   await sendStayMessage(service, stay.id, await teamEmails(service),
     toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
-      sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
+      sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`, !!input.answers.no_whatsapp), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
   return NextResponse.json({ ok: true, email: input.people[0].email, waiting, link: user ? `/stay/${stay.token}` : null })

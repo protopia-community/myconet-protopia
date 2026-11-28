@@ -6,13 +6,16 @@ import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mai
 import { toTeam } from '@/modules/m20-stays/lib/messages'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
 import type { StayAnswers } from '@/modules/m20-stays/lib/types'
+import { loadAgreements, versionLabel } from '@/modules/m20-stays/lib/agreements'
 
 /**
  * Finish booking, on the private link, after an admin said yes (the booker only):
  *   answers   their answers checked (and edited: about, what brings them, WhatsApp), and "Create your account?"
- *   room      the room and dates are right, or "changes wanted" (the team is told; the hold stays)
- *   hours     the volunteer hours are right, or not quite (the team is told)
- *   agree     one "I agree" to the values and the agreements: the version and the time are kept
+ *   stay      "Your stay" (room, dates, hours, money) is right, or "changes wanted" (the team is told; the hold stays)
+ *   room      the room and dates are right, or "changes wanted" (older screens; kept for links already open)
+ *   hours     the volunteer hours are right, or not quite (older screens)
+ *   agree     one "I agree" to the values, the Community Agreements and the stay agreement: both notes' versions
+ *             (as the second brain has them now, lib/agreements.ts) and the time are kept
  *   posted    "Keep me posted", on or off (any time, also after the stay)
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
@@ -48,6 +51,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       }
       break
     }
+    case 'stay': {
+      if (b.ok) { answers.finish!.room_at = now; if (stay.hours_per_week) answers.finish!.hours_at = now; break }
+      if (!note) return NextResponse.json({ error: 'Tell us in a line what you would like.' }, { status: 400 })
+      await logStay(service, stay.id, 'changed', { body: `Wants changes to their stay: ${note}` })
+      await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.wantsChanges(person.first_name, 'changes to their stay', toStay), 'team')
+      return NextResponse.json({ ok: true, told: true })
+    }
     case 'room':
     case 'hours': {
       if (b.ok) { answers.finish![b.action === 'room' ? 'room_at' : 'hours_at'] = now; break }
@@ -58,9 +68,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       return NextResponse.json({ ok: true, told: true })
     }
     case 'agree': {
-      const version = STAY_SETTINGS?.agreements.version ?? 'draft'
+      const docs = await loadAgreements()
+      const version = versionLabel(docs)
+      const what = docs.stay ? `the ${STAY_SETTINGS?.agreements.title ?? 'agreements'} and the stay agreement` : `the ${STAY_SETTINGS?.agreements.title ?? 'agreements'}`
       await service.from('stays').update({ agreements_version: version, agreed_at: now, answers }).eq('id', stay.id)
-      await logStay(service, stay.id, 'agreed', { body: `Agreed to the values and the ${STAY_SETTINGS?.agreements.title ?? 'agreements'} (version ${version})` })
+      await logStay(service, stay.id, 'agreed', { body: `Agreed to the values, ${what} (${version})` })
       return NextResponse.json({ ok: true })
     }
     default:

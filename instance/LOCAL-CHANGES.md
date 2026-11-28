@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Finish booking shows the whole agreements, from the second brain (Claude, for Sonia) · **core exception**
+- What: Sonia: "we should display the whole thing to read among the contract". Finish booking's Your room and Your
+  hours become **Your stay** (the stay agreement's summary filled in); the agreements become **How we live here** (the
+  values as cards, then the Community Agreements v0.5) and **Your stay agreement** (the template v0.2's terms, one "I
+  agree" for both). Both texts are read live from the second brain and both versions are kept with the stay. Food at
+  USD 20 a day for people who don't pay for accommodation (`stays.food`). Behind `"stays"`; no migration.
+- Files: `instance/config.jsonc` (`stays.agreements.note`, `.stayNote`, `stays.food`), `web/scripts/instance.mjs`,
+  `web/src/modules/m20-stays/{lib/agreements.ts,lib/config.ts,book/AgreementText.tsx,book/FinishFlow.tsx,book/private-server.ts,agreements.css,README.md}`,
+  `web/src/app/api/stays/link/[token]/finish/route.ts`, `changes/stay-agreements.md`.
+- Core later? yes, with the rest of Stays.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

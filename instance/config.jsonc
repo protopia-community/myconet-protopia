@@ -88,9 +88,17 @@
     // Protopia's Wise account details, shown with copy buttons only when an admin hasn't pasted a Wise payment link
     // for the stay. Each line: { "label": "Account holder", "value": "…" }. Empty = "not set up yet" (admins only)
     "wise": { "details": [] },
-    // What a guest agrees to before paying: the values (from the Blueprint) and this document. The version is kept
-    // with each stay. The draft is in Sonia's Notion (private): set the url once it's shared
-    "agreements": { "version": "", "url": "", "title": "Community Agreements" },
+    // What a guest agrees to before paying, in Finish booking: the values (from the Blueprint), then the Community
+    // Agreements and the stay agreement, read live from the second brain (knowledge.repo) and filled for the stay.
+    // Each note's front-matter version is kept with the stay. Sonia, 28 Nov: drafts v0.5 and v0.2, reviewed with her
+    "agreements": {
+      "title": "Community Agreements",
+      "note": "community coordination operations/sops/community-agreements.md",
+      "stayNote": "hospitality/stay-agreement.md",
+      "version": "", "url": ""
+    },
+    // Food for people who don't pay for accommodation: USD 20 a day (USD 140 a week), from 20 hours a week (Sonia, 28 Nov)
+    "food": { "perDay": 20, "fromHours": 20 },
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",

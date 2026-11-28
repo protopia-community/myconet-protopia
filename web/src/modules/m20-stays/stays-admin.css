@@ -6,6 +6,8 @@
 .sty-quiet { color: var(--ink-3); font-size: 13px; }
 .sty-quiet a, .sty-block a { color: inherit; text-decoration: underline; }
 .sty-error { color: var(--red-ink, #a3321f); font-size: 13px; margin: 8px 0 0; }
+/* Before Confirm: the room is already booked on those nights, and the way to change it */
+.sty-taken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
 .sty-food { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--ink-3); }

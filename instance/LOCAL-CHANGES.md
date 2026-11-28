@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay page: errors by their button, a warning before Confirm, fresh after Save (Claude, for Sonia) · **core exception**
+- What: from the planning session's live test on test stay PROTO-3910. An action's error shows beside its button and
+  scrolls into view; Confirm warns and is disabled when the room is already booked on those nights, with Change room
+  or dates right there; the page reads the stay again after each action (new `GET /api/stays/admin/[id]`) instead of
+  `router.refresh()` or a full reload, keeping the forms. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts}`, `web/src/modules/m20-stays/stays-admin.css`,
+  `web/src/app/api/stays/admin/[id]/route.ts`, `changes/stay-page-errors.md`.
+
 ## 2026-11-28 — Booking on a desktop: place photos keep their shape, more margin (Claude, for Sonia) · **core exception**
 - What: Sonia: "we dont want them horizontal in dimensions / change the ratio of height and width to what it was before /
   … maintain more margin for the whole booking wizard on desktop". Photos 16:10 again; the place step's width follows

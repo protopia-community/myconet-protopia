@@ -177,7 +177,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     rows.push({
       key,
       name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),
-      avatar: prof?.avatar_url ?? null,
+      // The profile's photo, else the one sent with the booking (stay-photos, a signed link)
+      avatar: prof?.avatar_url ?? list.map(x => data.photos?.[x.id]).find(Boolean) ?? null,
       email: list.map(x => realEmail(x.email)).find(Boolean) ?? (pid ? accounts.get(pid)?.email ?? null : null),
       phone: list.map(x => phoneOf.get(x.id)).find(Boolean) ?? null,
       noWhatsapp: s.answers?.no_whatsapp === true,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
+import { setAvatar } from '@/modules/m20-stays/lib/photo'
 
 /**
  * "Create your Protopia Portal account", on the private link (anyone on the stay with an email): sets a password on
@@ -29,6 +30,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   })
   if (error) return NextResponse.json({ error: 'Could not make your account. Please try again.' }, { status: 500 })
   await service.rpc('stays_promote', { p_profile: user.id })
+  // The photo from their booking becomes their profile photo when they have none yet (then the profile's rules apply)
+  const { data: mine } = await service.from('stay_people').select('photo_path').eq('id', person.id).maybeSingle()
+  const path = (mine as { photo_path?: string | null } | null)?.photo_path
+  if (path) {
+    const { data: prof } = await service.from('user_profiles').select('avatar_url').eq('id', user.id).maybeSingle()
+    if (!prof?.avatar_url) {
+      const { data: file } = await service.storage.from('stay-photos').download(path)
+      if (file) await setAvatar(service, user.id, { bytes: new Uint8Array(await file.arrayBuffer()), type: file.type || 'image/jpeg' })
+    }
+  }
   await logStay(service, stay.id, 'changed', { body: `${person.first_name} made their Protopia Portal account`, data: { person: person.id } })
   return NextResponse.json({ ok: true, email: person.email })
 }

@@ -123,6 +123,10 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
       <div className="sty-grid">
         <div className="sty-main">
           <Section icon="user" title="About them">
+            {booker && d.photos?.[booker.id] && (
+              // The photo sent with the booking (private: the team sees it by a signed link)
+              <img className="sty-photo" src={d.photos[booker.id]} alt={`Photo of ${fullName(booker)}`} />
+            )}
             <dl className="sty-dl">
               <dt>What they&apos;re doing in life</dt><dd>{a.about || <span className="sty-quiet">Not said</span>}</dd>
               <dt>What brings them</dt><dd>{a.what_brings_you || <span className="sty-quiet">Not said</span>}</dd>

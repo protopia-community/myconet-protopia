@@ -28,6 +28,8 @@ export interface Known {
   phone: string
   about: string
   whatBrings: string
+  /** Their profile photo, if any */
+  avatar?: string | null
 }
 
 export interface BookData {
@@ -77,7 +79,7 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
 
   let known: Known | null = null
   if (userId) {
-    const { data: me } = await supabase.from('user_profiles').select('first_name, last_name, public_bio').eq('id', userId).maybeSingle()
+    const { data: me } = await supabase.from('user_profiles').select('first_name, last_name, public_bio, avatar_url').eq('id', userId).maybeSingle()
     // A number from an earlier stay, so it isn't asked again
     const { data: mine } = await service.from('stay_people').select('id').eq('profile_id', userId).order('created_at', { ascending: false }).limit(5)
     const { data: phones } = mine?.length ? await service.from('stay_contacts').select('phone').in('person_id', mine.map(m => m.id)).not('phone', 'is', null).limit(1) : { data: [] }
@@ -85,7 +87,7 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
     const { data: intake } = await supabase.from('user_intake').select('what_brings_you').eq('user_id', userId).maybeSingle()
     known = {
       firstName: me?.first_name ?? '', lastName: me?.last_name ?? '', email: email ?? '',
-      phone: phones?.[0]?.phone ?? '', about: me?.public_bio ?? '', whatBrings: (intake as { what_brings_you?: string } | null)?.what_brings_you ?? '',
+      phone: phones?.[0]?.phone ?? '', avatar: (me as { avatar_url?: string | null } | null)?.avatar_url ?? null, about: me?.public_bio ?? '', whatBrings: (intake as { what_brings_you?: string } | null)?.what_brings_you ?? '',
     }
   }
 

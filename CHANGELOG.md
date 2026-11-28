@@ -5,6 +5,13 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.152.3 — 2026-11-28 — The board shows five columns, and scrolls sideways for the rest
+
+Oscar: "on the operations board, lets be able to see 5 collumns. and scroll left or right to see the other collumns".
+The board fitted every column (Later, Ideas, To do, In progress, Review, Paused, Done) into the page width. `ops-v4.css`
+(M07), computers only: each column is a fifth of the board (never under 150px), the rest scroll sideways with
+`scroll-snap` to whole columns. Phones keep one column at a time. No migration.
+
 ## v4.152.2 — 2026-11-28 — High priority stands out on the board
 
 Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as

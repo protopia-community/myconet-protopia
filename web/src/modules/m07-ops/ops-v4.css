@@ -6,10 +6,15 @@
 .ops4-latechip { color: var(--red-ink, #b42318); }
 
 .ops4-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 10px; align-items: start; }
-/* Computers (v4.127.0): every column on one row, Done last on the far right; a narrow window scrolls sideways instead
-   of wrapping Done and Paused onto a second row */
+/* Computers (v4.127.0): every column on one row, Done last on the far right. Five columns show at a time and the rest
+   are a sideways scroll away, snapping to whole columns (Oscar: "on the operations board, lets be able to see 5 collumns.
+   and scroll left or right to see the other collumns"); never narrower than 150px */
 @media (min-width: 761px) {
-  .ops4-board { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); overflow-x: auto; padding-bottom: 6px; }
+  .ops4-board {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(150px, calc((100% - 4 * 10px) / 5));
+    overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  }
+  .ops4-board > .ops-col { scroll-snap-align: start; }
 }
 .ops4-colhead { padding: 2px 4px; }
 .ops4-colnote { font-weight: 500; color: var(--ink-4, #9aa0ab); font-size: 11px; }

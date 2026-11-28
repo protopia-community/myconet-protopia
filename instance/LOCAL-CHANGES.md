@@ -13,6 +13,10 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: up to 25 hours a week (Claude, for Sonia) · **core exception**
+- What: Sonia: "should be 25 hours instead of 30+". Files: `web/src/modules/m20-stays/book/BookFlow.tsx`,
+  `changes/wizard-25-hours.md`. Behind `"stays"`; no migration.
+
 ## 2026-11-28 — Booking: the place first, then the dates (Claude, for Sonia) · **core exception**
 - What: Sonia: "let them choose accommodation first and then dates - then if it is not available - show me available
   in those dates - or choose again accommodation". One card per kind of place with More about it (photos, included,

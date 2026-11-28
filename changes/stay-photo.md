@@ -5,7 +5,7 @@ public:
   - On "Tell us about yourself" you can add a photo of you (optional). Without an account only the team sees it; it becomes your profile photo when you make your account.
 ---
 Sonia, 28 Nov: "also on the same slide add an option to add a photo". Only with `"stays": { "requests": true }`.
-**Migration** `20270114000000_stay_photos.sql` (to apply at go-live): a private `stay-photos` bucket (2 MB, JPEG or
+**Migration** `20270114000100_stay_photos.sql` (to apply at go-live): a private `stay-photos` bucket (2 MB, JPEG or
 WebP; the team reads by signed link: `private.stays_host()`, as for payment screenshots; no write policy, only the
 server writes) and `stay_people.photo_path`. Proven on a local Postgres: `supabase/tests/stay-photos-boundary.sql`
 (16 checks: admins and the hospitality lead read; the kitchen lead, members, explorers and visitors don't; nobody

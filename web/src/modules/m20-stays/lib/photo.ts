@@ -2,7 +2,7 @@
  * The booker's photo (booking, step 7; Sonia, 28 Nov: "add an option to add a photo"). Sent as a small JPEG or WebP the
  * browser already squared and shrank (about 800px); checked here again (type, size and the file's own first bytes),
  * then kept privately with the stay (the stay-photos bucket, the team reads by signed link), or, for someone signed in
- * without a profile photo, as their avatar. Migration 20270114000000_stay_photos.
+ * without a profile photo, as their avatar. Migration 20270114000100_stay_photos.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 

@@ -1,4 +1,4 @@
--- Who may read and write booking photos (20270114000000_stay_photos.sql), proven on a local Postgres with made-up
+-- Who may read and write booking photos (20270114000100_stay_photos.sql), proven on a local Postgres with made-up
 -- people. Run: supabase/tests/run.sh stay-photos-boundary.sql (refuses any host but 127.0.0.1 / localhost). One
 -- transaction, rolled back. Prints only test names and counts.
 

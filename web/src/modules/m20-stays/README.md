@@ -48,7 +48,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   Text, never wa.me (`admin/next-action.ts` key `call`).
 - **A photo of you** (optional, step 7, `PhotoPick.tsx`): without an account it's kept privately with the stay
   (`stay-photos` bucket, `stay_people.photo_path`; the team reads by signed link), signed in it's the profile photo,
-  and it becomes the profile photo when the guest makes their account (`lib/photo.ts`; migration 20270114000000).
+  and it becomes the profile photo when the guest makes their account (`lib/photo.ts`; migration 20270114000100).
 - **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`), with
   a next step by who's looking: Explore the portal / Join the portal, or Go back to the portal.
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish

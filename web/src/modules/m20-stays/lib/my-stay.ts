@@ -40,7 +40,7 @@ export async function loadMyStay(supabase: SupabaseClient, userId: string): Prom
   }
 }
 
-/** Where it stands, in the guest's words (the same as their private page, PrivateStay › guestState) */
+/** Where it stands, in the guest's words (the same as their private page, StayStatus) */
 export function myStayLine(s: MyStay): { label: string; line: string } {
   const when = s.checkIn ? dates(s.checkIn, s.checkOut) : 'Dates to agree'
   const where = [when, s.room].filter(Boolean).join(' · ')

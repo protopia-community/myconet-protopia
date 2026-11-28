@@ -49,8 +49,11 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **A photo of you** (optional, step 7, `PhotoPick.tsx`): without an account it's kept privately with the stay
   (`stay-photos` bucket, `stay_people.photo_path`; the team reads by signed link), signed in it's the profile photo,
   and it becomes the profile photo when the guest makes their account (`lib/photo.ts`; migration 20270114000100).
-- **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`), with
-  a next step by who's looking: Explore the portal / Join the portal, or Go back to the portal.
+- **The private page** is `StayStatus.tsx` in every state the guest can land on (request sent, waiting list, confirmed,
+  almost booked, you're coming, you're here, thank you, cancelled or declined): the summary card of Check and send
+  (`SummaryCard.tsx`), the reference with Copy, where the stay is in the journey, and one main action: Change your
+  request · Finish booking by <date> · Pay the rest · Ask for other dates. With nothing to do: Explore the portal /
+  Join the portal, or Go back to the portal. Finish booking itself is `FinishFlow.tsx`.
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several

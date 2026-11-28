@@ -3,7 +3,7 @@
  * Lead · Applied · In review · Call booked · Approved · Waitlist · Declined · Deposit paid · Fully paid · Cancelled ·
  * Ready to arrive · Staying · Departed.
  * The database keeps its keys (public.stays.stage); Declined is "not coming" when an admin declined (closed_as).
- * Screens, emails to the team and the second brain say the labels; guests get their own words (PrivateStay › guestState).
+ * Screens, emails to the team and the second brain say the labels; guests get their own words (StayStatus).
  */
 
 export const STAGES = [

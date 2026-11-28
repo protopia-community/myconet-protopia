@@ -31,7 +31,7 @@ export interface MenuState {
   /** Stays: which of Join the portal / Stay with us / Your stay to show (set in layout.tsx; m20-stays › stayCta) */
   cta?: import('@/modules/m20-stays/lib/my-stay').StayCta | null
   /** Who's signed in, for the foot of the menu (set in layout.tsx) */
-  me?: { name: string; avatar: string | null; username: string | null } | null
+  me?: { name: string; avatar: string | null; username: string | null; tier?: string | null } | null
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`

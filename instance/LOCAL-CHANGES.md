@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — A stay and its bed stay in step; the menu shows the tier (Claude, for Sonia) · **core exception**
+- What: workstream 5.B, "the stay is the truth; the room booking is its bed". Cancelling or moving a room booking now
+  reaches its stay (any stay, tiers on or off); Cancelled frees the bed; Departed early ends the stay and bed today; an
+  arrived guest's cancelled bed means Departed, not Cancelled. With tiers on, the menu's name pill shows the tier.
+  Migration `20270112000000_stays_follow_beds.sql` (not applied).
+- Files: `supabase/migrations/20270112000000_stays_follow_beds.sql`, `supabase/tests/tiers-boundary.sql`,
+  `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `web/src/app/layout.tsx`,
+  `web/src/core/lib/menu-server.ts`, `web/src/core/components/shell/MenuV4.tsx`, `changes/stays-follow-beds.md`.
+
 ## 2026-11-28 — People and Bookings, made clear (Claude, for Sonia) · **core exception**
 - What: Sonia's review of the live pages. One colour per status everywhere; Applications to review as a strip; Contacts
   as a grid like Airtable with a side panel; Bookings' Calendar with one filter row and room groups; Manage places;
@@ -21,6 +30,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   PersonPanel.tsx,PresenceBadge.tsx,CalendarBoard.tsx,SheetViews.tsx,StaysAdminPage.tsx,contacts-server.ts}`,
   `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
   `changes/stays-design-pass.md`.
+
 ## 2026-11-28 — Booking wizard: country code, experience panel, Who sees you, the visual pass (Claude, for Sonia) · **core exception**
 - What: Sonia's wizard feedback (handover 5.A item 4): a Yes to experience opens a panel; WhatsApp as country code then
   number (one +number saved); Who sees you as its own screen, shared by default; every screen nicer (decision #117),

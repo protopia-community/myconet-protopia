@@ -13,6 +13,18 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays matches Alban's sheets (Claude, for Sonia) · **core exception**
+- What: Sonia: "let's try to match the files Alban is already using". Contacts has a Sheet view in his columns with
+  Download as CSV / Copy for Google Sheets in his Contacts tab's order; Calendar is a month by bed with "?Name"
+  requests and free-bed counts; new Months, Contributions and Log tabs; a guest type (worked out, or set by the team)
+  and a volunteer's role. Stand-in `.invalid` emails count as no email. Core migration 20270109000000 (two columns on
+  stay_staff). Behind `"stays"`.
+- Files: `supabase/migrations/20270109000000_stays_guest_type.sql`, `supabase/tests/stays-boundary.sql`,
+  `web/src/modules/m20-stays/` (admin/SheetTable.tsx, admin/SheetViews.tsx, admin/LogList.tsx, admin/Contributions.tsx,
+  admin/StaysAdminPage.tsx, admin/ContactsTable.tsx, admin/contacts-server.ts, admin/admin-server.ts, lib/guest-type.ts,
+  lib/stored.ts, lib/show.ts, lib/mail.ts, sheets.css, README), `web/src/app/admin/stays/page.tsx`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stays-sheets.md`.
+
 ## 2026-11-28 — Admin around what the team does; Stays as a CRM; the room step by kind (Claude, for Sonia) · **core exception**
 - What: Sonia: "organize them in a way that makes the most sense for our activities. It needs to be a beautiful rich
   CRM with immediate actions outlined", and the planning session's live test. Admin is Stays (Contacts, Today, Pipeline,

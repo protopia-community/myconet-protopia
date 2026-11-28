@@ -13,14 +13,23 @@ import { STAY_SETTINGS } from '../lib/config'
 import { requestClashes } from '../lib/overlaps'
 import { StaysLocked } from './StaysLocked'
 import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
+import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
+import { LogList, type LogRow } from './LogList'
+import { Contributions, type ContributionRow } from './Contributions'
+import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import '../stays-admin.css'
 
-export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar' | 'rooms'
+export type StaysView = 'contacts' | 'today' | 'pipeline' | 'arrivals' | 'payments' | 'calendar' | 'months' | 'contributions' | 'log' | 'rooms'
+/** Alban's sheets as tabs too (Sonia, 28 Nov): Calendar (Availability and Occupancy), Months (Monthly Arrivals and
+ *  Totals), Payments, Contributions and Log (Interactions Log) */
 const VIEWS: { key: StaysView; label: string }[] = [
   { key: 'contacts', label: 'Contacts' }, { key: 'today', label: 'Today' }, { key: 'pipeline', label: 'Pipeline' },
-  { key: 'arrivals', label: 'Arrivals' }, { key: 'payments', label: 'Payments' }, { key: 'calendar', label: 'Calendar' },
+  { key: 'arrivals', label: 'Arrivals' }, { key: 'calendar', label: 'Calendar' }, { key: 'months', label: 'Months' },
+  { key: 'payments', label: 'Payments' }, { key: 'contributions', label: 'Contributions' }, { key: 'log', label: 'Log' },
   { key: 'rooms', label: 'Rooms' },
 ]
+export const STAYS_VIEWS = VIEWS.map(v => v.key)
 const viewHref = (v: StaysView) => v === 'contacts' ? '/admin/stays' : v === 'rooms' ? '/admin/stays/rooms' : `/admin/stays?view=${v}`
 
 /**
@@ -28,7 +37,7 @@ const viewHref = (v: StaysView) => v === 'contacts' ? '/admin/stays' : v === 'ro
  * someone now), Pipeline (by stage), Arrivals (this week, for the kitchen), Payments (what to check, what's due, money
  * with no stay) and Calendar (who stays where, holds and requests), each tab with its count.
  */
-export async function renderStaysAdmin(view: StaysView, everyone = false, item?: string) {
+export async function renderStaysAdmin(view: StaysView, everyone = false, item?: string, month?: string) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
   const data = await loadStays(gate.supabase)
@@ -46,8 +55,13 @@ export async function renderStaysAdmin(view: StaysView, everyone = false, item?:
     arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
     payments: rows.filter(r => r.toCheck).length + data.unmatched.length,
     calendar: 0,
+    months: 0,
+    contributions: 0,
+    log: 0,
     rooms: 0,
   }
+  const loose = view === 'calendar' || view === 'months' ? await looseBookings(gate.supabase, data) : []
+  const shownMonth = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : monthKey(today)
 
   return (
     <div className="v4-page sty">
@@ -89,9 +103,57 @@ export async function renderStaysAdmin(view: StaysView, everyone = false, item?:
         <ActionList rows={rows.filter(r => r.stay?.stage === 'confirmed' && !r.toCheck)} {...ctx} title="Deposits due" sortByUrgency={false} />
         <ActionList rows={rows.filter(r => r.stay && ['deposit_paid', 'arriving', 'on_site'].includes(r.stay.stage) && (r.stay.due ?? 0) > 0 && !r.toCheck)} {...ctx} title="Balances due" sortByUrgency={false} />
       </>}
-      {view === 'calendar' && <StayTimeline data={data} today={today} peopleOf={peopleOf} />}
+      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today} />}
+      {view === 'months' && <MonthsTable data={data} peopleOf={peopleOf} loose={loose} today={today} />}
+      {view === 'contributions' && <Contributions rows={contributionRows(data, peopleOf, roomName, today)} canSet={gate.access.admin || gate.access.host} />}
+      {view === 'log' && <LogList rows={await logRows(gate.supabase, data, peopleOf)} />}
     </div>
   )
+}
+
+/** Room bookings with no stay (made in Rooms, or brought in from the Availability sheet), so the month shows them */
+async function looseBookings(supabase: SupabaseClient, data: StaysData): Promise<LooseBooking[]> {
+  const ids = data.rooms.map(r => r.id)
+  if (!ids.length) return []
+  const linked = new Set(data.stays.map(s => s.booking_id).filter(Boolean))
+  const { data: rows } = await supabase.from('bookings').select('id, item_id, starts_at, ends_at, status, user_id')
+    .in('item_id', ids).in('status', ['pending', 'confirmed']).limit(3000)
+  const loose = (rows ?? []).filter(b => !linked.has(b.id))
+  const users = [...new Set(loose.map(b => b.user_id).filter(Boolean))] as string[]
+  const { data: profs } = users.length ? await supabase.from('user_profiles').select('id, first_name, last_name').in('id', users) : { data: [] }
+  const name = new Map((profs ?? []).map(p => [p.id as string, [p.first_name, p.last_name].filter(Boolean).join(' ')]))
+  return loose.map(b => ({ id: b.id, item_id: b.item_id, starts_at: b.starts_at, ends_at: b.ends_at, status: b.status, name: name.get(b.user_id) || 'Booked' }))
+}
+
+/** Everyone who offers time, for Contributions */
+function contributionRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, roomName: Map<string, string>, today: string): ContributionRow[] {
+  const staff = new Map(data.staff.map(s => [s.stay_id, s]))
+  return data.stays
+    .filter(s => (s.hours_per_week ?? 0) > 0 && OPEN.includes(s.stage) && (!s.check_out || s.check_out >= today))
+    .sort((a, b) => (a.check_in ?? '9999').localeCompare(b.check_in ?? '9999'))
+    .map(s => {
+      const st = staff.get(s.id)
+      const gt = guestTypeOf(nightsBetween(s.check_in, s.check_out), s.hours_per_week, st?.guest_type)
+      return {
+        stayId: s.id, name: partyName(peopleOf.get(s.id) ?? []) || s.ref, ref: s.ref, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        dates: s.check_in ? dates(s.check_in, s.check_out) : 'No dates yet', option: GUEST_TYPE_LABEL[gt.type], hours: s.hours_per_week,
+        skills: s.skills ?? [], role: st?.role ?? null, stage: STAGE_LABEL[s.stage],
+      }
+    })
+}
+
+/** The Log: the stays' own events, newest first, with who did each (the team's names) */
+async function logRows(supabase: SupabaseClient, data: StaysData, peopleOf: Map<string, StayPersonRow[]>): Promise<LogRow[]> {
+  const { data: events } = await supabase.from('stay_events').select('id, stay_id, at, kind, by, body').order('at', { ascending: false }).limit(600)
+  const byIds = [...new Set((events ?? []).map(e => e.by).filter(Boolean))] as string[]
+  const { data: profs } = byIds.length ? await supabase.from('user_profiles').select('id, first_name, last_name').in('id', byIds) : { data: [] }
+  const who = new Map((profs ?? []).map(p => [p.id as string, [p.first_name, p.last_name].filter(Boolean).join(' ')]))
+  const stay = new Map(data.stays.map(s => [s.id, s]))
+  const next = new Map(data.staff.map(s => [s.stay_id, s.next_step]))
+  return (events ?? []).filter(e => stay.has(e.stay_id)).map(e => ({
+    id: e.id, at: e.at, kind: e.kind, by: e.by ? who.get(e.by) || 'Someone on the team' : null, stayId: e.stay_id,
+    ref: stay.get(e.stay_id)!.ref, party: partyName(peopleOf.get(e.stay_id) ?? []) || stay.get(e.stay_id)!.ref, body: e.body, nextStep: next.get(e.stay_id) ?? null,
+  }))
 }
 
 export function groupPeople(people: StayPersonRow[]) {

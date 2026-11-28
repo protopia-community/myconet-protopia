@@ -1,0 +1,83 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { toStayPrices, type StayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { createServiceClient } from '@/core/lib/supabase/service'
+import { parseVia } from '../lib/input'
+import { addDays, todayKey } from '../lib/show'
+
+export interface BookRoom {
+  id: string
+  name: string
+  description: string | null
+  photo: string | null
+  capacity: number | null
+  prices: StayPrices | null
+  /** Nights already held (waiting or confirmed bookings), no names: [starts_at, ends_at) */
+  taken: { starts_at: string; ends_at: string }[]
+}
+
+export interface Known {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  about: string
+  whatBrings: string
+}
+
+export interface BookData {
+  rooms: BookRoom[]
+  skills: string[]
+  today: string
+  via: { channel: string | null; username: string | null; note: string | null }
+  /** Signed in: what's known already (Plan a stay skips it) */
+  known: Known | null
+  prefill: { room: string | null; checkIn: string | null; checkOut: string | null }
+}
+
+/**
+ * What the booking needs. Bookings are read with the service role because a visitor may not read them; only the
+ * nights leave the server, never who booked them.
+ */
+export async function loadBook(supabase: SupabaseClient, userId: string | null, email: string | null,
+  q: { via?: string; room?: string; from?: string; to?: string }): Promise<BookData> {
+  const today = todayKey()
+  const service = createServiceClient()
+  const [{ data: items }, { data: circles }] = await Promise.all([
+    supabase.from('booking_items').select('id, name, description, photo_url, capacity, stay_prices').eq('category', 'accommodation').eq('is_active', true).order('name'),
+    supabase.from('circles').select('name').is('archived_at', null).order('sort_order'),
+  ])
+  const ids = (items ?? []).map(i => i.id as string)
+  const { data: bookings } = ids.length
+    ? await service.from('bookings').select('item_id, starts_at, ends_at').in('item_id', ids).in('status', ['pending', 'confirmed']).gte('ends_at', `${today}T00:00:00`)
+    : { data: [] }
+  const rooms: BookRoom[] = (items ?? []).map(i => ({
+    id: i.id, name: i.name, description: i.description ?? null, photo: i.photo_url ?? null, capacity: i.capacity ?? null,
+    prices: toStayPrices(i.stay_prices),
+    taken: (bookings ?? []).filter(b => b.item_id === i.id).map(b => ({ starts_at: b.starts_at, ends_at: b.ends_at })),
+  }))
+
+  let known: Known | null = null
+  if (userId) {
+    const { data: me } = await supabase.from('user_profiles').select('first_name, last_name, public_bio').eq('id', userId).maybeSingle()
+    // A number from an earlier stay, so it isn't asked again
+    const { data: mine } = await service.from('stay_people').select('id').eq('profile_id', userId).order('created_at', { ascending: false }).limit(5)
+    const { data: phones } = mine?.length ? await service.from('stay_contacts').select('phone').in('person_id', mine.map(m => m.id)).not('phone', 'is', null).limit(1) : { data: [] }
+    // Step 2's profile answers, when that table exists
+    const { data: intake } = await supabase.from('user_intake').select('what_brings_you').eq('user_id', userId).maybeSingle()
+    known = {
+      firstName: me?.first_name ?? '', lastName: me?.last_name ?? '', email: email ?? '',
+      phone: phones?.[0]?.phone ?? '', about: me?.public_bio ?? '', whatBrings: (intake as { what_brings_you?: string } | null)?.what_brings_you ?? '',
+    }
+  }
+
+  const DATE = /^\d{4}-\d{2}-\d{2}$/
+  const checkIn = q.from && DATE.test(q.from) && q.from >= today ? q.from : null
+  const checkOut = checkIn && q.to && DATE.test(q.to) && q.to > checkIn && q.to <= addDays(today, 800) ? q.to : null
+  return {
+    rooms, today,
+    skills: (circles ?? []).map(c => c.name as string),
+    via: parseVia(q.via),
+    known,
+    prefill: { room: q.room && ids.includes(q.room) ? q.room : null, checkIn, checkOut },
+  }
+}

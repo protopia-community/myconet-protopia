@@ -11,3 +11,4 @@
 - **Data to set at go-live** (Manage places › edit › tags): `private-bathroom` on Glass house 1, Glass house 2 and Bamboo
   house. `desk`: waiting on Sonia or Alban to say which places have one (none tagged).
 - The photo on Tell us about yourself is a separate PR (it needs a private bucket and a migration).
+- Also in it: the request-sent page's next step (Explore / Go back to the portal) and Your stay's tag in guest words.

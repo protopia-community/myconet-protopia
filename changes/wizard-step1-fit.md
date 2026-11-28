@@ -7,7 +7,8 @@ public:
   - More about it shows when a place is free in the next six weeks, and places show a desk or their own bathroom with a shower.
   - Where would you like to help shows each circle with its seal; the country code is a searchable list with flags; you can say you don't have WhatsApp.
   - Tell us about yourself asks both questions (needed for a new request), with bigger boxes on a computer.
-  - After sending, your request's page looks like Check and send, with your reference to copy and what happens next.
+  - After sending, your request's page looks like Check and send, with your reference to copy, what happens next, and a way into the portal.
+  - Your stay on the Dashboard and in the menu says where it is: Waiting for approval, On the waiting list, Finish your booking, Booked, You're here.
 ---
 Sonia, testing `/book` live on a desktop (about 1900x1000): "i cannot scroll down / also make it 3 each row / fully
 visible on the page without scrolling / when it is multiple beds/rooms in one card make it clear 'Private rooms' 'Female
@@ -60,3 +61,13 @@ Then, the same day, Sonia's next round on the live wizard (decision #120):
   we call or text → we confirm → you finish booking), Change your request and Cancel in the bar. `PrivateStay.tsx` only
   gains one early return for the stages Lead, New, Talking, Call booked and Waiting list; Confirmed and after, and
   `FinishFlow.tsx`, are unchanged.
+- **The private page's next step** (`RequestSent.tsx`; `app/stay/[token]/page.tsx` says who's looking): not signed in,
+  **Explore the portal** (`/about`, what a visitor can read) and **Join the portal** (`/join`), both in a new tab, and
+  "Keep this link: it's how you come back to your stay"; signed in, **Go back to the portal** (`/dashboard`), and, when
+  they're on this stay, "You can review your booking in your Dashboard, under Your stay" (true: Your stay opens
+  `/stay/me`, this page with a fresh link, for every open stage). On a narrow phone the bar says Cancel · Change.
+- **Your stay says where it is** (`lib/my-stay.ts › stayTag`, `StayButtons.tsx`, so the menu's button, the phone strip
+  and the Dashboard): a tag in guest words by phase, never the team's statuses: Waiting for approval (amber) for Lead,
+  New, Talking, Call booked; On the waiting list; **Finish your booking by <date>** as the main button when confirmed;
+  Booked (green) for deposit paid, fully paid, ready to arrive; You're here. Departed, cancelled or declined stays don't
+  show (Stay with us instead). On a phone the dates go first so it stays one line.

@@ -68,6 +68,17 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
 - Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
   `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
+## 2026-11-28 — Stay emails: one layout with a summary of the stay (Claude, for Sonia) · **core exception**
+- What: Sonia: "let's improve the formatting of the emails". Every stay email (to guests and the team) uses one
+  email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),
+  one button, what happens next, a footer; plain-text part for each. Subjects carry place, dates and reference. Two new
+  guest emails: "Almost booked" after "I paid", and "Your stay is cancelled" when they cancel. The team's new-request
+  email offers Call · Text when the guest has no WhatsApp (`answers.no_whatsapp`, from the wizard PR). The team's
+  emails are the same family made to act fast: facts first, one action (Check payment…), the WhatsApp/call link. Behind
+  `"stays"`; no migration, no new secret.
+- Files: `web/src/modules/m20-stays/lib/{email-layout.ts,email-facts.ts,messages.ts,mail.ts,notify.ts,incoming.ts}`,
+  `web/src/app/api/stays/link/[token]/{paid,cancel}/route.ts`, `web/src/modules/m20-stays/README.md`,
+  `changes/stay-emails-layout.md`, `instance/scripts/stay-emails-preview.ts`, `design/screenshots/stay-emails-2026-11-28/`.
 
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one

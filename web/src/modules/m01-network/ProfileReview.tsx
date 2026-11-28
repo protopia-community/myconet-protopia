@@ -55,6 +55,8 @@ export interface ReviewProfileProps {
   shown?: SectionKey[] | null
   /** Your own profile with SECTION_VISIBILITY: who sees each section */
   visibility?: Visibility | null
+  /** Member tiers: "Mar–May 2026 · Jan 2027", and whether they're here now (null: none, or not for this reader) */
+  stayed?: { line: string; nowHere: boolean } | null
 }
 
 const OCEAN: { key: keyof Ocean; label: string }[] = [
@@ -84,7 +86,7 @@ function monthYear(d?: string) {
   return d ? new Date(d).toLocaleDateString('en', { month: 'short', year: 'numeric' }) : ''
 }
 
-export default function ProfileReview({ profile: p, bio, offers, requests, isOwn, signedIn, full = true, growth, match, circles, hosting, shown = null, visibility = null }: ReviewProfileProps) {
+export default function ProfileReview({ profile: p, bio, offers, requests, isOwn, signedIn, full = true, growth, match, circles, hosting, shown = null, visibility = null, stayed = null }: ReviewProfileProps) {
   // Before joining (#71): the public card and what they offer; city, matches, circles and the rest open at joining.
   // With each person's own eyes (SECTION_VISIBILITY) the database already returned only what this reader may see.
   const eyes = shown != null
@@ -117,6 +119,7 @@ export default function ProfileReview({ profile: p, bio, offers, requests, isOwn
         <p className="pfr-meta">
           {location && !limited && <span><Icon name="pin" size={16} />{location}</span>}
           {!isOwn && match && !limited && <span><Icon name="spark" size={16} />{match.score}% match{match.reasons[0] ? ` · ${match.reasons[0]}` : ''}</span>}
+          {stayed && <span><Icon name="home" size={16} />{stayed.nowHere ? 'On site now · ' : ''}Stayed at {COMMUNITY_NAME}: {stayed.line}</span>}
         </p>
       </div>
       {isOwn && <div className="pfr-acts"><Button variant="secondary" icon="pencil" href="/profile/edit">Edit profile</Button></div>}

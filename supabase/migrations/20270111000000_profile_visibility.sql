@@ -19,7 +19,8 @@
 -- private.on_site_now) when it is there and on; without it, people who have joined are members and nobody is on site.
 --
 -- Enforced here, not only on the screens: offers, requests and Growth by row policies; the bio's sections (one row
--- holds several) through public.profile_sections(), the only way to read someone else's bio while this is on.
+-- holds several) through public.profile_sections(), the only way to read someone else's bio while this is on; and a
+-- visitor reads a profile row only when the person shares something with Anyone.
 -- Nothing changes for a community that doesn't turn it on: community_settings.section_visibility is off by default,
 -- and every rule below then reads as before. Safe to run again.
 
@@ -162,6 +163,30 @@ begin
 end $$;
 revoke all on function private.pv_allows(uuid, text, text) from public;
 grant execute on function private.pv_allows(uuid, text, text) to anon, authenticated;
+
+-- ── Visitors and profile rows ─────────────────────────────────────────────────
+-- Does this person share anything with Anyone (after the "Show me to other members" cap)? Then a visitor may read
+-- their row (name, photo and the public columns); otherwise a visitor gets nothing of them, as member tiers says
+-- (visitors see two numbers only). Signed-in people still read every row: the name is the floor.
+create or replace function private.pv_public(p uuid)
+ returns boolean language sql stable security definer set search_path to ''
+as $$
+  select exists (select 1 from unnest(array['about', 'skills', 'offers', 'personality', 'travel', 'links']) s
+                  where private.pv_level(p, s) = 'anyone')
+$$;
+revoke all on function private.pv_public(uuid) from public;
+grant execute on function private.pv_public(uuid) to anon, authenticated;
+
+drop policy if exists "Anyone can view profiles" on public.user_profiles;
+drop policy if exists "signed-in people read profiles" on public.user_profiles;
+drop policy if exists "visitors read profiles people share" on public.user_profiles;
+create policy "signed-in people read profiles" on public.user_profiles
+  for select to authenticated
+  using (true);
+-- Off: visitors read every row (their columns are limited by grants, 20261115000100_public_profiles.sql), as before
+create policy "visitors read profiles people share" on public.user_profiles
+  for select to anon
+  using (not (select private.pv_on()) or private.pv_public(id));
 
 -- ── Offers and requests ───────────────────────────────────────────────────────
 -- Off: signed-in people read them, as before (visitors' reads come back empty instead of refused).

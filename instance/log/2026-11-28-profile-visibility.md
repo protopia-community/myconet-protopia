@@ -7,8 +7,11 @@
   the photo goes with the name; Growth answered "Full members" becomes On site with me (narrower). Decision #115.
 - **Database:** core migration `20270111000000_profile_visibility.sql`, **not applied** anywhere. It uses member tiers'
   functions (`20270108000000`, merged as #241) when tiers is on, and roles when it's off; the test runs on the real ones.
-  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 44 of 44;
+  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 49 of 49;
   `stays-boundary.sql` 118 of 118 and `tiers-boundary.sql` 62 of 62 still pass with it.
+- **Added after member tiers merged:** the "Stayed at Protopia" line on the profile page, and the visitor rule member
+  tiers left to this PR: with the switch on, a visitor reads someone's profile row only if they share something with
+  Anyone (otherwise "This profile is for members").
 - **Switches:** `"sectionVisibility": false` in `instance/config.jsonc` and `community_settings.section_visibility` false.
   Nothing changes on the live portal until both are turned on.
 - **Checked:** lint (0 errors), type check, icon check; screenshots at 375 px from the local app with a made-up person

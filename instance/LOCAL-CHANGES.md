@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — A count of stay requests beside People in the menu (Claude, for Sonia) · **core exception**
+- What: Sonia: "where would Alban see the new applications in the left nav bar?" … "Yes, add it". Behind `"stays"`: the
+  menu's People item counts the stay requests at Applied (the top of People's "Applications to review"), for admins and
+  the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
+- Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
+  `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

@@ -7,6 +7,7 @@ import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
+import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import YourTasks, { type DashTask } from './YourTasks'
 import { loadMenuState } from '@/core/lib/menu-server'
@@ -124,6 +125,8 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
         <ListRow href={DESIGN_REVIEW ? '/about' : '/blueprint'} lead={<IconTile name="book" tone={DESIGN_REVIEW ? 'grey' : undefined} />} title={`About ${communityName}`} meta="What we're building and how we live" trail={<Icon name="right" />} />
         <ListRow href="/members" lead={<IconTile name="users" tone={DESIGN_REVIEW ? 'grey' : 'red'} />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
         {!DESIGN_REVIEW && <ListRow href="/join" lead={<IconTile name="sprout" tone="yellow" />} title="Start joining" meta="Three short steps" trail={<Icon name="right" />} />}
+        {/* Stays (M20): Plan a stay opens the booking (Sonia, 28 Nov: "how do i access the booking link from within platform?") */}
+        {STAYS_ON && <ListRow href="/book" lead={<IconTile name="bed" tone="grey" />} title="Plan a stay" meta="Pick your dates and a room" trail={<Icon name="right" />} />}
       </List>
     </>
   )
@@ -197,6 +200,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                 <ListRow href="/members" lead={<IconTile name="users" tone="grey" />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
                 <ListRow href="/calendar" lead={<IconTile name="calendar" tone="grey" />} title="What’s on" meta="Events you can come to" trail={<Icon name="right" />} />
                 <ListRow href="/amenities" lead={<IconTile name="home" tone="grey" />} title="The space" meta="Where people live and work" trail={<Icon name="right" />} />
+                {STAYS_ON && <ListRow href="/book" lead={<IconTile name="bed" tone="grey" />} title="Plan a stay" meta="Pick your dates and a room" trail={<Icon name="right" />} />}
               </List>
             </>
           ) : newcomerView === 'welcome-in' ? (
@@ -210,6 +214,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
               <div className="v4-tags nc-open">
                 <Tag icon="handshake">Offer help on tasks</Tag><Tag icon="chat">Meeting notes</Tag><Tag icon="calendar">Post events</Tag><Tag icon="bed">Book a bed</Tag>
               </div>
+              {STAYS_ON && <List><ListRow href="/book" lead={<IconTile name="bed" tone="grey" />} title="Plan a stay" meta="Pick your dates and a room" trail={<Icon name="right" />} /></List>}
             </>
           ) : (
             <>

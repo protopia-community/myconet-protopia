@@ -2,7 +2,7 @@
 bump: minor
 title: Admin is People and Bookings; one list of statuses from the Miro board
 public:
-  - With Stays on, Admin is two items. People is the CRM: applications to review on top, then every contact in one table, with Pipeline, Payments, Log, Months and Roles as tabs. Bookings is the calendar: a month by bed, arrivals, contributions, rooms, and tools and spaces.
+  - With Stays on, Admin is Bookings, then People (and Applications only while one is pending). People is the CRM: applications to review on top, then every contact in one table, with Pipeline, Payments, Log, Months and Roles as tabs. Bookings is the calendar: a month by bed, arrivals, contributions, rooms, and tools and spaces.
   - Stays use one list of statuses: Lead, Applied, In review, Call booked, Approved, Waitlist, Declined, Deposit paid, Fully paid, Cancelled, Ready to arrive, Staying, Departed.
   - The team can add a lead by hand (someone from a DM, no request yet).
 ---

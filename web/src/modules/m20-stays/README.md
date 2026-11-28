@@ -94,7 +94,7 @@ cancelled, a hold that ran out, and the morning summary.
 ## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 
 "A people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his split."
-With Stays on the Admin menu is just **People** and **Bookings** (`admin/StaysAdminPage.tsx › renderPeople,
+With Stays on the Admin menu is **Bookings**, then **People** (Sonia: "call it bookings and then people"), and Applications only while one is pending (`admin/StaysAdminPage.tsx › renderPeople,
 renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as before.
 
 - **People** (`/admin/people`, Alban's Protopia_CRM): **Applications to review** on top when any wait (stay requests

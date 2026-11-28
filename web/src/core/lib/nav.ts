@@ -88,9 +88,11 @@ export function menuGroups(communityName: string): MenuGroup[] {
     // calendar as we have now"). People is the CRM (applications to review on top, contacts, roles); Bookings the
     // calendar, rooms, tools and spaces. Without Stays: Applications, Bookings and People (roles) as before
     { label: 'Admin', items: STAYS_ON ? [
-      // The pages let in admins and the hospitality lead (People) and circle leads (Bookings' rooms, tools and spaces)
-      { key: 'people', name: 'People', href: '/admin/people', icon: 'users' as const, admin: true },
+      // Bookings first, then People (Sonia: "call it bookings and then people"), then Applications only while one is
+      // pending (MenuV4). The pages let in admins and the hospitality lead, and circle leads for rooms, tools and spaces
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'bed' as const, admin: true },
+      { key: 'people', name: 'People', href: '/admin/people', icon: 'users' as const, admin: true },
+      { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
     ] : [
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box' as const, admin: true },

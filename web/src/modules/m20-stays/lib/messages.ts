@@ -21,10 +21,10 @@ export const toGuest = {
   requestSent: (s: S, link: string): StayMessage => ({
     subject: `We got your request for ${range(s)}`,
     lines: [
-      'Thank you! Open your private link to confirm your email and see your request.',
-      `You can change it there until we answer. We'll reach out on WhatsApp within 48 hours.`,
+      `Thank you! We'll write to you on WhatsApp within 48 hours.`,
+      'Your private link shows your request, and you can change it there until we answer.',
     ],
-    button: { label: 'See or change your request', url: link },
+    button: { label: 'See your request', url: link },
   }),
   waitingList: (s: S, link: string): StayMessage => ({
     subject: `You're on our waiting list for ${month(s.check_in)}`,
@@ -74,11 +74,21 @@ export const toGuest = {
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
 export const toTeam = {
-  newRequest: (name: string, s: S, room: string | null, hours: number | null, source: string, url: string): StayMessage => ({
-    subject: `New stay request: ${[name, range(s), room ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
-    lines: ['A new request is waiting in Admin › People, under Applications to review.'],
-    button: { label: 'Open the stay', url },
-  }),
+  /**
+   * A new request (Sonia, 28 Nov: the subject read "Female dorm – bed 2 … from Asked"): the place as they chose it
+   * ("Female dorm, any bed"), never the bed the system picked; where they heard of us in readable words
+   */
+  newRequest: (name: string, fullName: string, s: S, place: string | null, hours: number | null, source: string, url: string): StayMessage => {
+    const n = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00:00Z`) - Date.parse(`${s.check_in}T00:00:00Z`)) / 86400000) : 0
+    return {
+      subject: `New stay request: ${[name, range(s), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
+      lines: [
+        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in the ${place.replace(/, any (bed|one)$/, '')}` : ', but nothing they wanted was free'}.`,
+        'Open it to reply on WhatsApp and confirm.',
+      ],
+      button: { label: 'Open the stay', url },
+    }
+  },
   wantsChanges: (name: string, what: string, url: string): StayMessage => ({
     subject: `${name} wants ${what}`,
     lines: ['They changed their request on their private link.'],

@@ -14,9 +14,18 @@ import { logStay } from './server'
 export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.STAYS_SMTP_HOST && process.env.STAYS_SMTP_PASSWORD)
 
 /** Sends one message to each address (nobody sees the others) and logs it on the stay. Never throws */
-export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], msg: StayMessage, who: 'guest' | 'team') {
+export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], msg: StayMessage, who: 'guest' | 'team',
+  opts: { keepStayPeople?: boolean } = {}) {
   // Stand-in addresses (people from the old sheets, ghost profiles) can't receive mail: they're left out
-  const list = [...new Set(to.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
+  let list = [...new Set(to.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
+  // A team email never goes to someone on that stay, even when they're on the team (Sonia booked as a guest and got
+  // "New stay request: Sonia…"): they get only the guest's emails. The morning summary isn't about one stay: it keeps all
+  if (who === 'team' && !opts.keepStayPeople) {
+    try {
+      const onStay = await stayPeopleEmails(service, stayId)
+      list = list.filter(e => !onStay.has(e))
+    } catch { /* can't tell who's on the stay: send to nobody rather than to the guest */ list = [] }
+  }
   if (!list.length) return
   const mail = renderEmail(msg)
   if (!mailOn()) {
@@ -54,3 +63,17 @@ export async function teamEmails(service: SupabaseClient): Promise<string[]> {
 }
 
 export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')
+
+/** Every email of the people on a stay: what they typed and their account's, lowercased */
+async function stayPeopleEmails(service: SupabaseClient, stayId: string): Promise<Set<string>> {
+  const { data: people } = await service.from('stay_people').select('email, profile_id').eq('stay_id', stayId)
+  const out = new Set<string>()
+  for (const p of (people ?? []) as { email: string | null; profile_id: string | null }[]) {
+    if (p.email) out.add(p.email.trim().toLowerCase())
+    if (p.profile_id) {
+      const { data } = await service.auth.admin.getUserById(p.profile_id)
+      if (data.user?.email) out.add(data.user.email.trim().toLowerCase())
+    }
+  }
+  return out
+}

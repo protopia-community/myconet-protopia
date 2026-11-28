@@ -1,4 +1,4 @@
--- Who may read each section of a profile (20270110000000_profile_visibility.sql), proven on a local Postgres with
+-- Who may read each section of a profile (20270111000000_profile_visibility.sql), proven on a local Postgres with
 -- made-up people. Run: supabase/tests/run.sh profile-visibility-boundary.sql (refuses any host but 127.0.0.1 /
 -- localhost). One transaction, rolled back. Prints only test names and counts.
 --

@@ -18,7 +18,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   (her answers: four levels; "on site with me" only while both are here; no wizard, tabs per main area). Enforced by
   the database. Behind `"sectionVisibility"` (left **off** in `instance/config.jsonc`) and
   `community_settings.section_visibility` (off); with both off nothing changes. Decision #115.
-- Migration (core, not applied): `supabase/migrations/20270110000000_profile_visibility.sql`. Proven locally:
+- Migration (core, not applied): `supabase/migrations/20270111000000_profile_visibility.sql`. Proven locally:
   `supabase/tests/profile-visibility-boundary.sql` (41 checks).
 - Files: `web/src/app/profile/edit/page.tsx`, `web/src/app/u/[username]/{page.tsx,UserProfileClient.tsx}`,
   `web/src/modules/m01-network/{SectionEye.tsx,section-eye.css,ProfileReview.tsx,profile-review.css,HostingQuestions.tsx,MembersV4.tsx}`,

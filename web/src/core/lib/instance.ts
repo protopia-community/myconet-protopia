@@ -52,5 +52,5 @@ export const HOSTING_QUESTIONS = DESIGN_REVIEW && process.env.NEXT_PUBLIC_HOSTIN
 /** Each person chooses who sees each section of their profile ("sectionVisibility": true; needs the design review):
  *  an eye on every Edit profile tab, Anyone · Members · On site with me · Only me. Other people's bios are then read
  *  only through `profile_sections()` (core/lib/public-profile.ts › loadBios). The database's switch is
- *  community_settings.section_visibility (20270110000000_profile_visibility.sql). Protopia first (Sonia, 28 Nov 2026). */
+ *  community_settings.section_visibility (20270111000000_profile_visibility.sql). Protopia first (Sonia, 28 Nov 2026). */
 export const SECTION_VISIBILITY = DESIGN_REVIEW && process.env.NEXT_PUBLIC_SECTION_VISIBILITY === '1'

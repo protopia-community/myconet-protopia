@@ -43,7 +43,7 @@
   // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
   "hostingQuestions": true,
   // Who sees each section of a profile, chosen per section with an eye on Edit profile (Sonia, 28 Nov 2026). OFF until
-  // Sonia says go: apply core migration 20270110000000_profile_visibility.sql, then `update public.community_settings
+  // Sonia says go: apply core migration 20270111000000_profile_visibility.sql, then `update public.community_settings
   // set section_visibility = true where id;` and true here, then deploy. To turn it off: both back to false.
   "sectionVisibility": false,
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;

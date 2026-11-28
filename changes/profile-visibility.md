@@ -24,7 +24,7 @@ review) and `community_settings.section_visibility`; off for every other communi
   profile says on each tab who sees it, with "change".
 - **Readers of other people's bios** read them through `loadBios()` / `loadPillStats()` (`core/lib/public-profile.ts`):
   Members, Matches, Discover, Home, applications, the skills picker's counts.
-- **Migration** `20270110000000_profile_visibility.sql`: `profile_visibility` (one row per person, a level per
+- **Migration** `20270111000000_profile_visibility.sql`: `profile_visibility` (one row per person, a level per
   section, only the person reads and writes it); `private.pv_allows()` using member tiers' functions when they're
   there (`private.tier_of`, `on_site_now`, `tiers_team`), otherwise roles; row policies on `user_offers`,
   `user_requests`, `user_growth`; `user_bio` readable only by its person while the switch is on, others through

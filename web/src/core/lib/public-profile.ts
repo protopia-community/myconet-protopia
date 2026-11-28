@@ -70,7 +70,7 @@ export async function profileDetailsOf(supabase: SupabaseClient, id: string | nu
   return (await loadProfileDetails(supabase, [id])).get(id) ?? NO_DETAILS
 }
 
-// ── Who sees each section (SECTION_VISIBILITY; migration 20270110000000_profile_visibility.sql) ──────────────────
+// ── Who sees each section (SECTION_VISIBILITY; migration 20270111000000_profile_visibility.sql) ──────────────────
 
 /** The sections a person gives an eye to, in the profile's order. "You and <community>" isn't one: it's theirs and the team's. */
 export const SECTIONS = ['about', 'skills', 'offers', 'personality', 'growth', 'travel', 'links'] as const

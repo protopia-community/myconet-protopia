@@ -4,7 +4,7 @@
  * is asking first (an admin, the signed-in booker, or the holder of a private link).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { hashToken, looksLikeToken } from './tokens'
+import { hashToken, looksLikeToken, newToken } from './tokens'
 import type { StayAccess, StayEventKind, StayPersonRow, StayRow } from './types'
 
 const cleanEmail = (e: string) => e.trim().toLowerCase()
@@ -61,11 +61,24 @@ export async function logStay(admin: SupabaseClient, stayId: string, kind: StayE
   if (error) console.error('stay log', kind, error.message)
 }
 
+/** A new private link for this person (each email carries its own; older ones keep working). Returns the token, shown once */
+export async function issueLink(admin: SupabaseClient, personId: string): Promise<string> {
+  const token = newToken()
+  const { error } = await admin.from('stay_links').insert({ hash: await hashToken(token), person_id: personId })
+  if (error) throw new Error(`Could not make a private link (${error.message})`)
+  const { data: p } = await admin.from('stay_people').select('link_sent_at').eq('id', personId).maybeSingle()
+  if (p && !p.link_sent_at) await admin.from('stay_people').update({ link_sent_at: new Date().toISOString() }).eq('id', personId)
+  return token
+}
+
 /** The person and stay a private-link token opens, or null. Marks the first opening (that confirms the email) */
 export async function openByToken(admin: SupabaseClient, token: string): Promise<{ person: StayPersonRow; stay: StayRow; firstOpen: boolean } | null> {
   if (!looksLikeToken(token)) return null
   const hash = await hashToken(token)
-  const { data: person } = await admin.from('stay_people').select('*').eq('link_hash', hash).maybeSingle()
+  const { data: link } = await admin.from('stay_links').select('person_id').eq('hash', hash).maybeSingle()
+  if (!link) return null
+  await admin.from('stay_links').update({ last_used_at: new Date().toISOString() }).eq('hash', hash)
+  const { data: person } = await admin.from('stay_people').select('*').eq('id', link.person_id).maybeSingle()
   if (!person) return null
   const { data: stay } = await admin.from('stays').select('*').eq('id', person.stay_id).maybeSingle()
   if (!stay) return null

@@ -49,11 +49,13 @@ insert into public.stays (id, booker_id, item_id, check_in, check_out, source_ch
   ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000000a1', '2027-03-01', '2027-03-20', 'instagram'),
   ('00000000-0000-0000-0000-0000000000b2', null, null, '2027-04-01', '2027-04-08', 'website'),
   ('00000000-0000-0000-0000-0000000000b3', '00000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-0000000000a1', '2027-03-10', '2027-03-15', null);
-insert into public.stay_people (id, stay_id, profile_id, is_booker, first_name, email, link_hash) values
-  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000d', true, 'Mia', 'm@example.test', repeat('a', 64)),
-  ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000e', false, 'Cal', 'c@example.test', null),
-  ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000b2', null, true, 'Zed', 'z@example.test', repeat('b', 64)),
-  ('00000000-0000-0000-0000-0000000000c4', '00000000-0000-0000-0000-0000000000b3', '00000000-0000-0000-0000-00000000000f', true, 'Oli', 'o@example.test', null);
+insert into public.stay_people (id, stay_id, profile_id, is_booker, first_name, email) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000d', true, 'Mia', 'm@example.test'),
+  ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000e', false, 'Cal', 'c@example.test'),
+  ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000b2', null, true, 'Zed', 'z@example.test'),
+  ('00000000-0000-0000-0000-0000000000c4', '00000000-0000-0000-0000-0000000000b3', '00000000-0000-0000-0000-00000000000f', true, 'Oli', 'o@example.test');
+insert into public.stay_links (hash, person_id) values (repeat('a', 64), '00000000-0000-0000-0000-0000000000c1'), (repeat('b', 64), '00000000-0000-0000-0000-0000000000c3');
+insert into public.stay_request_log (kind, email_hash) values ('request', repeat('c', 64));
 insert into public.stay_people (stay_id, first_name, is_child, age) values ('00000000-0000-0000-0000-0000000000b1', 'Little one', true, 6);
 insert into public.stay_contacts (person_id, phone) values ('00000000-0000-0000-0000-0000000000c1', '+50688887777');
 insert into public.stay_emergency (person_id, name, phone) values ('00000000-0000-0000-0000-0000000000c1', 'Someone', '+1555000');
@@ -82,6 +84,8 @@ select tests.ok('booker: no emergency contacts', (select count(*) from public.st
 select tests.ok('booker: no next step', (select count(*) from public.stay_staff) = 0);
 select tests.ok('booker: no payments table (the server shows hers)', (select count(*) from public.stay_payments) = 0);
 select tests.ok('booker: no log', (select count(*) from public.stay_events) = 0);
+select tests.ok('booker: no private-link hashes, not even her own', tests.err('select * from public.stay_links') = '42501');
+select tests.ok('booker: no request log', tests.err('select * from public.stay_request_log') = '42501');
 select tests.ok('booker: no settings', (select count(*) from public.stay_settings) = 0);
 select tests.ok('booker: cannot change her stay directly', tests.rows($q$update public.stays set total_amount = 1 where id = '00000000-0000-0000-0000-0000000000b1'$q$) = 0);
 select tests.ok('booker: cannot add a stay directly', tests.err($q$insert into public.stays (booker_id) values ('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
@@ -141,6 +145,7 @@ select tests.ok('host: cannot rewrite the log', tests.rows($q$update public.stay
 select tests.ok('host: sets the next step', tests.rows($q$update public.stay_staff set next_step = 'Send the Meet link', next_step_on = '2027-02-02' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_staff (stay_id, next_step) values ('00000000-0000-0000-0000-0000000000b2', 'Wait for the link')$q$) = 'ok');
 select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
+select tests.ok('host: no private-link hashes', tests.err('select * from public.stay_links') = '42501');
 select tests.ok('host: cannot change the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'XX'$q$) = 0);
 
 -- ── Ada, an admin ─────────────────────────────────────────────────────────────
@@ -167,6 +172,7 @@ select tests.ok('admin: a stay that left is not forgotten itself', (select purge
 select tests.ok('admin: every stage change is in the log', (select count(*) from public.stay_events where kind = 'stage' and stay_id = '00000000-0000-0000-0000-0000000000b1') >= 6);
 select tests.ok('admin: reads emergency contacts', (select count(*) from public.stay_emergency) = 1);
 select tests.ok('admin: changes the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'PROTO'$q$) = 1);
+select tests.ok('admin: no private-link hashes either (the server only)', tests.err('select * from public.stay_links') = '42501');
 select tests.ok('admin: adds a stay by hand', tests.err($q$insert into public.stays (entered_via, check_in, check_out) values ('hand', '2027-05-01', '2027-05-09')$q$) = 'ok');
 
 -- ── The server (service role): what guests do through their private link ─────
@@ -176,6 +182,7 @@ select set_config('request.jwt.claim.sub', '', true);
 select tests.ok('server: adds a request from the booking link', tests.err($q$insert into public.stays (check_in, check_out, source_channel) values ('2027-06-01', '2027-06-05', 'website')$q$) = 'ok');
 select tests.ok('server: finds a profile by email', (select count(*) from public.stays_profile_by_email('M@Example.test ')) = 1);
 select tests.ok('server: says whether it is a placeholder', (select placeholder from public.stays_profile_by_email('m@example.test')) = false);
+select tests.ok('server: finds a person by the hash of their link', (select count(*) from public.stay_links where hash = repeat('a', 64)) = 1);
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
 reset role;
 

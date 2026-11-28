@@ -1,7 +1,7 @@
 /**
  * The private link: /stay/<token>. The token is 32 random bytes (base64url); the database keeps only its SHA-256
- * (stay_people.link_hash), so a copy of the database can't open anyone's request. A lost link gets a new token,
- * which replaces the old one. Web Crypto only, so it runs in the Worker and in Node.
+ * (stay_links.hash), so a copy of the database can't open anyone's request. Each email carries a link of its own and
+ * the older ones keep working; a lost link gets a new one. Web Crypto only, so it runs in the Worker and in Node.
  */
 
 const b64url = (bytes: Uint8Array) =>

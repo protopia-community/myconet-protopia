@@ -87,7 +87,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const [i, setI] = useState(mode === 'edit' ? steps.length - 1 : 0)
   const step = steps[Math.min(i, steps.length - 1)]
   const top = useRef<HTMLDivElement>(null)
-  useEffect(() => { top.current?.scrollTo({ top: 0 }) }, [i])
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => { top.current?.scrollTo({ top: 0 }); content.current?.scrollTo({ top: 0 }) }, [i])
 
   // A reload keeps the answers (the planning session's live test, 28 Nov): kept in this tab only, until sent
   const saveKey = useRef('')
@@ -216,170 +217,176 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const fullName = [v.booker.firstName, v.booker.lastName].filter(Boolean).join(' ')
 
   return (
-    <div className="sb">
+    // Phone: one column as before. Desktop (1024+): the place step is a gallery under its title; every other step puts
+    // the question on the left and the answers, then Back and Continue, on the right (decision #118)
+    <div className={`sb sb--flow ${step === 'room' ? 'sb--gallery' : 'sb--split'}`}>
       <div className="sb-progress sb-progress--steps" aria-hidden="true">{steps.map((s, j) => <i key={s} className={j <= i ? 'on' : undefined} />)}</div>
       <div className="sb-body" ref={top}>
-        <div className="sb-head">
-          <span className={`sb-badge sb-badge--${LOOK[step].tint}`}><Icon name={LOOK[step].icon} size={20} /></span>
-          <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${steps.length}`}</span>
+        <div className="sb-intro">
+          <div className="sb-head">
+            <span className={`sb-badge sb-badge--${LOOK[step].tint}`}><Icon name={LOOK[step].icon} size={20} /></span>
+            <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${steps.length}`}</span>
+          </div>
+          <h1 className="sb-title">{title[step]}</h1>
+          <p className="sb-help">{help[step]}</p>
         </div>
-        <h1 className="sb-title">{title[step]}</h1>
-        <p className="sb-help">{help[step]}</p>
+        <div className="sb-content" ref={content}>
 
-        {step === 'room' && (
-          <>
-            <PlaceCards kinds={kinds} chosen={v.nothingFree ? '' : chosen} onChoose={choose} onMore={setMore} />
-            <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>
-            {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => set('wish', e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
-            {more && <PlacePop k={more} siteMapUrl={data.siteMapUrl} onClose={() => setMore(null)} onChoose={() => { choose(more); setMore(null); setError(''); setI(steps.indexOf('dates')) }} />}
-          </>
-        )}
+          {step === 'room' && (
+            <>
+              <PlaceCards kinds={kinds} chosen={v.nothingFree ? '' : chosen} onChoose={choose} onMore={setMore} />
+              <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>
+              {v.nothingFree && <input className="v4-input" value={v.wish} onChange={e => set('wish', e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
+              {more && <PlacePop k={more} siteMapUrl={data.siteMapUrl} onClose={() => setMore(null)} onChoose={() => { choose(more); setMore(null); setError(''); setI(steps.indexOf('dates')) }} />}
+            </>
+          )}
 
-        {step === 'dates' && (
-          <>
-            <StayCalendar stays={calendarStays} today={new Date(`${data.today}T00:00`)} checkIn={v.checkIn} checkOut={v.checkOut}
-              onChange={(a, b) => setV(o => {
-                const keep = o.itemId && chosenKind?.rooms.some(x => x.id === o.itemId) && freeFor(chosenKind.rooms.find(x => x.id === o.itemId)!, a, b)
-                return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
-              })} />
-            {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
-            ) : (
-              <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
-                onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
-                onChangeDates={() => setV(o => ({ ...o, checkIn: '', checkOut: '' }))}
-                onChooseAgain={() => go('room')}
-                onNothingFree={on => setV(o => ({ ...o, nothingFree: on }))} onWish={w => set('wish', w)} />
-            ))}
-          </>
-        )}
+          {step === 'dates' && (
+            <>
+              <StayCalendar stays={calendarStays} today={new Date(`${data.today}T00:00`)} checkIn={v.checkIn} checkOut={v.checkOut}
+                onChange={(a, b) => setV(o => {
+                  const keep = o.itemId && chosenKind?.rooms.some(x => x.id === o.itemId) && freeFor(chosenKind.rooms.find(x => x.id === o.itemId)!, a, b)
+                  return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
+                })} />
+              {v.checkIn && v.checkOut && chosenKind && (placeId ? (
+                <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
+              ) : (
+                <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
+                  onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
+                  onChangeDates={() => setV(o => ({ ...o, checkIn: '', checkOut: '' }))}
+                  onChooseAgain={() => go('room')}
+                  onNothingFree={on => setV(o => ({ ...o, nothingFree: on }))} onWish={w => set('wish', w)} />
+              ))}
+            </>
+          )}
 
-        {step === 'who' && (
-          <div className="sb-who">
-            <div className="sb-card sb-card--you">
-              <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
-              <span className="sb-card__txt"><b>You</b><small>Booking for {v.others.length ? `${v.others.length + 1} people` : 'yourself'}</small></span>
-            </div>
-            {v.others.map((p, j) => (
-              <div key={j} className="sb-card sb-person">
-                <span className={`sb-av sb-av--${p.isChild ? 'yellow' : 'violet'}`}>{(p.firstName || (p.isChild ? 'C' : 'A')).slice(0, 1).toUpperCase()}</span>
-                <input className="v4-input" value={p.firstName} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, firstName: e.target.value } : x)))} placeholder={p.isChild ? "Child's first name" : 'First name'} aria-label="First name" />
-                {p.isChild
-                  ? <input className="v4-input sb-age" inputMode="numeric" value={p.age} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, age: e.target.value.replace(/\D/g, '').slice(0, 2) } : x)))} placeholder="Age" aria-label="Age" />
-                  : <input className="v4-input sb-person__email" type="email" value={p.email} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, email: e.target.value } : x)))} placeholder="Email, for their invite" aria-label="Email" />}
-                <button type="button" className="sb-x" aria-label="Remove" onClick={() => set('others', v.others.filter((_, k) => k !== j))}><Icon name="x" size={16} /></button>
+          {step === 'who' && (
+            <div className="sb-who">
+              <div className="sb-card sb-card--you">
+                <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+                <span className="sb-card__txt"><b>You</b><small>Booking for {v.others.length ? `${v.others.length + 1} people` : 'yourself'}</small></span>
               </div>
-            ))}
-            <div className="sb-add">
-              <button type="button" onClick={() => set('others', [...v.others, blankPerson()])}><Icon name="plus" size={16} /> Another adult</button>
-              <button type="button" onClick={() => set('others', [...v.others, blankPerson(true)])}><Icon name="plus" size={16} /> A child</button>
-            </div>
-            {v.others.some(p => !p.isChild) && <p className="sb-note">They get their own invite once you've opened your private link.</p>}
-          </div>
-        )}
-
-        {step === 'time' && (
-          <div className="sb-time">
-            <div className="sb-tiles">
-              <Tile on={v.contribute === true} icon="hand" tint="green" title="Yes, I'd like to" line="Help a few hours a week" onClick={() => set('contribute', true)} />
-              <Tile on={v.contribute === false} icon="sun" tint="yellow" title="Not this time" line="Just staying" onClick={() => set('contribute', false)} />
-            </div>
-            {v.contribute && <>
-              <p className="sb-label">Hours a week</p>
-              <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
-                <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
-              ))}</div>
-              <p className="sb-label">Daily work for your own projects?</p>
-              <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Daily work for your own projects" />
-            </>}
-          </div>
-        )}
-
-        {step === 'help' && (
-          <div className="sb-time">
-            <div className="sb-row">{data.skills.map(s => {
-              const on = v.skills.includes(s)
-              return <button key={s} type="button" className={`sb-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, skills: o.skills.includes(s) ? o.skills.filter(x => x !== s) : [...o.skills, s] }))}>{on && <Icon name="check" size={14} />}{s}</button>
-            })}</div>
-            <p className="sb-label">Work exchange or volunteering before?</p>
-            <Seg value={v.exchange} options={[['yes', 'Yes'], ['no', 'No']]} onPick={k => set('exchange', k)} label="Work exchange or volunteering before" />
-            {v.exchange === 'yes' && (
-              <div className="sb-panel">
-                <label htmlFor="sb-exchange">Tell us about it</label>
-                <textarea id="sb-exchange" className="v4-input" rows={3} maxLength={480} value={v.exchangeNote ?? ''} onChange={e => set('exchangeNote', e.target.value)} placeholder="Where, and for how long" />
+              {v.others.map((p, j) => (
+                <div key={j} className="sb-card sb-person">
+                  <span className={`sb-av sb-av--${p.isChild ? 'yellow' : 'violet'}`}>{(p.firstName || (p.isChild ? 'C' : 'A')).slice(0, 1).toUpperCase()}</span>
+                  <input className="v4-input" value={p.firstName} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, firstName: e.target.value } : x)))} placeholder={p.isChild ? "Child's first name" : 'First name'} aria-label="First name" />
+                  {p.isChild
+                    ? <input className="v4-input sb-age" inputMode="numeric" value={p.age} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, age: e.target.value.replace(/\D/g, '').slice(0, 2) } : x)))} placeholder="Age" aria-label="Age" />
+                    : <input className="v4-input sb-person__email" type="email" value={p.email} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, email: e.target.value } : x)))} placeholder="Email, for their invite" aria-label="Email" />}
+                  <button type="button" className="sb-x" aria-label="Remove" onClick={() => set('others', v.others.filter((_, k) => k !== j))}><Icon name="x" size={16} /></button>
+                </div>
+              ))}
+              <div className="sb-add">
+                <button type="button" onClick={() => set('others', [...v.others, blankPerson()])}><Icon name="plus" size={16} /> Another adult</button>
+                <button type="button" onClick={() => set('others', [...v.others, blankPerson(true)])}><Icon name="plus" size={16} /> A child</button>
               </div>
-            )}
-          </div>
-        )}
+              {v.others.some(p => !p.isChild) && <p className="sb-note">They get their own invite once you've opened your private link.</p>}
+            </div>
+          )}
 
-        {step === 'contact' && (
-          <div className="sb-fields">
-            {!signedIn && <>
-              <div className="sb-two">
-                <input className="v4-input" value={v.booker.firstName} onChange={e => set('booker', { ...v.booker, firstName: e.target.value })} placeholder="First name" aria-label="First name" autoComplete="given-name" />
-                <input className="v4-input" value={v.booker.lastName} onChange={e => set('booker', { ...v.booker, lastName: e.target.value })} placeholder="Last name" aria-label="Last name" autoComplete="family-name" />
+          {step === 'time' && (
+            <div className="sb-time">
+              <div className="sb-tiles">
+                <Tile on={v.contribute === true} icon="hand" tint="green" title="Yes, I'd like to" line="Help a few hours a week" onClick={() => set('contribute', true)} />
+                <Tile on={v.contribute === false} icon="sun" tint="yellow" title="Not this time" line="Just staying" onClick={() => set('contribute', false)} />
               </div>
-              <input className="v4-input" type="email" value={v.booker.email} disabled={mode === 'edit'} onChange={e => set('booker', { ...v.booker, email: e.target.value })} placeholder="Email" aria-label="Email" autoComplete="email" />
-            </>}
-            <p className="sb-label sb-label--wa"><Icon name="phone" size={14} /> WhatsApp</p>
-            <PhoneField value={v.phone} onChange={p => set('phone', p)} />
-          </div>
-        )}
+              {v.contribute && <>
+                <p className="sb-label">Hours a week</p>
+                <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
+                  <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
+                ))}</div>
+                <p className="sb-label">Daily work for your own projects?</p>
+                <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Daily work for your own projects" />
+              </>}
+            </div>
+          )}
 
-        {step === 'about' && (
-          <div className="sb-fields">
-            <label className="sb-q"><span>What are you up to in this world?</span>
-              <textarea className="v4-input" rows={2} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring" />
-            </label>
-            <label className="sb-q"><span>What brings you to {COMMUNITY_NAME}?</span>
-              <textarea className="v4-input" rows={2} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two" />
-            </label>
-            {!signedIn && !data.via.channel && (
-              <label className="sb-q"><span>How did you hear about us?</span>
-                <input className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
+          {step === 'help' && (
+            <div className="sb-time">
+              <div className="sb-row">{data.skills.map(s => {
+                const on = v.skills.includes(s)
+                return <button key={s} type="button" className={`sb-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, skills: o.skills.includes(s) ? o.skills.filter(x => x !== s) : [...o.skills, s] }))}>{on && <Icon name="check" size={14} />}{s}</button>
+              })}</div>
+              <p className="sb-label">Work exchange or volunteering before?</p>
+              <Seg value={v.exchange} options={[['yes', 'Yes'], ['no', 'No']]} onPick={k => set('exchange', k)} label="Work exchange or volunteering before" />
+              {v.exchange === 'yes' && (
+                <div className="sb-panel">
+                  <label htmlFor="sb-exchange">Tell us about it</label>
+                  <textarea id="sb-exchange" className="v4-input" rows={3} maxLength={480} value={v.exchangeNote ?? ''} onChange={e => set('exchangeNote', e.target.value)} placeholder="Where, and for how long" />
+                </div>
+              )}
+            </div>
+          )}
+
+          {step === 'contact' && (
+            <div className="sb-fields">
+              {!signedIn && <>
+                <div className="sb-two">
+                  <input className="v4-input" value={v.booker.firstName} onChange={e => set('booker', { ...v.booker, firstName: e.target.value })} placeholder="First name" aria-label="First name" autoComplete="given-name" />
+                  <input className="v4-input" value={v.booker.lastName} onChange={e => set('booker', { ...v.booker, lastName: e.target.value })} placeholder="Last name" aria-label="Last name" autoComplete="family-name" />
+                </div>
+                <input className="v4-input" type="email" value={v.booker.email} disabled={mode === 'edit'} onChange={e => set('booker', { ...v.booker, email: e.target.value })} placeholder="Email" aria-label="Email" autoComplete="email" />
+              </>}
+              <p className="sb-label sb-label--wa"><Icon name="phone" size={14} /> WhatsApp</p>
+              <PhoneField value={v.phone} onChange={p => set('phone', p)} />
+            </div>
+          )}
+
+          {step === 'about' && (
+            <div className="sb-fields">
+              <label className="sb-q"><span>What are you up to in this world?</span>
+                <textarea className="v4-input" rows={2} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring" />
               </label>
-            )}
-          </div>
-        )}
+              <label className="sb-q"><span>What brings you to {COMMUNITY_NAME}?</span>
+                <textarea className="v4-input" rows={2} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two" />
+              </label>
+              {!signedIn && !data.via.channel && (
+                <label className="sb-q"><span>How did you hear about us?</span>
+                  <input className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
+                </label>
+              )}
+            </div>
+          )}
 
-        {step === 'share' && (
-          <div className="sb-share">
-            <div className="sb-card">
-              <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
-              <span className="sb-card__txt"><b>{fullName || 'Your name'}</b><small>Members on site see your name</small></span>
-              <Icon name="eye" size={18} />
+          {step === 'share' && (
+            <div className="sb-share">
+              <div className="sb-card">
+                <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+                <span className="sb-card__txt"><b>{fullName || 'Your name'}</b><small>Members on site see your name</small></span>
+                <Icon name="eye" size={18} />
+              </div>
+              <button type="button" role="switch" aria-checked={v.showProfile} className="sb-switch" onClick={() => set('showProfile', !v.showProfile)}>
+                <span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={20} /></span>
+                <span className="sb-card__txt"><b>{SHOW_ME_LABEL}</b><small>{v.showProfile ? SHOWN_LINE : PRIVATE_LINE}</small></span>
+                <i className="sb-switch__track"><i /></i>
+              </button>
+              <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} You can change it any time from your profile.</p>
             </div>
-            <button type="button" role="switch" aria-checked={v.showProfile} className="sb-switch" onClick={() => set('showProfile', !v.showProfile)}>
-              <span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={20} /></span>
-              <span className="sb-card__txt"><b>{SHOW_ME_LABEL}</b><small>{v.showProfile ? SHOWN_LINE : PRIVATE_LINE}</small></span>
-              <i className="sb-switch__track"><i /></i>
-            </button>
-            <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} You can change it any time from your profile.</p>
-          </div>
-        )}
+          )}
 
-        {step === 'check' && (
-          <div className="sb-sum">
-            <div className="sb-sum__place">
-              {chosenKind?.photo && !v.nothingFree ? <img src={chosenKind.photo} alt="" /> : <span className="sb-sum__ph"><Icon name="bed" size={28} /></span>}
-              <span className="sb-sum__txt">
-                <small>{v.nothingFree ? 'What you would like' : 'Your place'}</small>
-                <b>{v.nothingFree ? v.wish : roomLabel(data, place, false)}</b>
-                {estimate && <em>About {fmtMoney(Math.round(estimate.total))} for {nights} {nights === 1 ? 'night' : 'nights'} · an estimate</em>}
-              </span>
-              <button type="button" className="sb-sum__edit" onClick={() => go('room')} aria-label="Change the place">Change</button>
+          {step === 'check' && (
+            <div className="sb-sum">
+              <div className="sb-sum__place">
+                {chosenKind?.photo && !v.nothingFree ? <img src={chosenKind.photo} alt="" /> : <span className="sb-sum__ph"><Icon name="bed" size={28} /></span>}
+                <span className="sb-sum__txt">
+                  <small>{v.nothingFree ? 'What you would like' : 'Your place'}</small>
+                  <b>{v.nothingFree ? v.wish : roomLabel(data, place, false)}</b>
+                  {estimate && <em>About {fmtMoney(Math.round(estimate.total))} for {nights} {nights === 1 ? 'night' : 'nights'} · an estimate</em>}
+                </span>
+                <button type="button" className="sb-sum__edit" onClick={() => go('room')} aria-label="Change the place">Change</button>
+              </div>
+              <div className="sb-sum__rows">
+                <Line icon="calendar" label="Dates" value={`${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`} onEdit={() => go('dates')} />
+                <Line icon="users" label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => go('who')} />
+                <Line icon="hand" label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => go('time')} />
+                {steps.includes('contact') && <Line icon="phone" label="You" value={[fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · ')} onEdit={() => go('contact')} />}
+                {steps.includes('about') && <Line icon="chat" label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => go('about')} />}
+                {steps.includes('share') && <Line icon={v.showProfile ? 'users' : 'lock'} label="Who sees you" value={v.showProfile ? 'Shared with members' : 'Private: your name, on site only'} onEdit={() => go('share')} />}
+              </div>
+              {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
             </div>
-            <div className="sb-sum__rows">
-              <Line icon="calendar" label="Dates" value={`${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`} onEdit={() => go('dates')} />
-              <Line icon="users" label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => go('who')} />
-              <Line icon="hand" label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => go('time')} />
-              {steps.includes('contact') && <Line icon="phone" label="You" value={[fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · ')} onEdit={() => go('contact')} />}
-              {steps.includes('about') && <Line icon="chat" label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => go('about')} />}
-              {steps.includes('share') && <Line icon={v.showProfile ? 'users' : 'lock'} label="Who sees you" value={v.showProfile ? 'Shared with members' : 'Private: your name, on site only'} onEdit={() => go('share')} />}
-            </div>
-            {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {error && <p className="sb-error" role="alert">{error}</p>}

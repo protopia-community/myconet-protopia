@@ -39,6 +39,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
   `changes/stays-design-pass.md`.
 
+## 2026-11-28 — Booking wizard: desktop size on a desktop; the nicest places first (Claude, for Sonia) · **core exception**
+- What: Sonia: "this should be desktop size on desktop and mobile maintained" and "also show the nicest accommodations
+  first". From 1024px the place step is a gallery and the other steps are two columns; phones unchanged. Places are
+  ordered whole places, private rooms, dorms, then by price, highest first (cards and "Free on these dates"). Decision
+  #118. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,kinds.ts}`, `web/src/modules/m20-stays/{book.css,README.md}`,
+  `design/decisions.md` (#118), `changes/wizard-desktop.md`.
+
 ## 2026-11-28 — Booking wizard: country code, experience panel, Who sees you, the visual pass (Claude, for Sonia) · **core exception**
 - What: Sonia's wizard feedback (handover 5.A item 4): a Yes to experience opens a panel; WhatsApp as country code then
   number (one +number saved); Who sees you as its own screen, shared by default; every screen nicer (decision #117),

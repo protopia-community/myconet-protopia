@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay with us as a real button, by who's looking (Claude, for Sonia) · **core exception**
+- What: Sonia: "it is a button, should show up as such… for people that have not joined there should also be a button
+  prompting them too". Join the portal / Stay with us / Your stay as v4 buttons in the menu's top, a phone strip under
+  the top bar, the Dashboard and the Welcome. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/{StayButtons.tsx,stay-buttons.css,lib/my-stay.ts,README.md}` (StayCard removed),
+  `web/src/app/layout.tsx`, `web/src/core/lib/{menu-server,nav}.ts`, `web/src/core/components/shell/{AppShell,MenuV4}.tsx`,
+  `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stay-buttons.md`.
+
 ## 2026-11-28 — Stay with us: how people find booking (Claude, for Sonia) · **core exception**
 - What: Sonia: "when sent direct link to book (from the website) it takes them straight to the booking form; when on
   the portal as a new user they should have an option to 'stay with us' or 'join the portal'; for portal members that

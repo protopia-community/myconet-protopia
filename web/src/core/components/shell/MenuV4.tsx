@@ -1,4 +1,5 @@
 'use client'
+import { StayButtons } from '@/modules/m20-stays/StayButtons'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -215,6 +216,10 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
 
       {/* My dashboard shows its own next step (DashboardV4), so the menu doesn't repeat it there (O3) */}
       {pathname !== '/dashboard' && <NextStepCard state={state} onClose={onClose} collapsed={rail} />}
+      {/* Join the portal / Stay with us / Your stay, as buttons (Sonia, 28 Nov); the Dashboard has its own */}
+      {state.cta && pathname !== '/dashboard' && (rail
+        ? <Link href={state.cta.stay ? '/stay/me' : '/book'} onClick={onClose} className="mv4-next mv4-next--rail" data-tip={state.cta.stay ? 'Your stay' : 'Stay with us'} aria-label={state.cta.stay ? 'Your stay' : 'Stay with us'}><Icon name="bed" size={17} /></Link>
+        : <StayButtons cta={state.cta} size="sm" className="mv4-stay" />)}
 
       <div className="mv4-groups">
         {menuGroups(COMMUNITY_NAME).map(g => {
@@ -227,7 +232,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
             <div key={g.label} role="group" aria-label={g.label} className="mv4-group">
               <div className="mv4-label">{g.label}</div>
               {newcomer && g.line && !rail && <div className="mv4-line">{g.line}</div>}
-              {items.map(x => state.hasStay && x.key === 'stay' ? { ...x, name: 'Your stay', href: '/stay/me' } : x).map(i => (
+              {items.map(i => (
                 <Item key={i.key} item={i} active={isMenuActive(i.href, pathname)} locked={!!i.joiningUp && !joined} signedIn={isLoggedIn}
                   count={countFor(i.key)} onClose={onClose} collapsed={rail} inTabs={tabs.has(i.key)} />
               ))}

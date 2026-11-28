@@ -1,4 +1,5 @@
 'use client'
+import { StayButtons } from '@/modules/m20-stays/StayButtons'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import AppTopBar from '@/core/components/shell/AppTopBar'
@@ -102,6 +103,9 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
           />
         )}
         <main className={menu ? 'v4-main' : undefined} style={{ overflowY: 'auto', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+          {/* Phones: Join the portal / Stay with us / Your stay under the top bar (computers have it in the menu); not on the
+              Dashboard, which has its own, nor in Admin */}
+          {menu?.cta && pathname !== '/dashboard' && !pathname.startsWith('/admin') && <StayButtons cta={menu.cta} size="sm" className="stb-strip" />}
           <div style={{ flex: 1 }}>{children}</div>
           <AppFooter />
         </main>

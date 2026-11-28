@@ -45,9 +45,9 @@ Where its names differ from the table above, these win, and each has its own add
 | **About {community}** | `/about` | Blueprint as the page's name. "The Blueprint" is the document it's built from ("Edit Blueprint") |
 | **Amenities & tools** | `/amenities` | Accommodation and Resources (one page now), Our place |
 | **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name. Under the design review both pages are headed **The space**, with the views **Places · Map · My bookings** (decision #23). There is no Manage view (decision #43): whoever can manage a thing has an **Edit** button on its photo, and the requests and the inventory are in Admin › **Bookings** |
-| **Stay with us** | `/book` (the menu, the Dashboard's first card, the Welcome, the space page) | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
-| **Your stay** | `/stay/me` (opens the person's private stay page) | My booking, My stay |
-| **Join the portal** | the Welcome's second way in (Sign up) | Sign up (as the choice on the Welcome) |
+| **Stay with us** | `/book`: a button (v4 primary or secondary), never a text link or menu row: the menu's top, a strip under the top bar on phones, the top of the Dashboard, the Welcome, the space page | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
+| **Your stay** | `/stay/me`: the button (with short dates, "Your stay · 10–24 Jan") that replaces Stay with us once someone has a current or upcoming stay | My booking, My stay |
+| **Join the portal** | a button for visitors and explorers, first, beside Stay with us (the Welcome, the menu, the phone strip, the Dashboard) | Sign up (as the choice), Create account (as this button) |
 | **Applications** | `/admin/applications` | join applications in the menu, Join › admin review |
 | **Bookings** | `/admin/bookings` | Manage (the booking requests and the inventory) |
 | **Permissions** | `/admin/permissions` | Users (admin) |

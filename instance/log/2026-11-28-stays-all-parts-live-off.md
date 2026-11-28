@@ -25,3 +25,15 @@ Continued the overnight build on Sonia's "Yes, carry on" (28 Nov, morning).
 - **To switch Stays on:** `"requests": true` under `"stays"` in `instance/config.jsonc`, then deploy. Then admins and
   the hospitality lead get Admin › Stays, signed-in people get Plan a stay, and stays' emails go out from
   protopiaregenhood@gmail.com.
+
+## Later the same day
+
+- **Core v4.152.0** (joining at once, regen-Tribe/myconet#184) merged and tagged, after the PR branch took core main
+  (the same two files; both entries kept). Protopia's update to it was still in progress when this was written.
+- **Bot protection, Sonia: "go with the safest option":** the deploy token stays as it is (not widened). The widget is
+  made by hand in Cloudflare's dashboard (Turnstile › Add widget; Managed; hostname
+  myconet-protopia.protopiaregenhood.workers.dev). Chrome on this Mac isn't signed in to Cloudflare, so it waits for
+  Sonia. Once it exists, the token can read its secret: set `TURNSTILE_SECRET_KEY` and `stays.turnstileSiteKey`.
+- **Payments mailbox, Sonia's idea, adopted:** no new account. The inbox where Wise's emails arrive forwards only those
+  (a Gmail filter, which keeps Wise as the sender) to protopiaregenhood@gmail.com, and the reader script runs there.
+  The script never runs on the main inbox.

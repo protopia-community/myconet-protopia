@@ -7,14 +7,16 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@/core/components/v4'
+import { Icon, type IconName } from '@/core/components/v4'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
+import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
 import type { BookData, BookRoom } from './book-server'
 import { freeFor, fullNights, kindInfos, kindOf, type KindInfo } from './kinds'
 import { NotFree, PlaceCards, PlacePop } from './places'
+import { PhoneField, showPhone } from './PhoneField'
 import '../book.css'
 
 export interface Person { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
@@ -26,13 +28,18 @@ export interface BookValues {
   kind?: string
   booker: Person; others: Person[]; phone: string
   contribute: boolean | null; hoursPerWeek: number | null; skills: string[]; exchange: '' | 'yes' | 'no'; dailyWork: '' | 'no' | 'part_time' | 'full_time'
+  /** With Yes to work exchange before: where and for how long (Sonia, 28 Nov: "if Yes, open a panel to explain it") */
+  exchangeNote?: string
+  /** Shown to other members: on unless they make it private (Sonia, 28 Nov: "shared by default, click to make private") */
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
 }
-type StepKey = 'dates' | 'room' | 'who' | 'time' | 'help' | 'contact' | 'about' | 'check'
+type StepKey = 'dates' | 'room' | 'who' | 'time' | 'help' | 'contact' | 'about' | 'share' | 'check'
 
 const blankPerson = (isChild = false): Person => ({ firstName: '', lastName: '', email: '', isChild, age: '' })
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+[1-9]\d{6,14}$/
+/** "Yes: two months on a farm in Portugal", "Yes" or "No", in the field the profile uses (exchange_experience) */
+export const experienceText = (x: BookValues['exchange'], note = '') => (x === 'yes' ? (note.trim() ? `Yes: ${note.trim()}` : 'Yes') : x === 'no' ? 'No' : '')
 const cleanPhone = (v: string) => v.replace(/[\s().-]/g, '').replace(/^00/, '+')
 /** Hours a week (Sonia, 28 Nov: "should be 25 hours instead of 30+"); a request that already says another number keeps it */
 const HOURS = [5, 10, 15, 20, 25]
@@ -42,8 +49,8 @@ export function emptyValues(data: BookData): BookValues {
     checkIn: data.prefill.checkIn ?? '', checkOut: data.prefill.checkOut ?? '', itemId: data.prefill.room ?? '', nothingFree: false, wish: '',
     booker: { ...blankPerson(), firstName: data.known?.firstName ?? '', lastName: data.known?.lastName ?? '', email: data.known?.email ?? '' },
     others: [], phone: data.known?.phone ?? '',
-    contribute: null, hoursPerWeek: null, skills: [], exchange: '', dailyWork: '',
-    about: data.known?.about ?? '', whatBrings: data.known?.whatBrings ?? '', heardFrom: '', showProfile: false,
+    contribute: null, hoursPerWeek: null, skills: [], exchange: '', exchangeNote: '', dailyWork: '',
+    about: data.known?.about ?? '', whatBrings: data.known?.whatBrings ?? '', heardFrom: '', showProfile: true,
   }
 }
 
@@ -72,6 +79,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (v.contribute) s.push('help')
     if (!signedIn || !data.known?.phone || mode === 'edit') s.push('contact')
     if (!signedIn || !data.known?.about || !data.known?.whatBrings || mode === 'edit') s.push('about')
+    // Who sees you, its own screen; signed in, they chose it when they joined
+    if (!signedIn) s.push('share')
     s.push('check')
     return s
   }, [signedIn, data.known, mode, v.contribute])
@@ -156,7 +165,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       people: [{ ...v.booker, isChild: false, age: null }, ...v.others.map(p => ({ ...p, age: p.isChild ? Number(p.age) : null, email: p.isChild ? '' : p.email }))],
       phone: cleanPhone(v.phone), contribute: !!v.contribute, hoursPerWeek: v.contribute ? v.hoursPerWeek : null, skills: v.contribute ? v.skills : [],
       answers: {
-        about: v.about, what_brings_you: v.whatBrings, daily_work: v.contribute ? v.dailyWork : '', exchange_experience: v.contribute && v.exchange ? (v.exchange === 'yes' ? 'Yes' : 'No') : '',
+        about: v.about, what_brings_you: v.whatBrings, daily_work: v.contribute ? v.dailyWork : '', exchange_experience: v.contribute ? experienceText(v.exchange, v.exchangeNote) : '',
         heard_from: v.heardFrom, ...(signedIn ? {} : { show_profile: v.showProfile }),
       },
       via: data.via.note, turnstile,
@@ -187,6 +196,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     help: 'Where would you like to help?',
     contact: signedIn ? 'Your WhatsApp' : 'Your details',
     about: 'Tell us about yourself',
+    share: 'Who sees you',
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
@@ -197,13 +207,22 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
+    share: WHO_SEES_LINE,
     check: "A request, not a commitment: you'll read and accept the agreements before paying.",
   }
+  const go = (k: StepKey) => { setError(''); setI(steps.indexOf(k)) }
+  const estimate = chosenKind && placeId && v.checkIn && v.checkOut ? estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)) : null
+  const nights = v.checkIn && v.checkOut ? Math.round((Date.parse(`${v.checkOut}T00:00Z`) - Date.parse(`${v.checkIn}T00:00Z`)) / 86400000) : 0
+  const fullName = [v.booker.firstName, v.booker.lastName].filter(Boolean).join(' ')
 
   return (
     <div className="sb">
-      <div className="sb-progress" aria-hidden="true"><span style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
+      <div className="sb-progress sb-progress--steps" aria-hidden="true">{steps.map((s, j) => <i key={s} className={j <= i ? 'on' : undefined} />)}</div>
       <div className="sb-body" ref={top}>
+        <div className="sb-head">
+          <span className={`sb-badge sb-badge--${LOOK[step].tint}`}><Icon name={LOOK[step].icon} size={20} /></span>
+          <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${steps.length}`}</span>
+        </div>
         <h1 className="sb-title">{title[step]}</h1>
         <p className="sb-help">{help[step]}</p>
 
@@ -224,12 +243,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
               })} />
             {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{(() => { const e = estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)); return e ? ` · about ${fmtMoney(e.total)} in all` : '' })()}. Prices are an estimate.</p>
+              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
             ) : (
               <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                 onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
                 onChangeDates={() => setV(o => ({ ...o, checkIn: '', checkOut: '' }))}
-                onChooseAgain={() => { setError(''); setI(steps.indexOf('room')) }}
+                onChooseAgain={() => go('room')}
                 onNothingFree={on => setV(o => ({ ...o, nothingFree: on }))} onWish={w => set('wish', w)} />
             ))}
           </>
@@ -237,19 +256,23 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
         {step === 'who' && (
           <div className="sb-who">
-            <div className="sb-person sb-person--you"><Icon name="user" size={18} /> You</div>
+            <div className="sb-card sb-card--you">
+              <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+              <span className="sb-card__txt"><b>You</b><small>Booking for {v.others.length ? `${v.others.length + 1} people` : 'yourself'}</small></span>
+            </div>
             {v.others.map((p, j) => (
-              <div key={j} className="sb-person">
+              <div key={j} className="sb-card sb-person">
+                <span className={`sb-av sb-av--${p.isChild ? 'yellow' : 'violet'}`}>{(p.firstName || (p.isChild ? 'C' : 'A')).slice(0, 1).toUpperCase()}</span>
                 <input className="v4-input" value={p.firstName} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, firstName: e.target.value } : x)))} placeholder={p.isChild ? "Child's first name" : 'First name'} aria-label="First name" />
                 {p.isChild
                   ? <input className="v4-input sb-age" inputMode="numeric" value={p.age} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, age: e.target.value.replace(/\D/g, '').slice(0, 2) } : x)))} placeholder="Age" aria-label="Age" />
-                  : <input className="v4-input" type="email" value={p.email} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, email: e.target.value } : x)))} placeholder="Email, for their invite" aria-label="Email" />}
+                  : <input className="v4-input sb-person__email" type="email" value={p.email} onChange={e => set('others', v.others.map((x, k) => (k === j ? { ...x, email: e.target.value } : x)))} placeholder="Email, for their invite" aria-label="Email" />}
                 <button type="button" className="sb-x" aria-label="Remove" onClick={() => set('others', v.others.filter((_, k) => k !== j))}><Icon name="x" size={16} /></button>
               </div>
             ))}
-            <div className="sb-row">
-              <button type="button" className="sb-chip" onClick={() => set('others', [...v.others, blankPerson()])}><Icon name="plus" size={14} /> Another adult</button>
-              <button type="button" className="sb-chip" onClick={() => set('others', [...v.others, blankPerson(true)])}><Icon name="plus" size={14} /> A child</button>
+            <div className="sb-add">
+              <button type="button" onClick={() => set('others', [...v.others, blankPerson()])}><Icon name="plus" size={16} /> Another adult</button>
+              <button type="button" onClick={() => set('others', [...v.others, blankPerson(true)])}><Icon name="plus" size={16} /> A child</button>
             </div>
             {v.others.some(p => !p.isChild) && <p className="sb-note">They get their own invite once you've opened your private link.</p>}
           </div>
@@ -257,14 +280,17 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
         {step === 'time' && (
           <div className="sb-time">
-            <div className="sb-row">
-              {[true, false].map(b => <button key={String(b)} type="button" className={`sb-chip${v.contribute === b ? ' on' : ''}`} aria-pressed={v.contribute === b} onClick={() => set('contribute', b)}>{b ? 'Yes' : 'No'}</button>)}
+            <div className="sb-tiles">
+              <Tile on={v.contribute === true} icon="hand" tint="green" title="Yes, I'd like to" line="Help a few hours a week" onClick={() => set('contribute', true)} />
+              <Tile on={v.contribute === false} icon="sun" tint="yellow" title="Not this time" line="Just staying" onClick={() => set('contribute', false)} />
             </div>
             {v.contribute && <>
               <p className="sb-label">Hours a week</p>
-              <div className="sb-row">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => <button key={h} type="button" className={`sb-chip${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} onClick={() => set('hoursPerWeek', h)}>{h}</button>)}</div>
+              <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
+                <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
+              ))}</div>
               <p className="sb-label">Daily work for your own projects?</p>
-              <div className="sb-row">{([['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']] as const).map(([k, l]) => <button key={k} type="button" className={`sb-chip${v.dailyWork === k ? ' on' : ''}`} aria-pressed={v.dailyWork === k} onClick={() => set('dailyWork', k)}>{l}</button>)}</div>
+              <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Daily work for your own projects" />
             </>}
           </div>
         )}
@@ -273,10 +299,16 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           <div className="sb-time">
             <div className="sb-row">{data.skills.map(s => {
               const on = v.skills.includes(s)
-              return <button key={s} type="button" className={`sb-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, skills: o.skills.includes(s) ? o.skills.filter(x => x !== s) : [...o.skills, s] }))}>{s}</button>
+              return <button key={s} type="button" className={`sb-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setV(o => ({ ...o, skills: o.skills.includes(s) ? o.skills.filter(x => x !== s) : [...o.skills, s] }))}>{on && <Icon name="check" size={14} />}{s}</button>
             })}</div>
             <p className="sb-label">Work exchange or volunteering before?</p>
-            <div className="sb-row">{(['yes', 'no'] as const).map(x => <button key={x} type="button" className={`sb-chip${v.exchange === x ? ' on' : ''}`} aria-pressed={v.exchange === x} onClick={() => set('exchange', x)}>{x === 'yes' ? 'Yes' : 'No'}</button>)}</div>
+            <Seg value={v.exchange} options={[['yes', 'Yes'], ['no', 'No']]} onPick={k => set('exchange', k)} label="Work exchange or volunteering before" />
+            {v.exchange === 'yes' && (
+              <div className="sb-panel">
+                <label htmlFor="sb-exchange">Tell us about it</label>
+                <textarea id="sb-exchange" className="v4-input" rows={3} maxLength={480} value={v.exchangeNote ?? ''} onChange={e => set('exchangeNote', e.target.value)} placeholder="Where, and for how long" />
+              </div>
+            )}
           </div>
         )}
 
@@ -289,29 +321,62 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               </div>
               <input className="v4-input" type="email" value={v.booker.email} disabled={mode === 'edit'} onChange={e => set('booker', { ...v.booker, email: e.target.value })} placeholder="Email" aria-label="Email" autoComplete="email" />
             </>}
-            <input className="v4-input" type="tel" value={v.phone} onChange={e => set('phone', e.target.value)} placeholder="WhatsApp, e.g. +506 8888 7777" aria-label="WhatsApp, with country code" autoComplete="tel" />
+            <p className="sb-label sb-label--wa"><Icon name="phone" size={14} /> WhatsApp</p>
+            <PhoneField value={v.phone} onChange={p => set('phone', p)} />
           </div>
         )}
 
         {step === 'about' && (
           <div className="sb-fields">
-            <textarea className="v4-input" rows={2} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring" aria-label="Tell us about yourself" />
-            <textarea className="v4-input" rows={2} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder={`What brings you to ${COMMUNITY_NAME}?`} aria-label={`What brings you to ${COMMUNITY_NAME}?`} />
-            {!signedIn && !data.via.channel && <input className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="How did you hear about us?" aria-label="How did you hear about us?" />}
-            {!signedIn && (
-              <label className="sb-tick"><input type="checkbox" checked={v.showProfile} onChange={e => set('showProfile', e.target.checked)} /> Show my profile to other members</label>
+            <label className="sb-q"><span>What are you up to in this world?</span>
+              <textarea className="v4-input" rows={2} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring" />
+            </label>
+            <label className="sb-q"><span>What brings you to {COMMUNITY_NAME}?</span>
+              <textarea className="v4-input" rows={2} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two" />
+            </label>
+            {!signedIn && !data.via.channel && (
+              <label className="sb-q"><span>How did you hear about us?</span>
+                <input className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
+              </label>
             )}
           </div>
         )}
 
+        {step === 'share' && (
+          <div className="sb-share">
+            <div className="sb-card">
+              <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+              <span className="sb-card__txt"><b>{fullName || 'Your name'}</b><small>Members on site see your name</small></span>
+              <Icon name="eye" size={18} />
+            </div>
+            <button type="button" role="switch" aria-checked={v.showProfile} className="sb-switch" onClick={() => set('showProfile', !v.showProfile)}>
+              <span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={20} /></span>
+              <span className="sb-card__txt"><b>{SHOW_ME_LABEL}</b><small>{v.showProfile ? SHOWN_LINE : PRIVATE_LINE}</small></span>
+              <i className="sb-switch__track"><i /></i>
+            </button>
+            <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} You can change it any time from your profile.</p>
+          </div>
+        )}
+
         {step === 'check' && (
-          <div className="sb-check">
-            <Line label="Place" value={v.nothingFree ? `None of these: ${v.wish}` : roomLabel(data, place, false)} onEdit={() => setI(steps.indexOf('room'))} />
-            <Line label="Dates" value={showDates(v.checkIn, v.checkOut)} onEdit={() => setI(steps.indexOf('dates'))} />
-            <Line label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => setI(steps.indexOf('who'))} />
-            <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
-            {steps.includes('contact') && <Line label="You" value={[[v.booker.firstName, v.booker.lastName].filter(Boolean).join(' '), signedIn ? null : v.booker.email, cleanPhone(v.phone)].filter(Boolean).join(' · ')} onEdit={() => setI(steps.indexOf('contact'))} />}
-            {steps.includes('about') && <Line label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => setI(steps.indexOf('about'))} />}
+          <div className="sb-sum">
+            <div className="sb-sum__place">
+              {chosenKind?.photo && !v.nothingFree ? <img src={chosenKind.photo} alt="" /> : <span className="sb-sum__ph"><Icon name="bed" size={28} /></span>}
+              <span className="sb-sum__txt">
+                <small>{v.nothingFree ? 'What you would like' : 'Your place'}</small>
+                <b>{v.nothingFree ? v.wish : roomLabel(data, place, false)}</b>
+                {estimate && <em>About {fmtMoney(Math.round(estimate.total))} for {nights} {nights === 1 ? 'night' : 'nights'} · an estimate</em>}
+              </span>
+              <button type="button" className="sb-sum__edit" onClick={() => go('room')} aria-label="Change the place">Change</button>
+            </div>
+            <div className="sb-sum__rows">
+              <Line icon="calendar" label="Dates" value={`${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`} onEdit={() => go('dates')} />
+              <Line icon="users" label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => go('who')} />
+              <Line icon="hand" label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => go('time')} />
+              {steps.includes('contact') && <Line icon="phone" label="You" value={[fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · ')} onEdit={() => go('contact')} />}
+              {steps.includes('about') && <Line icon="chat" label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => go('about')} />}
+              {steps.includes('share') && <Line icon={v.showProfile ? 'users' : 'lock'} label="Who sees you" value={v.showProfile ? 'Shared with members' : 'Private: your name, on site only'} onEdit={() => go('share')} />}
+            </div>
             {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
           </div>
         )}
@@ -319,22 +384,50 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
       {error && <p className="sb-error" role="alert">{error}</p>}
       <div className="sb-bar">
-        {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}>Back</button>
-          : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}>Back</button>
+        {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}><Icon name="left" size={16} /> Back</button>
+          : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}><Icon name="left" size={16} /> Back</button>
           : mode === 'edit' ? <button type="button" className="sb-back" onClick={() => onDone?.()}>Cancel</button> : <span />}
         <button type="button" className="sb-go" disabled={busy} onClick={next}>
           {busy ? 'Sending…' : step === 'check' ? (mode === 'edit' ? 'Save changes' : 'Send request') : mode === 'edit' ? 'Done' : 'Continue'}
+          {!busy && step !== 'check' && mode === 'new' && <Icon name="right" size={16} />}
         </button>
       </div>
     </div>
   )
 }
 
-function Line({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+type Tint = 'blue' | 'violet' | 'yellow' | 'green'
+/** Each screen's mark: one icon on a soft pastel round, as Joining at once's badges (decision #117) */
+const LOOK: Record<StepKey, { icon: IconName; tint: Tint }> = {
+  room: { icon: 'bed', tint: 'blue' }, dates: { icon: 'calendar', tint: 'violet' }, who: { icon: 'users', tint: 'yellow' },
+  time: { icon: 'hand', tint: 'green' }, help: { icon: 'sprout', tint: 'green' }, contact: { icon: 'phone', tint: 'blue' },
+  about: { icon: 'chat', tint: 'violet' }, share: { icon: 'eye', tint: 'yellow' }, check: { icon: 'check', tint: 'green' },
+}
+
+function Tile({ on, icon, tint, title, line, onClick }: { on: boolean; icon: IconName; tint: Tint; title: string; line: string; onClick: () => void }) {
+  return (
+    <button type="button" className={`sb-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span className={`sb-badge sb-badge--${tint}`}><Icon name={icon} size={20} /></span>
+      <b>{title}</b><small>{line}</small>
+      {on && <span className="sb-tile__on"><Icon name="check" size={14} /></span>}
+    </button>
+  )
+}
+
+function Seg<K extends string>({ value, options, onPick, label }: { value: K | ''; options: readonly (readonly [K, string])[]; onPick: (k: K) => void; label: string }) {
+  return (
+    <div className="sb-seg" role="radiogroup" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : undefined} onClick={() => onPick(k)}>{l}</button>)}
+    </div>
+  )
+}
+
+function Line({ icon, label, value, onEdit }: { icon: IconName; label: string; value: string; onEdit: () => void }) {
   return (
     <div className="sb-line">
-      <span><small>{label}</small><b>{value}</b></span>
-      <button type="button" onClick={onEdit}>Change</button>
+      <span className="sb-line__icon"><Icon name={icon} size={16} /></span>
+      <span className="sb-line__txt"><small>{label}</small><b>{value}</b></span>
+      <button type="button" onClick={onEdit} aria-label={`Change ${label.toLowerCase()}`}>Change</button>
     </div>
   )
 }

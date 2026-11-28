@@ -29,6 +29,7 @@ html[data-review] .jn-title { font-family: var(--display); font-size: 24px; font
 html[data-review] .jn-title--big { font-size: 32px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; }
 html[data-review] .jn-text { font-size: 15px; line-height: 1.5; color: var(--ink-2, #3a3f4a); margin: 0; max-width: 40ch; }
 html[data-review] .jn-title + .jn-text { margin-top: -4px; }
+html[data-review] .jn-text--small { font-size: 13px; color: var(--ink-3, #6b7180); margin-top: -6px; }
 html[data-review] .jn-help { font-size: 13px; color: var(--ink-3, #6b7180); margin: -6px 0 0; }
 html[data-review] .jn-error { font-size: 13px; color: var(--red-ink, #ae3a35); margin: 0; }
 html[data-review] .jn-invited { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 4px 0 0; padding: 6px 12px; border-radius: 999px; background: #f2dce7; font-size: 13px; font-weight: 600; }

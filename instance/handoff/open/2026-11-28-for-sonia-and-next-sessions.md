@@ -23,7 +23,7 @@ was still running when this was written, so check the live sha with `npm run sta
 | ~~Stays design pass~~ | — | ✅ **Saved: PR #245**, head `9f3dd2d7`, screenshots in the PR | Nothing; take it live (5.A, step 0) |
 | ~~Stay page bugs~~ | PR #246 | ✅ **Saved**: head `b8a8b33b` (status refreshes after Confirm; times in the community's zone, React #418) | Nothing; ships after #245 (both touch `admin/LogList.tsx`) |
 | ~~Profile visibility fixes~~ | PR #243 | ✅ **Saved**: pushed as `d864586b` (the Stayed at line; visitors read a profile only when something is shared with Anyone; 49 of 49) | Nothing |
-| **The #244 deploy** | the planning session | running at 18:02 | Check the live sha matches `b186b09b` and log it in `instance/log/` |
+| ~~The #244 deploy~~ | the planning session | ✅ live (Worker 26beebeb), logged | Nothing |
 
 ---
 
@@ -63,11 +63,11 @@ live changes were authorised ("Yes, go live", "Yes, carry on") · Miro deletions
 | Wise payments reader (#231) | code merged | — | Needs mailbox script, secret, Alban's Gmail filter |
 | Admin = **Bookings** · **People** · Applications (only while one waits) | ✅ live (#240) | with Stays | Statuses from the Miro board (section 4) |
 | Stay with us / Join the portal / Your stay buttons (#242) | ✅ live | with Stays | |
-| Booking: place first, then dates, alternatives (#244) | ✅ merged 18:02 | with Stays | Deploy was running; verify |
+| Booking: place first, then dates, alternatives (#244) | ✅ merged 18:02 | with Stays | Live (26beebeb) |
 | Member tiers (#241) | ✅ live, data in | **off** (`tiers`, `member_tiers`) | 27 stays imported from room bookings (8 on site, 8 left, 11 coming); `presence` seeded (1 on site, 2 test) |
 | Profile visibility: an eye per section (#243) | ❌ open PR | off | Migration `20270111000000` not applied; uncommitted edits (section 0) |
 | People and Bookings redesign (Sonia's review) | ❌ **PR #245** open, ready | with Stays | Decision #116, no migration; section 5.A step 0 |
-| Booking-wizard feedback (25 h, country code…) | ❌ not started | — | Section 5.A |
+| Booking-wizard feedback (25 h, country code…) | 25 h live (#247); the rest queued in the Stays session | — | Section 5.A |
 
 Sonia's account is **admin** since 17:47 (was circle lead; reversible in People › Roles). Test stays to finish the
 journey with, then delete: **PROTO-5656** (TEST Guest One) and **PROTO-3910** (Sonia's own test).
@@ -285,3 +285,8 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
    different files.
 5. When a workstream is done, move this note to `instance/handoff/done/` only once all five are, and leave a new note
    for what's still open.
+
+## Update from the planning session (18:20 UTC)
+- Live: #244 (place first), #246 (Confirm refresh, no #418 on PROTO-5656), #247 (25 hours). main 5f4de737.
+- #245 (People and Bookings redesign) waits for Sonia to look at its screenshots, then: merge main, merge, protopia-deploy, log.
+- The Stays session is building, from main: (1) the stay page in sections + the email fixes, (2) the wizard: experience panel, country code, Who sees you, visual pass, whole dollars.

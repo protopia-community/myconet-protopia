@@ -19,7 +19,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   the database. Behind `"sectionVisibility"` (left **off** in `instance/config.jsonc`) and
   `community_settings.section_visibility` (off); with both off nothing changes. Decision #115.
 - Migration (core, not applied): `supabase/migrations/20270111000000_profile_visibility.sql`. Proven locally:
-  `supabase/tests/profile-visibility-boundary.sql` (41 checks).
+  `supabase/tests/profile-visibility-boundary.sql` (44 checks).
 - Files: `web/src/app/profile/edit/page.tsx`, `web/src/app/u/[username]/{page.tsx,UserProfileClient.tsx}`,
   `web/src/modules/m01-network/{SectionEye.tsx,section-eye.css,ProfileReview.tsx,profile-review.css,HostingQuestions.tsx,MembersV4.tsx}`,
   `web/src/core/lib/{public-profile.ts,instance.ts}`, `web/scripts/instance.mjs`, `web/src/app/members/{page.tsx,matches/page.tsx,discover/page.tsx}`,

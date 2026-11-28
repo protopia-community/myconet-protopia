@@ -2,8 +2,8 @@
 -- made-up people. Run: supabase/tests/run.sh profile-visibility-boundary.sql (refuses any host but 127.0.0.1 /
 -- localhost). One transaction, rolled back. Prints only test names and counts.
 --
--- Member tiers' functions (20270108000000) are stood in for here by a small table, so these rules are proven on
--- their own: tests.tier says who is on site, extended community or neither.
+-- Member tiers (20270108000000) is real here: its switch is turned on and the team's word (public.presence) puts two
+-- people on site, as set_presence would.
 
 \set ON_ERROR_STOP 1
 begin;
@@ -23,17 +23,6 @@ create function tests.as_user(p uuid) returns void language sql as $$
   select set_config('request.jwt.claim.sub', coalesce(p::text, ''), true) $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
--- ── Stand-ins for member tiers ────────────────────────────────────────────────
-create table tests.tier (id uuid primary key, tier text, team boolean not null default false);
-grant select on tests.tier to anon, authenticated;
-create or replace function private.tiers_on() returns boolean language sql stable security definer set search_path to '' as $$ select true $$;
-create or replace function private.tier_of(p uuid) returns text language sql stable security definer set search_path to ''
-  as $$ select coalesce((select t.tier from tests.tier t where t.id = p), 'explorer') $$;
-create or replace function private.tiers_team() returns boolean language sql stable security definer set search_path to ''
-  as $$ select coalesce((select t.team from tests.tier t where t.id = (select auth.uid())), false) $$;
-create or replace function private.on_site_now() returns table (profile_id uuid) language sql stable security definer set search_path to ''
-  as $$ select t.id from tests.tier t where t.tier = 'on_site' $$;
-
 -- ── Made-up people ────────────────────────────────────────────────────────────
 -- o owner (shown) · h hidden owner (switch off) · m extended community · s on site · a team · x explorer
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -48,13 +37,10 @@ update public.user_profiles set role = 'member', approved = true, show_to_member
 update public.user_profiles set role = 'member', approved = true, show_to_members = false where id = '00000000-0000-0000-0000-0000000000f2';
 update public.user_profiles set role = 'admin', approved = true where id = '00000000-0000-0000-0000-0000000000f5';
 update public.user_profiles set headline = 'Soil nerd', city = 'Nowhere' where id in ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2');
-insert into tests.tier (id, tier, team) values
-  ('00000000-0000-0000-0000-0000000000f1', 'extended', false),
-  ('00000000-0000-0000-0000-0000000000f2', 'on_site', false),
-  ('00000000-0000-0000-0000-0000000000f3', 'extended', false),
-  ('00000000-0000-0000-0000-0000000000f4', 'on_site', false),
-  ('00000000-0000-0000-0000-0000000000f5', 'extended', true),
-  ('00000000-0000-0000-0000-0000000000f6', 'explorer', false);
+update public.community_settings set member_tiers = true;
+insert into public.presence (profile_id, presence, note) values
+  ('00000000-0000-0000-0000-0000000000f2', 'on_site', 'test: on site'),
+  ('00000000-0000-0000-0000-0000000000f4', 'on_site', 'test: on site');
 
 insert into public.user_bio (user_id, skills, interests, values_principles, goals) values
   ('00000000-0000-0000-0000-0000000000f1', '{Composting}', '{Fermentation}', 'Care', 'Cob'),
@@ -170,6 +156,18 @@ reset role;
 set local role anon;
 select tests.as_user(null);
 select tests.ok('visitor: a hidden person''s "anyone" offers stay with people on site', tests.rows('select 1 from public.user_offers') = 0);
+reset role;
+
+-- Member tiers off: nobody counts as on site, people who joined are members, admins are the team
+update public.community_settings set member_tiers = false;
+set local role authenticated;
+select tests.as_user('00000000-0000-0000-0000-0000000000f4');
+select tests.ok('tiers off: a hidden person''s offers aren''t seen as on site', tests.rows($q$select 1 from public.user_offers where user_id = '00000000-0000-0000-0000-0000000000f2'$q$) = 0);
+select tests.as_user('00000000-0000-0000-0000-0000000000f3');
+select tests.ok('tiers off: a member still reads a shown person''s members sections',
+  (select 'travel' = any (shown) and 'personality' = any (shown) from public.profile_sections(array['00000000-0000-0000-0000-0000000000f1'::uuid])));
+select tests.as_user('00000000-0000-0000-0000-0000000000f5');
+select tests.ok('tiers off: an admin is the team', tests.rows($q$select 1 from public.user_offers where user_id = '00000000-0000-0000-0000-0000000000f2'$q$) = 1);
 reset role;
 
 select label || ': ' || case when pass then 'ok' else 'FAILED' end from tests.results order by n;

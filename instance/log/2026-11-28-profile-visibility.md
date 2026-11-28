@@ -5,10 +5,10 @@
   On site with me · Only me); "on site with me" only while both are here; tabs per main area, no wizard. Left to me and
   decided: the "Show me to other members" switch stays member tiers' (nothing beyond people on site while it's off);
   the photo goes with the name; Growth answered "Full members" becomes On site with me (narrower). Decision #115.
-- **Database:** core migration `20270111000000_profile_visibility.sql`, **not applied** anywhere. It calls member tiers'
-  functions (`20270108000000`, not merged yet) by name when they exist and falls back to roles, so either order works.
-  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 41 of 41;
-  `stays-boundary.sql` still 107 of 107.
+- **Database:** core migration `20270111000000_profile_visibility.sql`, **not applied** anywhere. It uses member tiers'
+  functions (`20270108000000`, merged as #241) when tiers is on, and roles when it's off; the test runs on the real ones.
+  Proven on a local Postgres with made-up people: `supabase/tests/run.sh profile-visibility-boundary.sql`, 44 of 44;
+  `stays-boundary.sql` 118 of 118 and `tiers-boundary.sql` 62 of 62 still pass with it.
 - **Switches:** `"sectionVisibility": false` in `instance/config.jsonc` and `community_settings.section_visibility` false.
   Nothing changes on the live portal until both are turned on.
 - **Checked:** lint (0 errors), type check, icon check; screenshots at 375 px from the local app with a made-up person

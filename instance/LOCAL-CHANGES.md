@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Two stays can share a room (Claude, for Sonia) · **core exception**
+- What: follow-up to "A stay and its bed stay in step". When several stays share one room booking, Not coming, Declined
+  or Departed early by one of them keeps the room for the others; a room moved in Bookings reaches every stay on it.
+  The Departed-early log line says the real day. Migration `20270114000000_stays_shared_beds.sql` (not applied).
+- Files: `supabase/migrations/20270114000000_stays_shared_beds.sql`, `supabase/tests/tiers-boundary.sql`,
+  `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `changes/stays-shared-beds.md`.
 ## 2026-11-28 — People shows what needs action first (Claude, for Sonia) · **core exception**
 - What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
   Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.

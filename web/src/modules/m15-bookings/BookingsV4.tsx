@@ -89,7 +89,7 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
         title={vm.admin ? 'Bookings' : vm.heading}
         subtitle={vm.admin ? 'Who stays where, the requests waiting for you, and the inventory.' : counts}
         actions={(STAYS_ON && !vm.admin) || vm.isManager ? <>
-          {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Plan a stay</Button>}
+          {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Stay with us</Button>}
           {vm.isManager && <Button icon="plus" variant={STAYS_ON && !vm.admin ? 'secondary' : 'primary'} onClick={vm.add}>Add item</Button>}
         </> : undefined}
       />
@@ -190,7 +190,7 @@ function SpaceReviewPage({ vm, modals }: { vm: BookingsV4Model; modals: React.Re
           subtitle={<>{SPACE_PURPOSE}<span className="spr-counts">{vm.categories.map(c => `${CATEGORY_META[c].label} ${kindCount(c)}`).join(' · ')}</span></>}
           actions={(STAYS_ON || vm.isManager) ? <>
             {/* Stays (M20): Plan a stay opens the booking with its calendar of free nights */}
-            {STAYS_ON && <Button icon="bed" href="/book">Plan a stay</Button>}
+            {STAYS_ON && <Button icon="bed" href="/book">Stay with us</Button>}
             {vm.isManager && <Button icon="plus" variant={STAYS_ON ? 'secondary' : 'primary'} onClick={vm.add}>Add item</Button>}
           </> : undefined}
         />

@@ -34,6 +34,10 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say), "Show my profile to other members" (no account) |
 | Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
 
+- **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
+  **Stay with us** or **Join the portal**; signed in, the Dashboard's first card and the menu say **Stay with us**, or
+  **Your stay** once they have a current or upcoming stay (`StayCard.tsx`, `lib/my-stay.ts`). **`/stay/me`** opens that
+  stay's private page with a fresh link (the emailed one keeps working).
 - **The public link**: `/book?via=instagram` (a channel), `?via=member:<username>` or `?via=<username>` (who shared it),
   `&room=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD` to fill in. Read, never asked. **It is closed until Turnstile is set
   up** (`stays.turnstileSiteKey` + the `TURNSTILE_SECRET_KEY` secret): visitors see "Booking online opens soon"

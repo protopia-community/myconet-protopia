@@ -27,6 +27,8 @@ export interface MenuState {
   /** Design review: the join path's three steps, shown as marks on the next step instead of the role journey */
   progress?: { label: string; done: boolean }[]
   counts: { tasks: number; applications: number; bookings: number }
+  /** Stays: they have a current or upcoming stay, so the menu says Your stay (set in layout.tsx) */
+  hasStay?: boolean
   /** Who's signed in, for the foot of the menu (set in layout.tsx) */
   me?: { name: string; avatar: string | null; username: string | null } | null
 }

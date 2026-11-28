@@ -130,7 +130,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
               {Object.entries(stay.answers ?? {}).filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([k, v]) => (
                 <div key={k} className="sty-dl__row"><dt>{ANSWER_WORDS[k] ?? k}</dt><dd>{typeof v === 'boolean' ? (v ? 'Yes' : 'No') : k === 'daily_work' ? DAILY[String(v)] ?? String(v) : String(v)}</dd></div>
               ))}
-              <dt>Came from</dt><dd>{sourceLabel(stay.source_channel, stay.source_note)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Plan a stay)' : ''}</dd>
+              <dt>Came from</dt><dd>{sourceLabel(stay.source_channel, stay.source_note)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
             </dl>
           </section>
         </div>

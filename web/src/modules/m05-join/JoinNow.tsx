@@ -214,11 +214,24 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               <p className="jn-text">The {PORTAL} is where its people meet, plan and decide together.</p>
               {inviter && <p className="jn-invited"><Icon name="heart" size={16} />{inviter.first_name || inviter.username} invited you</p>}
             </main>
-            <footer className="jn-foot">
-              <button type="button" className="jn-btn" onClick={() => go('signup')}>Sign up</button>
-              <Link href="/auth/login" className="jn-btn jn-btn--soft">Sign in</Link>
-              <Link href="/about" className="jn-quiet">Look around</Link>
-            </footer>
+            {STAYS_ON ? (
+              // Two ways in (Sonia, 28 Nov: "an option to 'stay with us' or 'join the portal'"), then Sign in
+              <footer className="jn-foot">
+                <Link href={inviter?.username ? `/book?via=member:${encodeURIComponent(inviter.username)}` : '/book'} className="jn-choice jn-choice--go">
+                  <Icon name="bed" size={20} /><span><b>Stay with us</b><small>Come for a few days or a few months: pick your dates and a room.</small></span>
+                </Link>
+                <button type="button" className="jn-choice" onClick={() => go('signup')}>
+                  <Icon name="users" size={20} /><span><b>Join the portal</b><small>Meet the people and follow what we do, wherever you are.</small></span>
+                </button>
+                <p className="jn-quiet">Have an account? <Link href="/auth/login">Sign in</Link><span aria-hidden="true"> · </span><Link href="/about">Look around</Link></p>
+              </footer>
+            ) : (
+              <footer className="jn-foot">
+                <button type="button" className="jn-btn" onClick={() => go('signup')}>Sign up</button>
+                <Link href="/auth/login" className="jn-btn jn-btn--soft">Sign in</Link>
+                <Link href="/about" className="jn-quiet">Look around</Link>
+              </footer>
+            )}
           </>
         )}
 
@@ -351,7 +364,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               </div>
               <div className="jn-next">
                 <Link href="/profile/edit"><Icon name="user" size={20} /><b>Finish your profile</b></Link>
-                <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>Plan a stay</b></Link>
+                <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>{STAYS_ON ? 'Stay with us' : 'Plan a stay'}</b></Link>
               </div>
               {error && <p className="jn-error" role="alert">{error}</p>}
             </main>

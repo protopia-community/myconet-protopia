@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay with us: how people find booking (Claude, for Sonia) · **core exception**
+- What: Sonia: "when sent direct link to book (from the website) it takes them straight to the booking form; when on
+  the portal as a new user they should have an option to 'stay with us' or 'join the portal'; for portal members that
+  are not booked for a stay - we should have a button to 'stay with us'". The Welcome offers Stay with us and Join the
+  portal; the Dashboard's first card and the menu say Stay with us, or Your stay (`/stay/me`) once booked. Behind
+  `"stays"`; no migration.
+- Files: `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`, `web/src/modules/m00-dashboard/DashboardV4.tsx`,
+  `web/src/core/lib/{nav,menu-server}.ts`, `web/src/core/components/shell/MenuV4.tsx`, `web/src/app/layout.tsx`,
+  `web/src/app/stay/me/route.ts`, `web/src/modules/m20-stays/{StayCard.tsx,stay-card.css,lib/my-stay.ts,lib/show.ts,
+  lib/create.ts,admin/StayPage.tsx}`, `web/src/modules/m15-bookings/BookingsV4.tsx`, `LEXICON.md`, `changes/stay-with-us.md`.
+
 ## 2026-11-28 — Stays: Contacts table with row actions, Plan a stay links (Claude, for Sonia) · **core exception**
 - What: Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions" and "how do i access the
   booking link from within platform?". Admin › Stays opens on Contacts (one row per person, actions in the row; the

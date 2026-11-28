@@ -227,7 +227,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
             <div key={g.label} role="group" aria-label={g.label} className="mv4-group">
               <div className="mv4-label">{g.label}</div>
               {newcomer && g.line && !rail && <div className="mv4-line">{g.line}</div>}
-              {items.map(i => (
+              {items.map(x => state.hasStay && x.key === 'stay' ? { ...x, name: 'Your stay', href: '/stay/me' } : x).map(i => (
                 <Item key={i.key} item={i} active={isMenuActive(i.href, pathname)} locked={!!i.joiningUp && !joined} signedIn={isLoggedIn}
                   count={countFor(i.key)} onClose={onClose} collapsed={rail} inTabs={tabs.has(i.key)} />
               ))}

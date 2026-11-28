@@ -68,7 +68,7 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
     return <FocusShell isLoggedIn={isLoggedIn} joined={done}>{children}</FocusShell>
   }
 
-  // Booking a stay and its private link open on their own, signed in or not (M20, only with "stayRequests" on)
+  // Booking a stay and its private link open on their own, signed in or not (M20, only with "stays.requests" on)
   if (STAYS_ON && (pathname === '/book' || pathname.startsWith('/stay/'))) {
     return <StaysShell isLoggedIn={isLoggedIn} pathname={pathname}>{children}</StaysShell>
   }

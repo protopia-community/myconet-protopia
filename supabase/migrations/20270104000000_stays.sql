@@ -138,8 +138,7 @@ create table if not exists public.stay_people (
   email          text check (email is null or (email = lower(email) and email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$')),
   is_child       boolean not null default false,
   age            smallint check (age between 0 and 17),
-  -- The private link: only the hash of the token is kept (sha-256, hex)
-  link_hash      text unique check (link_hash ~ '^[0-9a-f]{64}$'),
+  -- The private link (stay_links holds the hashes): when one was first sent, and first opened (that confirms the email)
   link_sent_at   timestamptz,
   link_opened_at timestamptz,
   sort_order     smallint not null default 0,
@@ -150,6 +149,26 @@ create unique index if not exists stay_people_one_booker on public.stay_people (
 create index if not exists stay_people_stay_idx on public.stay_people (stay_id);
 create index if not exists stay_people_profile_idx on public.stay_people (profile_id);
 create index if not exists stay_people_email_idx on public.stay_people (email);
+
+-- Private links: /stay/<token>. Only the token's SHA-256 is kept, so a copy of the database opens nobody's stay.
+-- A person can have several (each email carries one; a lost link gets a new one). Server only: no policies.
+create table if not exists public.stay_links (
+  hash         text primary key check (hash ~ '^[0-9a-f]{64}$'),
+  person_id    uuid not null references public.stay_people(id) on delete cascade,
+  created_at   timestamptz not null default now(),
+  last_used_at timestamptz
+);
+create index if not exists stay_links_person_idx on public.stay_links (person_id);
+
+-- The public booking link's limits: one row per request or lost-link email, hashed, kept 30 days. Server only
+create table if not exists public.stay_request_log (
+  id          bigint generated always as identity primary key,
+  at          timestamptz not null default now(),
+  kind        text not null check (kind in ('request', 'lost_link')),
+  ip_hash     text check (ip_hash ~ '^[0-9a-f]{64}$'),
+  email_hash  text check (email_hash ~ '^[0-9a-f]{64}$')
+);
+create index if not exists stay_request_log_at_idx on public.stay_request_log (at);
 
 -- Phone (with country code, for WhatsApp) and arrival details, per person: admins and the hospitality lead
 create table if not exists public.stay_contacts (
@@ -409,10 +428,14 @@ alter table public.stay_emergency enable row level security;
 alter table public.stay_staff enable row level security;
 alter table public.stay_payments enable row level security;
 alter table public.stay_events enable row level security;
+alter table public.stay_links enable row level security;
+alter table public.stay_request_log enable row level security;
 
 -- Visitors never; signed-in people through the policies below
 revoke all on public.stays, public.stay_people, public.stay_contacts, public.stay_emergency,
   public.stay_staff, public.stay_payments, public.stay_events, public.stay_settings from anon;
+-- Links and the request log: the server only (no policy lets anyone else in either)
+revoke all on public.stay_links, public.stay_request_log from anon, authenticated;
 
 drop policy if exists "stays: own, or the team" on public.stays;
 create policy "stays: own, or the team" on public.stays for select to authenticated
@@ -593,6 +616,7 @@ begin
   get diagnostics v_emergency = row_count;
   delete from public.stays where purge_after is not null and purge_after <= current_date;
   get diagnostics v_stays = row_count;
+  delete from public.stay_request_log where at < now() - interval '30 days';
   return jsonb_build_object('stays', v_stays, 'contacts', v_contacts, 'emergency', v_emergency);
 end $$;
 revoke all on function private.stays_forget() from public, anon, authenticated;

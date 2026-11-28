@@ -22,7 +22,9 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 | Table | Holds | Who reads |
 |---|---|---|
 | `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is free" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
-| `stay_people` | Everyone coming, the booker first: name, email, child and age, their profile (placeholder or account), the private link's **hash** and when it was sent and first opened | the people on that stay, admins, the hospitality lead |
+| `stay_people` | Everyone coming, the booker first: name, email, child and age, their profile (placeholder or account), when their private link was first sent and first opened | the people on that stay, admins, the hospitality lead |
+| `stay_links` | The private links' **hashes** (several per person: each email carries one) | the server only |
+| `stay_request_log` | The booking link's limits per email and per address (hashed, 30 days) | the server only |
 | `stay_contacts` | Phone (with country code, for WhatsApp), arrival details, media consent | admins, the hospitality lead |
 | `stay_emergency` | The emergency contact | admins, `stay_settings.general_managers` |
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
@@ -61,8 +63,9 @@ form. Children have no profile.
 
 ## The private link
 
-`/stay/<token>`: 32 random bytes; only the SHA-256 is stored (`stay_people.link_hash`). Opening it the first time
-confirms the email (`link_opened_at`). A lost link gets a new token, which replaces the old one (`lib/tokens.ts`).
+`/stay/<token>`: 32 random bytes; only the SHA-256 is stored (`stay_links`). Each email carries a link of its own
+(`issueLink`) and the older ones keep working; a lost link gets a new one. Opening one the first time confirms the
+email (`stay_people.link_opened_at`).
 
 ## Keeping personal data
 

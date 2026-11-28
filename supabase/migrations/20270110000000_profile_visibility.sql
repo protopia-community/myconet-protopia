@@ -277,16 +277,22 @@ end $$;
 revoke all on function public.profile_sections(uuid[]) from public;
 grant execute on function public.profile_sections(uuid[]) to anon, authenticated;
 
--- How many people picked each skill or interest (the flame on pills, decision #95). Counts only, no names: the same
--- for everyone, whoever may see whose skills.
+-- How many people picked each skill or interest, and each two together (the flame and "You might also pick",
+-- decision #95). Counts only, no names: the same for everyone, whoever may see whose skills. with_pill null = the pill
+-- on its own.
+drop function if exists public.pill_counts();
 create or replace function public.pill_counts()
- returns table (pill text, people int)
+ returns table (pill text, with_pill text, people int)
  language sql stable security definer set search_path to ''
 as $$
-  select t.pill, count(distinct t.user_id)::int
-    from (select b.user_id, unnest(coalesce(b.skills, '{}') || coalesce(b.interests, '{}')) as pill from public.user_bio b) t
-   where (select auth.uid()) is not null
-   group by t.pill
+  with t as (
+    select array(select distinct x from unnest(coalesce(b.skills, '{}') || coalesce(b.interests, '{}')) x where x <> '') as pills
+      from public.user_bio b
+     where (select auth.uid()) is not null
+  )
+  select a, null::text, count(*)::int from t, unnest(t.pills) a group by a
+  union all
+  select a, c, count(*)::int from t, unnest(t.pills) a, unnest(t.pills) c where a <> c group by a, c
 $$;
 revoke all on function public.pill_counts() from public, anon;
 grant execute on function public.pill_counts() to authenticated;

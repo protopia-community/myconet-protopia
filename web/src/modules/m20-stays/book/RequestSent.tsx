@@ -17,9 +17,11 @@ import { showPhone } from './PhoneField'
 import type { PrivateView } from './private-server'
 import { SummaryCard, type SummaryRow } from './SummaryCard'
 
-export function RequestSent({ v, book, waiting, canChange, canCancel, onChange, onCancel, error }: {
+export function RequestSent({ v, book, waiting, canChange, canCancel, onChange, onCancel, error, viewer = 'visitor' }: {
   v: PrivateView; book: BookData; waiting: boolean
   canChange: boolean; canCancel: boolean; onChange: () => void; onCancel: () => void; error: string
+  /** Who's looking: the next step under the summary depends on it */
+  viewer?: 'visitor' | 'mine' | 'signed-in'
 }) {
   const s = v.stay
   const [copied, setCopied] = useState(false)
@@ -73,6 +75,21 @@ export function RequestSent({ v, book, waiting, canChange, canCancel, onChange, 
             title={room ? chosenLabel(room, book.rooms) : s.nothing_free ? `Nothing free: ${s.wish ?? ''}` : 'To be agreed'}
             sub={est ? `About ${fmtMoney(Math.round(est.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'} · an estimate` : null}
             rows={rows} />
+          {/* Nothing to do while we read it: where to go next (Sonia, 28 Nov: "how do i explore the portal") */}
+          {viewer === 'visitor' ? (
+            <div className="rs-go">
+              <div className="rs-go__btns">
+                <a className="sb-go" href="/about" target="_blank" rel="noopener"><Icon name="compass" size={16} /> Explore the portal</a>
+                <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>
+              </div>
+              <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay.</p>
+            </div>
+          ) : (
+            <div className="rs-go">
+              <div className="rs-go__btns"><a className="sb-go" href="/dashboard"><Icon name="home" size={16} /> Go back to the portal</a></div>
+              {viewer === 'mine' && <p className="rs-go__line">You can review your booking in your Dashboard, under Your stay.</p>}
+            </div>
+          )}
         </div>
       </div>
       {error && <p className="sb-error" role="alert">{error}</p>}
@@ -80,8 +97,8 @@ export function RequestSent({ v, book, waiting, canChange, canCancel, onChange, 
         <div className="sb-bar">
           {asking
             ? <span className="rs-ask">Cancel your request? <button type="button" className="sb-back" onClick={onCancel}>Yes, cancel</button> <button type="button" className="sb-back" onClick={() => setAsking(false)}>Keep it</button></span>
-            : canCancel ? <button type="button" className="sb-back" onClick={() => setAsking(true)}>Cancel this request</button> : <span />}
-          {canChange && <button type="button" className="sb-go" onClick={onChange}><Icon name="pencil" size={16} /> Change your request</button>}
+            : canCancel ? <button type="button" className="sb-back" onClick={() => setAsking(true)}>Cancel<span className="rs-long"> this request</span></button> : <span />}
+          {canChange && <button type="button" className="sb-go" onClick={onChange}><Icon name="pencil" size={16} /> Change<span className="rs-long"> your request</span></button>}
         </div>
       )}
     </div>

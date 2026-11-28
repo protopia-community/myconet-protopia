@@ -29,7 +29,7 @@ export function guestState(v: PrivateView): { label: string; tone?: 'good' | 'ba
   }
 }
 
-export function PrivateStay({ v, token, book, x, children }: { v: PrivateView; token: string; book: BookData; x: FinishExtras; children?: React.ReactNode }) {
+export function PrivateStay({ v, token, book, x, viewer = 'visitor', children }: { v: PrivateView; token: string; book: BookData; x: FinishExtras; viewer?: 'visitor' | 'mine' | 'signed-in'; children?: React.ReactNode }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [finishing, setFinishing] = useState<'' | 'all' | 'balance'>('')
@@ -54,7 +54,7 @@ export function PrivateStay({ v, token, book, x, children }: { v: PrivateView; t
 
   // While it waits for an answer: the wizard's look, with the summary card (RequestSent; decision #119)
   if ([...EARLY, 'waiting_list'].includes(s.stage)) {
-    return <>{children}<RequestSent v={v} book={book} waiting={s.stage === 'waiting_list'} canChange={canChange} canCancel={canCancel} onChange={() => setEditing(true)} onCancel={cancel} error={error} /></>
+    return <>{children}<RequestSent v={v} book={book} waiting={s.stage === 'waiting_list'} canChange={canChange} canCancel={canCancel} onChange={() => setEditing(true)} onCancel={cancel} error={error} viewer={viewer} /></>
   }
 
   return (

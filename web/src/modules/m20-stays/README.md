@@ -90,16 +90,31 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
   later is promoted then. Without an account they stay a guest. Nobody is moved down.
 
-## Messages (`lib/messages.ts`, `lib/mail.ts`)
+## Messages (`lib/messages.ts`, `lib/mail.ts`, `lib/email-layout.ts`, `lib/email-facts.ts`)
 
-The proposal's list: subject says what happened and to whom, three lines at most, one button to the portal; guests
-get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. Sent with the
-meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`, `STAYS_SMTP_HOST`,
-`STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community> Portal", so it never
-turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into the stay's log as
-"email not sent"** (subject only, never the link), and nothing else stops. Sent: request sent / waiting list, added by someone, confirmed, declined, you're coming, lost link, and from the
-daily jobs the hold reminder and the balance due; to the team: new request, changes wanted, "says they paid",
-cancelled, a hold that ran out, and the morning summary.
+The proposal's list: subject says what happened, for which place and dates, with the stay's reference ("Your request
+for Glass house 1, 14–31 Dec · PROTO-4752"); a short warm headline, three lines at most, the **summary card** (the
+place's photo, dates, nights, who's coming, the reference, the estimate or the team's total, where the stay stands in
+the guest's words), **one button** to the portal, **what happens next**, and a footer (how to reach the team, why they
+got it). Guests get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. The team's
+emails stay practical: who (children with their age), when, where, hours, skills, how they found us, the estimate, the
+phone, and links to WhatsApp, or **Call · Text** when the guest ticked "I don't have WhatsApp" (`answers.no_whatsapp`).
+
+One email-safe layout for all (`lib/email-layout.ts`): tables and inline styles, 600px at most, a button Outlook draws
+too, a dark version for mail apps that ask (the logo sits on a white disc so it shows on both), and a plain-text part
+with the same words. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
+(`lib/email-facts.ts`: two queries) and the email says less, never fails, when they can't be read. Whole dollars; a
+hold's end date in the community's time zone. Preview every email with a made-up guest:
+`instance/scripts/stay-emails-preview.ts` (screenshots: `design/screenshots/stay-emails-2026-11-28/`).
+
+Sent with the meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`,
+`STAYS_SMTP_HOST`, `STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community>
+Portal", so it never turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into
+the stay's log as "email not sent"** (subject only, never the link), and nothing else stops. Sent to the guest: request
+sent / waiting list, added by someone, confirmed (Finish booking), almost booked (after "I paid"), you're coming,
+declined, cancelled (when they cancel), lost link, and from the daily jobs the hold reminder and the balance due; to the
+team: new request, changes wanted, "says they paid", Wise received, cancelled, a hold that ran out, and the morning
+summary.
 
 ## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 

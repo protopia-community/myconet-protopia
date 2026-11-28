@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
-import { toTeam } from '@/modules/m20-stays/lib/messages'
+import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
+import { tellBooker } from '@/modules/m20-stays/lib/notify'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
 
 /** The booker cancels (a request, or a stay before it starts): Not coming, the room let go, the team told */
@@ -19,5 +20,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   if (stay.booking_id) await service.from('bookings').update({ status: 'cancelled' }).eq('id', stay.booking_id).in('status', ['pending', 'confirmed'])
   await logStay(service, stay.id, 'cancelled', { body: 'Cancelled by the guest on their private link' })
   await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.cancelled(person.first_name, stay, `${appUrl()}/admin/stays/${stay.id}`), 'team')
+  await tellBooker(service, stay.id, link => toGuest.cancelled(stay, link))
   return NextResponse.json({ ok: true })
 }

@@ -6,7 +6,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { appUrl, sendStayMessage, teamEmails } from './mail'
-import type { StayMessage } from './messages'
+import { toTeam } from './messages'
 import { logStay } from './server'
 import { money, partyName } from './show'
 import type { StayPaymentRow, StayPersonRow, StayRow } from './types'
@@ -52,12 +52,6 @@ export function findRef(prefix: string, ...texts: (string | null)[]): string | n
   return null
 }
 
-const wiseTeam = (name: string, amount: string, ref: string, url: string): StayMessage => ({
-  subject: `Wise received ${amount} for ${ref} (${name})`,
-  lines: ['It matches the stay\'s reference. Look at it, then tap Checked.'],
-  button: { label: 'Open the stay', url },
-})
-
 /**
  * Records the money on the stay: a guest's "I paid" that Wise hasn't confirmed yet gets what Wise saw; otherwise a
  * new payment with source "wise-email". Never checked. Returns the payment's id.
@@ -87,7 +81,7 @@ async function recordOnStay(service: SupabaseClient, f: IncomingFacts, stay: Sta
   })
   const { data: people } = await service.from('stay_people').select('*').eq('stay_id', stay.id).order('sort_order')
   await sendStayMessage(service, stay.id, await teamEmails(service),
-    wiseTeam(partyName((people ?? []) as StayPersonRow[]), money(f.amount, f.currency ?? stay.currency), stay.ref, `${appUrl()}/admin/stays/${stay.id}`), 'team')
+    toTeam.wiseReceived(partyName((people ?? []) as StayPersonRow[]), money(f.amount, f.currency ?? stay.currency), stay.ref, `${appUrl()}/admin/stays/${stay.id}`), 'team')
   return paymentId
 }
 

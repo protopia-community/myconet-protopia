@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay emails: one layout with a summary of the stay (Claude, for Sonia) · **core exception**
+- What: Sonia: "let's improve the formatting of the emails". Every stay email (to guests and the team) uses one
+  email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),
+  one button, what happens next, a footer; plain-text part for each. Subjects carry place, dates and reference. Two new
+  guest emails: "Almost booked" after "I paid", and "Your stay is cancelled" when they cancel. The team's new-request
+  email offers Call · Text when the guest has no WhatsApp (`answers.no_whatsapp`, from the wizard PR). Behind
+  `"stays"`; no migration, no new secret.
+- Files: `web/src/modules/m20-stays/lib/{email-layout.ts,email-facts.ts,messages.ts,mail.ts,notify.ts,incoming.ts}`,
+  `web/src/app/api/stays/link/[token]/{paid,cancel}/route.ts`, `web/src/modules/m20-stays/README.md`,
+  `changes/stay-emails-layout.md`, `instance/scripts/stay-emails-preview.ts`, `design/screenshots/stay-emails-2026-11-28/`.
+
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one
   card per place, booked as itself (its photo, description, price, calendar); shared kinds stay grouped. The team email

@@ -1,0 +1,20 @@
+01-guest-request-received	Your request for Glass house 1, 14–31 Dec · PROTO-4752
+02-guest-request-received-no-whatsapp	Your request for Glass house 1, 14–31 Dec · PROTO-4752
+03-guest-waiting-list	You're on our waiting list for December · PROTO-4752
+04-guest-added-by-booker	Maya added you to a stay at Protopia, 14–31 Dec
+05-guest-private-link-resent	Your private link to your Protopia request · PROTO-4752
+06-guest-confirmed-finish-booking	Confirmed: Glass house 1, 14–31 Dec. Finish booking by 1 Dec · PROTO-4752
+07-guest-hold-reminder	Your room is held until 1 Dec: finish booking · PROTO-4752
+08-guest-almost-booked	Almost booked: we're checking your payment · PROTO-4752
+09-guest-youre-coming	You're coming! Glass house 1, 14–31 Dec · PROTO-4752
+10-guest-balance-reminder	The rest of your stay, $690, is due by 14 Dec · PROTO-4752
+11-guest-declined	We can't host your stay, 14–31 Dec · PROTO-4752
+12-guest-cancelled	Your stay is cancelled, 14–31 Dec · PROTO-4752
+13-team-new-request	New stay request: Maya + 1, 14–31 Dec, Glass house 1, 15 h a week, from Instagram (they said) · PROTO-4752
+14-team-new-request-no-whatsapp	New stay request: Maya + 1, 14–31 Dec, Glass house 1, 15 h a week, from Instagram (they said) · PROTO-4752
+15-team-wants-changes	Maya wants other dates: 16–31 Dec · PROTO-4752
+16-team-says-paid	Maya says they paid $500: check payment · PROTO-4752
+17-team-wise-received	Wise received $500 for PROTO-4752 (Maya Rivers + 1)
+18-team-cancelled	Maya cancelled their stay of 14 Dec · PROTO-4752
+19-team-hold-ran-out	Maya Rivers + 1's room hold ran out: the room is free again · PROTO-4752
+20-team-morning-summary	Protopia stays today: 2 applications to review, 1 payment to check

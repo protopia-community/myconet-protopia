@@ -32,12 +32,14 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000010', 'g@example.test', '{"first_name":"Gus"}'),
   ('00000000-0000-0000-0000-000000000011', 'x@example.test', '{"first_name":"Xan"}');
 insert into public.circles (slug, name) values ('hospitality', 'Hospitality'), ('kitchen', 'Kitchen') on conflict do nothing;
+update public.circles set duties = '{hosting}' where slug = 'hospitality';
+update public.circles set duties = '{kitchen}' where slug = 'kitchen';
 update public.user_profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000a';
 update public.user_profiles set role = 'circle_lead', lead_circles = '{hospitality}' where id = '00000000-0000-0000-0000-00000000000b';
 update public.user_profiles set role = 'circle_lead', lead_circles = '{kitchen}' where id = '00000000-0000-0000-0000-00000000000c';
 update public.user_profiles set role = 'member' where id in ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000e',
   '00000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-000000000010');
-update public.stay_settings set hospitality_circle = 'hospitality', ref_prefix = 'PROTO',
+update public.stay_settings set ref_prefix = 'PROTO',
   general_managers = '{00000000-0000-0000-0000-000000000010}';
 
 insert into public.booking_items (id, name, category, requires_approval) values
@@ -150,7 +152,8 @@ select tests.ok('host: cannot change the settings', tests.rows($q$update public.
 
 -- ── Ada, an admin ─────────────────────────────────────────────────────────────
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
-select tests.ok('admin: confirms with the deal', (select stage from public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1000, 500)) = 'confirmed');
+select tests.ok('admin: confirms with the deal', (select stage from public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1000, 500, 3, null, 'https://wise.com/pay/r/example')) = 'confirmed');
+select tests.ok('admin: the Wise link is kept with the stay', (select pay_link from public.stays where id = '00000000-0000-0000-0000-0000000000b1') = 'https://wise.com/pay/r/example');
 select tests.ok('admin: confirming books the room for the booker', (select status from public.bookings
   where id = (select booking_id from public.stays where id = '00000000-0000-0000-0000-0000000000b1')) = 'confirmed');
 select tests.ok('admin: and holds it for about 3 days', (select hold_until between now() + interval '71 hours' and now() + interval '73 hours'
@@ -184,6 +187,7 @@ select tests.ok('server: finds a profile by email', (select count(*) from public
 select tests.ok('server: says whether it is a placeholder', (select placeholder from public.stays_profile_by_email('m@example.test')) = false);
 select tests.ok('server: finds a person by the hash of their link', (select count(*) from public.stay_links where hash = repeat('a', 64)) = 1);
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
+select tests.ok('server: a payment from the Wise email reader has its own source', tests.err($q$insert into public.stay_payments (stay_id, amount, source, wise_seen) values ('00000000-0000-0000-0000-0000000000b3', 150, 'wise-email', '{"reference":"PROTO-1234"}')$q$) = 'ok');
 reset role;
 
 -- ── Forgetting what is due ────────────────────────────────────────────────────

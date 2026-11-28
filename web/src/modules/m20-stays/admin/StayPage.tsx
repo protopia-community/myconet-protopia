@@ -166,13 +166,15 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
   const [deposit, setDeposit] = useState(s.deposit_amount?.toString() ?? '')
   const [hold, setHold] = useState(String(holdDays))
   const [note, setNote] = useState(s.deal_note ?? '')
+  const [payLink, setPayLink] = useState(s.pay_link ?? '')
+  const [balanceLink, setBalanceLink] = useState(s.balance_link ?? '')
   const [reason, setReason] = useState('')
   const [declining, setDeclining] = useState(false)
   const ready = !!s.item_id && !!s.check_in && !!s.check_out
   const t = Number(total)
   const confirm = () => run('confirm', () => fetch(`/api/stays/admin/${s.id}/confirm`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays: Number(hold) || holdDays, note: note || null }),
+    body: JSON.stringify({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays: Number(hold) || holdDays, note: note || null, payLink, balanceLink }),
   }))
   return (
     <section className="v4-card sty-block sty-decide">
@@ -183,6 +185,9 @@ function Decide({ d, holdDays, busy, run }: { d: StayDetail; holdDays: number; b
         <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? String(defaultDeposit(t)) : ''} /></label>
         <label>Hold, days<input className="v4-input" inputMode="numeric" value={hold} onChange={e => setHold(e.target.value)} /></label>
         <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 10% off for 5 hours a week" /></label>
+        <label className="sty-wide">Wise payment link for the deposit<input className="v4-input" type="url" value={payLink} onChange={e => setPayLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
+        <label className="sty-wide">Wise link for the balance (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
+        <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. Without a link the guest sees the account details.</p>
       </div>
       <div className="sty-row">
         <Button disabled={!ready || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>
@@ -246,7 +251,7 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
         {d.payments.map(p => (
           <li key={p.id}>
             <b>{money(p.amount, p.currency)} {p.kind === 'balance' ? 'balance' : p.kind === 'full' ? 'whole stay' : 'deposit'}</b>
-            <small>{[p.claimed_at && `says paid ${day(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
+            <small>{[p.source === 'manual' ? 'recorded by the team' : p.source === 'wise-email' ? 'from a Wise email' : null, p.claimed_at && `says paid ${day(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
             {p.screenshot_path && <Button size="sm" variant="quiet" onClick={() => open(p.screenshot_path!)}>Screenshot</Button>}
             {p.checked_at ? <Result tone="good">Checked {day(p.checked_at)}</Result>
               : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', async () => await supabase.rpc('stay_payment_check', { p_payment: p.id }))}>Checked</Button>

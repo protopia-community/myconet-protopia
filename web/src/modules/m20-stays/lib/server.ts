@@ -133,7 +133,9 @@ export async function stayAccess(supabase: SupabaseClient, userId: string | null
   if (!me) return { admin: false, host: false }
   if (me.role === 'admin') return { admin: true, host: true }
   if (me.role !== 'circle_lead') return { admin: false, host: false }
-  // Only the team can read the settings: a row back means the hospitality circle is one of theirs
-  const { data: s } = await supabase.from('stay_settings').select('hospitality_circle').maybeSingle()
-  return { admin: false, host: !!s?.hospitality_circle && (me.lead_circles ?? []).includes(s.hospitality_circle) }
+  // A lead of a circle with the "hosting" duty (step 2's circles.duties; the database's private.hosts_guests())
+  const leads = (me.lead_circles ?? []) as string[]
+  if (!leads.length) return { admin: false, host: false }
+  const { data: hosting } = await supabase.from('circles').select('slug').contains('duties', ['hosting']).is('archived_at', null).in('slug', leads).limit(1)
+  return { admin: false, host: !!hosting?.length }
 }

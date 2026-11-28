@@ -5,5 +5,6 @@
   admin answers); `/stay/lost`. Emails per the proposal; with no sender set up they're logged on the stay instead.
 - Every screen checked at 375 × 667 with made-up rooms and people on a local preview page (not committed); the
   routes were not run against a database (the tables aren't on the live one; nothing applied).
-- Needs before going live: the `TURNSTILE_SECRET_KEY` secret and `stayRequests.turnstileSiteKey`; an email sender
-  (the meeting notes' `MEETINGS_SMTP_PASSWORD`, already Protopia's way to send).
+- Needs before going live: the `TURNSTILE_SECRET_KEY` secret and `stays.turnstileSiteKey` (until both are set the
+  public link says "Booking online opens soon"; signed-in Plan a stay works); `STAYS_SMTP_PASSWORD` for stays' own
+  email from Protopia's Gmail (not the meeting notes' secret, which stays unset).

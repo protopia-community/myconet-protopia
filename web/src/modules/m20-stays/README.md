@@ -2,8 +2,8 @@
 
 The record behind every stay, for a community that hosts guests, volunteers and people staying a while.
 Built for Protopia first ("Coming to Protopia", Nov 2026: proposal https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz,
-Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stayRequests": { "on": true, … }` in
-`instance/config.jsonc` (`lib/config.ts › STAYS_ON`).
+Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stays": { …, "requests": true }` in `instance/config.jsonc`, the same key
+as the prices (`lib/config.ts › STAYS_ON`).
 
 A **stay** exists on its own, next to room bookings (M15). It can exist before it has a room (the waiting list),
 holds everyone coming, and only becomes a room booking when an admin confirms it.
@@ -35,8 +35,9 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
 
 - **The public link**: `/book?via=instagram` (a channel), `?via=member:<username>` or `?via=<username>` (who shared it),
-  `&room=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD` to fill in. Read, never asked. `/api/stays/request` checks Turnstile
-  (`stayRequests.turnstileSiteKey` + the `TURNSTILE_SECRET_KEY` secret; off without a site key) and limits: 5 an
+  `&room=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD` to fill in. Read, never asked. **It is closed until Turnstile is set
+  up** (`stays.turnstileSiteKey` + the `TURNSTILE_SECRET_KEY` secret): visitors see "Booking online opens soon"
+  (`BookingClosed`); signed-in Plan a stay works regardless. `/api/stays/request` checks Turnstile and limits: 5 an
   hour and 15 a day per address, 3 a day per email (`lib/guard.ts`, `stay_request_log`).
 - **Plan a stay** (signed in): the same page; name and email come from the account, the WhatsApp from an earlier
   stay, "about" from the profile (`public_bio`) and "what brings you" from step 2's `user_intake` when it exists.
@@ -52,9 +53,10 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 
 The proposal's list: subject says what happened and to whom, three lines at most, one button to the portal; guests
 get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. Sent with the
-community's outgoing email (the meeting notes' SMTP settings and `MEETINGS_SMTP_PASSWORD`), as "<community> Portal".
-**When no sender is set up, or sending fails, the message goes into the stay's log as "email not sent"** (subject
-only, never the link), and nothing else stops. Sent so far: request sent / waiting list, added by someone, confirmed,
+meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`, `STAYS_SMTP_HOST`,
+`STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community> Portal", so it never
+turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into the stay's log as
+"email not sent"** (subject only, never the link), and nothing else stops. Sent so far: request sent / waiting list, added by someone, confirmed,
 declined, lost link; to the team: new request, changes, cancelled. Finish booking (part 4) adds the rest.
 
 ## Admin › Stays (`admin/`, `/admin/stays`)
@@ -68,7 +70,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | **Pipeline** (`?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
 | **Arrivals** (`?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
 | **People** (`?view=people`) | Everyone who has booked, with or without an account, and their stays | `StaysAdminPage.tsx › People` |
-| **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm, Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
+| **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a stay** (`/admin/stays/new`) | Admins: the booking's fields by hand, for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
@@ -86,13 +88,14 @@ The calendar of who stays where stays in Admin › Bookings (linked). Admin › 
 | `stay_contacts` | Phone (with country code, for WhatsApp), arrival details, media consent | admins, the hospitality lead |
 | `stay_emergency` | The emergency contact | admins, `stay_settings.general_managers` |
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
-| `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when | admins, the hospitality lead |
+| `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
-| `stay_settings` | One row: the hospitality circle, the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
+| `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
 
 **Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff
 tables. **Only admins** confirm (`stay_confirm`), decline (`stay_decline`), set the total and mark a payment checked
-(`stay_payment_check`). The **hospitality lead** (a circle lead of `stay_settings.hospitality_circle`) reads
+(`stay_payment_check`). The **hospitality lead** (a lead of a circle with the `hosting` duty, step 2's
+`private.hosts_guests()`; Protopia: Hospitality) reads
 everything but the emergency contacts, writes notes (`stay_events`, kinds note · whatsapp · call · next_step) and the
 next step, and moves a stay between New, Talking and Call booked. **Guests with no account never touch the tables**:
 server routes check the private link's token and use the service role. The rules are in the database
@@ -101,7 +104,8 @@ server routes check the private link's token and use the service role. The rules
 **Stages** (`lib/stages.ts`): New → Talking → Call booked → Confirmed → Deposit paid → Fully paid → Arriving → On site
 → Left, or Not coming (`closed_as`: declined or cancelled), or Waiting list. Every change is logged by the database.
 
-**Confirming** (`stay_confirm`, admins): sets the total and deposit, books the room for the booker on those nights
+**Confirming** (`stay_confirm`, admins): sets the total and deposit, the Wise payment links the admin made for this
+stay (`pay_link`, `balance_link`), books the room for the booker on those nights
 (`bookings`, so the calendar shows it taken, and `bookings_no_overlap` refuses a room that's taken), and holds it
 `holdDays` (3) for Finish booking (`hold_until`). A request on its own holds nothing: two open requests for the same
 room and nights are flagged to admins (`lib/overlaps.ts`).

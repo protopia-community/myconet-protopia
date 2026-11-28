@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: the place first, then the dates (Claude, for Sonia) · **core exception**
+- What: Sonia: "let them choose accommodation first and then dates - then if it is not available - show me available
+  in those dates - or choose again accommodation". One card per kind of place with More about it (photos, included,
+  prices, map), then a calendar of that kind, and alternatives when it isn't free. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,book-server.ts}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `changes/booking-place-first.md`.
+
 ## 2026-11-28 — Member tiers: on site, extended community, who sees whom (Claude, for Sonia) · **core exception**
 - What: Sonia: "we need a way to know who is booked for a stay already and who is not … on-site members … extended
   community … for people that are not part of the portal or not staying, only the amount of people on site and the

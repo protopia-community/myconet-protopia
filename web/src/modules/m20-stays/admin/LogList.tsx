@@ -8,6 +8,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { EmptyState, Icon } from '@/core/components/v4'
+import { when } from '../lib/show'
 import '../sheets.css'
 
 export interface LogRow { id: number; at: string; kind: string; by: string | null; stayId: string; ref: string; party: string; body: string | null; nextStep: string | null }
@@ -51,7 +52,7 @@ export function LogList({ rows }: { rows: LogRow[] }) {
           <tbody>
             {shown.map(r => (
               <tr key={r.id}>
-                <td className="lg-when">{new Date(r.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                <td className="lg-when">{when(r.at)}</td>
                 <td>{channelOf(r.kind)}</td>
                 <td>{r.by ?? <span className="sh-none">The portal</span>}</td>
                 <td><Link href={`/admin/stays/${r.stayId}`}>{r.party}</Link> <small className="sh-none">{r.ref}</small></td>

@@ -151,3 +151,17 @@ Protopia turns on (as the design review ran), logged as a **core exception** in 
 upstream with `npm run upstream` once it works on Protopia, switched off for other communities. The Core drift check
 stays red meanwhile, so each step goes upstream soon. Proposal page version 11; a dated line in the myconet hub's
 Timeline in Sonia's brain.
+
+## 28 Nov, later: ways to let an agent into the Protopia inbox
+
+Proposal page version 12. Ranked (looked up 28 Nov):
+1. **Forward only Wise's "you received" emails** with a Gmail filter to a payments address read by a Cloudflare
+   Email Worker: the agent never sees the rest of the inbox. Needs a domain with DNS on Cloudflare.
+2. **A Google Apps Script inside the Protopia account**, run daily, sending only the payment facts to MyCoNet: no
+   password leaves Google, no app review (consumer limit: 90 minutes of timed runs a day).
+3. **Claude's Gmail connector** signed into the Protopia Google account plus a scheduled task: no code, this week;
+   read-only, but that Claude account sees the whole inbox. The stopgap.
+4. Not worth it: our own Gmail API app (restricted scope: 7-day tokens in testing, Google's review to publish), IMAP
+   with an app password (whole mailbox, discouraged). Zapier/Make/n8n work but add a third reader and a subscription.
+Also: build steps 1 (join at once) and 2 (profile fields) proposed as sessions; a session started to draft the
+Community Agreements from the Community Lab X template in Sonia's Notion.

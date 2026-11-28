@@ -74,7 +74,7 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
     // "Yes: where and how long", "Yes" or "No"; anything else typed (by hand) reads as Yes with that text
     ...experienceOf(s.answers.exchange_experience),
     dailyWork: s.answers.daily_work ?? '', about: s.answers.about ?? '', whatBrings: s.answers.what_brings_you ?? '',
-    heardFrom: s.answers.heard_from ?? '', showProfile: !!s.answers.show_profile,
+    heardFrom: s.answers.heard_from ?? '', showProfile: !!s.answers.show_profile, noWhatsapp: !!s.answers.no_whatsapp,
   }
   return {
     stay: s, me: me as StayPersonRow,

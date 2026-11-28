@@ -23,6 +23,8 @@ export interface ContactRow {
   avatar: string | null
   email: string | null
   phone: string | null
+  /** "I don't have WhatsApp" on their stay: call or text, never wa.me */
+  noWhatsapp: boolean
   profileId: string | null
   /** The current or next stay, else the latest one; null = no stay */
   stay: null | {
@@ -168,7 +170,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       if (!s.agreed_at) missing.push('agreements')
       if (due && due > 0) missing.push('balance')
       if (booker && !arrivalOf.get(booker.id)) missing.push('arrival time')
-      if (booker && !phoneOf.get(booker.id)) missing.push('WhatsApp')
+      if (booker && !phoneOf.get(booker.id)) missing.push(s.answers?.no_whatsapp ? 'phone number' : 'WhatsApp')
     }
     if (missing.length) needs.push('missing')
     if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')
@@ -178,6 +180,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       avatar: prof?.avatar_url ?? null,
       email: list.map(x => realEmail(x.email)).find(Boolean) ?? (pid ? accounts.get(pid)?.email ?? null : null),
       phone: list.map(x => phoneOf.get(x.id)).find(Boolean) ?? null,
+      noWhatsapp: s.answers?.no_whatsapp === true,
       profileId: pid,
       stay: {
         id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
@@ -205,7 +208,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       if (onStays.has(p.id)) continue
       const name = fullName({ first_name: p.first_name ?? '', last_name: p.last_name })
       rows.push({
-        key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, profileId: p.id,
+        key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, noWhatsapp: false, profileId: p.id,
         stay: null, stays: 0, nextStep: null, nextStepOn: null, money: null, toCheck: null, cameFrom: null,
         account: accountOf(p.id), lastTouch: null, needs: [], presence: presenceOf.get(p.id) ?? null, sheet: null,
       })

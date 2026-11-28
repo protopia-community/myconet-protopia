@@ -17,6 +17,7 @@ create function tests.ok(label text, pass boolean) returns void language sql as 
   insert into tests.results (label, pass) values (label, coalesce(pass, false)) $$;
 -- The community's today, for the dates below (the test's own reader: nobody else may call private functions)
 create function tests.today() returns date language sql security definer as $$ select private.community_today() $$;
+create function tests.tier(p uuid) returns text language sql security definer as $$ select private.tier_of(p) $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
 -- ── Made-up people ────────────────────────────────────────────────────────────
@@ -161,6 +162,38 @@ select tests.ok('stayed before: no future stay counted', (select count(*) from p
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
 select tests.ok('hospitality lead: a hidden person in full', (select username = 'dov' and avatar_url is not null from public.people_on_site() where first_name = 'Dov'));
 select tests.ok('hospitality lead: a hidden person''s months', (select count(*) from public.stayed_months('00000000-0000-0000-0000-00000000000f')) = 1);
+reset role;
+
+-- ── The team's word over the bookings ─────────────────────────────────────────
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000011', true);
+select tests.ok('presence: an explorer can''t say where someone is',
+  tests.err($q$select public.set_presence('00000000-0000-0000-0000-00000000000e', 'on_site', 'Lives here')$q$) = '42501');
+select tests.ok('presence: an explorer reads none of it', (select count(*) from public.presence) = 0 and (select count(*) from public.presence_log) = 0);
+select tests.ok('helpers: an explorer hasn''t joined', not private.viewer_joined());
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+select tests.ok('presence: a note is needed', tests.err($q$select public.set_presence('00000000-0000-0000-0000-00000000000e', 'on_site', ' ')$q$) = '22023');
+select public.set_presence('00000000-0000-0000-0000-00000000000e', 'on_site', 'Lives on site (team)');
+select tests.ok('presence: on site with no booking', tests.tier('00000000-0000-0000-0000-00000000000e') = 'on_site'
+  and (select on_site from public.tier_counts()) = 5);
+select public.set_presence('00000000-0000-0000-0000-00000000000d', 'away', 'Left early');
+select tests.ok('presence: away although a booking covers today', tests.tier('00000000-0000-0000-0000-00000000000d') <> 'on_site'
+  and (select on_site from public.tier_counts()) = 4);
+select tests.ok('helpers: both on site', private.both_on_site('00000000-0000-0000-0000-00000000000c') is false);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+select tests.ok('helpers: Mia and Eve are both on site, Mia and Pat aren''t',
+  private.both_on_site('00000000-0000-0000-0000-00000000000e') and not private.both_on_site('00000000-0000-0000-0000-00000000000f')
+  and private.viewer_joined());
+select tests.ok('presence: a member who isn''t on the team can''t read it', (select count(*) from public.presence) = 0);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+select public.set_presence('00000000-0000-0000-0000-00000000000e', 'test', 'Test account');
+select tests.ok('presence: a test account is in no number', (select on_site = 3 and members = 3 from public.tier_counts()));
+select public.set_presence('00000000-0000-0000-0000-00000000000e', null);
+select public.set_presence('00000000-0000-0000-0000-00000000000d', null);
+select tests.ok('presence: cleared, the bookings decide again', (select on_site = 4 and members = 4 from public.tier_counts()));
+select tests.ok('presence: every change is logged, and the team reads it', (select count(*) from public.presence_log) = 5
+  and (select count(*) from public.presence) = 0);
 reset role;
 
 -- ── From now on, Bookings and Stays stay in step ──────────────────────────────

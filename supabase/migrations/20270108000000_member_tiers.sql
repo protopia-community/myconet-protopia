@@ -12,6 +12,9 @@
 --   admins, the hospitality lead  everyone
 -- "Shown" is the person's own switch, user_profiles.show_to_members (20270101000000_join_at_once.sql).
 --
+-- Bookings decide, and the team can say otherwise (Sonia, 28 Nov: someone who lives on site with no booking; a test
+-- account): public.presence, set by admins and the hospitality lead with a note, logged in presence_log.
+--
 -- Also: today's room bookings become stays (private.stays_from_bookings, run once by the community after a dry
 -- run), and, where the community turns it on, a room booked straight in Bookings gets its stay from then on.
 -- Nothing here runs for a community that doesn't turn it on: community_settings.member_tiers is off by default.
@@ -46,9 +49,61 @@ create or replace function private.tiers_on()
 as $$ select coalesce((select member_tiers from public.community_settings where id), false) $$;
 revoke all on function private.tiers_on() from public, anon, authenticated;
 
+-- ── The team's word over the bookings ─────────────────────────────────────────
+-- on_site: on site whatever the bookings say (someone on the team who lives here with no booking), from `starts_on`
+--          until `ends_on` (none: until changed)
+-- away:    not on site even if a booking covers the day (left early, the booking not yet corrected)
+-- test:    a test account: left out of every list and number
+create table if not exists public.presence (
+  profile_id  uuid primary key references public.user_profiles(id) on delete cascade,
+  presence    text not null check (presence in ('on_site', 'away', 'test')),
+  starts_on   date not null default current_date,
+  ends_on     date,
+  note        text not null check (length(trim(note)) between 1 and 300),
+  set_by      uuid references public.user_profiles(id) on delete set null,
+  set_at      timestamptz not null default now(),
+  check (ends_on is null or ends_on > starts_on)
+);
+alter table public.presence enable row level security;
+revoke all on public.presence from anon;
+drop policy if exists "presence: the team reads" on public.presence;
+create policy "presence: the team reads" on public.presence for select to authenticated
+  using ((select private.stays_host()));
+-- Writes only through public.set_presence
+
+create table if not exists public.presence_log (
+  id          bigint generated always as identity primary key,
+  at          timestamptz not null default now(),
+  profile_id  uuid references public.user_profiles(id) on delete cascade,
+  presence    text,          -- null: back to what the bookings say
+  starts_on   date,
+  ends_on     date,
+  note        text check (length(note) <= 300),
+  by          uuid references public.user_profiles(id) on delete set null
+);
+alter table public.presence_log enable row level security;
+revoke all on public.presence_log from anon;
+drop policy if exists "presence log: the team reads" on public.presence_log;
+create policy "presence log: the team reads" on public.presence_log for select to authenticated
+  using ((select private.stays_host()));
+
+comment on table public.presence is 'The team''s word over the room bookings: on site, away, or a test account. Member tiers (20270108000000)';
+comment on table public.presence_log is 'Every change to public.presence: who, when, what, why';
+
+-- The team's word that applies today, per person
+create or replace function private.presence_today()
+ returns table (profile_id uuid, presence text, ends_on date)
+ language sql stable security definer set search_path to ''
+as $$
+  select p.profile_id, p.presence, p.ends_on from public.presence p
+   where p.presence = 'test'
+      or (p.starts_on <= private.community_today() and (p.ends_on is null or p.ends_on > private.community_today()))
+$$;
+revoke all on function private.presence_today() from public, anon, authenticated;
+
 -- ── Who is on site today ──────────────────────────────────────────────────────
 -- Everyone on a booked stay whose dates cover today (companions and children too), and the person on a confirmed
--- room booking with no stay. Dates decide, not the stage, so a late "On site" tap hides nobody. One row per
+-- room booking with no stay; the team's word (public.presence) adds or takes away. Dates decide, not the stage, so a late "On site" tap hides nobody. One row per
 -- person; `profile_id` is null for a companion with no profile.
 create or replace function private.on_site_now()
  returns table (profile_id uuid, person_id uuid, first_name text, last_name text, is_child boolean, until date)
@@ -67,9 +122,16 @@ as $$
        and private.booking_day(b.starts_at) <= today.d and private.booking_day(b.ends_at) > today.d
        and not exists (select 1 from public.stays s where s.booking_id = b.id)
   )
+  , said as (select * from private.presence_today())
   select distinct on (coalesce(r.profile_id, r.person_id)) r.profile_id, r.person_id, r.first_name, r.last_name, r.is_child, r.until
-    from rows r
-   order by coalesce(r.profile_id, r.person_id), r.until desc
+    from (
+      select * from rows
+       where rows.profile_id is null
+          or not exists (select 1 from said s where s.profile_id = rows.profile_id and s.presence in ('away', 'test'))
+      union all
+      select s.profile_id, null, null, null, false, s.ends_on from said s where s.presence = 'on_site'
+    ) r
+   order by coalesce(r.profile_id, r.person_id), r.until desc nulls first
 $$;
 revoke all on function private.on_site_now() from public, anon, authenticated;
 
@@ -112,6 +174,56 @@ create or replace function private.tiers_team()
 as $$ select coalesce((select private.stays_host()), false) $$;
 revoke all on function private.tiers_team() from public, anon, authenticated;
 
+-- ── For other parts of the portal (profile visibility) ────────────────────────
+-- The viewer has joined (joining member and up), and isn't a test account
+create or replace function private.viewer_joined()
+ returns boolean language sql stable security definer set search_path to ''
+as $$
+  select coalesce((select role in ('joining', 'member', 'circle_lead', 'project_lead', 'advisor', 'admin') and approved
+                     from public.user_profiles where id = (select auth.uid())), false)
+$$;
+-- The viewer and this person are both on site today
+create or replace function private.both_on_site(p_owner uuid)
+ returns boolean language sql stable security definer set search_path to ''
+as $$
+  select (select auth.uid()) is not null and p_owner is not null
+     and exists (select 1 from private.on_site_now() o where o.profile_id = (select auth.uid()))
+     and exists (select 1 from private.on_site_now() o where o.profile_id = p_owner)
+$$;
+revoke all on function private.viewer_joined(), private.both_on_site(uuid) from public, anon;
+grant execute on function private.viewer_joined(), private.both_on_site(uuid) to authenticated;
+
+-- ── The team says where someone is ────────────────────────────────────────────
+-- Admins and the hospitality lead: on_site · away · test, with a note (and dates); null clears it. Logged.
+create or replace function public.set_presence(p_profile uuid, p_presence text, p_note text default null,
+                                               p_starts_on date default null, p_ends_on date default null)
+ returns void language plpgsql security definer set search_path to ''
+as $$
+begin
+  if not coalesce(private.stays_host(), false) then
+    raise exception 'Only admins and the hospitality lead can say where someone is' using errcode = '42501';
+  end if;
+  if p_presence is null then
+    delete from public.presence where profile_id = p_profile;
+  else
+    if p_presence not in ('on_site', 'away', 'test') then
+      raise exception 'On site, away or test' using errcode = '22023';
+    end if;
+    if nullif(trim(p_note), '') is null then
+      raise exception 'Say why, in a few words' using errcode = '22023';
+    end if;
+    insert into public.presence (profile_id, presence, starts_on, ends_on, note, set_by, set_at)
+    values (p_profile, p_presence, coalesce(p_starts_on, private.community_today()), p_ends_on, trim(p_note), (select auth.uid()), now())
+    on conflict (profile_id) do update set presence = excluded.presence, starts_on = excluded.starts_on,
+      ends_on = excluded.ends_on, note = excluded.note, set_by = excluded.set_by, set_at = excluded.set_at;
+  end if;
+  insert into public.presence_log (profile_id, presence, starts_on, ends_on, note, by)
+  values (p_profile, p_presence, case when p_presence is not null then coalesce(p_starts_on, private.community_today()) end,
+          p_ends_on, nullif(trim(p_note), ''), (select auth.uid()));
+end $$;
+revoke all on function public.set_presence(uuid, text, text, date, date) from public, anon;
+grant execute on function public.set_presence(uuid, text, text, date, date) to authenticated;
+
 -- ── What the screens may ask ──────────────────────────────────────────────────
 
 -- The two numbers everyone may see, visitors too: people on site now (companions and children included, with or
@@ -122,7 +234,8 @@ create or replace function public.tier_counts()
 as $$
   select (select count(*)::int from private.on_site_now()),
          (select count(*)::int from public.user_profiles
-           where approved and role in ('joining', 'member', 'circle_lead', 'project_lead', 'advisor', 'admin'))
+           where approved and role in ('joining', 'member', 'circle_lead', 'project_lead', 'advisor', 'admin')
+             and not exists (select 1 from public.presence t where t.profile_id = user_profiles.id and t.presence = 'test'))
    where private.tiers_on()
 $$;
 revoke all on function public.tier_counts() from public;

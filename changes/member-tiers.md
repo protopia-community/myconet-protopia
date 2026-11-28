@@ -18,11 +18,14 @@ by default.
   `my_tier()`, `people_on_site()` (the extended community and people on site: hidden people by name, photo for
   people on site; explorers, guests and visitors get nothing), `stayed_months(profile)` (the profile's "Stayed at"
   line, for the person, the team, and members when the profile is shown).
+- **The team's word over the bookings**: `public.presence` (on site · away · test account, with a note and dates), set
+  by admins and the hospitality lead through `set_presence()`, every change in `presence_log`. A test account is in no
+  list or number. For profile visibility: `private.viewer_joined()` and `private.both_on_site(owner)`.
 - **Room bookings become stays**: `private.stays_from_bookings(apply)` (a dry run first, then once; safe again) and a
   deferred trigger so a room confirmed straight in Bookings gets its stay, follows its dates and becomes Not coming
   when cancelled; it never doubles a stay an admin confirms. No email is sent; addresses of placeholder profiles with
   no real address are left empty.
 - **Screens**: Members (`MembersV4`, an On site pill in `MembersEveryone`), the Dashboard (`DashboardV4`), Home's
   Members tile (`HomeV4`), Welcome (`JoinNow`); shared parts in `core/components/tiers/`.
-- Migration `20270108000000_member_tiers.sql`; proven by `supabase/tests/tiers-boundary.sql` (50 checks). The stub
+- Migration `20270108000000_member_tiers.sql`; proven by `supabase/tests/tiers-boundary.sql` (62 checks). The stub
   now has `auth.users.raw_app_meta_data`, as Supabase does.

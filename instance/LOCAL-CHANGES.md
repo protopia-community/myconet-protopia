@@ -18,7 +18,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   community … for people that are not part of the portal or not staying, only the amount of people on site and the
   amount of members"; then "guests become on site members but their info is kept private except the name", "explorer
   instead of visitor", "yes, the person's photo". Four tiers from stays and room bookings; visitors, explorers and
-  guests see two numbers; members see who is on site. Today's room bookings become stays (a dry run first). Behind
+  guests see two numbers; members see who is on site. Today's room bookings become stays (a dry run first); the team can
+  say otherwise (`public.presence`: on site, away, test account, logged). Behind
   `"tiers"` (false) and `community_settings.member_tiers` (false). Decision #113.
 - Files: `supabase/migrations/20270108000000_member_tiers.sql`, `supabase/tests/{tiers-boundary.sql,supabase-stub.sql}`,
   `instance/migrations/20270108900000_protopia_member_tiers.sql`, `instance/config.jsonc`, `web/scripts/instance.mjs`,

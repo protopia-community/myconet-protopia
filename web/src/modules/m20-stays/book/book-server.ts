@@ -33,6 +33,8 @@ export interface Known {
 export interface BookData {
   rooms: BookRoom[]
   skills: string[]
+  /** Each circle's seal (colour and glyph), for Where would you like to help (decision #119) */
+  circleLooks: { name: string; color: string | null; icon: string | null }[]
   today: string
   via: { channel: string | null; username: string | null; note: string | null }
   /** Signed in: what's known already (Plan a stay skips it) */
@@ -52,7 +54,9 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
   const service = createServiceClient()
   const [{ data: items }, { data: circles }, { data: settings }] = await Promise.all([
     supabase.from('booking_items').select('id, name, description, photo_url, capacity, stay_prices').eq('category', 'accommodation').eq('is_active', true).order('name'),
-    supabase.from('circles').select('name').is('archived_at', null).order('sort_order'),
+    // The seal's colour and glyph too; a community without the icon column still gets the names
+    supabase.from('circles').select('name, color, icon').is('archived_at', null).order('sort_order')
+      .then(r => (r.error ? supabase.from('circles').select('name, color').is('archived_at', null).order('sort_order') : r)),
     // The site map picture (only its address), read with the service role because visitors can't read the settings
     service.from('community_settings').select('site_map_url').maybeSingle(),
   ])
@@ -91,6 +95,7 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
   return {
     rooms, today,
     skills: (circles ?? []).map(c => c.name as string),
+    circleLooks: ((circles ?? []) as { name: string; color?: string | null; icon?: string | null }[]).map(c => ({ name: c.name, color: c.color ?? null, icon: c.icon ?? null })),
     via: parseVia(q.via),
     known,
     prefill: { room: q.room && ids.includes(q.room) ? q.room : null, checkIn, checkOut },

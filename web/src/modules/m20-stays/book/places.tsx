@@ -13,7 +13,7 @@ import { useEffect } from 'react'
 import { Icon } from '@/core/components/v4'
 import { PhotoStrip } from '@/core/components/PhotoStrip'
 import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
-import { freeFor, included, type KindInfo } from './kinds'
+import { freeAhead, freeFor, freeStretches, included, shareOf, type KindInfo } from './kinds'
 
 const firstLine = (s: string | null) => (s ? s.split(/(?<=[.!?])\s|\n/)[0].trim() : '')
 export const fromNight = (k: KindInfo) => {
@@ -36,7 +36,7 @@ export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
             <button type="button" className="pl-card__pick" aria-pressed={on} onClick={() => onChoose(k)}>
               {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={24} /></span>}
               <span className="pl-card__txt">
-                <b>{k.label}</b>
+                <span className="pl-card__name"><b>{k.label}</b><Marks k={k} /></span>
                 {k.description && <small className="pl-card__line">{firstLine(k.description)}</small>}
                 <small className="pl-card__price">{fromNight(k)}</small>
               </span>
@@ -50,7 +50,7 @@ export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
   )
 }
 
-export function PlacePop({ k, siteMapUrl, onChoose, onClose }: { k: KindInfo; siteMapUrl: string | null; onChoose: () => void; onClose: () => void }) {
+export function PlacePop({ k, siteMapUrl, today, onChoose, onClose }: { k: KindInfo; siteMapUrl: string | null; today: string; onChoose: () => void; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
@@ -84,6 +84,8 @@ export function PlacePop({ k, siteMapUrl, onChoose, onClose }: { k: KindInfo; si
               <h3>Where it is</h3>
               <div className="pl-pop__map"><img src={siteMapUrl} alt={`Map of the land, with ${k.label} marked`} /><i style={{ left: `${k.pin.x}%`, top: `${k.pin.y}%` }} aria-hidden="true" /></div>
             </>}
+            <h3>When it&apos;s free</h3>
+            <Availability k={k} today={today} />
           </div>
         </div>
         <div className="pl-pop__foot"><button type="button" className="sb-go pl-pop__choose" onClick={onChoose}>Choose this</button></div>
@@ -125,5 +127,49 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
       </div>
       {nothingFree && <input className="v4-input" value={wish} onChange={e => onWish(e.target.value)} maxLength={500} placeholder="What would you like? Kind of room, budget, flexible dates" aria-label="What would you like?" />}
     </div>
+  )
+}
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const dayMonth = (d: string) => `${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7)) - 1]}`
+
+/** Six weeks of nights: free, some free (how many, for a card of several places), taken; then the free stretches in words */
+function Availability({ k, today }: { k: KindInfo; today: string }) {
+  const nights = freeAhead(k.rooms, today)
+  const many = k.rooms.length > 1
+  const stretches = freeStretches(nights, dayMonth)
+  return (
+    <div className="pl-av">
+      <p className="pl-av__say">{stretches.length ? <>Free {stretches.slice(0, 3).join(' · ')}{stretches.length > 3 ? ' · and more' : ''}</> : 'Full for the next six weeks: tell us your dates anyway.'}</p>
+      <div className="pl-av__grid" role="img" aria-label={`Free nights in the next six weeks${stretches.length ? `: ${stretches.join(', ')}` : ': none'}`}>
+        {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d} className="pl-av__wd">{d}</span>)}
+        {nights.map(n => {
+          const first = n.day.endsWith('-01') || n === nights[0]
+          const cls = n.past ? 'past' : n.free === 0 ? 'taken' : many && n.free < k.rooms.length ? 'some' : 'free'
+          return (
+            <span key={n.day} className={`pl-av__d pl-av__d--${cls}`} title={n.past ? undefined : many ? `${n.free} of ${k.rooms.length} free` : n.free ? 'Free' : 'Taken'}>
+              {first ? dayMonth(n.day) : Number(n.day.slice(8, 10))}
+              {cls === 'some' && <small>{n.free}</small>}
+            </span>
+          )
+        })}
+      </div>
+      <p className="pl-av__key"><i className="pl-av__d--free" /> Free{many && <><i className="pl-av__d--some" /> Some free (how many)</>}<i className="pl-av__d--taken" /> Taken</p>
+    </div>
+  )
+}
+
+/** Small marks on a card: a desk, a private bathroom; faint when only some of its places have it */
+function Marks({ k }: { k: KindInfo }) {
+  const marks = ([['desk', 'laptop', 'a desk'], ['private-bathroom', 'drop', 'a private bathroom']] as const)
+    .map(([tag, icon, what]) => ({ icon, what, share: shareOf(k, tag) })).filter(m => m.share !== 'none')
+  if (!marks.length) return null
+  return (
+    <span className="pl-marks">
+      {marks.map(m => {
+        const say = m.share === 'all' ? (k.rooms.length > 1 ? `Each has ${m.what}` : `With ${m.what}`) : `Some have ${m.what}`
+        return <span key={m.icon} className={`pl-mark${m.share === 'some' ? ' pl-mark--some' : ''}`} title={say}><Icon name={m.icon} size={14} label={say} /></span>
+      })}
+    </span>
   )
 }

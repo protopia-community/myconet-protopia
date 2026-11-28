@@ -5,3 +5,9 @@
 - Tested scrolling at 1280x720, 1440x900, 1920x1000 (fit, nothing to scroll) and 1366x650 (the page scrolls, wheel over
   the margin works); the dates step scrolls to the end with the bar pinned. Screenshots (made-up people):
   `design/screenshots/booking-step1-fit-2026-11-28/`. Waiting on: Sonia to look.
+- Added to the same PR (Sonia's next round, decision #120): free nights in More about it, desk and private-bathroom
+  tags, centred steps, circle seals, a v4 ComboBox with flags, "I don't have WhatsApp" through to People and the
+  emails, both about-you questions required, the request-sent page in the wizard's look. No migration.
+- **Data to set at go-live** (Manage places › edit › tags): `private-bathroom` on Glass house 1, Glass house 2 and Bamboo
+  house. `desk`: waiting on Sonia or Alban to say which places have one (none tagged).
+- The photo on Tell us about yourself is a separate PR (it needs a private bucket and a migration).

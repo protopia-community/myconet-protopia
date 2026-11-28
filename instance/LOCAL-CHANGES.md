@@ -17,9 +17,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: Sonia's live test: "i cannot scroll down / also make it 3 each row / fully visible on the page without
   scrolling / … make it clear 'Private rooms' 'Female dorm bed'". On a desktop the page scrolls with Back and Continue
   pinned; step 1 is three a row sized from the screen's height; grouped cards say "Private rooms", "Female dorm bed".
-  Decision #119. Behind `"stays"`; no migration.
-- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,kinds.ts,places.tsx}`, `web/src/modules/m20-stays/{book.css,
-  lib/messages.ts,README.md}`, `design/decisions.md` (#119), `changes/wizard-step1-fit.md`.
+  Then Sonia's next round (decision #120): free nights in More about it, desk and private-bathroom tags, centred
+  steps, circle seals, a v4 ComboBox with flags for the country code, "I don't have WhatsApp" through to the stay page,
+  People and the emails, both about-you questions required, and the request-sent page in the wizard's look. Decisions
+  #119, #120. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,kinds.ts,places.tsx,PhoneField.tsx,PrivateStay.tsx,
+  private-server.ts,book-server.ts,RequestSent.tsx,SummaryCard.tsx}`, `web/src/modules/m20-stays/{book.css,README.md,
+  lib/messages.ts,lib/input.ts,lib/types.ts,lib/show.ts,admin/next-action.ts,admin/ContactsTable.tsx,
+  admin/contacts-server.ts,admin/StayPage.tsx}`, `web/src/app/api/stays/request/route.ts`,
+  `web/src/core/components/v4/{ComboBox.tsx,combobox.css}`, `web/src/modules/m15-bookings/lib/inventory.ts`,
+  `design/decisions.md` (#119, #120), `changes/wizard-step1-fit.md`.
 
 ## 2026-11-28 — Booking: each glass house its own card (Claude, for Sonia) · **core exception**
 - What: Sonia: "glass houses should show up as separate rooms". A kind of whole places (any place tagged `cabin`) is one

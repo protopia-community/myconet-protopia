@@ -42,6 +42,11 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   screen's height so both rows fit from 1280x720 up; every other step puts the question on the left and the answers on
   the right. The page scrolls (never a box inside it) and Back and Continue stay pinned to the bottom. Phones and
   tablets keep one column.
+- **More about it** shows six weeks of free nights (`places.tsx › Availability`); **desk** and **private-bathroom** tags
+  show in What's included and as marks on the card (`kinds.ts › shareOf`).
+- **No WhatsApp** (`answers.no_whatsapp`): the words say phone; the stay page, People and the team's email offer Call and
+  Text, never wa.me (`admin/next-action.ts` key `call`).
+- **The private page while a request waits** is `RequestSent.tsx` (the summary card of Check and send, `SummaryCard.tsx`).
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
   beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
   bed" or "Private room, any one".

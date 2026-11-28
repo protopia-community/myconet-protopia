@@ -39,6 +39,10 @@ export function partyName(people: StayPersonRow[]): string {
   return more > 0 ? `${fullName(booker)} + ${more}` : fullName(booker)
 }
 
+/** A phone to call or text: tel: and sms: links, for someone without WhatsApp */
+export const telLink = (phone: string | null | undefined) => (phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : null)
+export const smsLink = (phone: string | null | undefined) => (phone ? `sms:${phone.replace(/[^\d+]/g, '')}` : null)
+
 /** wa.me wants the number's digits with the country code, nothing else */
 export const whatsappLink = (phone: string | null | undefined, text?: string) =>
   phone ? `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}` : null

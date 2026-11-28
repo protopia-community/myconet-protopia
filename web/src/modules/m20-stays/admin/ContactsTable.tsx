@@ -3,7 +3,7 @@
 /**
  * Admin › Stays, the CRM (Sonia, 28 Nov: "a beautiful rich CRM with immediate actions outlined"). Every person who asked
  * for or booked a stay, one row each. Each row shows its **one next action** as a clear button (Reply on WhatsApp,
- * Check payment, Confirm, Send the Finish booking link, Follow up: link not opened…) and the rest under More, all done
+ * Check payment, Confirm, Send the Finish booking link, Send the link again…) and the rest under More, all done
  * in the row. The database decides who may do what (notes, next step, the early stages: the team; confirm, decline,
  * checked: admins); a row offers only what the person may do.
  *
@@ -20,6 +20,7 @@ import { canMoveStage, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
 import { dates, day, money, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
+import { nextAction, URGENCY, type ActionKey } from './next-action'
 import '../contacts.css'
 
 const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to check', overdue: 'Next step late', link: 'Link not opened' }
@@ -30,28 +31,9 @@ const TONE: Record<Stage, string> = {
   arriving: 'here', on_site: 'here', left: 'over', not_coming: 'no',
 }
 
-type ActionKey = 'wa' | 'email' | 'meet' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'link' | 'open'
 type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
 type Sort = 'next' | 'touch' | 'name'
 interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
-
-/** The one thing to do next for this person, in words a busy host acts on */
-export function nextAction(r: ContactRow, c: Pick<Ctx, 'access'>): { key: ActionKey; label: string } {
-  const s = r.stay
-  if (!s) return r.email ? { key: 'email', label: 'Email' } : { key: 'open', label: 'Open' }
-  if (r.toCheck) return c.access.admin ? { key: 'check', label: 'Check payment' } : { key: 'open', label: 'See the payment' }
-  if (s.stage === 'new') return r.phone ? { key: 'wa', label: 'Reply on WhatsApp' } : r.email ? { key: 'email', label: 'Reply by email' } : { key: 'open', label: 'Open' }
-  if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Follow up: link not opened' }
-  if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}` }
-  if (['talking', 'call_booked', 'waiting_list'].includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Confirm' }
-  if (s.stage === 'confirmed' && r.email && s.isBooker) return { key: 'link', label: 'Send the Finish booking link' }
-  if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && r.email && s.isBooker) return { key: 'link', label: 'Remind about the balance' }
-  if (r.nextStep) return { key: 'next', label: `Next step: ${r.nextStep}` }
-  if (s.stage === 'talking' && r.phone) return { key: 'wa', label: 'Message on WhatsApp' }
-  return { key: 'open', label: 'Open' }
-}
-/** How soon an action matters, for Today's order */
-const URGENCY: Record<ActionKey, number> = { check: 0, wa: 1, email: 2, link: 3, confirm: 4, next: 5, meet: 6, note: 7, stage: 7, decline: 8, open: 9 }
 
 export function ContactsTable({ rows, access, today, everyone, meetLink, holdDays }: {
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number

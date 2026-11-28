@@ -97,7 +97,7 @@ People (`/admin/people`, was Permissions) and Applications only while one waits 
 
 - **Every person's next action** (`ContactsTable.tsx › nextAction`) is one clear button; the rest are under **More**,
   all done in the row (no page change), asking first where it can't be undone:
-  Check payment (admins) · Reply on WhatsApp / by email (new request) · Follow up: link not opened · Next step: … (late)
+  Check payment (admins) · Reply on WhatsApp / by email (new request) · Send the link again · Next step: … (late)
   · Confirm (admins, a request with a room and dates) · Send the Finish booking link (confirmed) · Remind about the
   balance (deposit paid) · Open. More: WhatsApp, Email, Send the Meet link, Send their link (the email that fits the
   stage: `/api/stays/admin/<id>/send-link`), Add a note, Set the next step (and Done), Move the stage (the hospitality

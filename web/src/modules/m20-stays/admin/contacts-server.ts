@@ -128,7 +128,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     if (s.stage === 'new') needs.push('new')
     if (pending) needs.push('payment')
     if (staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
-    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -1) && OPEN.includes(s.stage)) needs.push('link')
+    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')
     rows.push({
       key,
       name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),

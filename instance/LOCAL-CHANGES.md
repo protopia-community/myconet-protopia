@@ -43,7 +43,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 
 ## 2026-11-28 — Stays, part 2: Admin › Stays (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 5, on top of part 1. `/admin/stays`: Today, Pipeline, Arrivals, People; a stay's page;
-  Add a stay by hand. A "Stays" item under Admin in the v4 menu, only with `stayRequests` on.
+  Add a stay by hand. A "Stays" item under Admin in the v4 menu, only with `stays.requests` on.
 - Files (core): `web/src/modules/m20-stays/admin/` (new), `lib/input.ts`, `lib/create.ts`, `lib/show.ts`,
   `stays-admin.css`; `web/src/app/admin/stays/` (new); `web/src/app/api/stays/admin/` (new); `web/src/core/lib/nav.ts`
   (one menu item behind the switch); `design/screenshots/stays-admin-2026-11-28/`.

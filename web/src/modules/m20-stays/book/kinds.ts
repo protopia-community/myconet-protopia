@@ -28,3 +28,77 @@ export function groupKinds(rooms: BookRoom[]): RoomKind[] {
   }
   return [...byKind].map(([name, list]) => ({ name, rooms: list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })) }))
 }
+
+/* ── Free nights (shared by the place cards, the calendar and "free on these dates") ─────────────────────────── */
+
+/** A night as a local YYYY-MM-DD key */
+function key(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+/** The nights a place is held, as local YYYY-MM-DD keys */
+export function nightsOf(taken: BookRoom['taken']): Set<string> {
+  const s = new Set<string>()
+  for (const t of taken) {
+    const d = new Date(t.starts_at); d.setHours(0, 0, 0, 0)
+    const end = new Date(t.ends_at)
+    for (let i = 0; d < end && i < 3660; i++) { s.add(key(d)); d.setDate(d.getDate() + 1) }
+  }
+  return s
+}
+
+/** Free on every night from check-in to the night before check-out (no dates: free) */
+export function freeFor(room: BookRoom, checkIn: string, checkOut: string): boolean {
+  if (!checkIn || !checkOut) return true
+  const taken = nightsOf(room.taken)
+  const d = new Date(`${checkIn}T00:00`)
+  while (key(d) < checkOut) { if (taken.has(key(d))) return false; d.setDate(d.getDate() + 1) }
+  return true
+}
+
+/**
+ * The nights a kind is full (every bed or room of it taken), as one-night holds for the calendar: the calendar of a
+ * kind shows a night free when any of its places is free that night
+ */
+export function fullNights(rooms: BookRoom[]): BookRoom['taken'] {
+  if (!rooms.length) return []
+  const sets = rooms.map(r => nightsOf(r.taken))
+  const all = [...sets[0]].filter(n => sets.every(s => s.has(n))).sort()
+  return all.map(n => { const d = new Date(`${n}T00:00`); d.setDate(d.getDate() + 1); return { starts_at: `${n}T00:00:00`, ends_at: `${key(d)}T00:00:00` } })
+}
+
+/** A kind, with what the pop-up shows: the first photo and description its places have, all photos, the tags */
+export interface KindInfo extends RoomKind {
+  photo: string | null
+  photos: string[]
+  description: string | null
+  tags: string[]
+  capacity: number | null
+  pin: { x: number; y: number } | null
+  prices: BookRoom['prices']
+}
+export function kindInfos(rooms: BookRoom[]): KindInfo[] {
+  return groupKinds(rooms).map(k => {
+    const withPhoto = k.rooms.find(r => r.photo || r.photos.length)
+    const photos = [...new Set(k.rooms.flatMap(r => [r.photo, ...r.photos]).filter((p): p is string => !!p))].slice(0, 12)
+    return {
+      ...k, photo: withPhoto?.photo ?? withPhoto?.photos[0] ?? null, photos,
+      description: k.rooms.find(r => r.description)?.description ?? null,
+      tags: [...new Set(k.rooms.flatMap(r => r.tags))],
+      capacity: k.rooms[0].capacity, pin: k.rooms.find(r => r.pin)?.pin ?? null,
+      prices: k.rooms.find(r => r.prices)?.prices ?? null,
+    }
+  }).sort((a, b) => (a.prices?.night ?? Infinity) - (b.prices?.night ?? Infinity) || a.name.localeCompare(b.name))
+}
+
+/** What's included, in plain words, from the tags and the capacity */
+export function included(k: KindInfo): string[] {
+  const t = new Set(k.tags)
+  const out: string[] = []
+  if (t.has('dorm-bed')) out.push(`A bed in a shared dorm${t.has('female') ? ', women only' : t.has('male') ? ', men only' : ''}`)
+  else if (t.has('private-room')) out.push('A private room')
+  else if (t.has('cabin')) out.push('A whole cabin to yourself')
+  if (k.capacity) out.push(k.capacity === 1 ? 'Sleeps one' : `Sleeps up to ${k.capacity}`)
+  if (t.has('private-bathroom') || t.has('ensuite')) out.push('Its own bathroom')
+  else if (t.has('shared-bathroom') || t.has('dorm-bed')) out.push('Shared bathrooms')
+  if (k.rooms.length > 1) out.push(`${k.rooms.length} ${t.has('dorm-bed') ? 'beds' : 'like this'}`)
+  return out
+}

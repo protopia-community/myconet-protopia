@@ -9,6 +9,12 @@ export interface BookRoom {
   name: string
   description: string | null
   photo: string | null
+  /** More photos after the cover (booking_items.photos) */
+  photos: string[]
+  /** Tag slugs (dorm-bed, female, cabin, private-room…), for what's included */
+  tags: string[]
+  /** Its pin on the site map, in percent of the picture; null when not placed */
+  pin: { x: number; y: number } | null
   capacity: number | null
   prices: StayPrices | null
   /** Nights already held (waiting or confirmed bookings), no names: [starts_at, ends_at) */
@@ -32,6 +38,8 @@ export interface BookData {
   /** Signed in: what's known already (Plan a stay skips it) */
   known: Known | null
   prefill: { room: string | null; checkIn: string | null; checkOut: string | null }
+  /** The site map's picture, for "where it is" in a place's pop-up */
+  siteMapUrl: string | null
 }
 
 /**
@@ -42,16 +50,23 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
   q: { via?: string; room?: string; from?: string; to?: string }): Promise<BookData> {
   const today = todayKey()
   const service = createServiceClient()
-  const [{ data: items }, { data: circles }] = await Promise.all([
+  const [{ data: items }, { data: circles }, { data: settings }] = await Promise.all([
     supabase.from('booking_items').select('id, name, description, photo_url, capacity, stay_prices').eq('category', 'accommodation').eq('is_active', true).order('name'),
     supabase.from('circles').select('name').is('archived_at', null).order('sort_order'),
+    // The site map picture (only its address), read with the service role because visitors can't read the settings
+    service.from('community_settings').select('site_map_url').maybeSingle(),
   ])
+  // Photos, tags and map pins, read on their own so a community without those columns still books (as the space page does)
+  const { data: extra, error: extraError } = await supabase.from('booking_items').select('id, photos, tags, map_x, map_y').eq('category', 'accommodation').eq('is_active', true)
+  const more = new Map(((extraError ? [] : extra) ?? []).map(e => [e.id as string, e as { photos: string[] | null; tags: string[] | null; map_x: number | null; map_y: number | null }]))
   const ids = (items ?? []).map(i => i.id as string)
   const { data: bookings } = ids.length
     ? await service.from('bookings').select('item_id, starts_at, ends_at').in('item_id', ids).in('status', ['pending', 'confirmed']).gte('ends_at', `${today}T00:00:00`)
     : { data: [] }
   const rooms: BookRoom[] = (items ?? []).map(i => ({
     id: i.id, name: i.name, description: i.description ?? null, photo: i.photo_url ?? null, capacity: i.capacity ?? null,
+    photos: more.get(i.id)?.photos ?? [], tags: more.get(i.id)?.tags ?? [],
+    pin: more.get(i.id)?.map_x != null && more.get(i.id)?.map_y != null ? { x: more.get(i.id)!.map_x!, y: more.get(i.id)!.map_y! } : null,
     prices: toStayPrices(i.stay_prices),
     taken: (bookings ?? []).filter(b => b.item_id === i.id).map(b => ({ starts_at: b.starts_at, ends_at: b.ends_at })),
   }))
@@ -79,5 +94,6 @@ export async function loadBook(supabase: SupabaseClient, userId: string | null, 
     via: parseVia(q.via),
     known,
     prefill: { room: q.room && ids.includes(q.room) ? q.room : null, checkIn, checkOut },
+    siteMapUrl: (settings as { site_map_url: string | null } | null)?.site_map_url ?? null,
   }
 }

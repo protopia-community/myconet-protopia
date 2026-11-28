@@ -17,16 +17,47 @@ export function unitOf(name: string): string {
   return u[0].toUpperCase() + u.slice(1)
 }
 
-export interface RoomKind { name: string; rooms: BookRoom[] }
+export interface RoomKind {
+  name: string
+  rooms: BookRoom[]
+  /** A whole place (a cabin, a glass house): one card each, booked as itself, never "any one of its kind" */
+  whole: boolean
+  /** How many places share its kind's name (2 for each glass house): keeps them together, more first, at one price */
+  family: number
+}
 
-/** The kinds, each with its places in their natural order (bed 2 before bed 10) */
+/** Whole places: a kind is whole when any of its places has the "cabin" tag (the glass houses, the bamboo house) */
+export const isWholeKind = (rooms: Pick<BookRoom, 'tags'>[]) => rooms.some(r => r.tags?.includes('cabin'))
+
+/**
+ * The cards of the place step (Sonia, 28 Nov: "glass houses should show up as separate rooms"): shared places stay
+ * grouped by kind ("Female dorm", "Private Room"), each with its places in their natural order (bed 2 before bed 10);
+ * a kind of whole places is one card per place, under the place's own name ("Glass house 1", "Glass house 2")
+ */
 export function groupKinds(rooms: BookRoom[]): RoomKind[] {
   const byKind = new Map<string, BookRoom[]>()
   for (const r of rooms) {
     const k = kindOf(r.name)
     byKind.set(k, [...(byKind.get(k) ?? []), r])
   }
-  return [...byKind].map(([name, list]) => ({ name, rooms: list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })) }))
+  return [...byKind].flatMap(([name, list]): RoomKind[] => {
+    const sorted = list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    if (!isWholeKind(sorted)) return [{ name, rooms: sorted, whole: false, family: sorted.length }]
+    return sorted.map(r => ({ name: sorted.length > 1 ? r.name : name, rooms: [r], whole: true, family: sorted.length }))
+  })
+}
+
+/** The card a place belongs to ("Female dorm" for bed 3, "Glass house 2" for itself) */
+export function cardOf(kinds: RoomKind[], roomId: string): RoomKind | undefined {
+  return kinds.find(k => k.rooms.some(r => r.id === roomId))
+}
+
+/** The place as the guest chose it: "Female dorm, any bed" for a shared kind, the place's own name for a whole place */
+export function chosenLabel(room: Pick<BookRoom, 'name' | 'tags' | 'capacity'>, all: Pick<BookRoom, 'name' | 'tags'>[], picked = false): string {
+  const kind = kindOf(room.name)
+  const same = all.filter(r => kindOf(r.name) === kind)
+  if (picked || same.length <= 1 || isWholeKind(same)) return room.name
+  return `${kind}, any ${room.tags?.includes('dorm-bed') || room.capacity === 1 ? 'bed' : 'one'}`
 }
 
 /* ── Free nights (shared by the place cards, the calendar and "free on these dates") ─────────────────────────── */
@@ -82,7 +113,8 @@ export function kindInfos(rooms: BookRoom[]): KindInfo[] {
     return {
       ...k, photo: withPhoto?.photo ?? withPhoto?.photos[0] ?? null, photos,
       description: k.rooms.find(r => r.description)?.description ?? null,
-      tags: [...new Set(k.rooms.flatMap(r => r.tags))],
+      // A whole place counts as one even when its own tags forget it (Glass house 1 had none on 28 Nov)
+      tags: [...new Set([...k.rooms.flatMap(r => r.tags), ...(k.whole ? ['cabin'] : [])])],
       capacity: k.rooms[0].capacity, pin: k.rooms.find(r => r.pin)?.pin ?? null,
       prices: k.rooms.find(r => r.prices)?.prices ?? null,
     }
@@ -92,7 +124,8 @@ export function kindInfos(rooms: BookRoom[]): KindInfo[] {
 /**
  * The nicest places first (Sonia, 28 Nov: "also show the nicest accommodations first"): whole places (glass houses,
  * the bamboo house, cabins: tag "cabin"), then private rooms (or no tag), then dorm beds; within each, the highest
- * price a night first; at the same price, the kind with more places, then by name. Read from the tags and prices
+ * price a night first; at the same price, the kind with more places (each glass house counts its kind's two), then
+ * by name. Read from the tags and prices
  * each place has, never from names.
  */
 export function rankOf(k: Pick<KindInfo, 'tags'>): number {
@@ -101,7 +134,7 @@ export function rankOf(k: Pick<KindInfo, 'tags'>): number {
 }
 const perNight = (p: KindInfo['prices']) => p?.night ?? (p?.week !== undefined ? p.week / 7 : p?.month !== undefined ? p.month / 30 : -1)
 export function nicestFirst(a: KindInfo, b: KindInfo): number {
-  return rankOf(a) - rankOf(b) || perNight(b.prices) - perNight(a.prices) || b.rooms.length - a.rooms.length || a.name.localeCompare(b.name)
+  return rankOf(a) - rankOf(b) || perNight(b.prices) - perNight(a.prices) || b.family - a.family || a.name.localeCompare(b.name, undefined, { numeric: true })
 }
 
 /** What's included, in plain words, from the tags and the capacity */

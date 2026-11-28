@@ -13,8 +13,8 @@ import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pri
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
-import type { BookData, BookRoom } from './book-server'
-import { freeFor, fullNights, kindInfos, kindOf, type KindInfo } from './kinds'
+import type { BookData } from './book-server'
+import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, type KindInfo } from './kinds'
 import { NotFree, PlaceCards, PlacePop } from './places'
 import { PhoneField, showPhone } from './PhoneField'
 import '../book.css'
@@ -100,7 +100,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       if (saved?.v) {
         const p = data.prefill
         const linked = p.room ? data.rooms.find(x => x.id === p.room) : null
-        setV(o => ({ ...o, ...saved.v, ...(linked ? { itemId: linked.id, kind: kindOf(linked.name) } : {}), ...(p.checkIn ? { checkIn: p.checkIn, checkOut: p.checkOut ?? '' } : {}) }))
+        setV(o => ({ ...o, ...saved.v, ...(linked ? { itemId: linked.id, kind: cardOf(groupKinds(data.rooms), linked.id)?.name } : {}), ...(p.checkIn ? { checkIn: p.checkIn, checkOut: p.checkOut ?? '' } : {}) }))
         if (typeof saved.i === 'number' && saved.i > 0) setI(saved.i)
       }
     } catch { /* private browsing: nothing kept */ }
@@ -114,7 +114,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const adults = 1 + v.others.filter(p => !p.isChild).length
   // One card per kind; the chosen kind (or the kind of a ?room= link) decides what the calendar shows
   const kinds = useMemo(() => kindInfos(data.rooms), [data.rooms])
-  const chosen = v.kind || (room ? kindOf(room.name) : '')
+  // The card chosen; answers kept from before a card was split ("Glass house") fall back to the place's own card
+  const chosen = (kinds.some(k => k.name === v.kind) ? v.kind : '') || (room ? cardOf(kinds, room.id)?.name ?? '' : '')
   const chosenKind = kinds.find(k => k.name === chosen) ?? null
   // The calendar of a kind: a night is taken only when every bed or room of that kind is
   const calendarStays = useMemo(() => (chosenKind ? fullNights(chosenKind.rooms) : []), [chosenKind])
@@ -370,7 +371,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 {chosenKind?.photo && !v.nothingFree ? <img src={chosenKind.photo} alt="" /> : <span className="sb-sum__ph"><Icon name="bed" size={28} /></span>}
                 <span className="sb-sum__txt">
                   <small>{v.nothingFree ? 'What you would like' : 'Your place'}</small>
-                  <b>{v.nothingFree ? v.wish : roomLabel(data, place, false)}</b>
+                  <b>{v.nothingFree ? v.wish : place ? chosenLabel(place, data.rooms) : ''}</b>
                   {estimate && <em>About {fmtMoney(Math.round(estimate.total))} for {nights} {nights === 1 ? 'night' : 'nights'} · an estimate</em>}
                 </span>
                 <button type="button" className="sb-sum__edit" onClick={() => go('room')} aria-label="Change the place">Change</button>
@@ -483,13 +484,4 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string)
     return () => { if (id && w.turnstile) w.turnstile.remove(id) }
   }, [siteKey, onToken])
   return <div ref={box} className="sb-turnstile" />
-}
-
-/** "Female dorm, any free bed" unless they chose the bed */
-function roomLabel(data: BookData, room: BookRoom | null, picked: boolean) {
-  if (!room) return ''
-  const kind = kindOf(room.name)
-  const many = data.rooms.filter(r => kindOf(r.name) === kind).length > 1
-  if (!many || picked) return room.name
-  return `${kind}, any free ${room.capacity === 1 ? 'bed' : 'one'}`
 }

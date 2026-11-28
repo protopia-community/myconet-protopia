@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { kindOf } from '@/modules/m20-stays/book/kinds'
+import { chosenLabel } from '@/modules/m20-stays/book/kinds'
 import { createClient } from '@/core/lib/supabase/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
@@ -45,16 +45,16 @@ export async function POST(req: NextRequest) {
   }
 
   // The room must be a place to stay that's open for booking
-  // For the team's email: the place as they chose it. They choose a kind ("Female dorm"); when it has several beds or
-  // rooms the system picked one, so it says "Female dorm, any bed" rather than naming that bed
+  // For the team's email: the place as they chose it. A shared kind ("Female dorm") with several beds or rooms: the
+  // system picked one, so it says "Female dorm, any bed" rather than naming that bed. A whole place (a glass house, the
+  // bamboo house: the "cabin" tag) is chosen as itself, so it's named: "Glass house 2"
   let roomName: string | null = null
   if (input.itemId) {
-    const { data: item } = await service.from('booking_items').select('name, category, is_active, tags').eq('id', input.itemId).maybeSingle()
+    const { data: item } = await service.from('booking_items').select('name, category, is_active, tags, capacity').eq('id', input.itemId).maybeSingle()
     if (!item || item.category !== 'accommodation' || !item.is_active) return NextResponse.json({ error: 'That room can no longer be booked. Pick another.' }, { status: 400 })
-    const { data: all } = await service.from('booking_items').select('name').eq('category', 'accommodation').eq('is_active', true)
-    const kind = kindOf(item.name)
-    const many = (all ?? []).filter(x => kindOf(x.name as string) === kind).length > 1
-    roomName = many ? `${kind}, any ${(item.tags as string[] | null)?.includes('dorm-bed') ? 'bed' : 'one'}` : item.name
+    const { data: all } = await service.from('booking_items').select('name, tags').eq('category', 'accommodation').eq('is_active', true)
+    roomName = chosenLabel({ name: item.name, tags: (item.tags as string[] | null) ?? [], capacity: item.capacity as number | null },
+      (all ?? []).map(x => ({ name: x.name as string, tags: (x.tags as string[] | null) ?? [] })))
   }
 
   // Where it came from: the link says (a channel, or the member who shared it); a signed-in person needs no link

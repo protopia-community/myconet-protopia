@@ -83,7 +83,7 @@ export const toTeam = {
     return {
       subject: `New stay request: ${[name, range(s), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
       lines: [
-        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in the ${place.replace(/, any (bed|one)$/, '')}` : ', but nothing they wanted was free'}.`,
+        `${fullName} asked to stay ${range(s)}${n ? ` (${n} nights)` : ''}${place ? ` in ${/\d$/.test(place) ? '' : 'the '}${place.replace(/, any (bed|one)$/, '')}` : ', but nothing they wanted was free'}.`,
         'Open it to reply on WhatsApp and confirm.',
       ],
       button: { label: 'Open the stay', url },

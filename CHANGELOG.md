@@ -5,6 +5,13 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.152.2 — 2026-11-28 — High priority stands out on the board
+
+Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
 ## v4.152.1 — 2026-11-28 — Idea subtasks show as tasks on a task's page
 
 Oscar found an empty "Community member · Offers: · Wants:" card in the Ideas column of a project's page (Protopia,

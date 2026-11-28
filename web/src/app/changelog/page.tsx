@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.152.2',
+    date: '2026-11-28',
+    title: 'High priority stands out on the board',
+    items: ['Cards marked High priority now stand out on the board and on a task\'s page, with a warm yellow tint, an outline and a solid "High" badge. In the List they get a tinted row.'],
+  },
+  {
     version: 'v4.152.1',
     date: '2026-11-28',
     title: 'Idea subtasks show as tasks on a task\'s page',

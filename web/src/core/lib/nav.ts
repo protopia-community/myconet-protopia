@@ -62,6 +62,8 @@ export function menuGroups(communityName: string): MenuGroup[] {
     { label: 'You', items: [
       // Design review (decision #83): "Dashboard", without "My"
       { key: 'dashboard', name: DESIGN_REVIEW ? 'Dashboard' : 'My dashboard', href: '/dashboard', icon: 'home' },
+      // Stays (M20): Stay with us opens the booking; once you have a stay the menu shows Your stay (MenuV4, state.stay)
+      ...(STAYS_ON ? [{ key: 'stay', name: 'Stay with us', href: '/book', icon: 'bed' as const }] : []),
     ] },
     { label: 'Community', line: 'Who we are and what’s here', items: [
       { key: 'about', name: `About ${communityName}`, href: '/about', icon: 'book' },

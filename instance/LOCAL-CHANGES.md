@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking on a desktop: place photos keep their shape, more margin (Claude, for Sonia) · **core exception**
+- What: Sonia: "we dont want them horizontal in dimensions / change the ratio of height and width to what it was before /
+  … maintain more margin for the whole booking wizard on desktop". Photos 16:10 again; the place step's width follows
+  the screen's height; the wizard at most 1080px. Decision #121. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book.css`, `design/decisions.md` (#121), `changes/wizard-card-ratio.md`.
+
 ## 2026-11-28 — Finish booking shows the whole agreements, from the second brain (Claude, for Sonia) · **core exception**
 - What: Sonia: "we should display the whole thing to read among the contract". Finish booking's Your room and Your
   hours become **Your stay** (the stay agreement's summary filled in); the agreements become **How we live here** (the

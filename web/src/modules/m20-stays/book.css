@@ -317,12 +317,18 @@
    title (four cards a row); every other step puts the question on the left and the answers on the right, with Back
    and Continue right under the answers. Still one screen per step (#102): only the answers scroll. */
 @media (min-width: 1024px) {
-  .sx-main:has(.sb--flow) { max-width: 1320px; }
+  /* More margin around the wizard on a desktop (Sonia, 28 Nov: "we do not want the whole screen to be filled") */
+  .sx-main:has(.sb--flow) { max-width: 1080px; }
+  /* The place step is as wide as three cards whose photos keep their shape (16:10) and still fit two rows on the
+     screen: a shorter screen gets smaller cards, never flatter photos (Sonia: "we dont want them horizontal") */
+  /* A photo's height: what's left for two rows of cards (271px: the top bar, title, Continue; 131px: a card's text,
+     price and More about it, measured), at most 230px; the width follows at 16:10 */
+  .sx-main:has(.sb--gallery) { --pl-h: clamp(90px, calc((100dvh - 271px) / 2 - 131px), 230px); max-width: min(1080px, calc(3 * (var(--pl-h) * 1.6 + 16px) + 28px + 96px)); }
   /* The private page: the steps' column holds the reference and what happens next */
   .rs .sb-content { padding-top: 72px; }
   /* The page scrolls, never a box inside it (Sonia, 28 Nov: "i cannot scroll down"; decision #119): the step grows with
      its answers, the page (.sx-main) scrolls, and Back and Continue stay pinned to the bottom of the screen */
-  .sb--flow { flex: 1 0 auto; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 64px; padding: 4px 48px 0; }
+  .sb--flow { flex: 1 0 auto; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 56px; padding: 4px 48px 0; }
   .sb--flow .sb-progress { grid-column: 1 / -1; grid-row: 1; margin: 0 0 24px; }
   .sb--flow .sb-body { display: contents; }
   .sb--flow .sb-intro { grid-column: 1; grid-row: 2 / -1; align-self: start; position: sticky; top: 16px; }
@@ -338,7 +344,7 @@
 
   /* The place step: a compact title, then three places a row, sized from the screen's height so both rows, the title and
      Continue fit on a laptop (1280x720 and up); a shorter screen scrolls the page */
-  .sb--gallery { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; --pl-photo: clamp(96px, calc((100dvh - 296px) / 2 - 96px), 260px); }
+  .sb--gallery { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; }
   .sb--gallery .sb-progress { margin-bottom: 16px; }
   .sb--gallery .sb-intro { grid-row: 2; position: static; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; align-items: center; margin-bottom: 14px; }
   .sb--gallery .sb-head { display: contents; }
@@ -351,11 +357,16 @@
   .sb--gallery .sb-bar { grid-column: 1; grid-row: 5; justify-content: space-between; }
   .sb--gallery .pl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .sb--gallery .pl-card__pick { gap: 10px; padding: 8px 8px 10px; }
-  .sb--gallery .pl-card__pick img, .sb--gallery .pl-card__ph { height: var(--pl-photo); }
-  .sb--gallery .pl-card__txt { padding: 0 6px; padding-right: 120px; }
-  /* More about it sits on the price's line, so a card is a photo and three lines */
-  .sb--gallery .pl-card__more { position: absolute; right: 8px; bottom: 6px; border: 0; border-radius: 999px; padding: 6px 10px; }
-  .sb--gallery .pl-card__more:hover { background: var(--ctl, #e3e8f4); }
+  .sb--gallery .pl-card__pick img, .sb--gallery .pl-card__ph { width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .sb--gallery .pl-card__txt { padding: 0 6px; }
+  /* A laptop's short screen: the card's one-line description goes, so the photos stay a good size */
+  @media (max-height: 760px) {
+    .sx-main:has(.sb--gallery) { --pl-h: clamp(90px, calc((100dvh - 271px) / 2 - 114px), 230px); }
+    .sb--gallery .pl-card__line { display: none; }
+  }
+  /* More about it on its own small line under the price */
+  .sb--gallery .pl-card__more { border: 0; padding: 0 14px 10px; font-size: 13px; }
+  .sb--gallery .pl-card__more:hover { color: var(--ink); text-decoration: underline; }
   /* "None of these work for me" moves into the bar, beside Continue */
   .sb--gallery:has(.sb-bar .pl-none) .sb-content > .pl-none { display: none; }
   .sb--gallery .sb-bar .pl-none { display: inline-flex; margin: 0; }
@@ -364,7 +375,7 @@
   /* Two-column steps, centred (Sonia, 28 Nov: "can we center this better?"): the block sits in the middle of the space
      under the track, the answers column's top on the question's line, the column a set width so tiles fill it, Back and
      Continue at its right edge. A tall step (the calendar, Check and send) starts at the top and the page scrolls. */
-  .sb--split { grid-template-columns: minmax(260px, 380px) minmax(0, 760px); justify-content: center; grid-template-rows: auto 1fr auto auto auto 1fr; }
+  .sb--split { grid-template-columns: minmax(240px, 320px) minmax(0, 660px); justify-content: center; grid-template-rows: auto 1fr auto auto auto 1fr; }
   .sb--split .sb-intro { grid-row: 3 / 6; }
   .sb--split .sb-content { grid-row: 3; padding-top: 72px; }
   .sb--split .sb-error { grid-row: 4; }

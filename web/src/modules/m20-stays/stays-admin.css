@@ -106,3 +106,20 @@
 }
 .stl .stl-bar { display: flex; align-items: center; height: auto; line-height: 1; padding-top: 0; padding-bottom: 0; }
 .stl .stl-bar { min-height: 0; max-height: 22px; }
+
+/* A stay's page in sections (Sonia, 28 Nov: "should be intuitively divided by the sections") */
+.sty-sec-h { display: flex; align-items: center; gap: 8px; }
+.sty-sec-h svg { color: var(--ink-3); }
+.sty-h3 { margin: 12px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); font-weight: 600; }
+.sty-place { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: center; }
+.sty-place img, .sty-place__ph { width: 88px; height: 66px; border-radius: 12px; object-fit: cover; background: var(--ctl, #e3e8f4); display: grid; place-items: center; color: var(--ink-3); }
+.sty-place > span { display: grid; gap: 2px; min-width: 0; }
+.sty-place b { font-size: 16px; font-weight: 600; }
+.sty-place small { font-size: 13px; color: var(--ink-3); }
+.sty-seals { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.sty-seals > span { display: inline-flex; align-items: center; gap: 6px; }
+.sty-more { position: relative; }
+.sty-more > summary { list-style: none; cursor: pointer; }
+.sty-more > summary::-webkit-details-marker { display: none; }
+.sty-more__menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: grid; gap: 6px; padding: 10px; background: var(--surface, #fff); border-radius: 16px; box-shadow: 0 12px 32px -12px rgba(17,19,23,.3); min-width: 220px; }
+.sty-more__menu .v4-btn { justify-content: flex-start; }

@@ -3,11 +3,15 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Button, Result, Tag } from '@/core/components/v4'
+import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { useCircles } from '@/core/components/CirclesProvider'
+import { estimateStay, ratesFor, toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
 import { paymentReady } from '../lib/config'
-import { canMoveStage, EARLY, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
+import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, whatsappLink, dayAt, when } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
@@ -17,10 +21,6 @@ const EVENT_WORDS: Record<string, string> = {
   email: 'Email sent', email_not_sent: 'Email not sent', link_sent: 'Private link sent', link_opened: 'Private link opened',
   changed: 'Changed', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', deal: 'Deal', agreed: 'Agreed',
   paid: 'Says they paid', wise: 'Wise reported', checked: 'Payment checked', matched: 'Matched', warning: 'Warning',
-}
-const ANSWER_WORDS: Record<string, string> = {
-  about: 'About them', what_brings_you: 'What brings them', daily_work: 'Daily work', exchange_experience: 'Work exchange before',
-  heard_from: 'How they heard', show_profile: 'Show their profile to members',
 }
 const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', full_time: 'Yes, full-time' }
 
@@ -37,6 +37,9 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
   const { stay } = d
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  // Confirm or decline sits folded in Deal and payment until it's asked for
+  const [deciding, setDeciding] = useState(false)
+  const circles = useCircles()
   const booker = d.people.find(p => p.is_booker) ?? d.people[0]
   const phone = booker ? d.contacts.find(c => c.person_id === booker.id)?.phone ?? null : null
   const room = d.rooms.find(r => r.id === stay.item_id)?.name
@@ -64,83 +67,121 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
 
   const stages = STAGES.filter(s => s === stay.stage || canMoveStage(stay.stage, s, access))
 
+  // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
+  const wa = whatsappLink(phone)
+  const toCheck = d.payments.find(p => !p.checked_at && (p.claimed_at || p.wise_seen))
+  const canDecide = access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage)
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const logWa = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })
+  const primary: { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock'; href?: string; onClick?: () => void } =
+    toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
+    : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
+    : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Confirm', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
+    : stay.stage === 'confirmed' && booker?.email ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
+    : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
+  const roomRow = d.rooms.find(r => r.id === stay.item_id)
+  const adults = d.people.filter(p => !p.is_child).length || 1
+  const est = stay.check_in && stay.check_out && roomRow ? estimateStay(ratesFor(toStayPrices(roomRow.stay_prices), adults), new Date(`${stay.check_in}T00:00`), new Date(`${stay.check_out}T00:00`)) : null
+  const a = stay.answers ?? {}
+  const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
+
   return (
     <div className="v4-page sty sty-stay">
       <header className="sty-head">
         <h1 className="v4-ph__title">{booker ? fullName(booker) : 'A stay'}{d.people.length > 1 ? ` + ${d.people.length - 1}` : ''}</h1>
         <p className="sty-sub">
-          <Tag>{STAGE_LABEL[stay.stage]}</Tag> <span>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</span> <span className="sty-ref">{stay.ref}</span>
+          <StatusPill status={statusOf(stay.stage, stay.closed_as)} /> <span>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</span> <span className="sty-ref">{stay.ref}</span>
         </p>
         <div className="sty-actions">
-          {phone && <Button size="sm" icon="chat" href={whatsappLink(phone) ?? undefined} onClick={() => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })}>WhatsApp</Button>}
-          {booker?.email && !booker.link_opened_at && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker.link_sent_at ? 'Send the link again' : 'Send the private link'}</Button>}
-          {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy Meet link</Button>}
-          {stages.length > 1 && (
-            <label className="sty-stage">
-              <span className="sr-only">Move to</span>
-              <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => run('stage', async () => await supabase.from('stays').update({ stage: e.target.value }).eq('id', stay.id))}>
-                {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Stage: ${STAGE_LABEL[s]}` : `Move to ${STAGE_LABEL[s]}`}</option>)}
-              </select>
-            </label>
-          )}
+          <Button size="sm" icon={primary.icon} href={primary.href} onClick={primary.onClick} disabled={!!busy}>{primary.label}</Button>
+          {wa && primary.href !== wa && <Button size="sm" variant="secondary" icon="chat" href={wa} onClick={logWa}>WhatsApp</Button>}
+          <details className="sty-more">
+            <summary className="v4-btn v4-btn--secondary v4-btn--sm"><span>More</span></summary>
+            <div className="sty-more__menu">
+              {booker?.email && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker.link_sent_at ? 'Send their link again' : 'Send the private link'}</Button>}
+              {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy the Meet link</Button>}
+              {stages.length > 1 && (
+                <label className="sty-stage">
+                  <span className="sr-only">Change the status</span>
+                  <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => run('stage', async () => await supabase.from('stays').update({ stage: e.target.value }).eq('id', stay.id))}>
+                    {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STAGE_LABEL[s]}` : `Change to ${STAGE_LABEL[s]}`}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          </details>
         </div>
         {error && <p className="sty-error" role="alert">{error}</p>}
       </header>
 
+      {/* Sections in Sonia's order: About them · Contact · Accommodation · Volunteering · Deal and payment · Next step · Log */}
       <div className="sty-grid">
         <div className="sty-main">
-          {access.admin && ['new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage) && (
-            <Decide d={d} holdDays={holdDays} busy={busy} run={run} />
-          )}
+          <Section icon="user" title="About them">
+            <dl className="sty-dl">
+              <dt>What they&apos;re doing in life</dt><dd>{a.about || <span className="sty-quiet">Not said</span>}</dd>
+              <dt>What brings them</dt><dd>{a.what_brings_you || <span className="sty-quiet">Not said</span>}</dd>
+              <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
+              <dt>Shown to members</dt><dd>{a.show_profile === true ? 'Yes' : a.show_profile === false ? 'No' : prof ? (prof.approved ? 'In Members' : 'Not yet') : 'No profile yet'}</dd>
+            </dl>
+            {d.otherStays.length > 0 && (
+              <p className="sty-quiet">Stayed before: {d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((acc, x, i) => (i ? [...acc, ', ', x] : [x]), [])}</p>
+            )}
+          </Section>
 
-          <section className="v4-card sty-block">
-            <h2 className="sty-h2">Room and dates</h2>
-            <p>{room ?? (stay.nothing_free ? 'Nothing they wanted was free' : 'No room yet')}{stay.wish ? <><br /><span className="sty-quiet">They'd like: {stay.wish}</span></> : null}</p>
+          <Section icon="chat" title="Contact">
+            <dl className="sty-dl">
+              <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : <span className="sty-quiet">No email</span>}</dd>
+              <dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd>
+              {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
+              <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Guest profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
+              {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
+              {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
+            </dl>
+            {d.emergency.length > 0 && <p className="sty-quiet">Emergency: {d.emergency.map(em => [em.name, em.relation, em.phone].filter(Boolean).join(' · ')).join('; ')}</p>}
+          </Section>
+
+          <Section icon="bed" title="Accommodation">
+            <div className="sty-place">
+              {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
+              <span>
+                <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was free' : 'No room yet')}</b>
+                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}` : ''}</small>
+                {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
+              </span>
+            </div>
             {clash.length > 0 && <p><Result tone="attention">Same room and nights as {clash.map(c => c.ref).join(', ')}</Result></p>}
             {stay.booking_id && <p className="sty-quiet">Booked in the calendar{stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>}
-            {access.admin && <RoomEditor d={d} busy={busy} run={run} />}
-          </section>
-
-          <section className="v4-card sty-block">
-            <h2 className="sty-h2">Who's coming</h2>
+            <h3 className="sty-h3">Who&apos;s coming</h3>
             <ul className="sty-people">
               {d.people.map(p => {
                 const c = d.contacts.find(x => x.person_id === p.id)
-                const em = d.emergency.find(x => x.person_id === p.id)
-                const prof = d.profiles.find(x => x.id === p.profile_id)
                 return (
                   <li key={p.id}>
-                    <b>{fullName(p)}{p.is_child ? `, ${p.age}` : ''}</b>{p.is_booker && <Tag>Booked</Tag>}
-                    <small>
-                      {[p.email, c?.phone, p.is_child ? null : p.link_opened_at ? `opened their link ${dayAt(p.link_opened_at)}` : p.link_sent_at ? 'link not opened' : null,
-                        prof ? (prof.approved ? 'in Members' : 'guest profile') : null].filter(Boolean).join(' · ')}
-                    </small>
-                    {prof?.username && <Link href={`/u/${prof.username}`} className="sty-quiet">Profile</Link>}
-                    {em && <small>Emergency: {[em.name, em.relation, em.phone].filter(Boolean).join(' · ')}</small>}
+                    <b>{fullName(p)}{p.is_child ? `, ${p.age} (child)` : ''}</b>{p.is_booker && <Tag>Booked</Tag>}
+                    {!p.is_booker && <small>{[p.email, c?.phone].filter(Boolean).join(' · ')}</small>}
                   </li>
                 )
               })}
             </ul>
-            {d.otherStays.length > 0 && (
-              <p className="sty-quiet">Stayed before: {d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ', ', x] : [x]), [])}</p>
-            )}
-          </section>
+            {access.admin && <RoomEditor d={d} busy={busy} run={run} />}
+          </Section>
 
-          <section className="v4-card sty-block">
-            <h2 className="sty-h2">Their answers</h2>
-            <dl className="sty-dl">
-              <dt>Time a week</dt><dd>{stay.hours_per_week ? `${stay.hours_per_week} hours` : 'Not contributing time'}{stay.skills.length ? ` · ${stay.skills.join(', ')}` : ''}</dd>
-              {Object.entries(stay.answers ?? {}).filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([k, v]) => (
-                <div key={k} className="sty-dl__row"><dt>{ANSWER_WORDS[k] ?? k}</dt><dd>{typeof v === 'boolean' ? (v ? 'Yes' : 'No') : k === 'daily_work' ? DAILY[String(v)] ?? String(v) : String(v)}</dd></div>
-              ))}
-              <dt>Came from</dt><dd>{sourceLabel(stay.source_channel, stay.source_note)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
-            </dl>
-          </section>
+          <Section icon="handshake" title="Volunteering">
+            {stay.hours_per_week ? (
+              <dl className="sty-dl">
+                <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
+                <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
+                <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
+                <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
+              </dl>
+            ) : <p className="sty-quiet">Not contributing time this stay.</p>}
+          </Section>
         </div>
 
         <aside className="sty-side">
-          <section className="v4-card sty-block">
-            <h2 className="sty-h2">The deal</h2>
+          <section id="sty-deal" className="v4-card sty-block">
+            <h2 className="sty-h2 sty-sec-h"><Icon name="briefcase" size={18} /> Deal and payment</h2>
             {stay.total_amount === null ? <p className="sty-quiet">Set when an admin confirms.</p> : (
               <dl className="sty-dl">
                 <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}</dd>
@@ -150,15 +191,39 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
                 <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
               </dl>
             )}
+            {canDecide && (deciding
+              ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} />
+              : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Confirm or decline'}</Button>)}
           </section>
-
-          <Payments d={d} access={access} busy={busy} run={run} />
-          <NextStep d={d} busy={busy} run={run} />
+          <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} /></div>
+          <div id="sty-next"><NextStep d={d} busy={busy} run={run} /></div>
           <Log d={d} busy={busy} run={run} />
         </aside>
       </div>
     </div>
   )
+}
+
+/** A section card with an icon and a title (the stay page's order: Sonia, 28 Nov) */
+function Section({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+  return (
+    <section className="v4-card sty-block">
+      <h2 className="sty-h2 sty-sec-h"><Icon name={icon} size={18} /> {title}</h2>
+      {children}
+    </section>
+  )
+}
+
+/** The country a WhatsApp number's code belongs to, for the commonest codes (shown as a hint) */
+function countryOf(phone: string): string | null {
+  const codes: [string, string][] = [
+    ['+506', 'Costa Rica'], ['+507', 'Panama'], ['+505', 'Nicaragua'], ['+351', 'Portugal'], ['+353', 'Ireland'], ['+972', 'Israel'],
+    ['+44', 'United Kingdom'], ['+49', 'Germany'], ['+33', 'France'], ['+34', 'Spain'], ['+39', 'Italy'], ['+31', 'Netherlands'],
+    ['+41', 'Switzerland'], ['+43', 'Austria'], ['+45', 'Denmark'], ['+46', 'Sweden'], ['+47', 'Norway'], ['+32', 'Belgium'],
+    ['+61', 'Australia'], ['+64', 'New Zealand'], ['+52', 'Mexico'], ['+54', 'Argentina'], ['+55', 'Brazil'], ['+56', 'Chile'],
+    ['+57', 'Colombia'], ['+51', 'Peru'], ['+91', 'India'], ['+1', 'United States or Canada'],
+  ]
+  return codes.find(([c]) => phone.startsWith(c))?.[1] ?? null
 }
 
 type Run = (label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) => Promise<void>

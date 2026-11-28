@@ -1,6 +1,9 @@
 import { moduleOn } from './modules'
 import { DESIGN_REVIEW } from './instance'
 
+/** The Stays module is on (modules/m20-stays/lib/config.ts reads the same setting) */
+const STAYS_ON = !!process.env.NEXT_PUBLIC_STAY_REQUESTS
+
 /**
  * Sidebar module order — the single source for the app sidebar and the
  * sidebar mock-ups in the landing / home page previews.
@@ -34,7 +37,7 @@ export const MEMBER_MODULES = [
 /** Names from the shared v4 icon set (core/components/v4/icons.ts) */
 export type MenuIcon =
   | 'home' | 'book' | 'users' | 'calendar' | 'circles' | 'pin' | 'map'
-  | 'board' | 'handshake' | 'chat' | 'scale' | 'inbox' | 'box' | 'shield'
+  | 'board' | 'handshake' | 'chat' | 'scale' | 'inbox' | 'box' | 'shield' | 'bed'
 
 export interface MenuItem {
   key: string
@@ -78,6 +81,8 @@ export function menuGroups(communityName: string): MenuGroup[] {
     ] },
     { label: 'Admin', items: [
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },
+      // Stays (M20, optional: "stays.requests"). The page itself lets in only admins and the hospitality lead
+      ...(STAYS_ON ? [{ key: 'stays', name: 'Stays', href: '/admin/stays', icon: 'bed' as const, admin: true }] : []),
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box', admin: true },
       // Circle leads may look; only admins change it (the page decides)
       { key: 'permissions', name: 'Permissions', href: '/admin/permissions', icon: 'shield', admin: true },

@@ -27,6 +27,9 @@ export interface StayRow {
   deposit_amount: number | null
   currency: string
   deal_note: string | null
+  /** The Wise payment links an admin made for this stay (deposit or whole stay; balance) */
+  pay_link: string | null
+  balance_link: string | null
   hold_until: string | null
   decided_by: string | null
   decided_at: string | null
@@ -72,6 +75,8 @@ export interface StayPaymentRow {
   id: string
   stay_id: string
   kind: 'deposit' | 'balance' | 'full'
+  /** The guest's "I paid", an admin recording money received, or the Wise email reader (later) */
+  source: 'guest' | 'manual' | 'wise-email'
   amount: number | null
   currency: string
   claimed_at: string | null

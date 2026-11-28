@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stays, part 2: Admin › Stays (Claude, for Sonia) · **core exception**
+- What: "Coming to Protopia" step 5, on top of part 1. `/admin/stays`: Today, Pipeline, Arrivals, People; a stay's page;
+  Add a stay by hand. A "Stays" item under Admin in the v4 menu, only with `stays.requests` on.
+- Files (core): `web/src/modules/m20-stays/admin/` (new), `lib/input.ts`, `lib/create.ts`, `lib/show.ts`,
+  `stays-admin.css`; `web/src/app/admin/stays/` (new); `web/src/app/api/stays/admin/` (new); `web/src/core/lib/nav.ts`
+  (one menu item behind the switch); `design/screenshots/stays-admin-2026-11-28/`.
+- Core later? Yes, with part 1.
+
 ## 2026-11-28 — Stays, part 1: the record behind every stay (Claude, for Sonia) · **core exception**
 - What: "Coming to Protopia" step 3. A new core module, M20 Stays (`web/src/modules/m20-stays/`), behind a new switch
   `"stays": { "requests": false }` (in the same key as the prices; off until the planning session says it's this one's

@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting
     const { data: anchor } = await service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving']).order('created_at').limit(1)
-    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team')
+    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true })
     count('summary')
   }
 

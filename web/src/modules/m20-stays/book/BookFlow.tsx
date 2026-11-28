@@ -224,7 +224,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
               })} />
             {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{(() => { const e = estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)); return e ? ` · about ${fmtMoney(e.total)} in all` : '' })()}. Prices are an estimate.</p>
+              <p className="pl-ok"><Icon name="check" size={16} /> {chosen} is free{(() => { const e = estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)); return e ? ` · about ${fmtMoney(Math.round(e.total))} in all` : '' })()}. Prices are an estimate.</p>
             ) : (
               <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                 onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}

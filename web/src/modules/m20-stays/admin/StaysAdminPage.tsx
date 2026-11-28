@@ -32,13 +32,16 @@ const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
   { key: 'payments', label: 'Payments', href: '/admin/people?view=payments' }, { key: 'log', label: 'Log', href: '/admin/people?view=log' },
   { key: 'months', label: 'Months', href: '/admin/people?view=months' }, { key: 'roles', label: 'Roles', href: '/admin/people/roles' },
 ]
+/** Bookings' daily views (decision #116): the Calendar is the page; Rooms and Tools & spaces are setup, behind Manage places */
 const BOOKINGS_TABS: { key: BookingsView; label: string; href: string }[] = [
   { key: 'calendar', label: 'Calendar', href: '/admin/bookings' }, { key: 'arrivals', label: 'Arrivals', href: '/admin/bookings?view=arrivals' },
   { key: 'contributions', label: 'Contributions', href: '/admin/bookings?view=contributions' },
+]
+const MANAGE_TABS: { key: BookingsView; label: string; href: string }[] = [
   { key: 'rooms', label: 'Rooms', href: '/admin/bookings/rooms' }, { key: 'tools', label: 'Tools & spaces', href: '/admin/bookings/tools' },
 ]
 export const PEOPLE_VIEWS = PEOPLE_TABS.map(t => t.key)
-export const BOOKINGS_VIEWS = BOOKINGS_TABS.map(t => t.key)
+export const BOOKINGS_VIEWS = [...BOOKINGS_TABS, ...MANAGE_TABS].map(t => t.key)
 
 function Tabs<K extends string>({ tabs, on, counts = {} }: { tabs: { key: K; label: string; href: string }[]; on: K; counts?: Partial<Record<K, number>> }) {
   return (
@@ -64,9 +67,19 @@ export function PeopleHead({ on, counts }: { on: PeopleView; counts?: Partial<Re
 }
 
 export function BookingsHead({ on, counts }: { on: BookingsView; counts?: Partial<Record<BookingsView, number>> }) {
+  if (on === 'rooms' || on === 'tools') {
+    return (
+      <>
+        <PageHeader title="Manage places" subtitle="The rooms (prices, photos, approval) and the tools and spaces: setup, not the daily view."
+          back={{ href: '/admin/bookings', label: 'Bookings' }} />
+        <Tabs tabs={MANAGE_TABS} on={on} />
+      </>
+    )
+  }
   return (
     <>
-      <PageHeader title="Bookings" subtitle="Who stays where, night by night, and the rooms, tools and spaces." />
+      <PageHeader title="Bookings" subtitle="Who stays where, night by night."
+        actions={<Button size="sm" variant="secondary" icon="box" href="/admin/bookings/rooms">Manage places</Button>} />
       <Tabs tabs={BOOKINGS_TABS} on={on} counts={counts} />
     </>
   )
@@ -100,23 +113,20 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
     <div className="v4-page sty">
       <PeopleHead on={view} counts={counts} />
       {view === 'contacts' && <>
-        {(toReview.length > 0 || joins.length > 0) && (
-          <section className="ct-sec sty-review" aria-labelledby="sty-review-h">
-            <h2 id="sty-review-h" className="sty-h2">Applications to review <span className="sty-n">{toReview.length + joins.length}</span></h2>
-            {joins.length > 0 && <JoinApplications rows={joins} />}
-            {toReview.length > 0 && <ActionList rows={toReview} {...ctx} sortByUrgency={false} />}
-          </section>
-        )}
         {data.unmatched.length > 0 && (
           <section className="ct-sec">
             <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
             <UnmatchedMoney rows={data.unmatched} admin={gate.access.admin} />
           </section>
         )}
-        <h2 className="sty-h2">Contacts</h2>
-        <ContactsTable rows={rows} {...ctx} everyone={everyone} />
+        {/* Applications to review (a strip), then Contacts (the grid); clicking either opens the person's side panel */}
+        <ContactsTable rows={rows} {...ctx} everyone={everyone} review={toReview} joins={joins} />
       </>}
-      {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
+      {/* Test accounts (member tiers' override) are left out of the Pipeline too */}
+      {view === 'pipeline' && (() => {
+        const tests = new Set(rows.filter(r => r.presence?.kind === 'test' && r.stay).map(r => r.stay!.id))
+        return <PipelineBoard cards={pipelineCards(data, peopleOf, roomName).filter(c => !tests.has(c.id))} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />
+      })()}
       {view === 'payments' && <>
         <ActionList rows={rows.filter(r => r.toCheck)} {...ctx} title="To check"
           empty={{ title: 'No payment to check', text: 'A guest\'s "I paid" and money Wise reports for a stay wait here for an admin.' }} />
@@ -155,7 +165,8 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
   return (
     <div className="v4-page sty">
       <BookingsHead on={view} counts={counts} />
-      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today} />}
+      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today}
+        rows={await loadContacts(gate.supabase, data, false)} ctx={{ access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
         {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
       {view === 'contributions' && <Contributions rows={contributions} canSet={gate.access.admin || gate.access.host} />}

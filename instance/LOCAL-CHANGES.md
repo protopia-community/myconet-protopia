@@ -13,6 +13,24 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: up to 25 hours a week (Claude, for Sonia) · **core exception**
+- What: Sonia: "should be 25 hours instead of 30+". Files: `web/src/modules/m20-stays/book/BookFlow.tsx`,
+  `changes/wizard-25-hours.md`. Behind `"stays"`; no migration.
+
+## 2026-11-28 — Stay page: refresh after Confirm; times in the community's zone (Claude, for Sonia) · **core exception**
+- What: two bugs from the live test (PROTO-5656): the page didn't change after Confirm, and React error #418 (times drawn
+  in different zones on the server and in the browser). Behind `"stays"`; no migration; a new generated public
+  variable, `NEXT_PUBLIC_COMMUNITY_TIME_ZONE`.
+- Files: `web/scripts/instance.mjs`, `web/src/modules/m20-stays/{lib/show.ts,admin/StayPage.tsx,admin/LogList.tsx}`,
+  `changes/stay-page-fixes.md`.
+
+## 2026-11-28 — Booking: the place first, then the dates (Claude, for Sonia) · **core exception**
+- What: Sonia: "let them choose accommodation first and then dates - then if it is not available - show me available
+  in those dates - or choose again accommodation". One card per kind of place with More about it (photos, included,
+  prices, map), then a calendar of that kind, and alternatives when it isn't free. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,book-server.ts}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `changes/booking-place-first.md`.
+
 ## 2026-11-28 — Who sees each part of a profile; Edit profile without the wizard (Claude, for Sonia) · **core exception**
 - What: Sonia, 28 Nov: an eye on every section of Edit profile, choosing Anyone · Members · On site with me · Only me
   (her answers: four levels; "on site with me" only while both are here; no wizard, tabs per main area). Enforced by

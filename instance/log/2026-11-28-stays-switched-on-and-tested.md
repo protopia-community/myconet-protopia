@@ -65,3 +65,10 @@
   with a stay: **Your stay · dates**. One component (`StayButtons`), on the Welcome, the menu's top, a phone strip and
   the Dashboard's first row. Checked live: the Welcome shows both, Sonia's Dashboard shows Stay with us.
 - For Sonia: visitors see both "Your next step: Create account" and Join the portal in the menu.
+
+## Later: Sonia's account made admin
+
+- Sonia: "Yes, make me admin" (to test Confirm, payment and Checked herself). Her account's role changed from
+  circle lead to **admin** on the live database (lead circles kept: hospitality, community management, vision circle).
+  Dry run first; `guard_profile_privileges` needs an admin, so the change ran with the protopiaadmin account as the
+  request's user. Reversible in People › Roles.

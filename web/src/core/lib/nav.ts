@@ -81,7 +81,7 @@ export function menuGroups(communityName: string): MenuGroup[] {
     ] },
     { label: 'Admin', items: [
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },
-      // Stays (M20, optional: "stayRequests"). The page itself lets in only admins and the hospitality lead
+      // Stays (M20, optional: "stays.requests"). The page itself lets in only admins and the hospitality lead
       ...(STAYS_ON ? [{ key: 'stays', name: 'Stays', href: '/admin/stays', icon: 'bed' as const, admin: true }] : []),
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box', admin: true },
       // Circle leads may look; only admins change it (the page decides)

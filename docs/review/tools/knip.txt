@@ -1,0 +1,149 @@
+Unused files (4)
+open-next.config.ts                
+scripts/build-towns.mjs            
+src/core/components/ThemeToggle.tsx
+src/core/types/database.ts         
+Unlisted dependencies (2)
+postcss     postcss.config.mjs                        
+cloudflare  src/modules/m18-meetings/lib/smtp.ts:25:29
+Unused exports (79)
+ABOUT_LINE                          src/app/auth/AuthReview.tsx:15:14                       
+badgeVariants                       src/core/components/ui/badge.tsx:38:17                  
+buttonVariants                      src/core/components/ui/button.tsx:62:18                 
+CardFooter                          src/core/components/ui/card.tsx:81:3                    
+DialogPortal                        src/core/components/ui/dialog.tsx:113:3                 
+DialogOverlay                       src/core/components/ui/dialog.tsx:114:3                 
+DialogClose                         src/core/components/ui/dialog.tsx:115:3                 
+DialogFooter                        src/core/components/ui/dialog.tsx:119:3                 
+SelectGroup                         src/core/components/ui/select.tsx:151:3                 
+SelectLabel                         src/core/components/ui/select.tsx:155:3                 
+SelectSeparator                     src/core/components/ui/select.tsx:157:3                 
+SelectScrollUpButton                src/core/components/ui/select.tsx:158:3                 
+SelectScrollDownButton              src/core/components/ui/select.tsx:159:3                 
+CIRCLE_GLYPH_LABEL                  src/core/components/v4/circle-glyphs.ts:51:14           
+ICON_SIZES                          src/core/components/v4/icon-size.ts:9:14                
+STATUS_LABEL                        src/core/components/v4/index.tsx:71:14                  
+AVATAR_COLORS                       src/core/lib/format.ts:1:14                             
+HOME_SEP                            src/core/lib/homes.ts:8:14                              
+SHOW_MODULE_NUMBERS                 src/core/lib/module-label.ts:8:14                       
+circleLabel               function  src/core/lib/ops-permissions.ts:35:17                   
+computeProfileCompletion  function  src/core/lib/profile-completion.ts:46:17                
+PROJECT_KANBAN_STATUSES             src/core/lib/project-status.ts:16:14                    
+MEMBER_ROLES                        src/core/lib/roles.ts:1:14                              
+JOINING_OR_ABOVE                    src/core/lib/roles.ts:2:14                              
+BLUEPRINT_EDITORS                   src/core/lib/roles.ts:21:14                             
+PILL_FRIENDS                        src/core/lib/skills-interests.ts:39:14                  
+TIER_LABEL                          src/core/lib/tiers.ts:17:14                             
+loadStayedLine            function  src/core/lib/tiers.ts:65:23                             
+monthSpan                 function  src/core/lib/tiers.ts:77:17                             
+dayMonth                            src/core/lib/tiers.ts:84:14                             
+brainOn                             src/modules/assistant/lib/brain.ts:25:14                
+mayRead                   function  src/modules/assistant/lib/brain.ts:97:17                
+pageCount                           src/modules/assistant/lib/library.ts:20:14              
+taskHref                  function  src/modules/m00-dashboard/DashboardV4.tsx:328:17        
+evidencePrompt            function  src/modules/m04-blueprint/lib/doc-scan.ts:114:17        
+USEFUL                              src/modules/m04-blueprint/lib/site-text.ts:11:14        
+textareaStyle                       src/modules/m06-agreements/AgreementFormFields.tsx:18:14
+circleFolder                        src/modules/m07-ops/lib/circle-space.ts:23:14           
+suggestionTasks                     src/modules/m07-ops/lib/decisions.ts:17:14              
+REVIEW_VIEWS                        src/modules/m14-events/CalendarReview.tsx:45:14         
+isBoardTaskId                       src/modules/m14-events/lib/board-tasks.ts:23:14         
+eventDayKeys              function  src/modules/m14-events/lib/calendar.ts:57:17            
+compareEvents             function  src/modules/m14-events/lib/calendar.ts:80:17            
+toLocalDateInput          function  src/modules/m14-events/lib/calendar.ts:133:17           
+ruleWords                           src/modules/m14-events/lib/feed-url.ts:32:14            
+normalizeFeedUrl                    src/modules/m14-events/lib/feeds.ts:9:27                
+matchCircle               function  src/modules/m14-events/lib/feeds.ts:28:17               
+CATEGORIES                          src/modules/m15-bookings/lib/inventory.ts:11:14         
+nightsBetween             function  src/modules/m15-bookings/lib/pricing.ts:91:17           
+dottedDate                          src/modules/m18-meetings/lib/draft-tasks.ts:75:14       
+fallbackDrafts            function  src/modules/m18-meetings/lib/draft-tasks.ts:88:17       
+parseDrafts               function  src/modules/m18-meetings/lib/draft-tasks.ts:155:17      
+buildTranscriptText       function  src/modules/m18-meetings/lib/fireflies.ts:116:17        
+parseActionItems          function  src/modules/m18-meetings/lib/fireflies.ts:124:17        
+queueForAgent             function  src/modules/m18-meetings/lib/refresh.ts:30:23           
+monthStart                function  src/modules/m20-stays/admin/SheetViews.tsx:28:17        
+nextMonth                 function  src/modules/m20-stays/admin/SheetViews.tsx:29:17        
+prevMonth                 function  src/modules/m20-stays/admin/SheetViews.tsx:30:17        
+BOOKINGS_VIEWS                      src/modules/m20-stays/admin/StaysAdminPage.tsx:41:14    
+BookingsHead              function  src/modules/m20-stays/admin/StaysAdminPage.tsx:66:17    
+JoinApplications          function  src/modules/m20-stays/admin/StaysAdminPage.tsx:179:17   
+groupPeople               function  src/modules/m20-stays/admin/StaysAdminPage.tsx:238:17   
+pipelineCards             function  src/modules/m20-stays/admin/StaysAdminPage.tsx:244:17   
+Arrivals                  function  src/modules/m20-stays/admin/StaysAdminPage.tsx:260:17   
+StayTimeline              function  src/modules/m20-stays/admin/StaysAdminPage.tsx:298:17   
+emptyValues               function  src/modules/m20-stays/book/BookFlow.tsx:40:17           
+ComingNote                function  src/modules/m20-stays/book/FinishFlow.tsx:215:17        
+unitOf                    function  src/modules/m20-stays/book/kinds.ts:14:17               
+groupKinds                function  src/modules/m20-stays/book/kinds.ts:23:17               
+nightsOf                  function  src/modules/m20-stays/book/kinds.ts:38:17               
+fromNight                           src/modules/m20-stays/book/places.tsx:19:14             
+privateView               function  src/modules/m20-stays/book/private-server.ts:53:23      
+guestState                function  src/modules/m20-stays/book/PrivateStay.tsx:15:17        
+findRef                   function  src/modules/m20-stays/lib/incoming.ts:46:17             
+mailOn                              src/modules/m20-stays/lib/mail.ts:14:14                 
+myStayLine                function  src/modules/m20-stays/lib/my-stay.ts:41:17              
+COMMUNITY_TZ                        src/modules/m20-stays/lib/show.ts:86:14                 
+isStage                             src/modules/m20-stays/lib/stages.ts:50:14               
+stageLabel                          src/modules/m20-stays/lib/stages.ts:51:14               
+Unused exported types (59)
+LandingStats         interface  src/app/LandingClient.tsx:46:18                     
+BadgeProps           interface  src/core/components/ui/badge.tsx:28:18              
+ButtonProps          interface  src/core/components/ui/button.tsx:42:18             
+CircleOption         type       src/core/components/v4/CircleFilter.tsx:18:13       
+OptionalModule       type       src/core/lib/modules.ts:7:13                        
+MenuGroup            interface  src/core/lib/nav.ts:56:18                           
+ProfileCompletion    interface  src/core/lib/profile-completion.ts:15:18            
+ProjectKanbanStatus  type       src/core/lib/project-status.ts:17:13                
+ProfileDetails       type       src/core/lib/public-profile.ts:41:13                
+PillGroup            interface  src/core/lib/skills-interests.ts:11:18              
+TaskSource           type       src/core/lib/tasks.ts:9:13                          
+Tier                 type       src/core/lib/tiers.ts:15:13                         
+MyTier               type       src/core/lib/tiers.ts:28:13                         
+BrainViewer          interface  src/modules/assistant/lib/brain.ts:31:18            
+FieldType            type       src/modules/assistant/lib/do-catalog.ts:12:13       
+GeneralRow           interface  src/modules/assistant/lib/do-catalog.ts:245:18      
+EventUndo            interface  src/modules/assistant/lib/do-events.ts:197:18       
+ModuleGuide          interface  src/modules/home/lib/module-guide.ts:5:18           
+ReviewProfileProps   interface  src/modules/m01-network/ProfileReview.tsx:28:18     
+Topic                type       src/modules/m04-blueprint/AboutV4.tsx:90:13         
+TemplateCircle       interface  src/modules/m04-blueprint/lib/circle-setup.ts:52:18 
+ScanField            interface  src/modules/m04-blueprint/lib/doc-scan.ts:17:18     
+ScanResult           interface  src/modules/m04-blueprint/lib/doc-scan.ts:25:18     
+MergeItem            interface  src/modules/m04-blueprint/lib/doc-scan.ts:292:18    
+BrandingCandidates   interface  src/modules/m04-blueprint/lib/pdf-images.ts:22:18   
+Framework            interface  src/modules/m04-blueprint/lib/wizard-data.ts:65:18  
+Pillar               interface  src/modules/m04-blueprint/lib/wizard-data.ts:73:18  
+FWData               interface  src/modules/m04-blueprint/lib/wizard-data.ts:80:18  
+ApplicationRow       interface  src/modules/m05-join/applications-server.ts:22:18   
+JoinBio              interface  src/modules/m05-join/JoinReview.tsx:33:18           
+JoinRequest          interface  src/modules/m05-join/JoinReview.tsx:34:18           
+DecisionOptions      type       src/modules/m07-ops/DecisionList.tsx:25:13          
+ReviewResult         interface  src/modules/m07-ops/lib/board-review.ts:27:18       
+Viewer               interface  src/modules/m07-ops/lib/decisions.ts:7:18           
+FeedSyncResult       interface  src/modules/m14-events/lib/feed-sync.ts:11:18       
+FeedOccurrence       interface  src/modules/m14-events/lib/feeds.ts:11:18           
+PushResult           type       src/modules/m14-events/lib/google-push.ts:7:13      
+BookingsV4Model      type       src/modules/m15-bookings/BookingsV4.tsx:35:13       
+StayRules            interface  src/modules/m15-bookings/lib/pricing.ts:12:18       
+StayEstimate         interface  src/modules/m15-bookings/lib/pricing.ts:95:18       
+TakenStay            interface  src/modules/m15-bookings/StayCalendar.tsx:14:18     
+DraftInput           interface  src/modules/m18-meetings/lib/draft-tasks.ts:20:18   
+DraftTask            interface  src/modules/m18-meetings/lib/draft-tasks.ts:36:18   
+DraftResult          interface  src/modules/m18-meetings/lib/draft-tasks.ts:53:18   
+Transcript           interface  src/modules/m18-meetings/lib/fireflies.ts:38:18     
+EmailInput           interface  src/modules/m18-meetings/lib/notes-email.ts:20:18   
+PersonMatch          interface  src/modules/m18-meetings/lib/people.ts:14:18        
+PipelineResult       interface  src/modules/m18-meetings/lib/pipeline.ts:33:18      
+NoteInput            interface  src/modules/m18-meetings/lib/second-brain.ts:20:18  
+SmtpMessage          interface  src/modules/m18-meetings/lib/smtp.ts:37:18          
+SmtpOptions          interface  src/modules/m18-meetings/lib/smtp.ts:39:18          
+FilterOption         type       src/modules/m18-meetings/MeetingsReview.tsx:32:13   
+FilterGroup          type       src/modules/m18-meetings/MeetingsReview.tsx:34:13   
+NextAction           interface  src/modules/m20-stays/admin/next-action.ts:16:18    
+BookingsView         type       src/modules/m20-stays/admin/StaysAdminPage.tsx:24:13
+RoomKind             interface  src/modules/m20-stays/book/kinds.ts:20:18           
+CreateStayOptions    interface  src/modules/m20-stays/lib/create.ts:9:18            
+IncomingFacts        interface  src/modules/m20-stays/lib/incoming.ts:14:18         
+MyStay               interface  src/modules/m20-stays/lib/my-stay.ts:10:18          
+exit 1

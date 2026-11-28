@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — People and Bookings, made clear (Claude, for Sonia) · **core exception**
+- What: Sonia's review of the live pages. One colour per status everywhere; Applications to review as a strip; Contacts
+  as a grid like Airtable with a side panel; Bookings' Calendar with one filter row and room groups; Manage places;
+  the where-they-are override (member tiers). Decision #116. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/{status-ui.ts,StatusPill.tsx,PipelineBoard.tsx,ContactsTable.tsx,SheetTable.tsx,
+  PersonPanel.tsx,PresenceBadge.tsx,CalendarBoard.tsx,SheetViews.tsx,StaysAdminPage.tsx,contacts-server.ts}`,
+  `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
+  `changes/stays-design-pass.md`.
 ## 2026-11-28 — Booking wizard: country code, experience panel, Who sees you, the visual pass (Claude, for Sonia) · **core exception**
 - What: Sonia's wizard feedback (handover 5.A item 4): a Yes to experience opens a panel; WhatsApp as country code then
   number (one +number saved); Who sees you as its own screen, shared by default; every screen nicer (decision #117),

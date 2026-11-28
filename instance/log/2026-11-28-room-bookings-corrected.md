@@ -11,3 +11,5 @@
 - **Why:** the member-tiers work counts who is on site from room bookings; before this, 12 showed as on site.
 - **Still to sort (Sonia):** the admin who lives on site with no booking (needs the manual "on site" switch), a
   "Guinea Pig" explorer and TEST Guest One (test accounts), and a placeholder profile with no booking.
+- **Sonia, later:** the admin who lives on site with no booking is **on site**. Passed to the member-tiers session as
+  the first manual override, to seed when its override table lands (nothing stored yet).

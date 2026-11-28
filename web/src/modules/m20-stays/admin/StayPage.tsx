@@ -8,7 +8,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
 import { paymentReady } from '../lib/config'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, type Stage } from '../lib/stages'
-import { dates, day, fullName, money, sourceLabel, whatsappLink } from '../lib/show'
+import { dates, day, fullName, money, sourceLabel, whatsappLink, dayAt, when } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 
@@ -26,7 +26,7 @@ const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', f
 
 function eventLine(e: StayEventRow): string {
   if (e.kind === 'stage') return `${STAGE_LABEL[e.data.from as Stage] ?? e.data.from} → ${STAGE_LABEL[e.data.to as Stage] ?? e.data.to}`
-  if (e.kind === 'confirmed') return `Total ${money(Number(e.data.total))}, deposit ${money(Number(e.data.deposit))}, held until ${day(String(e.data.hold_until ?? ''))}`
+  if (e.kind === 'confirmed') return `Total ${money(Number(e.data.total))}, deposit ${money(Number(e.data.deposit))}, held until ${dayAt(String(e.data.hold_until ?? ''))}`
   if (e.kind === 'checked') return `${money(Number(e.data.amount))} · ${money(Number(e.data.paid))} paid in all`
   return e.body ?? ''
 }
@@ -51,6 +51,9 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
       if (res instanceof Response) {
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `Failed (${res.status})`)
       } else if (res.error) throw new Error(res.error.message)
+      // Confirm and Decline change the whole page (the status, the deal, the forms): load it again so nothing stale
+      // stays on screen (the live test, PROTO-5656: after Confirm it still showed Applied until a reload)
+      if (label === 'confirm' || label === 'decline') { window.location.reload(); return }
       router.refresh()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -94,7 +97,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
             <h2 className="sty-h2">Room and dates</h2>
             <p>{room ?? (stay.nothing_free ? 'Nothing they wanted was free' : 'No room yet')}{stay.wish ? <><br /><span className="sty-quiet">They'd like: {stay.wish}</span></> : null}</p>
             {clash.length > 0 && <p><Result tone="attention">Same room and nights as {clash.map(c => c.ref).join(', ')}</Result></p>}
-            {stay.booking_id && <p className="sty-quiet">Booked in the calendar{stay.hold_until ? `, held until ${day(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>}
+            {stay.booking_id && <p className="sty-quiet">Booked in the calendar{stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>}
             {access.admin && <RoomEditor d={d} busy={busy} run={run} />}
           </section>
 
@@ -109,7 +112,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
                   <li key={p.id}>
                     <b>{fullName(p)}{p.is_child ? `, ${p.age}` : ''}</b>{p.is_booker && <Tag>Booked</Tag>}
                     <small>
-                      {[p.email, c?.phone, p.is_child ? null : p.link_opened_at ? `opened their link ${day(p.link_opened_at)}` : p.link_sent_at ? 'link not opened' : null,
+                      {[p.email, c?.phone, p.is_child ? null : p.link_opened_at ? `opened their link ${dayAt(p.link_opened_at)}` : p.link_sent_at ? 'link not opened' : null,
                         prof ? (prof.approved ? 'in Members' : 'guest profile') : null].filter(Boolean).join(' · ')}
                     </small>
                     {prof?.username && <Link href={`/u/${prof.username}`} className="sty-quiet">Profile</Link>}
@@ -144,7 +147,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
                 <dt>Deposit</dt><dd>{money(stay.deposit_amount, stay.currency)}</dd>
                 <dt>Still to pay</dt><dd>{money(due, stay.currency)}</dd>
                 {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
-                <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${day(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
+                <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
               </dl>
             )}
           </section>
@@ -254,9 +257,9 @@ function Payments({ d, access, busy, run }: { d: StayDetail; access: StayAccess;
         {d.payments.map(p => (
           <li key={p.id}>
             <b>{money(p.amount, p.currency)} {p.kind === 'balance' ? 'balance' : p.kind === 'full' ? 'whole stay' : 'deposit'}</b>
-            <small>{[p.source === 'manual' ? 'recorded by the team' : p.source === 'wise-email' ? 'from a Wise email' : null, p.claimed_at && `says paid ${day(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
+            <small>{[p.source === 'manual' ? 'recorded by the team' : p.source === 'wise-email' ? 'from a Wise email' : null, p.claimed_at && `says paid ${dayAt(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
             {p.screenshot_path && <Button size="sm" variant="quiet" onClick={() => open(p.screenshot_path!)}>Screenshot</Button>}
-            {p.checked_at ? <Result tone="good">Checked {day(p.checked_at)}</Result>
+            {p.checked_at ? <Result tone="good">Checked {dayAt(p.checked_at)}</Result>
               : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', () => fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: p.id }) }))}>Checked</Button>
               : <Result tone="attention">To check</Result>}
           </li>
@@ -318,7 +321,7 @@ function Log({ d, busy, run }: { d: StayDetail; busy: string; run: Run }) {
       <ol className="sty-log">
         {d.events.map(e => (
           <li key={e.id}>
-            <small>{day(e.at)} {new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}{e.by ? ` · ${d.authors[e.by] ?? ''}` : ''}</small>
+            <small>{when(e.at)}{e.by ? ` · ${d.authors[e.by] ?? ''}` : ''}</small>
             <span><b>{EVENT_WORDS[e.kind] ?? e.kind}</b> {eventLine(e)}</span>
           </li>
         ))}

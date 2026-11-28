@@ -16,12 +16,12 @@ was still running when this was written, so check the live sha with `npm run sta
 
 ## 0. Before switching: work that exists only on this Mac
 
-Nothing here is lost if these three are pushed first. Each is one command for the session that owns it (or for you).
+**All saved (18:50 UTC):** nothing is left only on this Mac. Only the #244 deploy needs a live check.
 
 | What | Where | State | Do |
 |---|---|---|---|
 | ~~Stays design pass~~ | — | ✅ **Saved: PR #245**, head `9f3dd2d7`, screenshots in the PR | Nothing; take it live (5.A, step 0) |
-| **Stay page and bugs** (started after #245) | worktree `stays-record-1f199c`, branch `claude/stay-page-bugs-1f199c` | on GitHub since 18:40 (`27a39c19`), still being written | The Stays session pushes as it goes; push once more before switching |
+| ~~Stay page bugs~~ | PR #246 | ✅ **Saved**: head `b8a8b33b` (status refreshes after Confirm; times in the community's zone, React #418) | Nothing; ships after #245 (both touch `admin/LogList.tsx`) |
 | ~~Profile visibility fixes~~ | PR #243 | ✅ **Saved**: pushed as `d864586b` (the Stayed at line; visitors read a profile only when something is shared with Anyone; 49 of 49) | Nothing |
 | **The #244 deploy** | the planning session | running at 18:02 | Check the live sha matches `b186b09b` and log it in `instance/log/` |
 

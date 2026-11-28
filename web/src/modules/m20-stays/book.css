@@ -419,3 +419,10 @@
 .sb-photo__txt > small { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
 .sb-photo__btns { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .sb-photo__btns .sb-chip { height: 36px; font-size: 14px; }
+/* The private page's next step while a request waits: explore the portal, or go back to it */
+.rs-go { display: grid; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 20px; background: var(--surface, #fff); }
+.rs-go__btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rs-go__btns .sb-go { gap: 8px; }
+.rs-go__soft { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ctl, #e3e8f4); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
+.rs-go__line { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 420px) { .rs .rs-long { display: none; } }

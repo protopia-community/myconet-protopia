@@ -21,7 +21,7 @@ import type { StayPaymentRow, StayPersonRow, StayRow } from '@/modules/m20-stays
  *      departure has passed become Left. (On site stays the team's tap: the welcome.)
  *   4. Forget what is due (stays_forget_due).
  *   5. The morning summary to admins and the hospitality lead, only when something waits.
- * Not here yet: the 48-hour form (step 8) and the Wise email reader (later; its payments come in with source "wise-email").
+ * Not here yet: the 48-hour form (step 8). The Wise email reader posts to /api/stays/payments/incoming on its own.
  * A Worker may make about 50 outside calls per request, so each job does a few stays per run.
  */
 const PER_JOB = 6
@@ -86,14 +86,16 @@ export async function POST(req: NextRequest) {
   const { data: forgot } = await service.rpc('stays_forget_due')
 
   // 5. The morning summary, only when something waits
-  const [{ count: newOnes }, { data: toCheck }, { count: arrivals }, { count: stepsDue }] = await Promise.all([
+  const [{ count: newOnes }, { data: toCheck }, { count: arrivals }, { count: stepsDue }, { count: noStay }] = await Promise.all([
     service.from('stays').select('id', { count: 'exact', head: true }).eq('stage', 'new'),
     service.from('stay_payments').select('id').not('claimed_at', 'is', null).is('checked_at', null).limit(50),
     service.from('stays').select('id', { count: 'exact', head: true }).in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', today).lte('check_in', addDays(today, 2)),
     service.from('stay_staff').select('stay_id', { count: 'exact', head: true }).lte('next_step_on', today).not('next_step', 'is', null),
+    service.from('stay_incoming_payments').select('id', { count: 'exact', head: true }).is('stay_id', null).is('set_aside_at', null),
   ])
   const lines = [
-    newOnes ? `${newOnes} new` : '', toCheck?.length ? `${toCheck.length} to check` : '', arrivals ? `${arrivals} arriving` : '', stepsDue ? `${stepsDue} next steps due` : '',
+    newOnes ? `${newOnes} new` : '', toCheck?.length ? `${toCheck.length} to check` : '', noStay ? `${noStay} money with no stay found` : '',
+    arrivals ? `${arrivals} arriving` : '', stepsDue ? `${stepsDue} next steps due` : '',
   ].filter(Boolean)
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting

@@ -4,6 +4,7 @@ import { createClient } from '@/core/lib/supabase/server'
 import { STAYS_ON } from '../lib/config'
 import { stayAccess } from '../lib/server'
 import type { StayAccess, StayEventRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
+import type { Unmatched } from './UnmatchedMoney'
 
 export interface StaffRow { stay_id: string; next_step: string | null; next_step_on: string | null }
 export interface RoomRow { id: string; name: string }
@@ -16,6 +17,8 @@ export interface StaysData {
   payments: StayPaymentRow[]
   rooms: RoomRow[]
   profiles: ProfileLite[]
+  /** What Wise says came in that names no stay (step 7), waiting for an admin */
+  unmatched: Unmatched[]
 }
 
 /**
@@ -34,12 +37,13 @@ export async function requireStaysTeam(): Promise<{ supabase: SupabaseClient; us
 
 /** Every stay the team can see, with the people, next steps, payments and rooms (the database decides what's readable) */
 export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
-  const [stays, people, staff, payments, rooms] = await Promise.all([
+  const [stays, people, staff, payments, rooms, unmatched] = await Promise.all([
     supabase.from('stays').select('*').order('created_at', { ascending: false }).limit(2000),
     supabase.from('stay_people').select('id, stay_id, profile_id, is_booker, first_name, last_name, email, is_child, age, link_sent_at, link_opened_at, sort_order').order('sort_order'),
     supabase.from('stay_staff').select('stay_id, next_step, next_step_on'),
     supabase.from('stay_payments').select('*').order('created_at'),
     supabase.from('booking_items').select('id, name').eq('category', 'accommodation').order('name'),
+    supabase.from('stay_incoming_payments').select('id, received_at, created_at, amount, currency, sender, reference').is('stay_id', null).is('set_aside_at', null).order('created_at').limit(50),
   ])
   const ids = [...new Set((people.data ?? []).map(p => p.profile_id).filter(Boolean))] as string[]
   const { data: profiles } = ids.length
@@ -52,6 +56,7 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
     payments: (payments.data ?? []) as StayPaymentRow[],
     rooms: (rooms.data ?? []) as RoomRow[],
     profiles: (profiles ?? []) as ProfileLite[],
+    unmatched: (unmatched.data ?? []) as Unmatched[],
   }
 }
 

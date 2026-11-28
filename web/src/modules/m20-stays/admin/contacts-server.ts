@@ -51,6 +51,9 @@ export interface ContactRow {
   account: Account
   lastTouch: { at: string; what: string } | null
   needs: Needs[]
+  /** The team's word over the bookings (member tiers, public.presence): on site, away, or a test account; null =
+   *  what the bookings say */
+  presence: { kind: 'on_site' | 'away' | 'test'; note: string; endsOn: string | null } | null
   /** Alban's sheet's columns (Sonia, 28 Nov: "match the files Alban is already using"); null without a stay */
   sheet: null | {
     guestType: GuestType; guestTypeLabel: string; guestTypeSet: boolean
@@ -102,6 +105,14 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     : pids.length ? await supabase.from('user_profiles').select('id, first_name, last_name, avatar_url, show_to_members').in('id', pids) : { data: [] }
   const profile = new Map((profs ?? []).map(p => [p.id as string, p as { id: string; first_name: string | null; last_name: string | null; avatar_url: string | null; show_to_members: boolean | null }]))
 
+  // Where they are, by the team's word (readable by admins and the hospitality lead only)
+  const presenceOf = new Map<string, ContactRow['presence']>()
+  {
+    const { data: pres } = await supabase.from('presence').select('profile_id, presence, note, ends_on')
+    for (const p of (pres ?? []) as { profile_id: string; presence: 'on_site' | 'away' | 'test'; note: string; ends_on: string | null }[]) {
+      if (!p.ends_on || p.ends_on >= today) presenceOf.set(p.profile_id, { kind: p.presence, note: p.note, endsOn: p.ends_on })
+    }
+  }
   const stayById = new Map(data.stays.map(s => [s.id, s]))
   const payOf = new Map<string, StayPaymentRow[]>()
   for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
@@ -183,6 +194,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       account: accountOf(pid),
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
+      presence: pid ? presenceOf.get(pid) ?? null : null,
       sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
     })
   }
@@ -195,7 +207,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       rows.push({
         key: p.id, name: name || 'Someone', avatar: p.avatar_url, email: accounts.get(p.id)?.email ?? null, phone: null, profileId: p.id,
         stay: null, stays: 0, nextStep: null, nextStepOn: null, money: null, toCheck: null, cameFrom: null,
-        account: accountOf(p.id), lastTouch: null, needs: [], sheet: null,
+        account: accountOf(p.id), lastTouch: null, needs: [], presence: presenceOf.get(p.id) ?? null, sheet: null,
       })
     }
   }

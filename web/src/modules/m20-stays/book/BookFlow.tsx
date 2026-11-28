@@ -34,7 +34,8 @@ const blankPerson = (isChild = false): Person => ({ firstName: '', lastName: '',
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+[1-9]\d{6,14}$/
 const cleanPhone = (v: string) => v.replace(/[\s().-]/g, '').replace(/^00/, '+')
-const HOURS = [5, 10, 15, 20, 30]
+/** Hours a week (Sonia, 28 Nov: "should be 25 hours instead of 30+"); a request that already says another number keeps it */
+const HOURS = [5, 10, 15, 20, 25]
 
 export function emptyValues(data: BookData): BookValues {
   return {
@@ -261,7 +262,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
             </div>
             {v.contribute && <>
               <p className="sb-label">Hours a week</p>
-              <div className="sb-row">{HOURS.map(h => <button key={h} type="button" className={`sb-chip${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} onClick={() => set('hoursPerWeek', h)}>{h === 30 ? '30+' : h}</button>)}</div>
+              <div className="sb-row">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => <button key={h} type="button" className={`sb-chip${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} onClick={() => set('hoursPerWeek', h)}>{h}</button>)}</div>
               <p className="sb-label">Daily work for your own projects?</p>
               <div className="sb-row">{([['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']] as const).map(([k, l]) => <button key={k} type="button" className={`sb-chip${v.dailyWork === k ? ' on' : ''}`} aria-pressed={v.dailyWork === k} onClick={() => set('dailyWork', k)}>{l}</button>)}</div>
             </>}
@@ -308,7 +309,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
             <Line label="Place" value={v.nothingFree ? `None of these: ${v.wish}` : roomLabel(data, place, false)} onEdit={() => setI(steps.indexOf('room'))} />
             <Line label="Dates" value={showDates(v.checkIn, v.checkOut)} onEdit={() => setI(steps.indexOf('dates'))} />
             <Line label="Coming" value={['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', ')} onEdit={() => setI(steps.indexOf('who'))} />
-            <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek === 30 ? '30+' : v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
+            <Line label="Time" value={v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time'} onEdit={() => setI(steps.indexOf('time'))} />
             {steps.includes('contact') && <Line label="You" value={[[v.booker.firstName, v.booker.lastName].filter(Boolean).join(' '), signedIn ? null : v.booker.email, cleanPhone(v.phone)].filter(Boolean).join(' · ')} onEdit={() => setI(steps.indexOf('contact'))} />}
             {steps.includes('about') && <Line label="About you" value={[v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet'} onEdit={() => setI(steps.indexOf('about'))} />}
             {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}

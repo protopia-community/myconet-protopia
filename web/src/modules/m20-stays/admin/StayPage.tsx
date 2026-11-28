@@ -143,10 +143,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               <dt>What brings them</dt><dd>{a.what_brings_you || <span className="sty-quiet">Not said</span>}</dd>
               <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
               <dt>Shown to members</dt><dd>{a.show_profile === true ? 'Yes' : a.show_profile === false ? 'No' : prof ? (prof.approved ? 'In Members' : 'Not yet') : 'No profile yet'}</dd>
+              {/* A row like the others (the coordinator's phone check: it was a bigger full-width line) */}
+              {d.otherStays.length > 0 && <><dt>Stayed before</dt><dd>{d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((acc, x, i) => (i ? [...acc, ', ', x] : [x]), [])}</dd></>}
             </dl>
-            {d.otherStays.length > 0 && (
-              <p className="sty-quiet">Stayed before: {d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((acc, x, i) => (i ? [...acc, ', ', x] : [x]), [])}</p>
-            )}
           </Section>
 
           <Section icon="chat" title="Contact">
@@ -413,6 +412,9 @@ function Log({ d, busy, run, error }: { d: StayDetail; busy: string; run: Run; e
   const supabase = createClient()
   const [note, setNote] = useState('')
   const [kind, setKind] = useState<'note' | 'whatsapp' | 'call'>('note')
+  // The newest lines, then Show all: no scroll box inside the page, which traps the thumb on a phone
+  const [all, setAll] = useState(false)
+  const shown = all ? d.events : d.events.slice(0, LOG_FIRST)
   return (
     <section className="v4-card sty-block">
       <h2 className="sty-h2">Log</h2>
@@ -429,13 +431,17 @@ function Log({ d, busy, run, error }: { d: StayDetail; busy: string; run: Run; e
       </div>
       <Oops error={error} at={['note']} />
       <ol className="sty-log">
-        {d.events.map(e => (
+        {shown.map(e => (
           <li key={e.id}>
             <small>{when(e.at)}{e.by ? ` · ${d.authors[e.by] ?? ''}` : ''}</small>
             <span><b>{EVENT_WORDS[e.kind] ?? e.kind}</b> {eventLine(e)}</span>
           </li>
         ))}
       </ol>
+      {d.events.length > LOG_FIRST && (
+        <Button size="sm" variant="quiet" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${d.events.length}`}</Button>
+      )}
     </section>
   )
 }
+const LOG_FIRST = 5

@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
+- What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
+  (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;
+  Stayed before is a normal row. Behind `"stays"`; no migration; the shell's button is unchanged.
+- Files: `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m20-stays/stays-admin.css`,
+  `changes/stay-page-mobile.md`.
+
 ## 2026-11-28 — Stay emails reach the inbox again (Claude, for Sonia) · **core exception**
 - What: the guest's "Confirmed: … Finish booking" email in the new layout (#262) went to Gmail's Spam. The layout no
   longer has a hidden preview line, images from another host than the portal (logo, place photo on Supabase storage)

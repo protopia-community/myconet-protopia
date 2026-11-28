@@ -5,6 +5,40 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.153.0 — 2026-11-28 — High priority stands out on the board; Change a task's priority right on its card
+
+**High priority stands out on the board.** Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+**Change a task's priority right on its card.** Oscar: "we should be able to edit the prioity dircetly on the task card as a drop down". `PriorityPicker` (M07,
+`Priority.tsx`): for those who may edit the task (the card's `canMove` on the board, `canManage` on a project's page), a
+select dressed as the priority badge, saved at once to `deliverables.priority` (the database checks who may; a draft is
+confirmed, `edit_confirms_draft`); clicks and drags on it don't open or move the card. Others still see the badge. High
+keeps the `.prio-high` look (filled badge, tinted card). No migration.
+
+## v4.152.3 — 2026-11-28 — The board shows five columns, and scrolls sideways for the rest
+
+Oscar: "on the operations board, lets be able to see 5 collumns. and scroll left or right to see the other collumns".
+The board fitted every column (Later, Ideas, To do, In progress, Review, Paused, Done) into the page width. `ops-v4.css`
+(M07), computers only: each column is a fifth of the board (never under 150px), the rest scroll sideways with
+`scroll-snap` to whole columns. Phones keep one column at a time. No migration.
+
+## v4.152.2 — 2026-11-28 — High priority stands out on the board
+
+Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+## v4.152.1 — 2026-11-28 — Idea subtasks show as tasks on a task's page
+
+Oscar found an empty "Community member · Offers: · Wants:" card in the Ideas column of a project's page (Protopia,
+"Water-system improvements and testing"). The column holds offers to help (`collaboration_agreements`) and, since
+v4.122.0, subtasks with status `pending` (Ideas), but it drew every card as an offer. `ProjectDetailClient` (M07): offers
+draw as offer cards, Idea subtasks as subtask cards (open, drag, watch, as in the other columns). No migration.
+
 ## v4.152.0 — 2026-11-28 — Joining at once, in six short screens (communities that turn it on)
 
 Sonia, 28 Nov 2026 ("ok, build it - remember that onboarding and wizard should be mobile optimized and vp size - do not

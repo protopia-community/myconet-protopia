@@ -14,6 +14,7 @@ import { DESCRIBES, pastel } from '@/core/lib/skills-interests'
 import { CLAIM_KEY, type JoinNowProfile, type Screen } from './join-now-screens'
 import './join-now.css'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
+import { SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 
 /**
  * The first onboarding with "joinAtOnce" (Sonia, 28 Nov 2026; design/decisions.md #107, the Miro board's blue row):
@@ -360,9 +361,10 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               <h1 className="jn-title">You’re in</h1>
               <p className="jn-text">Welcome to {COMMUNITY_NAME}{me?.first_name ? `, ${me.first_name}` : ''}. You’re part of the community, wherever you are.</p>
               <div className="jn-switch">
-                <span id="jn-shown"><b>Show me to other members</b><small>{shown ? 'You’re listed on Members.' : 'Off: you’re not listed on Members or in search.'}</small></span>
+                <span id="jn-shown"><b>{SHOW_ME_LABEL}</b><small>{shown ? 'You’re listed on Members.' : 'Off: you’re not listed on Members or in search.'}</small></span>
                 <button type="button" role="switch" aria-checked={shown} aria-labelledby="jn-shown" onClick={flipShown}><i /></button>
               </div>
+              <p className="jn-text jn-text--small">{WHO_SEES_LINE}</p>
               <div className="jn-next">
                 <Link href="/profile/edit"><Icon name="user" size={20} /><b>Finish your profile</b></Link>
                 <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>{STAYS_ON ? 'Stay with us' : 'Plan a stay'}</b></Link>

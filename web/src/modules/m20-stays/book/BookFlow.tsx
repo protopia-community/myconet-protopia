@@ -19,6 +19,7 @@ import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, oneIn,
 import { NotFree, PlaceCards, PlacePop } from './places'
 import { PhoneField, showPhone } from './PhoneField'
 import { SummaryCard } from './SummaryCard'
+import { PhotoPick } from './PhotoPick'
 import '../book.css'
 
 export interface Person { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
@@ -34,6 +35,8 @@ export interface BookValues {
   exchangeNote?: string
   /** "I don't have WhatsApp. This is my phone number" (Sonia, 28 Nov) */
   noWhatsapp?: boolean
+  /** A photo of them (optional), squared and shrunk in the browser: a JPEG data URL, sent with a new request */
+  photo?: string
   /** Shown to other members: on unless they make it private (Sonia, 28 Nov: "shared by default, click to make private") */
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
 }
@@ -183,7 +186,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         about: v.about, what_brings_you: v.whatBrings, daily_work: v.contribute ? v.dailyWork : '', exchange_experience: v.contribute ? experienceText(v.exchange, v.exchangeNote) : '',
         heard_from: v.heardFrom, ...(signedIn ? {} : { show_profile: v.showProfile }), no_whatsapp: !!v.noWhatsapp,
       },
-      via: data.via.note, turnstile,
+      via: data.via.note, turnstile, ...(mode === 'new' && v.photo ? { photo: v.photo } : {}),
     }
     const res = await fetch(mode === 'edit' ? `/api/stays/link/${token}/update` : '/api/stays/request', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -361,6 +364,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
 
           {step === 'about' && (
             <div className="sb-fields sb-about">
+              {mode === 'new' && <PhotoPick value={v.photo ?? ''} current={data.known?.avatar} signedIn={signedIn} onChange={p => set('photo', p)} />}
               <label className="sb-q" htmlFor="sb-about"><span className="sb-ask">What are you up to in this world?</span></label>
               <textarea id="sb-about" className="v4-input" rows={3} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring"
                 aria-invalid={!!error && v.about.trim().length < 3} aria-describedby={error && v.about.trim().length < 3 ? 'sb-about-miss' : undefined} />

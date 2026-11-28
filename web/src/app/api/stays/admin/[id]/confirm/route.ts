@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { staysTeamApi } from '@/modules/m20-stays/admin/api-auth'
 import { ensurePlaceholder, logStay } from '@/modules/m20-stays/lib/server'
-import type { StayPersonRow } from '@/modules/m20-stays/lib/types'
+import type { StayPersonRow, StayRow } from '@/modules/m20-stays/lib/types'
+import { tellBooker } from '@/modules/m20-stays/lib/notify'
+import { toGuest } from '@/modules/m20-stays/lib/messages'
 
 /**
  * An admin says yes (Admin › Stays › a stay): the deal, the room booked for the booker, held for Finish booking.
@@ -45,5 +47,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const taken = error.code === '23P01'
     return NextResponse.json({ error: taken ? 'That room is already booked on some of those nights.' : error.message }, { status: taken ? 409 : 400 })
   }
+  // "Your stay is confirmed: finish booking by …"
+  await tellBooker(service, id, link => toGuest.confirmed(data as StayRow, link))
   return NextResponse.json({ ok: true, stay: data })
 }

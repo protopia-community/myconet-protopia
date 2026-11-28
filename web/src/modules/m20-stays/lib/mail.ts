@@ -1,0 +1,54 @@
+/**
+ * Sending a stay's messages, server only, with the meeting notes' SMTP code but settings of its own: instance config
+ * stays.email (from, smtpHost, smtpPort → STAYS_EMAIL_FROM, STAYS_SMTP_HOST, STAYS_SMTP_PORT) and the
+ * STAYS_SMTP_PASSWORD secret (a Gmail app password), so turning stays' email on never turns on meeting-notes email.
+ * From the community's own address, so replies reach its inbox. When no secret is set, or sending fails, nothing
+ * breaks: the message (subject and recipient count, never the link) goes into the stay's log as "email not sent".
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { smtpSendAll } from '@/modules/m18-meetings/lib/smtp'
+import { PORTAL, renderEmail, type StayMessage } from './messages'
+import { logStay } from './server'
+
+export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.STAYS_SMTP_HOST && process.env.STAYS_SMTP_PASSWORD)
+
+/** Sends one message to each address (nobody sees the others) and logs it on the stay. Never throws */
+export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], msg: StayMessage, who: 'guest' | 'team') {
+  const list = [...new Set(to.map(t => t.trim().toLowerCase()).filter(Boolean))]
+  if (!list.length) return
+  const mail = renderEmail(msg)
+  if (!mailOn()) {
+    await logStay(service, stayId, 'email_not_sent', { body: `${msg.subject} (to the ${who}: no email sender yet, STAYS_SMTP_PASSWORD)`, data: { to: who, count: list.length } })
+    return
+  }
+  let errors: (string | null)[]
+  try {
+    const from = process.env.STAYS_EMAIL_FROM!
+    errors = await smtpSendAll({
+      host: process.env.STAYS_SMTP_HOST!, port: Number(process.env.STAYS_SMTP_PORT || 465),
+      username: from, password: process.env.STAYS_SMTP_PASSWORD!, from, fromName: PORTAL,
+    }, list.map(t => ({ to: t, ...mail })))
+  } catch (e) {
+    errors = list.map(() => (e instanceof Error ? e.message : String(e)))
+  }
+  const failed = errors.filter(Boolean).length
+  await logStay(service, stayId, failed ? 'email_not_sent' : 'email', {
+    body: failed ? `${msg.subject} (to the ${who}: ${errors.find(Boolean)?.slice(0, 200)})` : `${msg.subject} (to the ${who})`,
+    data: { to: who, count: list.length, failed },
+  })
+}
+
+/** Admins and the hospitality lead(s): their account emails */
+export async function teamEmails(service: SupabaseClient): Promise<string[]> {
+  // The hospitality lead: leads of a circle with the "hosting" duty (step 2)
+  const { data: hosting } = await service.from('circles').select('slug').contains('duties', ['hosting']).is('archived_at', null)
+  const { data: admins } = await service.from('user_profiles').select('id').eq('role', 'admin')
+  const { data: leads } = hosting?.length
+    ? await service.from('user_profiles').select('id').eq('role', 'circle_lead').overlaps('lead_circles', hosting.map(c => c.slug))
+    : { data: [] }
+  const ids = [...new Set([...(admins ?? []), ...(leads ?? [])].map(p => p.id as string))].slice(0, 20)
+  const emails = await Promise.all(ids.map(async id => (await service.auth.admin.getUserById(id)).data.user?.email ?? null))
+  return emails.filter((e): e is string => !!e)
+}
+
+export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')

@@ -69,6 +69,7 @@ export function StayPage({ d, access, meetLink, holdDays }: { d: StayDetail; acc
         </p>
         <div className="sty-actions">
           {phone && <Button size="sm" icon="chat" href={whatsappLink(phone) ?? undefined} onClick={() => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })}>WhatsApp</Button>}
+          {booker?.email && !booker.link_opened_at && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker.link_sent_at ? 'Send the link again' : 'Send the private link'}</Button>}
           {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy Meet link</Button>}
           {stages.length > 1 && (
             <label className="sty-stage">

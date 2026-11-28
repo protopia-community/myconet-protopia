@@ -14,8 +14,50 @@ holds everyone coming, and only becomes a room booking when an admin confirms it
 |---|---|---|
 | 1 · The stay record | Tables, rules, placeholder profiles, the private link's token, retention | this PR |
 | 2 · Admin › Stays | Today, Pipeline, a stay's page, Arrivals, People, Add a stay by hand | built (PR 2) |
-| 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | next |
+| 3 · The stay request | The public booking link, Plan a stay, the private request page, emails | built (PR 3) |
 | 4 · Finish booking | Agreements, payment with the reference, "I paid", "You're coming!" | next |
+
+## Booking a stay (`book/`, `/book`, `/stay/<token>`)
+
+One flow for both ways in, phone first (one question or one small group per screen, one line of help, one main
+button; only the step's own content scrolls). It opens on its own (`StaysShell`: the community's mark, "About
+<community>" in a new tab, Sign in), signed in or not.
+
+| Screen | Asks |
+|---|---|
+| Dates | #181's calendar (`m15-bookings/StayCalendar`); with `?room=` it shows that room's taken nights |
+| Room | The rooms free on those nights, each with an estimate (`m15-bookings/lib/pricing`), or "Nothing I want is free" + one line |
+| Who's coming | Other adults (name, email for their invite) and children (name, age) |
+| Contribute time | Yes or no; hours a week; daily work for their own projects |
+| Where would you like to help | The circles, and work exchange before (only after a yes) |
+| Your details | Name, email, WhatsApp with country code (signed in: only a missing WhatsApp) |
+| Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say), "Show my profile to other members" (no account) |
+| Check and send | Each answer with Change; "A request, not a commitment"; Turnstile |
+
+- **The public link**: `/book?via=instagram` (a channel), `?via=member:<username>` or `?via=<username>` (who shared it),
+  `&room=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD` to fill in. Read, never asked. **It is closed until Turnstile is set
+  up** (`stays.turnstileSiteKey` + the `TURNSTILE_SECRET_KEY` secret): visitors see "Booking online opens soon"
+  (`BookingClosed`); signed-in Plan a stay works regardless. `/api/stays/request` checks Turnstile and limits: 5 an
+  hour and 15 a day per address, 3 a day per email (`lib/guard.ts`, `stay_request_log`).
+- **Plan a stay** (signed in): the same page; name and email come from the account, the WhatsApp from an earlier
+  stay, "about" from the profile (`public_bio`) and "what brings you" from step 2's `user_intake` when it exists.
+  They land on their private page at once.
+- **The private page** (`/stay/<token>`, `book/private-server.ts`, `PrivateStay.tsx`): opening it the first time
+  confirms the email, joins the booker to their profile (an earlier placeholder: "stayed before"; their account; or
+  a new placeholder) and sends the companions' invites (only now, so the form can't email strangers). It shows only
+  what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
+  request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
+  same answer whether or not the email is known.
+
+## Messages (`lib/messages.ts`, `lib/mail.ts`)
+
+The proposal's list: subject says what happened and to whom, three lines at most, one button to the portal; guests
+get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. Sent with the
+meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`, `STAYS_SMTP_HOST`,
+`STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community> Portal", so it never
+turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into the stay's log as
+"email not sent"** (subject only, never the link), and nothing else stops. Sent so far: request sent / waiting list, added by someone, confirmed,
+declined, lost link; to the team: new request, changes, cancelled. Finish booking (part 4) adds the rest.
 
 ## Admin › Stays (`admin/`, `/admin/stays`)
 

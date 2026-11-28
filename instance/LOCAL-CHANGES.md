@@ -29,6 +29,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   PersonPanel.tsx,PresenceBadge.tsx,CalendarBoard.tsx,SheetViews.tsx,StaysAdminPage.tsx,contacts-server.ts}`,
   `web/src/modules/m20-stays/{status.css,panel.css,sheets.css,contacts.css,README.md}`, `design/decisions.md`,
   `changes/stays-design-pass.md`.
+
 ## 2026-11-28 — Booking wizard: country code, experience panel, Who sees you, the visual pass (Claude, for Sonia) · **core exception**
 - What: Sonia's wizard feedback (handover 5.A item 4): a Yes to experience opens a panel; WhatsApp as country code then
   number (one +number saved); Who sees you as its own screen, shared by default; every screen nicer (decision #117),

@@ -5,6 +5,19 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.153.0 — 2026-11-28 — High priority stands out on the board; Change a task's priority right on its card
+
+**High priority stands out on the board.** Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+**Change a task's priority right on its card.** Oscar: "we should be able to edit the prioity dircetly on the task card as a drop down". `PriorityPicker` (M07,
+`Priority.tsx`): for those who may edit the task (the card's `canMove` on the board, `canManage` on a project's page), a
+select dressed as the priority badge, saved at once to `deliverables.priority` (the database checks who may; a draft is
+confirmed, `edit_confirms_draft`); clicks and drags on it don't open or move the card. Others still see the badge. High
+keeps the `.prio-high` look (filled badge, tinted card). No migration.
+
 ## v4.152.3 — 2026-11-28 — The board shows five columns, and scrolls sideways for the rest
 
 Oscar: "on the operations board, lets be able to see 5 collumns. and scroll left or right to see the other collumns".

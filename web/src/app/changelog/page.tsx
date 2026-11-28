@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.153.0',
+    date: '2026-11-28',
+    title: 'High priority stands out on the board; Change a task\'s priority right on its card',
+    items: ['Cards marked High priority now stand out on the board and on a task\'s page, with a warm yellow tint, an outline and a solid "High" badge. In the List they get a tinted row.', 'If you can edit a task, its card on the board (and on a bigger task\'s page) has a priority menu: No priority, Low, Medium or High. Pick one and it saves straight away, without opening the task.'],
+  },
+  {
     version: 'v4.152.3',
     date: '2026-11-28',
     title: 'The board shows five columns, and scrolls sideways for the rest',

@@ -25,7 +25,7 @@ import { CalendarPicker } from './CalendarPicker'
 import { NameTag } from './NameTag'
 import { TaskModal, BellIcon, SubscriberNames, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { TeamPicker } from './TeamPicker'
-import { PriorityBadge } from './Priority'
+import { PriorityPicker } from './Priority'
 import { PermissionNoticeModal } from './PermissionNoticeModal'
 import { LinkedEventsList } from '@/modules/m14-events/LinkedEventsList'
 import type { CalendarEvent } from '@/modules/m14-events/types'
@@ -855,7 +855,7 @@ export default function ProjectDetailClient({
                                 <div className="pj5-metaitems">
                                   {assignee && <span className="pj5-who">{assignee}</span>}
                                   {named && <NameTag name={named} />}
-                                  <PriorityBadge priority={d.priority} />
+                                  <PriorityPicker taskId={d.id} priority={d.priority} canEdit={canManage} />
                                   {d.due_date && (isOverdue
                                     ? <V4Result tone="attention">{fmtTaskWhen(d.due_date, d.due_time)}<span className="sr-only"> · late</span></V4Result>
                                     : <span className="pj5-when">{fmtTaskWhen(d.due_date, d.due_time)}</span>)}
@@ -872,7 +872,7 @@ export default function ProjectDetailClient({
                               <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, flexWrap: 'wrap', fontSize: 10, color: 'var(--ink-4)', fontFamily: 'var(--mono)' }}>
                                 {assignee && <span>{assignee}</span>}
                                 {named && <NameTag name={named} />}
-                                <PriorityBadge priority={d.priority} />
+                                <PriorityPicker taskId={d.id} priority={d.priority} canEdit={canManage} />
                                 {d.due_date && (
                                   <span style={{ color: isOverdue ? '#ef4444' : 'var(--ink-4)', fontWeight: isOverdue ? 700 : 400 }}>
                                     {assignee || named ? '· ' : ''}{fmtTaskWhen(d.due_date, d.due_time)}{isOverdue && <> <InlineIcon name="alert" label="Late" /></>}

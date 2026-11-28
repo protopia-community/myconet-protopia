@@ -1,6 +1,8 @@
 'use client'
+import { useState } from 'react'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { Icon } from '@/core/components/v4'
+import { createClient } from '@/core/lib/supabase/client'
 
 /** A task's priority (v4.32.0): deliverables.priority */
 export type Priority = 'none' | 'low' | 'medium' | 'high'
@@ -27,6 +29,44 @@ export function PriorityBadge({ priority }: { priority?: string | null }) {
   return (
     <span title={`Priority: ${m.label}`} className={m.value === 'high' ? 'prio-high' : undefined} style={{ fontSize: 9, fontWeight: 700, color: m.color, background: `color-mix(in srgb, ${m.color} 12%, transparent)`, padding: '1px 6px', borderRadius: 20, whiteSpace: 'nowrap' }}>
       {m.value === 'high' ? '▲ ' : ''}{m.label}
+    </span>
+  )
+}
+
+/**
+ * The priority on a task card, changed right there (Oscar: "we should be able to edit the prioity dircetly on the task card
+ * as a drop down"): for those who may edit the task, a small select dressed as the badge; for everyone else, the badge.
+ * It saves at once (the database checks who may, and confirms a draft: edit_confirms_draft) and never opens the card or
+ * starts a drag. "None" shows as a quiet "Priority" so there's something to click.
+ */
+export function PriorityPicker({ taskId, priority, canEdit, onSaved }: {
+  taskId: string
+  priority?: string | null
+  canEdit: boolean
+  onSaved?: (p: Priority) => void
+}) {
+  const [value, setValue] = useState<Priority>((meta(priority).value))
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (!canEdit) return <PriorityBadge priority={value} />
+  const m = meta(value)
+  async function pick(next: Priority) {
+    const was = value
+    setValue(next); setBusy(true); setError('')
+    const { data, error: e } = await createClient().from('deliverables').update({ priority: next }).eq('id', taskId).select('id')
+    setBusy(false)
+    if (e || !data?.length) { setValue(was); setError(e?.message ?? 'Not saved'); return }
+    onSaved?.(next)
+  }
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation()
+  return (
+    <span className={`prio-pick${m.value === 'high' ? ' prio-high' : ''}`} onClick={stop} onMouseDown={stop} onPointerDown={stop} onKeyDown={stop}
+      draggable={false} onDragStart={e => { e.preventDefault(); e.stopPropagation() }} title={error || `Priority: ${m.label} (change it here)`}>
+      <select value={value} disabled={busy} onChange={e => pick(e.target.value as Priority)} aria-label="Priority"
+        className={`prio-pick__select prio-pick__select--${m.value}`}>
+        {PRIORITIES.map(p => <option key={p.value} value={p.value}>{p.value === 'none' ? 'No priority' : p.value === 'medium' ? 'Medium' : p.label}</option>)}
+      </select>
+      {error && <span className="prio-pick__err" aria-live="polite">!</span>}
     </span>
   )
 }

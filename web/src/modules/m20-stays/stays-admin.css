@@ -76,3 +76,4 @@
 .sty-flag { display: block; margin-top: 6px; }
 .sty-flag .v4-result { white-space: normal; }
 .sty-form input[type="date"] { min-width: 0; }
+.sty-match { padding: 0 14px 12px; }

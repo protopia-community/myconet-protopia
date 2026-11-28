@@ -65,6 +65,8 @@ insert into public.stay_staff (stay_id, next_step, next_step_on) values ('000000
 insert into public.stay_payments (id, stay_id, kind, amount, claimed_at) values
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000b1', 'deposit', 500, now());
 insert into public.stay_events (stay_id, kind) values ('00000000-0000-0000-0000-0000000000b1', 'created');
+insert into public.stay_incoming_payments (id, message_id, amount, currency, sender, reference) values
+  ('00000000-0000-0000-0000-0000000000e1', 'gmail-1', 500, 'USD', 'Someone Sender', 'rent');
 
 select tests.ok('the database gives each stay a PROTO reference', (select bool_and(ref ~ '^PROTO-[1-9][0-9]{3}$') from public.stays));
 select tests.ok('references are unique', (select count(distinct ref) = count(*) from public.stays));
@@ -73,6 +75,7 @@ select tests.ok('references are unique', (select count(distinct ref) = count(*) 
 set local role anon;
 select tests.ok('visitor: stays refused', tests.err('select * from public.stays') = '42501');
 select tests.ok('visitor: people refused', tests.err('select * from public.stay_people') = '42501');
+select tests.ok('visitor: Wise emails refused', tests.err('select * from public.stay_incoming_payments') = '42501');
 select tests.ok('visitor: confirm refused', tests.err($q$select public.stay_confirm('00000000-0000-0000-0000-0000000000b1', 1, 1)$q$) = '42501');
 reset role;
 
@@ -88,6 +91,7 @@ select tests.ok('booker: no payments table (the server shows hers)', (select cou
 select tests.ok('booker: no log', (select count(*) from public.stay_events) = 0);
 select tests.ok('booker: no private-link hashes, not even her own', tests.err('select * from public.stay_links') = '42501');
 select tests.ok('booker: no request log', tests.err('select * from public.stay_request_log') = '42501');
+select tests.ok('booker: no Wise emails', (select count(*) from public.stay_incoming_payments) = 0);
 select tests.ok('booker: no settings', (select count(*) from public.stay_settings) = 0);
 select tests.ok('booker: cannot change her stay directly', tests.rows($q$update public.stays set total_amount = 1 where id = '00000000-0000-0000-0000-0000000000b1'$q$) = 0);
 select tests.ok('booker: cannot add a stay directly', tests.err($q$insert into public.stays (booker_id) values ('00000000-0000-0000-0000-00000000000d')$q$) = '42501');
@@ -150,6 +154,9 @@ select tests.ok('host: sets the next step', tests.rows($q$update public.stay_sta
 select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_staff (stay_id, next_step) values ('00000000-0000-0000-0000-0000000000b2', 'Wait for the link')$q$) = 'ok');
 select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('host: no private-link hashes', tests.err('select * from public.stay_links') = '42501');
+select tests.ok('host: reads money with no stay found', (select count(*) from public.stay_incoming_payments) = 1);
+select tests.ok('host: cannot set it aside (admins only)', tests.rows($q$update public.stay_incoming_payments set set_aside_at = now()$q$) = 0);
+select tests.ok('host: cannot add one', tests.err($q$insert into public.stay_incoming_payments (message_id) values ('x')$q$) = '42501');
 select tests.ok('host: cannot change the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'XX'$q$) = 0);
 
 -- ── Ada, an admin ─────────────────────────────────────────────────────────────
@@ -190,6 +197,10 @@ select tests.ok('admin: every stage change is in the log', (select count(*) from
 select tests.ok('admin: reads emergency contacts', (select count(*) from public.stay_emergency) = 1);
 select tests.ok('admin: changes the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'PROTO'$q$) = 1);
 select tests.ok('admin: no private-link hashes either (the server only)', tests.err('select * from public.stay_links') = '42501');
+select tests.ok('admin: sets money with no stay aside', tests.rows($q$update public.stay_incoming_payments set set_aside_at = now()$q$) = 1);
+select tests.ok('admin: setting aside is signed', (select set_aside_by from public.stay_incoming_payments) = '00000000-0000-0000-0000-00000000000a');
+select tests.ok('admin: cannot change what Wise reported', tests.err($q$update public.stay_incoming_payments set amount = 1$q$) = '42501');
+select tests.ok('admin: cannot match it from the browser', tests.err($q$update public.stay_incoming_payments set stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = '42501');
 select tests.ok('admin: adds a stay by hand', tests.err($q$insert into public.stays (entered_via, check_in, check_out) values ('hand', '2027-05-01', '2027-05-09')$q$) = 'ok');
 
 -- ── The server (service role): what guests do through their private link ─────
@@ -208,6 +219,8 @@ select tests.ok('server: a guest who makes their account after the deposit becom
 reset role;
 update public.stays set stage = 'left' where id = '00000000-0000-0000-0000-0000000000b1';
 set local role service_role;
+select tests.ok('server: matches a Wise email to a stay', tests.rows($q$update public.stay_incoming_payments set stay_id = '00000000-0000-0000-0000-0000000000b3', set_aside_at = null where message_id = 'gmail-1'$q$) = 1);
+select tests.ok('server: the same email is kept once', tests.err($q$insert into public.stay_incoming_payments (message_id) values ('gmail-1')$q$) = '23505');
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
 select tests.ok('server: a payment from the Wise email reader has its own source', tests.err($q$insert into public.stay_payments (stay_id, amount, source, wise_seen) values ('00000000-0000-0000-0000-0000000000b3', 150, 'wise-email', '{"reference":"PROTO-1234"}')$q$) = 'ok');
 reset role;
@@ -221,7 +234,7 @@ update public.stays set check_in = (current_date - interval '14 months')::date, 
 update public.stays set closed_at = now() - interval '7 months' where id = '00000000-0000-0000-0000-0000000000b2';
 select tests.ok('forget: nothing of a recent stay goes', (select purge_after > current_date from public.stays where id = '00000000-0000-0000-0000-0000000000b3') is not true
   and (select count(*) from public.stay_people where stay_id = '00000000-0000-0000-0000-0000000000b3') = 1);
-select tests.ok('forget: deletes due phones, emergency contacts and declined requests', (select private.stays_forget() = '{"stays": 1, "contacts": 1, "emergency": 1}'::jsonb));
+select tests.ok('forget: deletes due phones, emergency contacts and declined requests', (select private.stays_forget() = '{"stays": 1, "contacts": 1, "emergency": 1, "incoming": 0}'::jsonb));
 select tests.ok('forget: the stay that left is still there', (select count(*) from public.stays where id = '00000000-0000-0000-0000-0000000000b1') = 1);
 select tests.ok('forget: the people of a forgotten request go with it', (select count(*) from public.stay_people where stay_id = '00000000-0000-0000-0000-0000000000b2') = 0);
 

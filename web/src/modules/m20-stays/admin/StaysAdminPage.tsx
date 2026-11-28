@@ -6,6 +6,7 @@ import { addDays, dates, day, fullName, money, partyName, sourceLabel, todayKey 
 import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
+import { UnmatchedMoney } from './UnmatchedMoney'
 import { StaysLocked } from './StaysLocked'
 import '../stays-admin.css'
 
@@ -38,7 +39,7 @@ export async function renderStaysAdmin(view: StaysView) {
           <Link key={v.key} href={v.key === 'today' ? '/admin/stays' : `/admin/stays?view=${v.key}`} className={v.key === view ? 'on' : undefined} aria-current={v.key === view ? 'page' : undefined}>{v.label}</Link>
         ))}
       </nav>
-      {view === 'today' && <Today data={data} today={today} peopleOf={peopleOf} roomName={roomName} />}
+      {view === 'today' && <Today data={data} today={today} peopleOf={peopleOf} roomName={roomName} admin={gate.access.admin} />}
       {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
         {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
@@ -69,7 +70,7 @@ export function pipelineCards(data: StaysData, peopleOf: Map<string, StayPersonR
 
 /* ── Today: what needs someone now ─────────────────────────────────────────── */
 
-export function Today({ data, today, peopleOf, roomName }: { data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string> }) {
+export function Today({ data, today, peopleOf, roomName, admin = false }: { data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string>; admin?: boolean }) {
   const byId = new Map(data.stays.map(s => [s.id, s]))
   const clashes = requestClashes(data.stays)
   const name = (s: StayRow) => partyName(peopleOf.get(s.id) ?? [])
@@ -82,9 +83,9 @@ export function Today({ data, today, peopleOf, roomName }: { data: StaysData; to
       stay: s, meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : 'Nothing free', sourceLabel(s.source_channel, s.source_note)].filter(Boolean).join(' · '),
       ...(clashes.has(s.id) ? { tone: 'attention' as const, flag: `Same room and nights as ${clashes.get(s.id)!.join(', ')}` } : {}),
     })) },
-    { title: 'Payments to check', rows: data.payments.filter(p => p.claimed_at && !p.checked_at).flatMap(p => {
+    { title: 'Payments to check', rows: data.payments.filter(p => (p.claimed_at || p.wise_seen) && !p.checked_at).flatMap(p => {
       const s = byId.get(p.stay_id)
-      return s ? [{ stay: s, meta: `Says they paid ${money(p.amount, p.currency)} · ${s.ref}`, tone: p.wise_seen ? 'good' as const : 'attention' as const, flag: p.wise_seen ? 'Wise saw it' : 'Not seen in Wise yet' }] : []
+      return s ? [{ stay: s, meta: `${p.claimed_at ? 'Says they paid' : 'Wise received'} ${money(p.amount, p.currency)} · ${s.ref}`, tone: p.wise_seen ? 'good' as const : 'attention' as const, flag: p.wise_seen ? 'Wise saw it' : 'Not seen in Wise yet' }] : []
     }) },
     { title: 'Links never opened', rows: data.stays.filter(s => !['not_coming', 'left'].includes(s.stage)).flatMap(s => {
       const b = (peopleOf.get(s.id) ?? []).find(p => p.is_booker)
@@ -102,9 +103,16 @@ export function Today({ data, today, peopleOf, roomName }: { data: StaysData; to
     }) },
   ].filter(g => g.rows.length)
 
-  if (!groups.length) return <EmptyState icon="check" title="Nothing needs anyone today" text="New requests, payments to check and arrivals show here." />
+  const noStay = data.unmatched.length > 0 && (
+    <section className="sty-group">
+      <h2 className="sty-h2">Money with no stay found <span className="sty-n">{data.unmatched.length}</span></h2>
+      <UnmatchedMoney rows={data.unmatched} admin={admin} />
+    </section>
+  )
+  if (!groups.length && !noStay) return <EmptyState icon="check" title="Nothing needs anyone today" text="New requests, payments to check and arrivals show here." />
   return (
     <div className="sty-today">
+      {noStay}
       {groups.map(g => (
         <section key={g.title} className="sty-group">
           <h2 className="sty-h2">{g.title} <span className="sty-n">{g.rows.length}</span></h2>

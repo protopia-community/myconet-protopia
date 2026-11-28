@@ -42,6 +42,11 @@
   // "Coming to Protopia", step 2 (Sonia, 2026-11-28). Diet and allergies are read only by the person, admins, the
   // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
   "hostingQuestions": true,
+  // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
+  // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
+  // Live but OFF until Sonia has tried it (as agreed 28 Nov). To turn it on: true here AND
+  // `update public.community_settings set join_at_once = true where id;` on the database, then deploy.
+  "joinAtOnce": false,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql

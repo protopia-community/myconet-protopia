@@ -89,23 +89,31 @@ turns on meeting-notes email. **When the secret isn't set, or sending fails, the
 daily jobs the hold reminder and the balance due; to the team: new request, changes wanted, "says they paid",
 cancelled, a hold that ran out, and the morning summary.
 
-## Contacts (`admin/ContactsTable.tsx`, `admin/contacts-server.ts`): the first view of Admin › Stays
+## Admin › Stays, the CRM (Sonia, 28 Nov: "a beautiful rich CRM with immediate actions outlined")
 
-Sonia, 28 Nov: "all contacts in one very well organized table with immediate actions". One row per person who asked
-for or booked a stay (bookers and companions, with or without an account); **Everyone** (`?everyone=1`) adds the
-portal's people who have no stay. Columns: name (photo or initial, email and phone) · where they are (the stay's
-stage, or "No stay") · dates and room of their current or next stay · next step and its date (late in red) · money
-(deposit due, "I paid: check", "Wise received: check", balance due, paid) · came from · account (link not opened,
-guest, has an account, shown to members) · last touch. Above it: search, **Needs action** (on by default: new
-requests, payments to check, late next steps, links not opened), stage chips with counts, sort (next step date, last
-touch, name).
+Six tabs, each with its count: **Contacts** (default) · **Today** · **Pipeline** · **Arrivals** · **Payments** ·
+**Calendar**. Admin is organised around what the team does: Stays first, then Places (`/admin/places`, was Bookings),
+People (`/admin/people`, was Permissions) and Applications only while one waits (decision #109).
 
-**Actions in the row, no page change:** WhatsApp, Email, Send the Meet link (WhatsApp, email or copy; logged), Add a
-note, Set the next step, Move the stage (the hospitality lead: New, Talking, Call booked), and for admins Confirm (the
-total, the deposit, the Wise link), Decline (with a reason) and Checked; each that can't be undone asks first, then
-the row refreshes. Open goes to the stay's page. On a phone each row is a card and the actions sit behind one Actions
-button; nothing scrolls sideways. Who has an account comes from the sign-in list (`auth.admin.listUsers`, service
-role, one call, after the team check). No database change.
+- **Every person's next action** (`ContactsTable.tsx › nextAction`) is one clear button; the rest are under **More**,
+  all done in the row (no page change), asking first where it can't be undone:
+  Check payment (admins) · Reply on WhatsApp / by email (new request) · Follow up: link not opened · Next step: … (late)
+  · Confirm (admins, a request with a room and dates) · Send the Finish booking link (confirmed) · Remind about the
+  balance (deposit paid) · Open. More: WhatsApp, Email, Send the Meet link, Send their link (the email that fits the
+  stage: `/api/stays/admin/<id>/send-link`), Add a note, Set the next step (and Done), Move the stage (the hospitality
+  lead: New, Talking, Call booked), Confirm, Decline, Check payment, Open the stay.
+- **Contacts** (`ContactsTable`, `contacts-server.ts`): one row per person who asked for or booked a stay (bookers and
+  companions, with or without an account; **Everyone**, `?everyone=1`, adds people with no stay). Columns: name ·
+  where they are (a pastel stage tag) · dates and room · next step (late in red) · money · came from · account · last
+  touch. Search, **Needs action** (default on), stage chips with counts, sort. A dense table on computers, cards on
+  phones; nothing scrolls sideways. Who has an account comes from the sign-in list (`auth.admin.listUsers`, one
+  service-role call after the team check).
+- **Today** (`ActionList`): only what needs someone now (new requests, payments to check, late next steps, links not
+  opened, holds ending within a day, balances due within two weeks, arrivals within two days), most urgent first,
+  each one tap; money with no stay found above.
+- **Payments**: To check · Money with no stay found · Deposits due · Balances due.
+- **Calendar** (`StayTimeline`): the next 8 weeks by room: booked, confirmed and held until paid, and requests (which
+  hold nothing); two requests for the same nights are outlined in red. Every room and the inventory: Places.
 
 ## Admin › Stays (`admin/`, `/admin/stays`)
 

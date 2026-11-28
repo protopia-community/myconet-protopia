@@ -144,7 +144,7 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
 
   // The v4 look (Admin › Permissions): same data and saves, the shared building blocks
   if (DESIGN === 'v4') {
-    return <PermissionsV4 {...{ users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }} />
+    return <PermissionsV4 {...{ title, users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }} />
   }
 
   return (
@@ -302,8 +302,8 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
 
 /* ─── Admin › Permissions in the v4 look ─────────────────────────── */
 
-function PermissionsV4({ users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }: {
-  users: AdminUserRow[]; filtered: AdminUserRow[]; filter: string; setFilter: (v: string) => void; readOnly: boolean; openQuestions: number
+function PermissionsV4({ title, users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }: {
+  title: string; users: AdminUserRow[]; filtered: AdminUserRow[]; filter: string; setFilter: (v: string) => void; readOnly: boolean; openQuestions: number
   circles: ReturnType<typeof useCircles>; circleUnits: { id: string; circle: string }[]; memberOf: Record<string, string[]>
   toggleMember: (id: string, c: CircleSlug) => void; toggleCircle: (id: string, c: CircleSlug) => void
   updateLocal: (id: string, patch: Partial<AdminUserRow>) => void; saveUser: (id: string) => void; approveUser: (id: string) => void
@@ -319,7 +319,7 @@ function PermissionsV4({ users, filtered, filter, setFilter, readOnly, openQuest
     <div className="v4-page">
       <PageHeader
         eyebrow="Admin"
-        title="Permissions"
+        title={title}
         subtitle={readOnly
           ? <>Everyone’s role and circles. <b>Only admins change them.</b></>
           : <>Each person’s role, the circles they lead and the circles they’re in. <b>{users.length} people.</b></>}

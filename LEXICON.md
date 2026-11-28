@@ -45,9 +45,10 @@ Where its names differ from the table above, these win, and each has its own add
 | **About {community}** | `/about` | Blueprint as the page's name. "The Blueprint" is the document it's built from ("Edit Blueprint") |
 | **Amenities & tools** | `/amenities` | Accommodation and Resources (one page now), Our place |
 | **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name. Under the design review both pages are headed **The space**, with the views **Places · Map · My bookings** (decision #23). There is no Manage view (decision #43): whoever can manage a thing has an **Edit** button on its photo, and the requests and the inventory are in Admin › **Bookings** |
-| **Applications** | `/admin/applications` | join applications in the menu, Join › admin review |
-| **Bookings** | `/admin/bookings` | Manage (the booking requests and the inventory) |
-| **Permissions** | `/admin/permissions` | Users (admin) |
+| **Stays** | `/admin/stays` | the stays CRM, first in Admin (with Stays on): **Contacts** · **Today** · **Pipeline** · **Arrivals** · **Payments** · **Calendar**. Each person's **next action** is one button; the rest are under **More** | Guests, Bookings (for stays), CRM (on screen) |
+| **Places** | `/admin/places` | the rooms and their prices, tools and spaces, who stays where, and the requests for them (Sonia, 28 Nov). `/admin/bookings` redirects here | Bookings, Manage, inventory (on screen) |
+| **People** | `/admin/people` | everyone's role and circles, with the assistant's **Questions** as a tab. `/admin/permissions` and `/admin/users` redirect here | Permissions, Users (admin) |
+| **Applications** | `/admin/applications` | join applications; with joining at once it shows in the menu only while one is pending | join applications in the menu, Join › admin review |
 
 With v4, the old addresses (`/blueprint`, `/accommodation`, `/resources`, `/admin/users`) redirect permanently to
 these. Without v4 they stay as they are. Achievements leaves the menu (under your name, until badges show on

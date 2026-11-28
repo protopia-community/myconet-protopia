@@ -29,6 +29,9 @@ export interface ContactRow {
     total: number | null; deposit: number | null; currency: string
     /** Admins confirm a stay that has a room and dates */
     canConfirm: boolean
+    holdUntil: string | null
+    /** What's still to pay after checked payments */
+    due: number | null
   }
   stays: number
   nextStep: string | null
@@ -138,6 +141,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
+        holdUntil: s.hold_until, due,
       },
       stays: mine.length,
       nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,

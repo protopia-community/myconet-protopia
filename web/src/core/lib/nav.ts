@@ -79,13 +79,15 @@ export function menuGroups(communityName: string): MenuGroup[] {
       ...(moduleOn('meetings') ? [{ key: 'meetings', name: 'Meetings', href: '/meetings', icon: 'chat' as const, joiningUp: true }] : []),
       { key: 'governance', name: 'Governance', href: '/governance', icon: 'scale' },
     ] },
+    // Admin, organised around what the team does (Sonia, 28 Nov): the stays CRM first, then the places, the people, and
+    // applications only while one waits (MenuV4 hides it with joining at once). The old addresses redirect
     { label: 'Admin', items: [
-      { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },
       // Stays (M20, optional: "stays.requests"). The page itself lets in only admins and the hospitality lead
       ...(STAYS_ON ? [{ key: 'stays', name: 'Stays', href: '/admin/stays', icon: 'bed' as const, admin: true }] : []),
-      { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box', admin: true },
+      { key: 'places', name: 'Places', href: '/admin/places', icon: 'box', admin: true },
       // Circle leads may look; only admins change it (the page decides)
-      { key: 'permissions', name: 'Permissions', href: '/admin/permissions', icon: 'shield', admin: true },
+      { key: 'people', name: 'People', href: '/admin/people', icon: 'shield', admin: true },
+      { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox', admin: true },
     ] },
   ]
 }
@@ -100,7 +102,8 @@ const ALSO: Record<string, string[]> = {
   '/members': ['/u/'],
   '/about': ['/blueprint'],
   '/amenities': ['/accommodation', '/resources', '/map'],
-  '/admin/permissions': ['/admin/users', '/admin/questions'],
+  '/admin/people': ['/admin/permissions', '/admin/users', '/admin/questions'],
+  '/admin/places': ['/admin/bookings'],
 }
 
 export function isMenuActive(href: string, pathname: string): boolean {

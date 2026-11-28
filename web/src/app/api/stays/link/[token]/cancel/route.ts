@@ -15,9 +15,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   if (!opened || !opened.person.is_booker) return NextResponse.json({ error: 'Only the person who booked can cancel it.' }, { status: 403 })
   const { stay, person } = opened
   if (['on_site', 'left', 'not_coming'].includes(stay.stage)) return NextResponse.json({ error: 'This stay can no longer be cancelled here.' }, { status: 409 })
-  // The stay first: Not coming lets its bed go (stays_free_bed); the booking line is a backstop
+  // Not coming lets its bed go (stays_free_bed): the room is cancelled, or kept for whoever shares it
   await service.from('stays').update({ stage: 'not_coming', closed_as: 'cancelled', closed_at: new Date().toISOString(), hold_until: null }).eq('id', stay.id)
-  if (stay.booking_id) await service.from('bookings').update({ status: 'cancelled' }).eq('id', stay.booking_id).in('status', ['pending', 'confirmed'])
   await logStay(service, stay.id, 'cancelled', { body: 'Cancelled by the guest on their private link' })
   await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.cancelled(person.first_name, stay, `${appUrl()}/admin/stays/${stay.id}`), 'team')
   await tellBooker(service, stay.id, link => toGuest.cancelled(stay, link))

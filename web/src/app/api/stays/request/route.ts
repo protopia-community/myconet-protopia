@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'We could not check that you are not a robot. Please try again.' }, { status: 400 })
   }
 
-  const parsed = parseStayInput(body, { needEmail: true, needPhone: true, today: todayKey() })
+  const parsed = parseStayInput(body, { needEmail: true, needPhone: true, needAbout: true, today: todayKey() })
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   const input = parsed.value
   if (!user) {

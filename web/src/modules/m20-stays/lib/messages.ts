@@ -289,6 +289,13 @@ export const toGuest = {
   }),
 }
 
+/** The place inside a sentence: "Glass house 2", "the Bamboo house", "a female dorm bed", "a private room" */
+function where(place: string): string {
+  if (/, any one$/.test(place)) return `a ${place.replace(/, any one$/, '').toLowerCase()}`
+  if (/ bed$/.test(place)) return `a ${place.toLowerCase()}`
+  return /\d$/.test(place) ? place : `the ${place}`
+}
+
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
 const teamMsg = (f: StayFacts, m: Omit<StayMessage, 'reach' | 'why' | 'subject'> & { subject: string }): StayMessage =>

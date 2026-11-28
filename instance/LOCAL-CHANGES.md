@@ -13,6 +13,50 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Finish booking shows the whole agreements, from the second brain (Claude, for Sonia) · **core exception**
+- What: Sonia: "we should display the whole thing to read among the contract". Finish booking's Your room and Your
+  hours become **Your stay** (the stay agreement's summary filled in); the agreements become **How we live here** (the
+  values as cards, then the Community Agreements v0.5) and **Your stay agreement** (the template v0.2's terms, one "I
+  agree" for both). Both texts are read live from the second brain and both versions are kept with the stay. Food at
+  USD 20 a day for people who don't pay for accommodation (`stays.food`). Behind `"stays"`; no migration.
+- Files: `instance/config.jsonc` (`stays.agreements.note`, `.stayNote`, `stays.food`), `web/scripts/instance.mjs`,
+  `web/src/modules/m20-stays/{lib/agreements.ts,lib/config.ts,book/AgreementText.tsx,book/FinishFlow.tsx,book/private-server.ts,agreements.css,README.md}`,
+  `web/src/app/api/stays/link/[token]/finish/route.ts`, `changes/stay-agreements.md`.
+- Core later? yes, with the rest of Stays.
+
+## 2026-11-28 — Booking step 1 on a desktop: scrolls, three a row, fits the screen; clear card names (Claude, for Sonia) · **core exception**
+- What: Sonia's live test: "i cannot scroll down / also make it 3 each row / fully visible on the page without
+  scrolling / … make it clear 'Private rooms' 'Female dorm bed'". On a desktop the page scrolls with Back and Continue
+  pinned; step 1 is three a row sized from the screen's height; grouped cards say "Private rooms", "Female dorm bed".
+  Then Sonia's next round (decision #120): free nights in More about it, desk and private-bathroom tags, centred
+  steps, circle seals, a v4 ComboBox with flags for the country code, "I don't have WhatsApp" through to the stay page,
+  People and the emails, both about-you questions required, the request-sent page in the wizard's look with a next step
+  (Explore / Go back to the portal), and Your stay's tag in guest words (Waiting for approval…). Decisions
+  #119, #120. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,kinds.ts,places.tsx,PhoneField.tsx,PrivateStay.tsx,
+  private-server.ts,book-server.ts,RequestSent.tsx,SummaryCard.tsx}`, `web/src/modules/m20-stays/{book.css,README.md,
+  lib/messages.ts,lib/input.ts,lib/types.ts,lib/show.ts,admin/next-action.ts,admin/ContactsTable.tsx,
+  admin/contacts-server.ts,admin/StayPage.tsx,StayButtons.tsx,stay-buttons.css,lib/my-stay.ts}`,
+  `web/src/app/api/stays/request/route.ts`, `web/src/app/stay/[token]/page.tsx`,
+  `web/src/core/components/v4/{ComboBox.tsx,combobox.css}`, `web/src/modules/m15-bookings/lib/inventory.ts`,
+  `design/decisions.md` (#119, #120), `changes/wizard-step1-fit.md`.
+
+## 2026-11-28 — Two stays can share a room (Claude, for Sonia) · **core exception**
+- What: follow-up to "A stay and its bed stay in step". When several stays share one room booking, Not coming, Declined
+  or Departed early by one of them keeps the room for the others; a room moved in Bookings reaches every stay on it.
+  The Departed-early log line says the real day. Migration `20270114000000_stays_shared_beds.sql` (not applied).
+- Files: `supabase/migrations/20270114000000_stays_shared_beds.sql`, `supabase/tests/tiers-boundary.sql`,
+  `web/src/app/api/stays/{daily/route.ts,link/[token]/cancel/route.ts}`, `changes/stays-shared-beds.md`.
+## 2026-11-28 — People shows what needs action first (Claude, for Sonia) · **core exception**
+- What: People's default order is by what needs action: Applied, the ones waiting on money, Fully paid, Ready to arrive,
+  Staying, the closed ones last; within each, what's due now first. Group by status uses the same order.
+- Files: `web/src/modules/m20-stays/admin/{status-ui.ts,ContactsTable.tsx,SheetTable.tsx}`, `changes/people-action-order.md`.
+## 2026-11-28 — A count of stay requests beside People in the menu (Claude, for Sonia) · **core exception**
+- What: Sonia: "where would Alban see the new applications in the left nav bar?" … "Yes, add it". Behind `"stays"`: the
+  menu's People item counts the stay requests at Applied (the top of People's "Applications to review"), for admins and
+  the hospitality lead; slim rail and phone menu too. The admins' next step says "N stay requests" → People. No migration.
+- Files: `web/src/modules/m20-stays/lib/review-count.ts`, `web/src/core/lib/menu-server.ts`,
+  `web/src/core/components/shell/MenuV4.tsx`, `changes/people-badge.md`.
 ## 2026-11-28 — Stay emails: one layout with a summary of the stay (Claude, for Sonia) · **core exception**
 - What: Sonia: "let's improve the formatting of the emails". Every stay email (to guests and the team) uses one
   email-safe layout: logo, headline, a summary card (place photo, dates, nights, who's coming, reference, estimate),

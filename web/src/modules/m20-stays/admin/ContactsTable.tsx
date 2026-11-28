@@ -19,10 +19,10 @@ import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
 import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { PHASES, stc } from './status-ui'
+import { actionRank, PHASES, stc } from './status-ui'
 import { PersonPanel } from './PersonPanel'
 import '../status.css'
-import { dates, day, money, whatsappLink } from '../lib/show'
+import { dates, day, money, smsLink, telLink, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
@@ -34,7 +34,7 @@ const NEEDS: Record<Needs, string> = { new: 'New request', payment: 'Payment to 
 const ACCOUNT: Record<Account, string> = { none: 'Link not opened', guest: 'Guest', account: 'Has an account', shown: 'Shown to members' }
 
 type Panel = '' | 'note' | 'next' | 'stage' | 'confirm' | 'decline' | 'check' | 'meet' | 'link'
-type Sort = 'next' | 'touch' | 'name'
+type Sort = 'action' | 'next' | 'touch' | 'name'
 export interface Ctx { access: StayAccess; today: string; meetLink: string; holdDays: number }
 
 export interface JoinApp { id: string; name: string; status: string; at: string }
@@ -49,7 +49,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const [q, setQ] = useState('')
   const [stage, setStage] = useState<Status | 'none' | ''>('')
   const [needsOnly, setNeedsOnly] = useState(all.some(r => r.needs.length > 0))
-  const [sort, setSort] = useState<Sort>('next')
+  const [sort, setSort] = useState<Sort>('action')
   const [type, setType] = useState<GuestType | ''>('')
   const [month, setMonth] = useState('')
   const [showTest, setShowTest] = useState(false)
@@ -80,13 +80,19 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
       && (!type || r.sheet?.guestType === type)
       && (!month || r.stay?.checkIn?.slice(0, 7) === month)
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
+    // Needs action: by status (Applied, then waiting on money, Fully paid, Staying, the closed ones); within one, what's
+    // due now first, the most urgent first; then by arrival (Departed: the most recent first)
+    const due = (r: ContactRow) => { const a = nextAction(r, { access, today }); return a.now ? URGENCY[a.key] : 99 }
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
+      action: (a, b) => actionRank(a.stay?.status) - actionRank(b.stay?.status) || due(a) - due(b)
+        || (a.stay?.status === 'left' ? (b.stay?.checkOut ?? '').localeCompare(a.stay?.checkOut ?? '') : (a.stay?.checkIn ?? '9999').localeCompare(b.stay?.checkIn ?? '9999'))
+        || a.name.localeCompare(b.name),
       next: (a, b) => (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999') || b.needs.length - a.needs.length || a.name.localeCompare(b.name),
       touch: (a, b) => (b.lastTouch?.at ?? '').localeCompare(a.lastTouch?.at ?? ''),
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return [...list].sort(by[sort])
-  }, [rows, q, stage, needsOnly, sheet, sort, type, month])
+  }, [rows, q, stage, needsOnly, sheet, sort, type, month, access, today])
 
   const ctx: Ctx = { access, today, meetLink, holdDays }
   const open = all.find(r => r.key === openKey) ?? review.find(r => r.key === openKey) ?? null
@@ -141,7 +147,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
           <option value="">nothing</option><option value="status">status</option><option value="type">type</option><option value="month">arrival month</option>
         </select></label>}
         <label>Sort by <select className="v4-select" value={sort} onChange={e => setSort(e.target.value as Sort)}>
-          <option value="next">next step date</option><option value="touch">last touch</option><option value="name">name</option>
+          <option value="action">what needs action</option><option value="next">next step date</option><option value="touch">last touch</option><option value="name">name</option>
         </select></label>
         {filtered && <button type="button" className="ct-clear" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear</button>}
       </div>
@@ -184,7 +190,7 @@ function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joi
         {review.map(r => {
           const a = nextAction(r, ctx)
           const s = r.stay!
-          const wa = a.key === 'wa' ? whatsappLink(r.phone) : null
+          const wa = a.key === 'wa' ? whatsappLink(r.phone) : a.key === 'call' ? telLink(r.phone) : null
           return (
             <article key={r.key} className="rv-card" onClick={e => { if (!(e.target as HTMLElement).closest('a, button')) onOpen(r) }}>
               <span className="rv-who">{r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}<b>{r.name}</b></span>
@@ -241,16 +247,21 @@ export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; 
       setTimeout(() => setDone(''), 3000)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
   }
-  const log = (kind: 'whatsapp' | 'call', body: string) => s ? void supabase.from('stay_events').insert({ stay_id: s.id, kind, body }) : undefined
+  const log = (kind: 'whatsapp' | 'call' | 'note', body: string) => s ? void supabase.from('stay_events').insert({ stay_id: s.id, kind, body }) : undefined
   const toggle = (p: Panel) => { setError(''); setPanel(panel === p ? '' : p) }
-  const wa = whatsappLink(r.phone)
+  // No WhatsApp on their stay: Call and Text instead, never wa.me
+  const wa = r.noWhatsapp ? null : whatsappLink(r.phone)
   const stages = s ? STAGES.filter(x => x !== s.stage && canMoveStage(s.stage, x, access)) : []
 
   // Every action this row offers; the next one is drawn as the main button, the others sit under More
   const actions: { key: ActionKey; label: string; icon: IconName; href?: string; external?: boolean; onClick?: () => void }[] = []
   if (wa) actions.push({ key: 'wa', label: 'WhatsApp', icon: 'chat', href: wa, external: true, onClick: () => log('whatsapp', 'Opened WhatsApp') })
+  if (r.noWhatsapp && r.phone) {
+    actions.push({ key: 'call', label: 'Call (no WhatsApp)', icon: 'phone', href: telLink(r.phone)!, onClick: () => log('call', 'Called') })
+    actions.push({ key: 'sms', label: 'Text message', icon: 'chat', href: smsLink(r.phone)!, onClick: () => log('note', 'Sent a text message') })
+  }
   if (r.email) actions.push({ key: 'email', label: 'Email', icon: 'mail', href: `mailto:${r.email}` })
-  if (s && meetLink && (wa || r.email)) actions.push({ key: 'meet', label: 'Send the Meet link', icon: 'calendar', onClick: () => toggle('meet') })
+  if (s && meetLink && (wa || r.email || (r.noWhatsapp && r.phone))) actions.push({ key: 'meet', label: 'Send the Meet link', icon: 'calendar', onClick: () => toggle('meet') })
   if (s && !['left', 'not_coming'].includes(s.stage) && r.email && s.isBooker) actions.push({ key: 'link', label: s.stage === 'confirmed' ? 'Send the Finish booking link' : 'Send their link', icon: 'link', onClick: () => toggle('link') })
   if (s) actions.push({ key: 'note', label: 'Add a note', icon: 'pencil', onClick: () => toggle('note') })
   if (s) actions.push({ key: 'next', label: 'Set the next step', icon: 'clock', onClick: () => toggle('next') })
@@ -346,12 +357,13 @@ export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; 
 
 function MeetPanel({ r, meetLink, onSent }: { r: ContactRow; meetLink: string; onSent: (how: string) => void }) {
   const text = `Hi ${r.name.split(' ')[0]}, here's a link to book a call with us: ${meetLink}`
-  const wa = whatsappLink(r.phone, text)
+  const wa = r.noWhatsapp ? null : whatsappLink(r.phone, text)
   return (
     <div className="ct-form">
       <span>Send the link to book a call</span>
       <div className="ct-choices">
         {wa && <a className="ct-chip ct-chip--go" href={wa} target="_blank" rel="noopener" onClick={() => onSent('WhatsApp')}>On WhatsApp</a>}
+        {r.noWhatsapp && r.phone && <a className="ct-chip ct-chip--go" href={`${smsLink(r.phone)}?body=${encodeURIComponent(text)}`} onClick={() => onSent('a text message')}>By text message</a>}
         {r.email && <a className="ct-chip" href={`mailto:${r.email}?subject=${encodeURIComponent('A call about your stay')}&body=${encodeURIComponent(text)}`} onClick={() => onSent('email')}>By email</a>}
         <button type="button" className="ct-chip" onClick={() => { void navigator.clipboard?.writeText(meetLink); onSent('copying it') }}>Copy the link</button>
       </div>

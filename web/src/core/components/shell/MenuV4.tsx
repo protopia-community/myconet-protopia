@@ -198,6 +198,8 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
     if (key === 'dashboard') return joined ? state.counts.tasks : undefined
     if (key === 'applications') return state.counts.applications || undefined
     if (key === 'bookings' || key === 'places') return state.counts.bookings || undefined
+    // Protopia core exception (behind "stays"): stay requests waiting for the team's review
+    if (key === 'people') return state.counts.people || undefined
     return undefined
   }
 

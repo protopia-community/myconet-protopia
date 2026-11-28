@@ -26,7 +26,7 @@ import {
   ArrowLeft, ArrowRight, Save, Loader2, User, Heart, Brain,
   Star, Target, Gift, HelpCircle, MapPin, X, Plus, Check, Camera,
 } from '@/core/components/v4/lucide-compat'
-import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf } from '@/core/lib/public-profile'
+import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf, loadPillStats } from '@/core/lib/public-profile'
 import { PillPicker } from '@/core/components/v4/PillPicker'
 import { HomePicker } from '@/core/components/v4/HomePicker'
 import { homesOf, homesToFields } from '@/core/lib/homes'
@@ -375,8 +375,7 @@ export default function ProfileWizard() {
       ])
       // How many people list each skill and interest (counts only), for the picker's suggestions
       if (RV) {
-        const { data: everyone } = await supabase.from('user_bio').select('skills, interests')
-        setStats(pillStats(((everyone ?? []) as { skills: string[] | null; interests: string[] | null }[]).flatMap(x => [x.skills, x.interests])))
+        setStats(await loadPillStats(supabase))
       }
 
       // City, country and kinds of people come from profile_details() (decision #71)

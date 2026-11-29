@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Bookings: work-trade, Arriving & leaving, rows with what the day needs (Claude, for Sonia) · **core exception**
+- What: Sonia's review of Admin › Bookings (decision #124, LEXICON). Contributions is **Work-trade** (tab, empty state,
+  the stay page's section, the team email's row; `?view=contributions` still works); the Arrivals tab is **Arriving &
+  leaving** (`?view=arrivals`), one row per stay with date and arrival time, room, nights, still to pay, WhatsApp, and
+  for leavers whether the next guest arrives the same day; diet only when given. Behind `"stays"`; no migration.
+- Files: `LEXICON.md`, `design/decisions.md`, `web/src/modules/m20-stays/admin/{ComingGoing,WorkTrade,StaysAdminPage,StayPage}.tsx`,
+  `web/src/modules/m20-stays/{stays-admin,sheets}.css`, `web/src/modules/m20-stays/lib/messages.ts`,
+  `web/src/modules/m20-stays/README.md`, `web/src/app/admin/{bookings,stays}/page.tsx`, `changes/bookings-work-trade.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

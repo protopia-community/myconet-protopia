@@ -6,6 +6,7 @@ export default async function AdminStaysPage({ searchParams }: { searchParams: P
   const { view, everyone, month } = await searchParams
   if (view === 'pipeline' || view === 'payments' || view === 'log' || view === 'months') redirect(`/admin/people?view=${view}`)
   if (view === 'calendar') redirect(`/admin/bookings${month ? `?month=${encodeURIComponent(month)}` : ''}`)
-  if (view === 'arrivals' || view === 'contributions') redirect(`/admin/bookings?view=${view}`)
+  if (view === 'arrivals') redirect('/admin/bookings?view=arrivals')
+  if (view === 'contributions') redirect('/admin/bookings?view=work-trade')
   redirect(everyone === '1' ? '/admin/people?everyone=1' : '/admin/people')
 }

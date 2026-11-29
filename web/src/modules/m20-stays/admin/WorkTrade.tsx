@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Admin › Stays › Contributions: the Contributions tab of Alban's Availability sheet (Sonia, 28 Nov). Everyone who
- * offers time: room, dates, stay option (the guest type), hours a week, where they'd help, and their role, which the
- * team sets here (stay_staff.role).
+ * Admin › Bookings › Work-trade: the Contributions tab of Alban's Availability sheet (Sonia, 28 Nov), named for the
+ * arrangement (LEXICON: work-trade, decision #124). Everyone who gives hours: room, dates, stay option (the guest
+ * type), hours a week, where they'd help, and their role, which the team sets here (stay_staff.role).
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -12,9 +12,9 @@ import { EmptyState } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
 
-export interface ContributionRow { stayId: string; name: string; ref: string; room: string | null; dates: string; option: string; hours: number | null; skills: string[]; role: string | null; stage: string }
+export interface WorkTradeRow { stayId: string; name: string; ref: string; room: string | null; dates: string; option: string; hours: number | null; skills: string[]; role: string | null; stage: string }
 
-export function Contributions({ rows, canSet }: { rows: ContributionRow[]; canSet: boolean }) {
+export function WorkTrade({ rows, canSet }: { rows: WorkTradeRow[]; canSet: boolean }) {
   const router = useRouter()
   const [error, setError] = useState('')
   async function saveRole(stayId: string, role: string) {
@@ -22,7 +22,7 @@ export function Contributions({ rows, canSet }: { rows: ContributionRow[]; canSe
     if (e) setError(`That didn't save: ${e.message}`)
     else router.refresh()
   }
-  if (!rows.length) return <EmptyState icon="handshake" title="Nobody offers time yet" text="People who say they'd contribute hours when they ask for a stay show here." />
+  if (!rows.length) return <EmptyState icon="handshake" title="Nobody on work-trade yet" text="People who offer hours a week when they ask for a stay show here, with where they'd help and their role." />
   return (
     <div className="cb">
       {error && <p className="ct-error" role="alert">{error}</p>}

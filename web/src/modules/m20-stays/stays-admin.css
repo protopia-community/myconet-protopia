@@ -1,6 +1,9 @@
 /* Admin › Stays (M20). Phone first; 640 and 960 are the only breakpoints (design review rule 11). */
 
 .sty-views { margin: 4px 0 16px; max-width: 100%; overflow-x: auto; }
+.sty-views a { white-space: nowrap; }
+/* Bookings' three tabs fit a 375px phone without scrolling sideways */
+@media (max-width: 639px) { .sty-views a { padding: 0 7px; } .sty-views .sty-tabn { margin-left: 4px; } }
 .sty-h2 { font-size: 18px; font-weight: 600; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
 .sty-n { font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .sty-quiet { color: var(--ink-3); font-size: 13px; }
@@ -10,7 +13,32 @@
 .sty-taken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
-.sty-food { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--ink-3); }
+/* Bookings › Arriving & leaving (decision #124): a row per stay; the whole row opens the stay page (the name's link
+   covers it), WhatsApp sits above that link so it opens on its own */
+.cg-list { list-style: none; margin: 0; padding: 6px; background: var(--surface, #fff); border-radius: 20px; box-shadow: 0 0 0 1px var(--rule-soft, rgba(17,19,23,.10)); }
+.cg-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px; border-radius: 12px; }
+.cg-row + .cg-row { box-shadow: 0 -1px 0 var(--rule-soft, rgba(17,19,23,.10)); }
+.cg-row:hover { background: var(--bg-2, #f6f7fa); }
+.cg-day { flex: none; width: 60px; display: grid; gap: 1px; text-align: center; padding-top: 1px; }
+.cg-day small { font-size: 11px; color: var(--ink-3); }
+.cg-day b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cg-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.cg-open { font-size: 14px; font-weight: 600; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-open::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.cg-open:focus-visible { outline: none; }
+.cg-open:focus-visible::after { box-shadow: 0 0 0 2px var(--ink, #111317); }
+.cg-meta { font-size: 12px; color: var(--ink-3); }
+.cg-meta b { color: var(--ink); font-weight: 600; }
+.cg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cg-food { display: contents; }
+.cg-wa { position: relative; z-index: 1; flex: none; align-self: center; }
+/* On a phone WhatsApp is a round icon button, so the room and nights keep the width */
+@media (max-width: 639px) {
+  .cg-row { gap: 8px; padding: 12px 4px; }
+  .cg-day { width: 58px; }
+  .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; align-self: flex-start; }
+  .cg-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .sty-late { color: var(--red-ink, #a3321f) !important; }
 .sty-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 

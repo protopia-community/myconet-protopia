@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Booking QA pass: VAT said, Change back to the summary, work-trade words, done screen (Claude, for Sonia) · **core exception**
+- What: the coordinator's QA findings on the booking wizard: "incl. 13% VAT" / "plus 13% VAT" on prices; the red line
+  clears once answered; Change returns to the summary; finished steps tappable; work-trade words right for any place;
+  done screen with reference, send again and Explore; P3 fixes (card names, marks key, step count, phone groups,
+  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #139.
+- Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,PhoneField.tsx}`, `web/src/modules/m20-stays/{book.css,README.md}`,
+  `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m15-bookings/StayCalendar.tsx`,
+  `web/src/app/api/stays/request/route.ts`, `design/decisions.md`, `changes/booking-qa-pass.md`.
+
 ## 2026-11-29 — People on a phone; side panel in the stay page's order; test accounts out of every count (Claude, for Sonia) · **core exception**
 - What: phone grid pins only Name and Cards is a phone's default; cards open the side panel; Needs action is its own
   filter; the panel follows the stay page (About them first, actions under Next step) and shows a room clash, also on

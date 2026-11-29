@@ -56,8 +56,14 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
-  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the team "Female dorm
-  bed" or "Private room, any one".
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
+  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 13% VAT" and every total
+  "incl. 13% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
+  so it says nothing about VAT.
+- **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
+  is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
+  Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
+  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers

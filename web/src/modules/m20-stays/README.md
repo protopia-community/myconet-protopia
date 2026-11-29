@@ -57,7 +57,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
-  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the team "Female dorm
   bed" or "Private room, any one".
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
@@ -105,6 +105,14 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   deposit, balance); an empty table row or `{{#if key}}…{{/if}}` block is left out. **Food** (`stays.food`: USD 20 a
   day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Without the notes:
   the values and `agreements.url`, one "I agree", as before.
+- **The agreements' saved copy** (`lib/agreement-copies.ts`, table `stay_agreement_copies`; 28 Nov, after the token
+  lost access and guests agreed to "draft"): every read that works saves the note's text, version and read time when
+  the text changed. A read that fails (no token, GitHub 401/403/404, network, 8-second timeout) uses that copy instead:
+  the same parsing, the same version, the same steps. The team gets one email a day per note while it fails
+  (`toTeamNotice.agreementsUnread` to `teamEmails`, saying why and from when the copy is; never a token). No copy yet:
+  as before, logged as an error, the team still told. The copy fills itself on the first good read after the migration
+  (`20270116000000`); a fallback is kept 1 minute, a good read 5. Local dev reads the copy but never records a failure
+  or claims the day's email.
 - **Routes**: `/api/stays/link/<token>/finish` (answers, stay, agree, posted; room and hours for links already open), `/paid` (multipart, source
   `guest`), `/account` (sets a password on a placeholder only, then `stays_promote`), and for admins
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
@@ -135,16 +143,19 @@ payment, See the change), and WhatsApp, or **Call · Text** when the guest ticke
 One email-safe layout for all (`lib/email-layout.ts`): tables and inline styles, 600px at most, a button Outlook draws
 too, a dark version for mail apps that ask, and a plain-text part with the same words. **Kept plain for spam
 filters** (28 Nov: the first emails in this layout went to Gmail's Spam): no hidden preview text, no images from
-another host than the portal's own (the logo and the place's photo live on Supabase storage, so today they're left
-out and the card starts with the place's name), and the button is the only link to the portal. The logo and photo
-come back when the portal serves them from its own address. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
+another host than the portal's own, and the button is the only link to the portal. The logo and the place's photo
+live on Supabase storage, so they come through the portal's **`/email-img/<file>`** (`lib/email-images.ts`): only the
+`branding` bucket, only the community's mark and the places' photos (`booking_items.photo_url`), cached a week;
+anything else is a 404. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
 (`lib/email-facts.ts`: two queries) and the email says less, never fails, when they can't be read. Whole dollars; a
 hold's end date in the community's time zone. Preview every email with a made-up guest:
 `instance/scripts/stay-emails-preview.ts` (screenshots: `design/screenshots/stay-emails-2026-11-28/`).
 
 Sent with the meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`,
 `STAYS_SMTP_HOST`, `STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community>
-Portal", so it never turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into
+Portal", so it never turns on meeting-notes email. **After the response** (`afterResponse`: Next's `after()`, the
+Worker's waitUntil under OpenNext), so "Send" on I paid or "Checked" on a stay's page doesn't wait on SMTP; the daily
+job waits (`{ wait: true }`). `sendStayMessage(…, 'team', …)` looks up the team then too. **When the secret isn't set, or sending fails, the message goes into
 the stay's log as "email not sent"** (subject only, never the link), and nothing else stops. Sent to the guest: request
 sent / waiting list, added by someone, confirmed (Finish booking), almost booked (after "I paid"), you're coming,
 declined, cancelled (when they cancel), lost link, and from the daily jobs the hold reminder and the balance due; to the
@@ -168,7 +179,8 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
 - **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
-  Arrivals · Contributions · **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`).
+  **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
+  **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #125.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
   Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · On site · Departed. The database keeps
   its stage values; `lead` is new (migration 20270110000000: someone added by hand from a DM, no request yet; the
@@ -182,7 +194,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
   row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
-  **Contributions** (hours, role) and **Log** (every event across stays). The **type** of a stay is worked out
+  **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:
@@ -210,8 +222,8 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 
 One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
-widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: stay, actions, where they
-are, log). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: **Open stay page** first, then the stay
+page's sections, compact, read from `GET /api/stays/admin/<id>`; then actions, where they are, the last 10 log lines). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
 `set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
 
@@ -223,7 +235,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | View | What | File |
 |---|---|---|
 | **Pipeline** (`/admin/people?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
-| **Arrivals** (`/admin/bookings?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
+| **Arriving & leaving** (`/admin/bookings?view=arrivals`) | Who arrives and leaves in the next seven days, a row per stay that opens its page, in order of value: the date and **arrival time** (the booker's `stay_contacts.arrival.time`; nothing asks for it yet, so it shows only once something saves it), room, nights, **still to pay** (`balanceDue` after checked payments: to collect on arrival, still to pay on leaving), **WhatsApp** (Call for someone without WhatsApp), and for a leaver **Next guest the same day** or **Free after** (another booked stay or a room booking starts in that room that day). Diet and allergies (step 2's `user_food`) only when given, as tags. Admins and the hospitality lead only, the people who read phones in Contacts | `ComingGoing.tsx` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
@@ -235,7 +247,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 
 | Table | Holds | Who reads |
 |---|---|---|
-| `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is free" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
+| `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is available" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
 | `stay_people` | Everyone coming, the booker first: name, email, child and age, their profile (placeholder or account), when their private link was first sent and first opened | the people on that stay, admins, the hospitality lead |
 | `stay_links` | The private links' **hashes** (several per person: each email carries one) | the server only |
 | `stay_request_log` | The booking link's limits per email and per address (hashed, 30 days) | the server only |
@@ -244,6 +256,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
 | `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
+| `stay_agreement_copies` | The last good text of each agreements note (path, text, version, read time), whether it's failing and why, the last email to the team about it | the server only |
 | `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
 
 **Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff

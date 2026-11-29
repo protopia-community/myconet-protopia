@@ -9,11 +9,11 @@
  * - NotFree: the chosen kind is full on those dates: the kinds that are free, change dates, choose again, or none
  * A bed or room number is never asked: the team picks it at Confirm.
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '@/core/components/v4'
 import { PhotoStrip } from '@/core/components/PhotoStrip'
 import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
-import { freeAhead, freeFor, freeStretches, included, shareOf, type KindInfo } from './kinds'
+import { addMonth, freeFor, freeStretches, included, monthNights, shareOf, type KindInfo } from './kinds'
 
 const firstLine = (s: string | null) => (s ? s.split(/(?<=[.!?])\s|\n/)[0].trim() : '')
 export const fromNight = (k: KindInfo) => {
@@ -84,7 +84,7 @@ export function PlacePop({ k, siteMapUrl, today, onChoose, onClose }: { k: KindI
               <h3>Where it is</h3>
               <div className="pl-pop__map"><img src={siteMapUrl} alt={`Map of the land, with ${k.label} marked`} /><i style={{ left: `${k.pin.x}%`, top: `${k.pin.y}%` }} aria-hidden="true" /></div>
             </>}
-            <h3>When it&apos;s free</h3>
+            <h3>When it&apos;s available</h3>
             <Availability k={k} today={today} />
           </div>
         </div>
@@ -104,9 +104,9 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
   const est = (k: KindInfo) => estimateStay(ratesFor(k.prices, adults), new Date(`${checkIn}T00:00`), new Date(`${checkOut}T00:00`))
   return (
     <div className="pl-nf">
-      <p className="pl-nf__say"><Icon name="alert" size={16} /> {kinds.find(k => k.name === kind)?.one ?? kind} isn&apos;t free on all those nights.</p>
+      <p className="pl-nf__say"><Icon name="alert" size={16} /> {kinds.find(k => k.name === kind)?.one ?? kind} isn&apos;t available on all those nights.</p>
       {free.length > 0 && <>
-        <p className="sb-label">Free on these dates</p>
+        <p className="sb-label">Available on these dates</p>
         <div className="pl-nf__list">
           {free.map(({ k, rooms }) => {
             const e = est(k)
@@ -133,28 +133,45 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const dayMonth = (d: string) => `${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7)) - 1]}`
 
-/** Six weeks of nights: free, some free (how many, for a card of several places), taken; then the free stretches in words */
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** How far ahead the month arrows go: this month and the next eleven */
+const AHEAD = 11
+
+/**
+ * A month of nights, with arrows to the months before and after (Sonia, 28 Nov: "i cannot see other months?"): available,
+ * some available (how many, for a card of several places), booked; above it the available stretches in words. Says
+ * "available", never "free", which reads as no charge next to prices (LEXICON).
+ */
 function Availability({ k, today }: { k: KindInfo; today: string }) {
-  const nights = freeAhead(k.rooms, today)
+  const now = today.slice(0, 7)
+  // With under a week of this month left, open on the next one (the arrow still goes back)
+  const [month, setMonth] = useState(() => monthNights([], now, today).nights.filter(n => !n.past).length < 7 ? addMonth(now, 1) : now)
+  const { lead, nights } = monthNights(k.rooms, month, today)
   const many = k.rooms.length > 1
   const stretches = freeStretches(nights, dayMonth)
+  const name = `${MONTH[Number(month.slice(5, 7)) - 1]}${month.slice(0, 4) === today.slice(0, 4) ? '' : ` ${month.slice(0, 4)}`}`
   return (
     <div className="pl-av">
-      <p className="pl-av__say">{stretches.length ? <>Free {stretches.slice(0, 3).join(' · ')}{stretches.length > 3 ? ' · and more' : ''}</> : 'Full for the next six weeks: tell us your dates anyway.'}</p>
-      <div className="pl-av__grid" role="img" aria-label={`Free nights in the next six weeks${stretches.length ? `: ${stretches.join(', ')}` : ': none'}`}>
+      <div className="pl-av__head">
+        <button type="button" className="pl-av__nav" aria-label="Month before" disabled={month <= now} onClick={() => setMonth(m => addMonth(m, -1))}><Icon name="left" size={16} /></button>
+        <b aria-live="polite">{name}</b>
+        <button type="button" className="pl-av__nav" aria-label="Month after" disabled={month >= addMonth(now, AHEAD)} onClick={() => setMonth(m => addMonth(m, 1))}><Icon name="right" size={16} /></button>
+      </div>
+      <p className="pl-av__say">{stretches.length ? <>Available {stretches.slice(0, 3).join(' · ')}{stretches.length > 3 ? ' · and more' : ''}</> : `Fully booked in ${name}: tell us your dates anyway.`}</p>
+      <div className="pl-av__grid" role="img" aria-label={`Available nights in ${name}${stretches.length ? `: ${stretches.join(', ')}` : ': none'}`}>
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d} className="pl-av__wd">{d}</span>)}
+        {Array.from({ length: lead }, (_, i) => <span key={`b${i}`} aria-hidden="true" />)}
         {nights.map(n => {
-          const first = n.day.endsWith('-01') || n === nights[0]
           const cls = n.past ? 'past' : n.free === 0 ? 'taken' : many && n.free < k.rooms.length ? 'some' : 'free'
           return (
-            <span key={n.day} className={`pl-av__d pl-av__d--${cls}`} title={n.past ? undefined : many ? `${n.free} of ${k.rooms.length} free` : n.free ? 'Free' : 'Taken'}>
-              {first ? dayMonth(n.day) : Number(n.day.slice(8, 10))}
+            <span key={n.day} className={`pl-av__d pl-av__d--${cls}`} title={n.past ? undefined : many ? `${n.free} of ${k.rooms.length} available` : n.free ? 'Available' : 'Booked'}>
+              {Number(n.day.slice(8, 10))}
               {cls === 'some' && <small>{n.free}</small>}
             </span>
           )
         })}
       </div>
-      <p className="pl-av__key"><i className="pl-av__d--free" /> Free{many && <><i className="pl-av__d--some" /> Some free (how many)</>}<i className="pl-av__d--taken" /> Taken</p>
+      <p className="pl-av__key"><i className="pl-av__d--free" /> Available{many && <><i className="pl-av__d--some" /> Some available (how many)</>}<i className="pl-av__d--taken" /> Booked</p>
     </div>
   )
 }

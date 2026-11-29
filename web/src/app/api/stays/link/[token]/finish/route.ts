@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAY_SETTINGS, STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { cleanPhone } from '@/modules/m20-stays/lib/input'
-import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
+import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toTeam } from '@/modules/m20-stays/lib/messages'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
 import type { StayAnswers } from '@/modules/m20-stays/lib/types'
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       if (b.ok) { answers.finish!.room_at = now; if (stay.hours_per_week) answers.finish!.hours_at = now; break }
       if (!note) return NextResponse.json({ error: 'Tell us in a line what you would like.' }, { status: 400 })
       await logStay(service, stay.id, 'changed', { body: `Wants changes to their stay: ${note}` })
-      await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.wantsChanges(person.first_name, 'changes to their stay', toStay), 'team')
+      await sendStayMessage(service, stay.id, 'team', toTeam.wantsChanges(person.first_name, 'changes to their stay', toStay), 'team')
       return NextResponse.json({ ok: true, told: true })
     }
     case 'room':
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       if (!note) return NextResponse.json({ error: 'Tell us in a line what you would like.' }, { status: 400 })
       const what = b.action === 'room' ? 'a different room or dates' : 'different hours'
       await logStay(service, stay.id, 'changed', { body: `Wants ${what}: ${note}` })
-      await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.wantsChanges(person.first_name, what, toStay), 'team')
+      await sendStayMessage(service, stay.id, 'team', toTeam.wantsChanges(person.first_name, what, toStay), 'team')
       return NextResponse.json({ ok: true, told: true })
     }
     case 'agree': {

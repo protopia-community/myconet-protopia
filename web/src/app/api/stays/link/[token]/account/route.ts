@@ -31,6 +31,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   })
   if (error) return NextResponse.json({ error: 'Could not make your account. Please try again.' }, { status: 500 })
   await service.rpc('stays_promote', { p_profile: user.id })
+  // Who sees you, as the booker chose it in the booking (shared unless they made it private): their own switch, now
+  // that the account is theirs (Sonia, 28 Nov: "the show my profile should be another slide … default is it is shared")
+  if (person.is_booker && typeof stay.answers?.show_profile === 'boolean') {
+    const { error: shown } = await service.from('user_profiles').update({ show_to_members: stay.answers.show_profile }).eq('id', user.id)
+    if (shown) await logStay(service, stay.id, 'warning', { body: `Couldn't keep their "Show me to other members" choice: ${shown.message}` })
+  }
   // The photo from their booking becomes their profile photo when they have none yet (then the profile's rules apply)
   const { data: mine } = await service.from('stay_people').select('photo_path').eq('id', person.id).maybeSingle()
   const path = (mine as { photo_path?: string | null } | null)?.photo_path

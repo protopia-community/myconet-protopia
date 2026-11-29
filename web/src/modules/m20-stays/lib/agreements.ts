@@ -9,10 +9,13 @@
  * are filled from the stay; a table row whose value is empty and a {{#if key}}…{{/if}} block whose key is empty are
  * left out. Each note's `version` (front matter) is what the stay keeps when the guest agrees.
  *
- * Light on purpose (Workers free plan): one GitHub call per note, kept 5 minutes per isolate. A failed read isn't kept
- * (the next Finish booking tries again) and is logged with GitHub's status, never the token: `wrangler tail` shows why.
+ * Light on purpose (Workers free plan): one GitHub call per note, kept 5 minutes per isolate. A failed read is logged
+ * with GitHub's status, never the token (`wrangler tail` shows why), and falls back on the note's saved copy
+ * (agreement-copies.ts: every good read saves it), so the guest sees the same steps and agrees to that version; the team
+ * is emailed once a day per note. A fallback is kept 1 minute, so a fixed token shows quickly.
  */
 import { secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
+import { savedCopy, saveCopy } from './agreement-copies'
 import { STAY_SETTINGS } from './config'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from './guest-type'
 import { workTradeOf } from './work-trade'
@@ -33,30 +36,37 @@ export interface AgreementDoc {
 export interface Agreements { community: AgreementDoc | null; stay: AgreementDoc | null }
 
 const TTL_MS = 5 * 60_000
-const cache = new Map<string, { at: number; text: string | null }>()
+const FALLBACK_TTL_MS = 60_000
+const TIMEOUT_MS = 8_000
+const cache = new Map<string, { until: number; text: string | null }>()
 
-async function fetchNote(path: string): Promise<string | null> {
+/** The note's text: from the second brain, or its saved copy when that can't be read; null when neither is there */
+async function fetchNote(path: string, title: string): Promise<string | null> {
   if (!path) return null
-  if (!secondBrainOn()) {
-    const missing = ['KNOWLEDGE_REPO', 'SECOND_BRAIN_GITHUB_TOKEN'].filter(k => !process.env[k])
-    console.warn(`[stays] agreements not read (${path}): second brain off, missing ${missing.join(' and ')}`)
-    return null
-  }
   const hit = cache.get(path)
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.text
-  const text = await readNote(path)
-  if (text !== null) cache.set(path, { at: Date.now(), text })
+  if (hit && Date.now() < hit.until) return hit.text
+  const read = secondBrainOn() ? await readNote(path) : { error: `the second brain is off (missing ${['KNOWLEDGE_REPO', 'SECOND_BRAIN_GITHUB_TOKEN'].filter(k => !process.env[k]).join(' and ')})` }
+  if ('text' in read) {
+    cache.set(path, { until: Date.now() + TTL_MS, text: read.text })
+    await saveCopy(path, read.text)
+    return read.text
+  }
+  if (!secondBrainOn()) console.warn(`[stays] agreements not read (${path}): ${read.error}`)
+  const text = await savedCopy(path, read.error, { title, noteUrl: noteUrl(path) })
+  cache.set(path, { until: Date.now() + FALLBACK_TTL_MS, text })
   return text
 }
 
 const enc = (p: string) => p.split('/').map(encodeURIComponent).join('/')
+const noteUrl = (path: string) =>
+  `https://github.com/${process.env.KNOWLEDGE_REPO ?? ''}/blob/${encodeURIComponent(process.env.KNOWLEDGE_BRANCH || 'main')}/${enc(path)}`
 
 /**
  * The note from GitHub, as second-brain.ts › readFile reads it, but saying why when it can't: the status, GitHub's
  * message and the permissions it wanted (x-accepted-github-permissions), so a token without access, a moved note or a
- * rate limit shows in the Worker's logs instead of the guest silently getting the fallback.
+ * rate limit shows in the Worker's logs. `error` is the same in plain words, for the team's email (never a token).
  */
-async function readNote(path: string): Promise<string | null> {
+async function readNote(path: string): Promise<{ text: string } | { error: string }> {
   const repo = process.env.KNOWLEDGE_REPO
   const branch = process.env.KNOWLEDGE_BRANCH || 'main'
   try {
@@ -68,8 +78,9 @@ async function readNote(path: string): Promise<string | null> {
         'User-Agent': 'myconet-agent',
       },
       cache: 'no-store',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-    if (res.ok) return await res.text()
+    if (res.ok) return { text: await res.text() }
     const body = await res.text().catch(() => '')
     let message = body.slice(0, 160)
     try { message = (JSON.parse(body) as { message?: string }).message ?? message } catch { /* not JSON */ }
@@ -78,17 +89,18 @@ async function readNote(path: string): Promise<string | null> {
       wanted: res.headers.get('x-accepted-github-permissions'),
       rateLimitLeft: res.headers.get('x-ratelimit-remaining'),
     }))
-    return null
+    return { error: `GitHub said ${res.status}${message ? `: ${message}` : ''}` }
   } catch (e) {
+    const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')
     console.warn('[stays] agreements not read: fetch failed ' + JSON.stringify({ repo, branch, path, error: String(e) }))
-    return null
+    return { error: timedOut ? `GitHub didn't answer within ${TIMEOUT_MS / 1000} seconds` : `GitHub couldn't be reached (${e instanceof Error ? e.message : e})` }
   }
 }
 
 /** The two notes as they are in the second brain now, filled for this stay (the stay agreement); null when not set up */
 export async function loadAgreements(values: Record<string, string> = {}): Promise<Agreements> {
   const a = STAY_SETTINGS?.agreements
-  const [community, stay] = await Promise.all([fetchNote(a?.note ?? ''), fetchNote(a?.stayNote ?? '')])
+  const [community, stay] = await Promise.all([fetchNote(a?.note ?? '', a?.title || 'Community Agreements'), fetchNote(a?.stayNote ?? '', 'stay agreement')])
   return {
     community: community ? parseNote(community, values) : null,
     stay: stay ? parseNote(stay, values) : null,

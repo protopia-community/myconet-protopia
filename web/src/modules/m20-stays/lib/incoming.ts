@@ -5,7 +5,7 @@
  * "money with no stay found" until an admin matches it (matchIncoming) or sets it aside.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { appUrl, sendStayMessage, teamEmails } from './mail'
+import { appUrl, sendStayMessage } from './mail'
 import { toTeam } from './messages'
 import { logStay } from './server'
 import { money, partyName } from './show'
@@ -80,7 +80,7 @@ async function recordOnStay(service: SupabaseClient, f: IncomingFacts, stay: Sta
     data: { message_id: f.messageId, payment: paymentId },
   })
   const { data: people } = await service.from('stay_people').select('*').eq('stay_id', stay.id).order('sort_order')
-  await sendStayMessage(service, stay.id, await teamEmails(service),
+  await sendStayMessage(service, stay.id, 'team',
     toTeam.wiseReceived(partyName((people ?? []) as StayPersonRow[]), money(f.amount, f.currency ?? stay.currency), stay.ref, `${appUrl()}/admin/stays/${stay.id}`), 'team')
   return paymentId
 }

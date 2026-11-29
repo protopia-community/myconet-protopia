@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { Button, EmptyState, Icon, List, ListRow, PageHeader, Result } from '@/core/components/v4'
+import { Button, EmptyState, Icon, PageHeader } from '@/core/components/v4'
 import { BOOKED, EARLY, FOLDED, PIPELINE, STAGE_LABEL, OPEN } from '../lib/stages'
-import { addDays, dates, day, fullName, partyName, todayKey } from '../lib/show'
+import { addDays, dates, day, partyName, todayKey } from '../lib/show'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
@@ -15,13 +15,14 @@ import { StaysLocked } from './StaysLocked'
 import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
 import { LogList, type LogRow } from './LogList'
-import { Contributions, type ContributionRow } from './Contributions'
+import { WorkTrade, type WorkTradeRow } from './WorkTrade'
+import { ComingGoing, dayRows, loadDayContacts } from './ComingGoing'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import '../stays-admin.css'
 
 export type PeopleView = 'contacts' | 'pipeline' | 'payments' | 'log' | 'months' | 'roles'
-export type BookingsView = 'calendar' | 'arrivals' | 'contributions' | 'rooms' | 'tools'
+export type BookingsView = 'calendar' | 'arrivals' | 'work-trade' | 'rooms' | 'tools'
 /**
  * Admin is People and Bookings (Sonia, 28 Nov: "a people list with contacts as a regular CRM, and bookings with a
  * calendar as we have now - that matches his split"): People is Alban's Protopia_CRM sheet, Bookings his Availability
@@ -34,8 +35,11 @@ const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
 ]
 /** Bookings' daily views (decision #116): the Calendar is the page; Rooms and Tools & spaces are setup, behind Manage places */
 const BOOKINGS_TABS: { key: BookingsView; label: string; href: string }[] = [
-  { key: 'calendar', label: 'Calendar', href: '/admin/bookings' }, { key: 'arrivals', label: 'Arrivals', href: '/admin/bookings?view=arrivals' },
-  { key: 'contributions', label: 'Contributions', href: '/admin/bookings?view=contributions' },
+  { key: 'calendar', label: 'Calendar', href: '/admin/bookings' },
+  // Both lists, so not "Arrivals"; the address stays ?view=arrivals (decision #125)
+  { key: 'arrivals', label: 'Arriving & leaving', href: '/admin/bookings?view=arrivals' },
+  // The hours a guest gives: work-trade, not Contributions (LEXICON; ?view=contributions still opens it)
+  { key: 'work-trade', label: 'Work-trade', href: '/admin/bookings?view=work-trade' },
 ]
 const MANAGE_TABS: { key: BookingsView; label: string; href: string }[] = [
   { key: 'rooms', label: 'Rooms', href: '/admin/bookings/rooms' }, { key: 'tools', label: 'Tools & spaces', href: '/admin/bookings/tools' },
@@ -144,7 +148,7 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
 }
 
 /**
- * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arrivals, Contributions,
+ * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arriving & leaving, Work-trade,
  * Rooms (the places to stay: prices, photos, approval) and Tools & spaces (their requests and inventory).
  */
 export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {
@@ -155,21 +159,24 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
   const peopleOf = groupPeople(data.people)
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const weekEnd = addDays(today, 7)
-  const contributions = contributionRows(data, peopleOf, roomName, today)
+  const workTrade = workTradeRows(data, peopleOf, roomName, today)
   const counts: Partial<Record<BookingsView, number>> = {
     arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
-    contributions: contributions.length,
+    'work-trade': workTrade.length,
   }
-  const loose = view === 'calendar' ? await looseBookings(gate.supabase, data) : []
+  const loose = view === 'calendar' || view === 'arrivals' ? await looseBookings(gate.supabase, data) : []
   const shownMonth = opts.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(opts.month) ? opts.month : monthKey(today)
   return (
     <div className="v4-page sty">
       <BookingsHead on={view} counts={counts} />
       {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today}
         rows={await loadContacts(gate.supabase, data, false)} ctx={{ access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }} />}
-      {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
-        {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
-      {view === 'contributions' && <Contributions rows={contributions} canSet={gate.access.admin || gate.access.host} />}
+      {view === 'arrivals' && await (async () => {
+        const { ready, food } = await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])
+        const contacts = await loadDayContacts(gate.supabase, data.people.map(p => p.id))
+        return <ComingGoing ready={ready} today={today} rows={dayRows({ data, today, peopleOf, roomName, food, contacts, loose })} />
+      })()}
+      {view === 'work-trade' && <WorkTrade rows={workTrade} canSet={gate.access.admin || gate.access.host} />}
       {/* The places to stay (the Bookings inventory, accommodation only) and the tools and spaces, each in its own tab */}
       {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
       {view === 'tools' && await renderBookings('resources', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
@@ -215,8 +222,8 @@ async function looseBookings(supabase: SupabaseClient, data: StaysData): Promise
   return loose.map(b => ({ id: b.id, item_id: b.item_id, starts_at: b.starts_at, ends_at: b.ends_at, status: b.status, name: name.get(b.user_id) || 'Booked' }))
 }
 
-/** Everyone who offers time, for Contributions */
-function contributionRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, roomName: Map<string, string>, today: string): ContributionRow[] {
+/** Everyone who gives hours, for Work-trade */
+function workTradeRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, roomName: Map<string, string>, today: string): WorkTradeRow[] {
   const staff = new Map(data.staff.map(s => [s.stay_id, s]))
   return data.stays
     .filter(s => (s.hours_per_week ?? 0) > 0 && OPEN.includes(s.stage) && (!s.check_out || s.check_out >= today))
@@ -259,48 +266,11 @@ export function pipelineCards(data: StaysData, peopleOf: Map<string, StayPersonR
     id: s.id,
     stage: s.stage,
     title: partyName(peopleOf.get(s.id) ?? []),
-    meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : s.nothing_free ? 'Nothing free' : null].filter(Boolean).join(' · '),
+    meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : s.nothing_free ? 'Nothing available' : null].filter(Boolean).join(' · '),
     next: next.get(s.id)?.next_step ?? null,
     late: !!next.get(s.id)?.next_step_on && next.get(s.id)!.next_step_on! <= todayKey(),
     clash: clashes.has(s.id),
   }))
-}
-
-/* ── Arrivals: the kitchen's view, no phone or email ──────────────────────── */
-
-export function Arrivals({ data, today, peopleOf, roomName, ready, food }: {
-  data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string>
-} & Awaited<ReturnType<typeof loadFood>>) {
-  const end = addDays(today, 7)
-  const booked = data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage))
-  const arriving = booked.filter(s => s.check_in && s.check_in >= today && s.check_in < end).sort((a, b) => a.check_in!.localeCompare(b.check_in!))
-  const leaving = booked.filter(s => s.check_out && s.check_out >= today && s.check_out < end).sort((a, b) => a.check_out!.localeCompare(b.check_out!))
-
-  const block = (title: string, list: StayRow[], when: (s: StayRow) => string | null) => (
-    <section className="sty-group">
-      <h2 className="sty-h2">{title} <span className="sty-n">{list.reduce((n, s) => n + (peopleOf.get(s.id)?.length ?? 0), 0)}</span></h2>
-      {list.length === 0 ? <p className="sty-quiet">Nobody this week.</p> : (
-        <List>
-          {list.flatMap(s => (peopleOf.get(s.id) ?? []).map(p => {
-            const f = p.profile_id ? food[p.profile_id] : undefined
-            const diet = f ? [...f.diet.filter(d => d !== 'none'), f.diet_other].filter(Boolean).join(', ') : ''
-            return (
-              <ListRow key={`${title}-${p.id}`} title={`${fullName(p)}${p.is_child ? ` (${p.age})` : ''}`}
-                meta={[day(when(s)), s.item_id ? roomName.get(s.item_id) : null].filter(Boolean).join(' · ')}
-                trail={<span className="sty-food">{diet ? diet[0].toUpperCase() + diet.slice(1) : ready ? 'No diet given' : ''}{f?.allergies ? <Result tone="attention">{f.allergies}</Result> : null}</span>} />
-            )
-          }))}
-        </List>
-      )}
-    </section>
-  )
-  return (
-    <div className="sty-today">
-      {!ready && <p className="sty-quiet"><Icon name="info" size={14} /> Diet and allergies show here once Edit profile asks for them.</p>}
-      {block('Arriving this week', arriving, s => s.check_in)}
-      {block('Leaving this week', leaving, s => s.check_out)}
-    </div>
-  )
 }
 
 /* ── Calendar: who stays where, the next 8 weeks, holds and requests ───────── */

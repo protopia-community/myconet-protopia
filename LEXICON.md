@@ -47,13 +47,15 @@ Where its names differ from the table above, these win, and each has its own add
 | **The space** | menu item (`/amenities`, `/map`) | the one menu item for Amenities & tools and the Map (v4.102.0); each page keeps its own name. Under the design review both pages are headed **The space**, with the views **Places · Map · My bookings** (decision #23). There is no Manage view (decision #43): whoever can manage a thing has an **Edit** button on its photo, and the requests and the inventory are in Admin › **Bookings** |
 | **People** | `/admin/people` | with Stays on, the CRM (Alban's Protopia_CRM; Sonia, 28 Nov): **Applications to review** on top (only when some wait), then **Contacts**; tabs **Contacts · Pipeline · Payments · Log · Months · Roles**. Without Stays, everyone's role and circles. `/admin/stays` opens here | Stays (as the admin page), CRM, Permissions, Users |
 | **Roles** | `/admin/people/roles` | roles, the circles each person leads and is in, and the **Join questions**. `/admin/permissions` and `/admin/users` open here | Permissions, Users (admin) |
-| **Bookings** | `/admin/bookings` | with Stays on, Alban's Availability and Occupancy sheet: **Calendar** (a month by bed) · **Arrivals** · **Contributions** · **Rooms** · **Tools & spaces**. Without Stays, booking requests and the inventory. `/admin/places` opens here | Places, Manage, inventory (on screen) |
+| **Bookings** | `/admin/bookings` | with Stays on, Alban's Availability and Occupancy sheet: **Calendar** (a month by bed) · **Arriving & leaving** · **Work-trade** · **Rooms** · **Tools & spaces**. Without Stays, booking requests and the inventory. `/admin/places` opens here | Places, Manage, inventory (on screen) |
 | **Status** (of a stay) | People | one list, from the Miro board's CRM sketch, in this order: **Lead** · **Applied** · **In review** · **Call booked** · **Approved** · **Waitlist** · **Declined** · **Deposit paid** · **Fully paid** · **Cancelled** · **Ready to arrive** · **On site** · **Departed**. **On site** is the same word as the member tier and Where they are (it was Staying until 28 Nov). Grouped on screen as **Asking** (Lead, Applied, In review, Call booked, Waitlist) · **Booked** (Approved, Deposit paid, Fully paid, Ready to arrive) · **On site** · **Done** (Departed, Cancelled, Declined). **Missing items** is a flag on Ready to arrive, not a status. Guests keep their own words on their private page (Request sent, Confirmed, You're coming…) | Stage, New, Talking, Confirmed, Waiting list, Not coming, Arriving, Staying, Here, Left (on screen) |
 | **Lead** | People | someone the team added by hand from a DM or a chat, with no request yet | Prospect, contact (as a status) |
 | **Applications to review** | top of People | stay requests and join applications waiting for someone, each with its status and one next action | Today, Inbox |
 | **Grid** / **Cards** | People › Contacts | Grid: one row per person, Name and Status pinned. **Team view** (default: status, next action, arrival, departure, type, **Hours a week**, **To be paid**, **Food**, then the rest) · **Alban's sheet** (his Protopia_CRM columns in his order, with hours and food after) · **Columns** · **All columns** · **Download as CSV** · **Copy for Google Sheets**. The next action shows only when there is one (filled = due now, outlined = can wait); otherwise the row says **Arrives in 5 days** / **Leaves tomorrow** / **Left 28 Nov**. A value nobody recorded says **not recorded** (or **not asked** for hours), never 0. Clicking a row opens the side panel with every field. Cards: every action in the row | Table, Spreadsheet, list view, Sheet view |
 | **Type** (of a stay) | People | **Guest**, **Digital nomad**, **Volunteer**, **Apprentice**, **Event**: worked out from nights and hours (a worked-out type shows a **?**), or set by the team. Open (Sonia): the Type **Guest** (a stay with no hours) and the tier **Guest** (a person with a stay coming) share a word | Guest type (on screen; the export keeps his "Guest type or event") |
-| **Months** / **Log** · **Contributions** | People tabs · a Bookings tab | his Monthly Arrivals and Totals · his Interactions Log · his Contributions tab | Monthly totals, Interactions, Volunteers |
+| **Months** / **Log** · **Work-trade** | People tabs · a Bookings tab | his Monthly Arrivals and Totals · his Interactions Log · his Contributions tab (everyone who gives hours: room, dates, hours a week, where they'd help, role). `?view=contributions` still opens it | Monthly totals, Interactions, Volunteers, Contributions (for the hours) |
+| **work-trade** | Bookings, the stay page, the team's emails | the arrangement: a guest gives hours a week to the community for a lower price or their room. Lowercase inside a sentence, with the hyphen ("10 hours a week of work-trade"); the arrangement, never a module's name. A guest's earlier "work exchange" elsewhere (Workaway, farms) keeps the travellers' word in the question they answer | Contributions, volunteering (for the arrangement), work exchange (for ours) |
+| **Arriving & leaving** | a Bookings tab (`?view=arrivals`) | who comes and goes in the next seven days, with what the team needs on the day: date and arrival time, room, nights, still to pay, WhatsApp, and for a leaver whether the bed is taken again that day. Diet only when given | Arrivals (for both lists) |
 | **Rooms** / **Tools & spaces** | `/admin/bookings/rooms` · `/admin/bookings/tools` | the places to stay (prices, photos, approval, who stays where, room requests) · the tools and spaces (requests and inventory) | Places, Bookings › Manage |
 | **Applications** | `/admin/applications` | join applications; with joining at once it shows in the menu only while one is pending | join applications in the menu, Join › admin review |
 | **Stay with us** | `/book`: a button (v4 primary or secondary), never a text link or menu row: the menu's top, a strip under the top bar on phones, the top of the Dashboard, the Welcome, the space page | Plan a stay, Book a stay, Booking (as the invitation). A room's pop-up keeps **Plan a stay here** |
@@ -164,7 +166,7 @@ Not "Seeks", not "Needs". A skill you tap **share** becomes an offer (#90).
 | **badge** | Something you earn, shown on Achievements | award |
 | **points** | Logged in `points_log`; shown only where the community turns on the `points` switch | |
 | — | Reputation isn't stored or shown | reputation |
-| **contribute** | A plain verb ("what you'll contribute") | Contributions (as a module) |
+| **contribute** | A plain verb ("what you'll contribute", "contribute time") | Contributions (as a module, or for work-trade) |
 
 ## Places and things
 
@@ -178,6 +180,12 @@ always shown in plain words (`web/src/modules/m15-bookings/lib/tag-labels.ts`, t
 `dorm-1` → **Dorm 1**, `dorm-2` → **Dorm 2**, `dorm-bed` → **Dorm bed**, `main-space` → **Main space**,
 `private-room` → **Private room**, `female` → **Women only**, `male` → **Men only**; any other tag is sentence-cased
 (`outdoor` → **Outdoor**). Never show the slug.
+
+**available** for a place to stay (or a tool) that nobody has booked: "Glass house 1 is available", "Available from
+28 Nov", "When it's available", "Available beds", "Nothing they wanted was available"; its opposite on a calendar is
+**booked** (the key: Available · Booked). Never **free** for this: next to prices it reads as no charge (Sonia,
+2026-11-28: "use 'available' when talking about accommodation availability, free is confusing when also listing
+prices"). **free** only means no charge.
 
 ## Knowledge and the assistant
 

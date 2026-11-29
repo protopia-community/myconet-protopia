@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/core/components/v4'
 import type { RoomRow } from './admin-server'
+import { PhoneField } from '../book/PhoneField'
 
 interface P { firstName: string; lastName: string; email: string; isChild: boolean; age: string }
 const blank = (isChild = false): P => ({ firstName: '', lastName: '', email: '', isChild, age: '' })
@@ -16,7 +17,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
   const router = useRouter()
   const [people, setPeople] = useState<P[]>([blank()])
   const [f, setF] = useState({
-    checkIn: '', checkOut: '', itemId: '', nothingFree: false, wish: '', phone: '', hoursPerWeek: '', skills: '',
+    checkIn: '', checkOut: '', itemId: '', nothingFree: false, noWhatsapp: false, wish: '', phone: '', hoursPerWeek: '', skills: '',
     about: '', what_brings_you: '', daily_work: '', exchange_experience: '', heard_from: '', source: 'website-form', sourceNote: '',
   })
   const [busy, setBusy] = useState(false)
@@ -36,7 +37,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
         people: people.map(p => ({ ...p, age: p.isChild ? Number(p.age) : null, email: p.isChild ? '' : p.email })),
         phone: f.phone, hoursPerWeek: Number(f.hoursPerWeek) || null, contribute: Number(f.hoursPerWeek) > 0,
         skills: f.skills.split(',').map(s => s.trim()).filter(Boolean),
-        answers: { about: f.about, what_brings_you: f.what_brings_you, daily_work: f.daily_work, exchange_experience: f.exchange_experience, heard_from: f.heard_from },
+        answers: { no_whatsapp: f.noWhatsapp, about: f.about, what_brings_you: f.what_brings_you, daily_work: f.daily_work, exchange_experience: f.exchange_experience, heard_from: f.heard_from },
         source: f.source, sourceNote: f.sourceNote,
       }),
     })
@@ -58,7 +59,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
           <label>Arrives<input className="v4-input" type="date" value={f.checkIn} onChange={set('checkIn')} /></label>
           <label>Leaves<input className="v4-input" type="date" value={f.checkOut} onChange={set('checkOut')} /></label>
           <label className="sty-wide">Room<select className="v4-select" value={f.itemId} onChange={set('itemId')} disabled={f.nothingFree}><option value="">Pick a room</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-          <label className="sty-check sty-wide"><input type="checkbox" checked={f.nothingFree} onChange={set('nothingFree')} /> Nothing they want is free (Waitlist)</label>
+          <label className="sty-check sty-wide"><input type="checkbox" checked={f.nothingFree} onChange={set('nothingFree')} /> Nothing they want is available (Waitlist)</label>
           {f.nothingFree && <label className="sty-wide">What they'd like<input className="v4-input" value={f.wish} onChange={set('wish')} placeholder="Kind of room, budget, flexible dates" /></label>}
         </div>
       </section>
@@ -79,7 +80,12 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
           <Button size="sm" variant="secondary" icon="plus" onClick={() => setPeople(ps => [...ps, blank(true)])}>Add a child</Button>
         </div>
         <div className="sty-form">
-          <label className="sty-wide">WhatsApp, with country code<input className="v4-input" type="tel" value={f.phone} onChange={set('phone')} placeholder="+506 8888 7777" /></label>
+          {/* The booking's own field (country code with flags, then the number), saved as the same +number */}
+          <div className="sty-wide sty-phone">
+            <span>{f.noWhatsapp ? 'Phone number' : 'WhatsApp'}</span>
+            <PhoneField value={f.phone} onChange={p => setF(v => ({ ...v, phone: p }))} label={f.noWhatsapp ? 'Phone number' : 'WhatsApp number'} />
+            <label className="sb-nowa"><input type="checkbox" checked={f.noWhatsapp} onChange={set('noWhatsapp')} /> No WhatsApp: this is their phone number</label>
+          </div>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
+import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
 import { tellBooker } from '@/modules/m20-stays/lib/notify'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const { error } = await service.from('stay_payments').insert({ stay_id: stay.id, kind, source: 'guest', amount, currency: stay.currency, claimed_at: new Date().toISOString(), screenshot_path: path })
   if (error) return NextResponse.json({ error: 'Could not save it. Please try again.' }, { status: 500 })
   await logStay(service, stay.id, 'paid', { body: `Says they paid ${money(amount, stay.currency)} (${kind === 'full' ? 'the whole stay' : kind})${path ? ', with a screenshot' : ''}` })
-  await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.paid(person.first_name, money(amount, stay.currency), `${appUrl()}/admin/stays/${stay.id}`), 'team')
+  await sendStayMessage(service, stay.id, 'team', toTeam.paid(person.first_name, money(amount, stay.currency), `${appUrl()}/admin/stays/${stay.id}`), 'team')
   // The guest's own note of it (the "Almost booked!" screen, in their inbox)
   await tellBooker(service, stay.id, link => toGuest.almostBooked(stay, amount, link))
   return NextResponse.json({ ok: true })

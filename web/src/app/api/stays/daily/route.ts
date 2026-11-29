@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { balanceDue } from '@/modules/m20-stays/lib/deal'
-import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
+import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toGuest, toTeamDaily } from '@/modules/m20-stays/lib/messages'
 import { tellBooker } from '@/modules/m20-stays/lib/notify'
 import { logStay } from '@/modules/m20-stays/lib/server'
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   for (const s of (held ?? []) as StayRow[]) {
     const ends = new Date(s.hold_until!)
     if (ends > now && ends.getTime() - now.getTime() < 26 * 3600e3 && (done.hold_reminder ?? 0) < PER_JOB && !(await sent(s.id, 'hold_reminder'))) {
-      await tellBooker(service, s.id, link => toGuest.holdReminder(s, link))
+      await tellBooker(service, s.id, link => toGuest.holdReminder(s, link), { wait: true })
       await mark(s.id, 'hold_reminder'); count('hold_reminder')
     }
     if (ends <= now && (done.hold_ended ?? 0) < PER_JOB) {
@@ -63,8 +63,8 @@ export async function POST(req: NextRequest) {
         ? await service.from('stays').select('id', { count: 'exact', head: true }).eq('booking_id', s.booking_id).not('stage', 'in', '(left,not_coming)')
         : { count: 0 }
       if (s.booking_id && !sharing) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
-      await logStay(service, s.id, 'changed', { body: 'The hold ran out without a payment: the room is free again', data: { job: 'hold_ended' } })
-      await sendStayMessage(service, s.id, await teamEmails(service), toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team')
+      await logStay(service, s.id, 'changed', { body: 'The hold ran out without a payment: the room is available again', data: { job: 'hold_ended' } })
+      await sendStayMessage(service, s.id, 'team', toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team', { wait: true })
       count('hold_ended')
     }
   }
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     const due = balanceDue(s.total_amount, (pays ?? []) as StayPaymentRow[]) ?? 0
     const claimed = ((pays ?? []) as StayPaymentRow[]).some(p => p.kind === 'balance' && p.claimed_at && !p.checked_at)
     if (due <= 0 || claimed || await sent(s.id, 'balance_due')) continue
-    await tellBooker(service, s.id, link => toGuest.balanceDue(s, due, s.check_in!, link))
+    await tellBooker(service, s.id, link => toGuest.balanceDue(s, due, s.check_in!, link), { wait: true })
     await mark(s.id, 'balance_due'); count('balance_due')
   }
 
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting
     const { data: anchor } = await service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving']).order('created_at').limit(1)
-    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, await teamEmails(service), toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true })
+    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, 'team', toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true, wait: true })
     count('summary')
   }
 

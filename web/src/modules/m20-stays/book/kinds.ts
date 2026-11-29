@@ -193,24 +193,32 @@ export function included(k: KindInfo): string[] {
 }
 
 /**
- * Free nights ahead, for More about it (Sonia, 28 Nov: "display availability here underneath"): for each night from
- * the Monday of this week, how many of the card's places are free (a whole place: 1 or 0). From the nights the page
- * already loaded, no query of its own.
+ * A month of nights, for More about it (Sonia, 28 Nov: "display availability here underneath"; "i cannot see other
+ * months?"): for each night of `month` (YYYY-MM), how many of the card's places are available (a whole place: 1 or
+ * 0), and how many blank days come before the 1st in a week that starts on Monday. From the nights the page already
+ * loaded (every booking still to come), no query of its own.
  */
-export function freeAhead(rooms: BookRoom[], today: string, days = 42): { day: string; free: number; past: boolean }[] {
+export function monthNights(rooms: BookRoom[], month: string, today: string): { lead: number; nights: { day: string; free: number; past: boolean }[] } {
   const sets = rooms.map(r => nightsOf(r.taken))
-  const d = new Date(`${today}T00:00`)
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  const out: { day: string; free: number; past: boolean }[] = []
-  for (let i = 0; i < days; i++) {
+  const d = new Date(`${month}-01T00:00`)
+  const lead = (d.getDay() + 6) % 7
+  const nights: { day: string; free: number; past: boolean }[] = []
+  while (key(d).startsWith(month)) {
     const k = key(d)
-    out.push({ day: k, free: sets.filter(s => !s.has(k)).length, past: k < today })
+    nights.push({ day: k, free: sets.filter(s => !s.has(k)).length, past: k < today })
     d.setDate(d.getDate() + 1)
   }
-  return out
+  return { lead, nights }
 }
 
-/** The free stretches among those nights, in words: "28 Nov – 9 Dec", "from 14 Dec" (still free at the end) */
+/** "2026-11" moved by n months */
+export function addMonth(month: string, n: number): string {
+  const d = new Date(`${month}-01T00:00`)
+  d.setMonth(d.getMonth() + n)
+  return key(d).slice(0, 7)
+}
+
+/** The available stretches among those nights, in words: "28 Nov – 9 Dec", "from 14 Dec" (still available at the end) */
 export function freeStretches(nights: { day: string; free: number; past: boolean }[], fmt: (d: string) => string): string[] {
   const out: string[] = []
   let start: string | null = null

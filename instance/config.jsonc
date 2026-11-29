@@ -71,7 +71,8 @@
     "notes": [
       "Guests who help with shared chores 5 hours a week get 10% off.",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is due when you arrive.",
-      "Volunteers and apprentices contribute differently: ask the team."
+      "From 20 hours a week of work-trade, a dorm bed is yours in exchange: you pay only USD 20 a day for food.",
+      "Apprentices contribute differently: ask the team."
     ],
 
     // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
@@ -97,7 +98,9 @@
       "stayNote": "hospitality/stay-agreement.md",
       "version": "", "url": ""
     },
-    // Food for people who don't pay for accommodation: USD 20 a day (USD 140 a week), from 20 hours a week (Sonia, 28 Nov)
+    // Work-trade (Sonia, 28 Nov: "20 usd a day for volunteers for now everywhere for 20h of work for food (full dorm bed
+    // exchange)"; to align with Alban): from fromHours a week the hours pay for a dorm bed, the person pays perDay for food.
+    // Another place costs its price less a dorm bed's, plus the food (web/src/modules/m20-stays/lib/work-trade.ts)
     "food": { "perDay": 20, "fromHours": 20 },
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works

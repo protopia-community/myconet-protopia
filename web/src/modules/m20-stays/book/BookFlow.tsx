@@ -10,7 +10,8 @@ import { useRouter } from 'next/navigation'
 import { Icon, type IconName } from '@/core/components/v4'
 import { Seal } from '@/core/components/v4/CircleSeal'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
-import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
+import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
+import { foodPerDay, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
@@ -229,7 +230,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is available. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
     who: 'Someone with different dates books on their own.',
-    time: 'Discounts or a full exchange depend on the hours.',
+    time: workTradeLine(fmtMoney) ?? 'Discounts or a full exchange depend on the hours.',
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
@@ -237,7 +238,10 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     check: "A request, not a commitment: you'll read and accept the agreements before paying.",
   }
   const go = (k: StepKey) => { setError(''); setI(steps.indexOf(k)) }
-  const estimate = chosenKind && placeId && v.checkIn && v.checkOut ? estimateStay(ratesFor(chosenKind.prices, adults), new Date(`${v.checkIn}T00:00`), new Date(`${v.checkOut}T00:00`)) : null
+  // With 20+ hours a week the hours pay for a dorm bed and food is $20 a day (lib/work-trade.ts)
+  const price = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, v.contribute ? v.hoursPerWeek : 0) : null
+  const estimate = price ? { total: price.total } : null
+  const tradeNote = price?.workTrade ? (price.workTrade.dorm ? `the dorm bed for your hours, food ${fmtMoney(price.workTrade.perDay)} a day` : `${fmtMoney(Math.round(price.workTrade.credit))} off for your hours, food included`) : null
   const nights = v.checkIn && v.checkOut ? Math.round((Date.parse(`${v.checkOut}T00:00Z`) - Date.parse(`${v.checkIn}T00:00Z`)) / 86400000) : 0
   const fullName = [v.booker.firstName, v.booker.lastName].filter(Boolean).join(' ')
 
@@ -326,6 +330,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
                   <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
                 ))}</div>
+                {(() => { const from = workTradeHours(); return from && v.hoursPerWeek && v.hoursPerWeek >= from ? <p className="sb-note"><Icon name="check" size={14} /> Work-trade: a dorm bed in exchange for your hours. Food is {fmtMoney(foodPerDay())} a day.</p> : null })()}
                 <p className="sb-label">Daily work for your own projects?</p>
                 <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Daily work for your own projects" />
               </>}
@@ -413,7 +418,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           {step === 'check' && (
             <SummaryCard photo={!v.nothingFree ? chosenKind?.photo ?? null : null} eyebrow={v.nothingFree ? 'What you would like' : 'Your place'}
               title={v.nothingFree ? v.wish : place ? chosenLabel(place, data.rooms) : ''}
-              sub={estimate ? `About ${fmtMoney(Math.round(estimate.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'} · an estimate` : null}
+              sub={estimate ? `About ${fmtMoney(Math.round(estimate.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'}${tradeNote ? ` (${tradeNote})` : ''} · an estimate` : null}
               onEditPlace={() => go('room')}
               rows={[
                 { icon: 'calendar', label: 'Dates', value: `${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`, onEdit: () => go('dates') },

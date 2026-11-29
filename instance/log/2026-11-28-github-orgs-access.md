@@ -32,7 +32,11 @@ Open:
     Oscar can both open it). Secret (name only) `SECOND_BRAIN_GITHUB_TOKEN` replaced on the Worker
     `myconet-protopia` with `wrangler secret put` (no code deploy). Checked with the token: both agreement notes and the
     meetings folder answer 200. Not yet seen: a Finish booking and a meeting note end to end on the live portal.
-  - **RTRN not done:** its Worker (`myconet`) is on Oscar's Cloudflare account, so a new token can't be put in from
-    here. Waiting on Sonia: who can reach that account, or move RTRN to a Cloudflare account she controls.
+  - **RTRN token made, not installed:** new token on `wensonia` (resource owner regen-Tribe, only `rtrn-second-brain`,
+    Contents read/write, expires 2027-11-29), in the same shared collection as "GitHub — RTRN second brain (MyCoNet)";
+    it answers 200 on the repo and on `operations/meetings`. The old item is renamed "SUPERSEDED (dead 2026-11-28)".
+    Its Worker (`myconet`) is on Oscar's Cloudflare account, so it can't be put in from here. Waiting on Oscar:
+    `npx wrangler secret put SECOND_BRAIN_GITHUB_TOKEN --name myconet` with that item (or RTRN moves to a Cloudflare
+    account Sonia controls).
 - Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
   upstream (handover workstream E).

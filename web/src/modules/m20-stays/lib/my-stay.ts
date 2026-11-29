@@ -45,7 +45,7 @@ export function myStayLine(s: MyStay): { label: string; line: string } {
   const when = s.checkIn ? dates(s.checkIn, s.checkOut) : 'Dates to agree'
   const where = [when, s.room].filter(Boolean).join(' · ')
   switch (s.stage) {
-    case 'lead': case 'new': case 'talking': case 'call_booked': return { label: 'Waiting for approval', line: where }
+    case 'lead': case 'new': case 'talking': case 'call_booked': return { label: 'Request sent', line: where }
     case 'waiting_list': return { label: 'On the waiting list', line: where }
     case 'confirmed': return { label: 'Confirmed: finish booking', line: where }
     case 'on_site': return { label: "You're here", line: where }
@@ -81,11 +81,11 @@ export type StayTone = 'wait' | 'act' | 'good'
  */
 export function stayTag(s: Pick<MyStay, 'stage' | 'holdUntil'>): { tag: string; tone: StayTone } {
   switch (s.stage) {
-    case 'lead': case 'new': case 'talking': case 'call_booked': return { tag: 'Waiting for approval', tone: 'wait' }
+    case 'lead': case 'new': case 'talking': case 'call_booked': return { tag: 'Request sent', tone: 'wait' }
     case 'waiting_list': return { tag: 'On the waiting list', tone: 'wait' }
     case 'confirmed': return { tag: s.holdUntil ? `Finish your booking by ${shortDay(s.holdUntil)}` : 'Finish your booking', tone: 'act' }
     case 'on_site': return { tag: "You're here", tone: 'good' }
-    default: return { tag: 'Booked', tone: 'good' }
+    default: return { tag: "You're coming", tone: 'good' }
   }
 }
 const shortDay = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: process.env.NEXT_PUBLIC_COMMUNITY_TIME_ZONE || 'UTC' })

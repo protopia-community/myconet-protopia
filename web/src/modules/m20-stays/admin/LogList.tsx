@@ -16,8 +16,8 @@ export interface LogRow { id: number; at: string; kind: string; by: string | nul
 /** The channel, in his words */
 const CHANNEL: Record<string, string> = {
   whatsapp: 'WhatsApp', call: 'Call', email: 'Email', email_not_sent: 'Email', link_sent: 'Email', link_opened: 'Link opened',
-  note: 'Note', next_step: 'Next step', created: 'Request', stage: 'Stage', confirmed: 'Stage', declined: 'Stage',
-  cancelled: 'Stage', changed: 'Change', agreed: 'Agreements', paid: 'Payment', wise: 'Payment', checked: 'Payment', deal: 'Deal', warning: 'Warning',
+  note: 'Note', next_step: 'Next step', created: 'Request', stage: 'Status', confirmed: 'Status', declined: 'Status',
+  cancelled: 'Status', changed: 'Change', agreed: 'Agreements', paid: 'Payment', wise: 'Payment', checked: 'Payment', deal: 'Deal', warning: 'Warning',
 }
 const channelOf = (k: string) => CHANNEL[k] ?? 'Other'
 

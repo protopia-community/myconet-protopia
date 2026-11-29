@@ -7,7 +7,7 @@
  * the private page, Admin and the emails say the same number; the team still confirms the total.
  */
 import { estimateStay, ratesFor, type StayEstimate, type StayPrices } from '@/modules/m15-bookings/lib/pricing'
-import { STAY_SETTINGS } from './config'
+import { STAY_SETTINGS, type StaySettings } from './config'
 
 export interface PricedRoom { tags: string[]; prices: StayPrices | null }
 export interface StayPrice {
@@ -53,4 +53,31 @@ export function stayPrice(place: PricedRoom | null, rooms: PricedRoom[], adults:
   const isDorm = place.tags.includes('dorm-bed')
   const total = isDorm ? food : Math.max(food, base.total - dormEst.total + food)
   return { total, base, workTrade: { food, perDay: w.perDay, credit: base.total - total, dorm: isDorm } }
+}
+
+/**
+ * Work-trade for one row of People and the side panel (Sonia, 28 Nov: "do we know if these people are volunteering and
+ * how many hours a week?"): whether their hours cover a dorm bed and the food that leaves them to pay. What a nicer
+ * place costs on top comes from stayPrice (it needs the places' prices); this is the part every stay shares.
+ */
+export interface WorkTrade {
+  /** Their hours pay for a dorm bed (stays.food.fromHours, 20, or more a week) */
+  covered: boolean
+  /** Food a day, when covered */
+  perDay: number
+  /** Food for the whole stay (perDay × nights), when covered and the nights are known */
+  food: number | null
+  /** The hours a week that cover a dorm bed (20) */
+  fromHours: number
+}
+
+export function workTradeOf(
+  hoursPerWeek: number | null | undefined,
+  nights: number | null | undefined,
+  rule: StaySettings['food'] | undefined = STAY_SETTINGS?.food,
+): WorkTrade {
+  const fromHours = rule?.fromHours && rule.fromHours > 0 ? rule.fromHours : 20
+  const perDay = rule?.perDay && rule.perDay > 0 ? rule.perDay : 0
+  const covered = (hoursPerWeek ?? 0) >= fromHours
+  return { covered, perDay, food: covered && perDay > 0 && nights ? Math.round(perDay * nights * 100) / 100 : null, fromHours }
 }

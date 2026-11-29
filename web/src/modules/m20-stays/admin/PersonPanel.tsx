@@ -3,7 +3,7 @@
 /**
  * One person in a side panel, without leaving the table (Sonia, 28 Nov: "the database should also look much nicer like
  * airtable"). **Open stay page** first, then the stay's answers "intuitively divided by the sections", in the stay
- * page's order and names (About them · Contact · Accommodation · Volunteering · Deal and payment · Next step), compact;
+ * page's order and names (About them · Contact · Accommodation · Work-trade · Deal and payment · Next step), compact;
  * then every action, where they are (the team's word over the bookings) and the log. The stay is read from
  * `/api/stays/admin/<id>` when the panel opens; until then (or if that fails) the row's short facts show. Opened from
  * a Contacts row, an Applications to review card or a Calendar bar. On a phone it fills the screen.
@@ -213,7 +213,7 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Own daily work</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
           {a.exchange_experience && <><dt>Done it before</dt><dd>{a.exchange_experience}</dd></>}
-        </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not asked</span> : quiet('Not contributing time this stay')}</dd></>}
+        </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not asked</span> : quiet('No work-trade this stay')}</dd></>}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
         {stay.total_amount === null ? <>

@@ -194,7 +194,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
   row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
-  **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
+  **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, grouped Here now · Coming · Asking with each group's hours a week; admins set anyone's hours there, `stays.hours_per_week`, logged; the team sets the role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:

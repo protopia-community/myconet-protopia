@@ -23,6 +23,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/api/stays/{daily,admin/[id]/send-link}/route.ts`, `web/src/modules/m20-stays/stays-admin.css`,
   `web/src/modules/m20-stays/README.md`, `changes/stay-extra-charges.md`.
 
+## 2026-11-29 — Work-trade lists who's here and coming with their hours; the side panel says Work-trade (Claude, for Sonia) · **core exception**
+- What: Bookings › Work-trade grouped Here now · Coming · Asking with hours a week; admins set hours in the row or add
+  a booked stay with none (`stays.hours_per_week`, logged). The side panel's section is Work-trade. Behind `"stays"`;
+  no migration.
+- Files: `web/src/modules/m20-stays/admin/{WorkTrade,StaysAdminPage,PersonPanel}.tsx`, `web/src/modules/m20-stays/sheets.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/work-trade-list.md`.
+
 ## 2026-11-28 — People: hours and food, every field in the side panel, one word per idea (Claude, for Sonia) · **core exception**
 - What: Hours a week and Food in People's grid (20+ hours cover the bed, food $20 a day, in To be paid until a total
   is set); Team view and Alban's sheet; Name and Status pinned; the action only when there is one; "not recorded"

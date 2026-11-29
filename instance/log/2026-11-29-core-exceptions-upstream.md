@@ -20,3 +20,9 @@
   (#132, No Alumni, landed after #287), so the update was merged by hand as #291 (#132 kept).
 - Then: Protopia's core files match v4.155.0 except decision #132's line, sent to core with a `PROTO-4821` example
   that slipped into core's decisions.md (made `STAY-4821`). The 62 core-exception entries left LOCAL-CHANGES.
+- Live: v4.155.0 went out with #286's deploy (Cloudflare d1928c86, commit 0025594), then #285 (8ff6f535); Sonia had
+  approved "Deploy main as is". Core v4.155.1 (#185, migrations:check) merged by hand as #295: decisions.md kept
+  Protopia's #133 and #134. Signed-out check on live: /book, /join, /stay/lost load; admin pages ask to sign in;
+  /admin/stays opens People. Signed-in check of People and Bookings still to do.
+- Drift: every Protopia PR that adds a decision (#133, #134…) or edits core files (#278, #285, #286, #289) makes
+  drift red again and conflicts the next core update on design/decisions.md; each needs `npm run upstream`.

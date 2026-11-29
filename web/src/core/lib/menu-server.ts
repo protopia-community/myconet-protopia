@@ -7,6 +7,7 @@ import { JOIN_REVIEWER, loadJoinPath } from './join-path'
 import { loadProfileCompletion, missingLine } from './profile-completion'
 // Protopia core exception (instance/LOCAL-CHANGES.md, behind "stays"): the count of stay requests beside People
 import { loadStaysToReview } from '@/modules/m20-stays/lib/review-count'
+import { STAY_SETTINGS } from '@/modules/m20-stays/lib/config'
 
 /**
  * What the v4 menu shows for one person: the green next step on top and the
@@ -21,6 +22,10 @@ export interface NextStep {
   href: string
   /** A second, quieter link beside the step (signed out: Sign in) */
   alt?: { label: string; href: string }
+  /** The person waiting on you, shown as their photo (or initial) on the card */
+  who?: { id: string | null; name: string; avatar: string | null }
+  /** Opens another site (a review page) in a new tab */
+  external?: boolean
 }
 
 export interface MenuState {
@@ -124,23 +129,39 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
  * One most useful action per person, the same one My dashboard shows (DashboardV4 reads this too):
  *   explorer         → Start joining, then the next of the three join steps (core/lib/join-path.ts)
  *   joining member   → finish the profile, then the first agreement (it makes you a member)
- *   circle lead/admin→ the oldest thing waiting on them: a join application, a booking request, a draft to decide
- *   member           → something due within two days (a task, a vote), else a profile under 70%, else a vote
- *                      or the next task
+ *   everyone joined  → only what's really theirs, first match wins (Sonia, 29 Nov, design/decisions.md #133):
+ *     1. a person waiting on you (join application, stay request, booking request; leads and admins), the oldest,
+ *        with their name and photo
+ *     2. a review of the stay you just left (two weeks after check-out, when stays.reviewUrl is set)
+ *     3. your late tasks (one: its title; more: how many)
+ *     4. your task due today or tomorrow
+ *     5. your profile under 60%
+ *   Nothing else: no card. Assistant drafts stay in Operations' "Drafts to confirm" (they aren't anyone's step,
+ *   replaces #20), votes in Governance, and there's no "Find a task to help on" filler.
  */
 
 const DAY = 864e5
-const URGENT = 2 * DAY
 const ago = (iso: string) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / DAY)
   return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`
 }
-const closesIn = (iso: string | null) => {
-  if (!iso) return 'Open for votes'
-  const d = Math.ceil((new Date(iso).getTime() - Date.now()) / DAY)
-  return d <= 0 ? 'Closes today' : d === 1 ? 'Closes tomorrow' : `${d} days left to vote`
-}
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+const PERSON = 'id, first_name, last_name, username, avatar_url'
+type Person = { id: string; first_name: string | null; last_name: string | null; username: string | null; avatar_url: string | null }
+type Waiting = { created_at: string; user_profiles: Person | Person[] | null }
+const whoOf = (w: Waiting | undefined): NextStep['who'] => {
+  const p = Array.isArray(w?.user_profiles) ? w?.user_profiles[0] : w?.user_profiles
+  if (!p) return undefined
+  return { id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || 'Someone', avatar: p.avatar_url }
+}
+/** A calendar day in the community's time zone, as task due dates are written ("2026-11-29") */
+const dayKey = (offset = 0) => {
+  const d = new Date(Date.now() + offset * DAY)
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: process.env.COMMUNITY_TIME_ZONE || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+  } catch { return d.toISOString().slice(0, 10) }
+}
 
 async function reviewMenuState(supabase: SupabaseClient, userId: string, role: string): Promise<MenuState> {
   const lead = isCircleAdmin(role)
@@ -148,10 +169,10 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
   const member = isFullMember(role)
   const [tasksRes, appsRes, bookingsRes, stays] = await Promise.all([
     supabase.from('deliverables').select('id', { count: 'exact', head: true }).eq('assignee_id', userId).neq('status', 'done'),
-    lead ? supabase.from('applications').select('created_at', { count: 'exact' }).eq('status', 'pending').order('created_at').limit(1)
-      : Promise.resolve({ data: [] as { created_at: string }[], count: 0 }),
-    admin ? supabase.from('bookings').select('created_at', { count: 'exact' }).eq('status', 'pending').order('created_at').limit(1)
-      : Promise.resolve({ data: [] as { created_at: string }[], count: 0 }),
+    lead ? supabase.from('applications').select(`created_at, user_profiles!applications_user_id_fkey(${PERSON})`, { count: 'exact' }).eq('status', 'pending').order('created_at').limit(1)
+      : Promise.resolve({ data: [] as Waiting[], count: 0 }),
+    admin ? supabase.from('bookings').select(`created_at, user_profiles!bookings_user_id_fkey(${PERSON})`, { count: 'exact' }).eq('status', 'pending').order('created_at').limit(1)
+      : Promise.resolve({ data: [] as Waiting[], count: 0 }),
     loadStaysToReview(supabase, userId, role),
   ])
   const counts = { tasks: tasksRes.count ?? 0, applications: appsRes.count ?? 0, bookings: bookingsRes.count ?? 0, people: stays.count }
@@ -198,67 +219,70 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     }
   }
 
-  // Circle leads and admins: the oldest thing waiting on them (Oscar's "to decide" list stays in Operations; this links to it)
-  if (lead) {
-    // One draft at a time, the oldest they may decide (Sonia, design/decisions.md #20): a pile of 80 isn't a step
-    let drafts: { count: number; oldest: string | null; first: { id: string; title: string; project_id: string | null } | null } = { count: 0, oldest: null, first: null }
-    let q = supabase.from('deliverables').select('id, title, project_id, created_at, circle', { count: 'exact' }).eq('needs_review', true).order('created_at').limit(1)
-    if (!admin) {
-      const { data: me } = await supabase.from('user_profiles').select('lead_circles').eq('id', userId).maybeSingle()
-      const mine = ((me?.lead_circles ?? []) as string[])
-      q = mine.length ? q.in('circle', mine) : q.eq('id', '00000000-0000-0000-0000-000000000000')
-    }
-    const { data, count } = await q
-    const d0 = data?.[0] as { id: string; title: string; project_id: string | null; created_at: string } | undefined
-    drafts = { count: count ?? 0, oldest: d0?.created_at ?? null, first: d0 ? { id: d0.id, title: d0.title, project_id: d0.project_id } : null }
-    const waiting = ([
-      ['application', counts.applications, (appsRes.data?.[0]?.created_at as string | undefined) ?? null],
-      ['booking', counts.bookings, (bookingsRes.data?.[0]?.created_at as string | undefined) ?? null],
-      ['stay', counts.people, stays.oldest],
-      ['draft', drafts.count, drafts.oldest],
-    ] as const).filter(([, n, at]) => n > 0 && at).sort((a, b) => a[2]!.localeCompare(b[2]!))
-    const [kind, n, at] = waiting[0] ?? []
-    if (kind === 'application') return { next: { title: plural(n!, 'join application'), line: `Oldest from ${ago(at!)}`, href: '/admin/applications' }, journey: 2, counts }
-    if (kind === 'stay') return { next: { title: plural(n!, 'stay request'), line: `To review in People · oldest from ${ago(at!)}`, href: '/admin/people' }, journey: 2, counts }
-    if (kind === 'booking') return { next: { title: plural(n!, 'booking request'), line: `Oldest from ${ago(at!)}`, href: BOOKING_REQUESTS.href }, journey: 2, counts }
-    if (kind === 'draft') {
-      // The arrow opens that draft's pop-up (same address as the task pop-up's own link); Oscar's to-decide list is untouched
-      const d = drafts.first!
-      return { next: {
-        title: `Decide: ${d.title}`,
-        line: `${n} waiting · oldest from ${ago(at!)}`,
-        href: d.project_id ? `/operations/${d.project_id}?task=${d.id}` : `/operations?task=${d.id}`,
-      }, journey: 2, counts }
-    }
+  // 1. A person waiting on you, the oldest first (leads and admins; RLS and the queries above decide who counts)
+  const waiting = ([
+    ['application', counts.applications, appsRes.data?.[0] as Waiting | undefined],
+    ['booking', counts.bookings, bookingsRes.data?.[0] as Waiting | undefined],
+    ['stay', counts.people, stays.oldest ? { created_at: stays.oldest, user_profiles: null } as Waiting : undefined],
+  ] as const).filter(([, n, w]) => n > 0 && w?.created_at).sort((a, b) => a[2]!.created_at.localeCompare(b[2]!.created_at))
+  if (waiting.length) {
+    const [kind, n, w] = waiting[0]
+    const who = kind === 'stay' ? stays.who ?? undefined : whoOf(w)
+    const name = who?.name || 'Someone'
+    const more = n > 1 ? ` · ${n - 1} more waiting` : ''
+    const when = ago(w!.created_at)
+    if (kind === 'application') return { next: { title: `${name} asked to join`, line: `Join application · ${when}${more}`, href: '/admin/applications', who }, journey: 2, counts }
+    if (kind === 'stay') return { next: { title: `${name} wants to stay`, line: `Stay request · ${when}${more}`, href: '/admin/people', who }, journey: 2, counts }
+    return { next: { title: `${name} asked to book`, line: `Booking request · ${when}${more}`, href: BOOKING_REQUESTS.href, who }, journey: 2, counts }
   }
 
-  // Members: what's due soonest, else the profile, else a vote or a task
-  const [taskRes, proposalsRes, votesRes, completion] = await Promise.all([
+  const today = dayKey(), tomorrow = dayKey(1)
+  const [dueRes, review, completion] = await Promise.all([
+    // Your own confirmed tasks due by tomorrow, the oldest date first. Ideas, Review and drafts aren't late (isTaskOverdue)
     supabase.from('deliverables').select('id, title, project_id, due_date, due_time, projects(title)')
-      .eq('assignee_id', userId).neq('status', 'done')
-      .order('due_date', { ascending: true, nullsFirst: false }).limit(1).maybeSingle(),
-    supabase.from('proposals').select('id, title, closes_at').eq('status', 'open').order('closes_at', { ascending: true, nullsFirst: false }).limit(10),
-    supabase.from('proposal_votes').select('proposal_id').eq('user_id', userId),
+      .eq('assignee_id', userId).not('status', 'in', '(done,review,pending,later)').not('needs_review', 'is', true)
+      .not('due_date', 'is', null).lte('due_date', tomorrow)
+      .order('due_date', { ascending: true }).limit(50),
+    reviewStep(supabase, userId, today),
     loadProfileCompletion(supabase, userId),
   ])
-  const t = taskRes.data as { id: string; title: string; project_id: string | null; due_date: string | null; due_time: string | null; projects: { title: string } | { title: string }[] | null } | null
-  const voted = new Set(((votesRes.data ?? []) as { proposal_id: string }[]).map(v => v.proposal_id))
-  const vote = ((proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null }[]).find(p => !voted.has(p.id)) ?? null
 
-  const taskStep = t && (() => {
-    const project = Array.isArray(t.projects) ? t.projects[0] : t.projects
-    const bits = ['Your task', project?.title ? `on ${project.title}` : '', t.due_date ? `· due ${fmtTaskWhen(t.due_date, t.due_time)}` : ''].filter(Boolean)
-    return { title: t.title, line: bits.join(' '), href: t.project_id ? `/operations/${t.project_id}?task=${t.id}` : `/operations?task=${t.id}` }
-  })()
-  const voteStep = vote && { title: `Vote on ${vote.title}`, line: closesIn(vote.closes_at), href: '/governance' }
-  const taskDue = t?.due_date ? new Date(`${t.due_date}T23:59:59`).getTime() : Infinity
-  const voteDue = vote?.closes_at ? new Date(vote.closes_at).getTime() : Infinity
-  const soon = Date.now() + URGENT
+  // 2. A review of the stay you just left
+  if (review) return { next: review, journey: 2, counts }
 
-  if (taskStep && taskDue <= soon && taskDue <= voteDue) return { next: taskStep, journey: 2, counts }
-  if (voteStep && voteDue <= soon) return { next: voteStep, journey: 2, counts }
-  if (completion.pct < 70) return { next: { title: 'Finish your profile', line: `${missingLine(completion)} · ${completion.pct}%`, href: '/profile/edit' }, journey: 2, counts }
-  if (voteStep) return { next: voteStep, journey: 2, counts }
-  if (taskStep) return { next: taskStep, journey: 2, counts }
-  return { next: { title: 'Find a task to help on', line: 'Offer what you can give.', href: '/operations' }, journey: 2, counts }
+  type Task = { id: string; title: string; project_id: string | null; due_date: string; due_time: string | null; projects: { title: string } | { title: string }[] | null }
+  const tasks = (dueRes.data ?? []) as Task[]
+  const href = (t: Task) => t.project_id ? `/operations/${t.project_id}?task=${t.id}` : `/operations?task=${t.id}`
+  const on = (t: Task) => { const p = Array.isArray(t.projects) ? t.projects[0] : t.projects; return p?.title ? ` · ${p.title}` : '' }
+
+  // 3. Your late tasks: one by name, more as how many (the oldest opens)
+  const late = tasks.filter(t => t.due_date < today)
+  if (late.length === 1) return { next: { title: late[0].title, line: `Late · was due ${fmtTaskWhen(late[0].due_date, late[0].due_time)}`, href: href(late[0]) }, journey: 2, counts }
+  if (late.length > 1) return { next: { title: `${late.length} of your tasks are late`, line: `Oldest: ${late[0].title}`, href: href(late[0]) }, journey: 2, counts }
+
+  // 4. Your task due today or tomorrow
+  const soon = tasks.find(t => t.due_date >= today)
+  if (soon) return { next: { title: soon.title, line: `Due ${soon.due_date === today ? 'today' : 'tomorrow'}${soon.due_time ? ` · ${fmtTaskWhen(soon.due_date, soon.due_time).split(' · ')[1]}` : ''}${on(soon)}`, href: href(soon) }, journey: 2, counts }
+
+  // 5. Your profile under 60%
+  if (completion.pct < 60) return { next: { title: 'Finish your profile', line: `${missingLine(completion)} · ${completion.pct}%`, href: '/profile/edit' }, journey: 2, counts }
+
+  return { next: null, journey: 2, counts }
+}
+
+/** A stay that ended in the last two weeks, when the community has a review page (stays.reviewUrl) */
+async function reviewStep(supabase: SupabaseClient, userId: string, today: string): Promise<NextStep | null> {
+  const url = STAY_SETTINGS?.reviewUrl
+  if (!url) return null
+  const since = dayKey(-14)
+  const [{ data: people }, { data: booked }] = await Promise.all([
+    supabase.from('stay_people').select('stay_id').eq('profile_id', userId).limit(30),
+    supabase.from('stays').select('id').eq('booker_id', userId).limit(30),
+  ])
+  const ids = [...new Set([...(people ?? []).map(p => p.stay_id as string), ...(booked ?? []).map(s => s.id as string)])]
+  if (!ids.length) return null
+  const { data } = await supabase.from('stays').select('id').in('id', ids).eq('stage', 'left')
+    .gte('check_out', since).lte('check_out', today).limit(1)
+  if (!data?.length) return null
+  return { title: 'Leave a review of your stay', line: 'A few words help the next guest find us.', href: url, external: true }
 }

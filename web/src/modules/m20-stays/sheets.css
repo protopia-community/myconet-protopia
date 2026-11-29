@@ -22,6 +22,12 @@
 .lg-table .lg-body { white-space: normal; min-width: 260px; max-width: 420px; }
 .lg-when { color: var(--ink-3); }
 .cb .cb-role { height: 30px; font-size: 13px; min-width: 140px; }
+.cb { display: grid; gap: 18px; }
+.cb-group .sty-h2 { margin-bottom: 8px; }
+.cb .cb-hours { height: 30px; font-size: 13px; width: 72px; text-align: right; }
+.cb-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cb-add .v4-select { flex: 1 1 240px; min-width: 0; max-width: 420px; }
+.cb-add .cb-hours { width: 120px; text-align: left; }
 
 /* The month by bed: a row per bed, a column per night, the name across the nights */
 .mg { display: grid; gap: 10px; min-width: 0; }

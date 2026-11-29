@@ -22,5 +22,10 @@ Open:
   change it in core if this lasts).
 - ~~Secret scanning and push protection off~~: switched on with Sonia's OK (same evening) for both repos and for
   `regen-Tribe/myconet-rtrn`, the third public repo. A push that contains a recognised secret is now refused.
+- **Tokens that were Oscar's stopped working with his removal.** `SECOND_BRAIN_GITHUB_TOKEN` (Protopia: agreements and
+  the meeting notes; see `2026-11-29-phone-fixes-team-inbox-live.md`). Also the Bitwarden item "RTRN — second brain
+  GitHub token": checked 29 Nov, it belongs to `brucester` and now gets 404 on `regen-Tribe/rtrn-second-brain`, so RTRN's
+  second brain is cut off too if its Worker uses it. Fix: Sonia makes new fine-grained tokens on her own account (one per
+  org, Contents read/write), saves them in Bitwarden, and they go in with `wrangler secret put`.
 - Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
   upstream (handover workstream E).

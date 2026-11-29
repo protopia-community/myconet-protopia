@@ -64,7 +64,7 @@ update public.user_profiles set role = 'circle_lead', lead_circles = '{hospitali
 update public.user_profiles set role = 'circle_lead', lead_circles = '{kitchen}' where id = '00000000-0000-0000-0000-00000000000c';
 update public.user_profiles set role = 'member' where id in ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000e',
   '00000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-000000000010');
-update public.stay_settings set ref_prefix = 'PROTO',
+update public.stay_settings set ref_prefix = 'TEST',
   general_managers = '{00000000-0000-0000-0000-000000000010}';
 
 insert into public.booking_items (id, name, category, requires_approval) values
@@ -93,7 +93,7 @@ insert into public.stay_events (stay_id, kind) values ('00000000-0000-0000-0000-
 insert into public.stay_incoming_payments (id, message_id, amount, currency, sender, reference) values
   ('00000000-0000-0000-0000-0000000000e1', 'gmail-1', 500, 'USD', 'Someone Sender', 'rent');
 
-select tests.ok('the database gives each stay a PROTO reference', (select bool_and(ref ~ '^PROTO-[1-9][0-9]{3}$') from public.stays));
+select tests.ok('the database gives each stay a TEST reference', (select bool_and(ref ~ '^TEST-[1-9][0-9]{3}$') from public.stays));
 select tests.ok('references are unique', (select count(distinct ref) = count(*) from public.stays));
 
 -- ── A visitor (no account) ────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ select tests.ok('host: adds a next step', tests.err($q$insert into public.stay_s
 select tests.ok('host: moves a stay back to Lead and on to Applied (Miro''s statuses)', tests.rows($q$update public.stays set stage = 'lead' where id = '00000000-0000-0000-0000-0000000000b2' and stage in ('new','talking','call_booked')$q$) = 1
   and tests.rows($q$update public.stays set stage = 'new' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = 1);
 select tests.ok('host: cannot approve a lead', tests.err($q$update public.stays set stage = 'confirmed' where id = '00000000-0000-0000-0000-0000000000b2'$q$) = '42501');
-select tests.ok('host: sets the guest type and a role (Alban''s sheet)', tests.rows($q$update public.stay_staff set guest_type = 'volunteer', role = 'Kitchen' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
+select tests.ok('host: sets the guest type and a role (the team''s sheet)', tests.rows($q$update public.stay_staff set guest_type = 'volunteer', role = 'Kitchen' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = 1);
 select tests.ok('host: an unknown guest type is refused', tests.err($q$update public.stay_staff set guest_type = 'vip' where stay_id = '00000000-0000-0000-0000-0000000000b1'$q$) = '23514');
 select tests.ok('host: cannot look up who has an account', tests.err($q$select * from public.stays_profile_by_email('o@example.test')$q$) = '42501');
 select tests.ok('host: no private-link hashes', tests.err('select * from public.stay_links') = '42501');
@@ -226,7 +226,7 @@ select tests.ok('admin: emergency contact too', (select purge_after from public.
 select tests.ok('admin: a stay that left is not forgotten itself', (select purge_after is null from public.stays where id = '00000000-0000-0000-0000-0000000000b1'));
 select tests.ok('admin: every stage change is in the log', (select count(*) from public.stay_events where kind = 'stage' and stay_id = '00000000-0000-0000-0000-0000000000b1') >= 6);
 select tests.ok('admin: reads emergency contacts', (select count(*) from public.stay_emergency) = 1);
-select tests.ok('admin: changes the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'PROTO'$q$) = 1);
+select tests.ok('admin: changes the settings', tests.rows($q$update public.stay_settings set ref_prefix = 'TEST'$q$) = 1);
 select tests.ok('admin: no private-link hashes either (the server only)', tests.err('select * from public.stay_links') = '42501');
 select tests.ok('admin: sets money with no stay aside', tests.rows($q$update public.stay_incoming_payments set set_aside_at = now()$q$) = 1);
 select tests.ok('admin: setting aside is signed', (select set_aside_by from public.stay_incoming_payments) = '00000000-0000-0000-0000-00000000000a');
@@ -253,7 +253,7 @@ set local role service_role;
 select tests.ok('server: matches a Wise email to a stay', tests.rows($q$update public.stay_incoming_payments set stay_id = '00000000-0000-0000-0000-0000000000b3', set_aside_at = null where message_id = 'gmail-1'$q$) = 1);
 select tests.ok('server: the same email is kept once', tests.err($q$insert into public.stay_incoming_payments (message_id) values ('gmail-1')$q$) = '23505');
 select tests.ok('server: records "I paid"', tests.err($q$insert into public.stay_payments (stay_id, amount, claimed_at) values ('00000000-0000-0000-0000-0000000000b3', 150, now())$q$) = 'ok');
-select tests.ok('server: a payment from the Wise email reader has its own source', tests.err($q$insert into public.stay_payments (stay_id, amount, source, wise_seen) values ('00000000-0000-0000-0000-0000000000b3', 150, 'wise-email', '{"reference":"PROTO-1234"}')$q$) = 'ok');
+select tests.ok('server: a payment from the Wise email reader has its own source', tests.err($q$insert into public.stay_payments (stay_id, amount, source, wise_seen) values ('00000000-0000-0000-0000-0000000000b3', 150, 'wise-email', '{"reference":"TEST-1234"}')$q$) = 'ok');
 reset role;
 
 -- ── Forgetting what is due ────────────────────────────────────────────────────

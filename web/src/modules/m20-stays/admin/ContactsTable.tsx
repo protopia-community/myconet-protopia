@@ -54,7 +54,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const [month, setMonth] = useState('')
   const [showTest, setShowTest] = useState(false)
   const [openKey, setOpenKey] = useState('')
-  // The grid (Alban's sheet's columns) is the default; Cards has every action in the row. Both remembered on this device
+  // The grid (the team's sheet's columns) is the default; Cards has every action in the row. Both remembered on this device
   const [sheetStored, storeSheet] = useStored('stays-sheet')
   const sheet = sheetStored !== '0'
   const setSheet = (on: boolean) => { storeSheet(on ? '1' : '0'); if (on) setNeedsOnly(false) }

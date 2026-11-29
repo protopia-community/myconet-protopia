@@ -5,6 +5,14 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.154.1 — 2026-11-28 — Rename a bigger task, and change its description
+
+Oscar: "i am not able to edit the name of tasks" (Protopia, a project's page). `ProjectDetailClient` (M07): the project
+Settings panel saved status, deadline, circle, subcircle and "open for offers", never `title` or `description`, and no
+other screen changed them. It now has Name (required, up to 300 characters) and Description, saved with the rest, by the
+same people (`projectEditBlock`; the database checks again). Checked on RTRN as a circle lead in a rolled-back
+transaction: the update is allowed. No migration.
+
 ## v4.154.0 — 2026-11-28 — Add a meeting from a transcript you already have
 
 Sonia, 28 Nov, after the code review: "anybody that has access to the meetings module should be able to add a meeting"

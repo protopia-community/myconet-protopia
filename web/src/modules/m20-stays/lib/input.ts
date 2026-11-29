@@ -91,7 +91,7 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   return { ok: true, value: { lead: !!opts.lead, checkIn, checkOut, itemId, nothingFree, wish: nothingFree ? str(b.wish, 500) || null : null, people, phone, hoursPerWeek, skills, answers } }
 }
 
-/** "?via=instagram", "?via=alban", "?via=member:sonia": the channel and who shared it (a username), never asked */
+/** "?via=instagram", "?via=lena", "?via=member:sonia": the channel and who shared it (a username), never asked */
 export function parseVia(via: unknown): { channel: string | null; username: string | null; note: string | null } {
   const v = str(via, 80).toLowerCase().replace(/[^a-z0-9:_.-]/g, '')
   if (!v) return { channel: null, username: null, note: null }

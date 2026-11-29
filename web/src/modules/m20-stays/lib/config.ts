@@ -26,6 +26,8 @@ export interface StaySettings {
   agreements: { version: string; url: string; title: string; note: string; stayNote: string }
   /** Food for people who don't pay for accommodation: `perDay`, from `fromHours` hours a week (0 = off) */
   food: { perDay: number; fromHours: number }
+  /** The name of the button that puts People's grid in the team's own sheet's column order ("Sheet order" when empty) */
+  sheetName: string
   /** Where a guest leaves a review (Google, Workaway…): the menu's next step asks for one in the two weeks after a
    *  stay ends. Empty = never asked */
   reviewUrl: string
@@ -53,6 +55,7 @@ function read(): StaySettings | null {
         stayNote: typeof v.agreements?.stayNote === 'string' ? v.agreements.stayNote.trim() : '',
       },
       food: { perDay: Number(v.food?.perDay) > 0 ? Number(v.food?.perDay) : 0, fromHours: Number(v.food?.fromHours) > 0 ? Number(v.food?.fromHours) : 20 },
+      sheetName: typeof v.sheetName === 'string' ? v.sheetName.trim().slice(0, 40) : '',
       reviewUrl: typeof v.reviewUrl === 'string' && /^https:\/\//.test(v.reviewUrl) ? v.reviewUrl : '',
     }
   } catch {

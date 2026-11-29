@@ -1,9 +1,9 @@
 /**
- * What kind of stay it is, like the "guest type or event" column of Alban's sheet (Sonia, 28 Nov: "let's try to match
- * the files Alban is already using"). Worked out from the nights and the hours a week offered; the team can set it on
+ * What kind of stay it is, like the "guest type or event" column of the team's sheet (Sonia, 28 Nov: "let's try to match
+ * the files the team is already using"). Worked out from the nights and the hours a week offered; the team can set it on
  * the stay instead (stay_staff.guest_type), e.g. Event, which no rule can tell.
  *
- * The rule (for Sonia and Alban to adjust): 20+ hours a week for 60+ nights = Apprentice · 10+ hours a week =
+ * The rule (for the team to adjust): 20+ hours a week for 60+ nights = Apprentice · 10+ hours a week =
  * Volunteer · 28+ nights = Digital nomad · otherwise Guest.
  */
 export type GuestType = 'guest' | 'digital_nomad' | 'volunteer' | 'apprentice' | 'event'

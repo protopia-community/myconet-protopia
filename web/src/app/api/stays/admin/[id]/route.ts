@@ -4,7 +4,7 @@ import { loadStay } from '@/modules/m20-stays/admin/admin-server'
 
 /**
  * One stay as its page shows it, read again after an action on the page (Save, Confirm, a payment checked), so the
- * page shows the new state without a reload and keeps what's typed in its forms (the live test, PROTO-3910).
+ * page shows the new state without a reload and keeps what's typed in its forms (a live test).
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const gate = await staysTeamApi()

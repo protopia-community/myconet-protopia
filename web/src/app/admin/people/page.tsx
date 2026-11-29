@@ -7,7 +7,7 @@ import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { PEOPLE_VIEWS, renderPeople, type PeopleView } from '@/modules/m20-stays/admin/StaysAdminPage'
 
 /**
- * Admin › People. With Stays on, the CRM (Alban's Protopia_CRM; Sonia, 28 Nov): Applications to review, Contacts, and
+ * Admin › People. With Stays on, the CRM (the team's CRM sheet; Sonia, 28 Nov): Applications to review, Contacts, and
  * Pipeline, Payments, Log, Months and Roles as tabs (?view=; ?everyone=1 adds people with no stay). Without Stays,
  * everyone's role and circles (was Permissions), for circle leads to look and admins to change.
  */

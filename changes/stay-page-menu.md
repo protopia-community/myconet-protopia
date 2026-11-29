@@ -15,4 +15,4 @@ Also: since the wizard's progress bar got step names (`span > i`), the private p
 dark. One CSS rule colours them again.
 
 `core/components/shell/AppShell.tsx`, `app/stay/[token]/page.tsx`, `m20-stays/book/PrivateStay.tsx`,
-`m20-stays/book.css`. Only with `"stays": { "requests": true }`; no migration. Decision #130.
+`m20-stays/book.css`. Only with `"stays": { "requests": true }`; no migration. Decision #131.

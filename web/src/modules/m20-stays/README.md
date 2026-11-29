@@ -95,8 +95,10 @@ Once an admin confirms (the room is booked and held `holdDays`), the booker's pr
 <community> Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
 "Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
 values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
-(its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
-`community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
+(its terms, then one "I agree" for both, **signed**: the full name typed and a signature drawn with a finger or a mouse,
+`book/SignatureBox.tsx`; both versions, the name and the time are kept: `agreements_version`, e.g.
+`community 0.5 · stay 0.2`, `signed_name` and `agreed_at`; the drawing is a PNG in the private `stay-signatures` bucket,
+`signature_path`, shown to the team on the stay's page) → **payment** (the deposit,
 `deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy ("write your full name": Copy gives `STAY-4821 Maya Rivers`, the code first so a bank that cuts it keeps it); one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows

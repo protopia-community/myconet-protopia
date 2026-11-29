@@ -106,7 +106,7 @@ html[data-review] .pe4 .pe4-bar { display: none; }
 html[data-review] .pe4 .pe4-card .pe4-desc { display: none; }
 html[data-review] .pe4 .pe4-card .pe4-title { font-size: 18px; }
 html[data-review] .pe4 .pe4-card .pe4-title svg { display: none; }
-/* Fields (decision #131; replaces #37's control fill for boxes you type in): every box has one height, shape and look,
+/* Fields (decision #132; replaces #37's control fill for boxes you type in): every box has one height, shape and look,
    on every tab: a soft pale fill with a hairline that darkens on hover, white with a green ring while you type. Each
    field reads label (15px) → hint (13px, under the label) → box. Chips and pickers keep the control fill (#37). */
 /* !important: the v4 bridge in globals.css gives every old input a hairline with !important */

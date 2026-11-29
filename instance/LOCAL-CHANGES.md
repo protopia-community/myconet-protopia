@@ -17,7 +17,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
   hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests
   and travel plans are one pale card each. The section eye says "Who sees this: Members ▾". `"sectionVisibility": true`.
-  Decision #131. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
+  Decision #132. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
 - Files: `web/src/app/profile/edit/page.tsx`, `web/src/modules/m01-network/{profile-review.css,section-eye.css,SectionEye.tsx}`,
   `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
 - Core later? yes, with the profile visibility upstream (workstream E).
@@ -53,6 +53,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m20-stays/book/{BookFlow.tsx,FinishFlow.tsx,StayStatus.tsx}`, `web/src/modules/m20-stays/{sheets.css,panel.css,README.md}`,
   `web/src/app/book/page.tsx`, `web/src/app/api/stays/link/[token]/account/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `design/screenshots/people-hours-food-2026-11-29/`, `changes/people-work-trade-words.md`.
+
+## 2026-11-29 — Your stay keeps the portal's menu when signed in; its progress bar colours again (Claude, for Sonia) · **core exception**
+- What: signed in, `/stay/<token>` renders inside AppShell instead of the bare StaysShell; `/book`, `/stay/lost` and
+  visitors keep the bare layout. The private page's finished bars are dark again (a CSS rule lost with the step names).
+  Behind `"stays"`; no migration. Decision #131.
+- Files: `web/src/core/components/shell/AppShell.tsx`, `web/src/app/stay/[token]/page.tsx`,
+  `web/src/modules/m20-stays/book/PrivateStay.tsx`, `web/src/modules/m20-stays/book.css`, `design/decisions.md`,
+  `changes/stay-page-menu.md`.
 
 ## 2026-11-28 — Work-trade in the price: 20 h a week = a dorm bed, food $20 a day (Claude, for Sonia) · **core exception**
 - What: the estimate everywhere (wizard, private page, Admin's stay page, emails) takes a dorm bed off for 20+ hours a

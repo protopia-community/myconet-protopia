@@ -11,5 +11,5 @@ vote and wasn't hers. `reviewMenuState` (`core/lib/menu-server.ts`) now ranks, f
 (stage `left`, check-out in the last 14 days, only when the new `stays.reviewUrl` is set), late tasks (one by title,
 more as a count), a task due today or tomorrow, a profile under 60%; else no card. Drafts, votes and "Find a task to
 help on" left it. `NextStep` has `who` and `external`; `MenuV4` shows the photo or initial and clamps both lines;
-My dashboard hides its green box when there's no step. `loadStaysToReview` returns the oldest booker. Decision #132
+My dashboard hides its green box when there's no step. `loadStaysToReview` returns the oldest booker. Decision #133
 replaces #20. No migration.

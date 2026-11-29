@@ -104,6 +104,9 @@
     "food": { "perDay": 20, "fromHours": 20 },
     // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
     "sheetName": "Alban's sheet",
+    // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks
+    // after a stay ends (Sonia, 29 Nov: "leave a review after stay should be high on the list"). Empty = never asked
+    "reviewUrl": "",
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",

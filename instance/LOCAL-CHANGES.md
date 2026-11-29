@@ -23,6 +23,17 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
 - Core later? yes, with the profile visibility upstream (workstream E).
 
+## 2026-11-29 — The next step shows only what's yours (Claude, for Sonia) · **core exception**
+- What: for everyone joined, the menu's and My dashboard's next step is, first match wins: a person waiting on you
+  (with name and photo), a review of a stay that just ended (`stays.reviewUrl`, empty for now), late tasks, a task due
+  today or tomorrow, a profile under 60%; else no card. Assistant drafts, votes and "Find a task" left it; the card is
+  one line of title and one of detail. Decision #133 replaces #20; no migration.
+- Why only here for now: Sonia, 29 Nov, "Protopia only for now"; to go to core later with the other exceptions.
+- Files: `web/src/core/lib/menu-server.ts`, `web/src/core/components/shell/MenuV4.tsx`, `web/src/app/globals.css`,
+  `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m20-stays/lib/{review-count,config}.ts`,
+  `web/scripts/instance.mjs`, `design/decisions.md`, `changes/next-step-relevant.md`; `instance/config.jsonc` (`stays.reviewUrl`).
+- Core later? yes
+
 ## 2026-11-29 — Core exceptions are in core v4.155.0 (Claude, for Sonia)
 - What: Stays, member tiers, the profile eyes and everything else listed here as **core exception** up to #284
   went to core as regen-Tribe/myconet#195 (v4.155.0, from PR #287); this repo took it in #291. Their entries

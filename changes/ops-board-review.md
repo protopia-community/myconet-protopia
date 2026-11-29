@@ -8,6 +8,8 @@ public:
   - Tags on tasks (e.g. Shopping list, Research), shown on the cards, with an All tags filter.
   - The back arrow from a task's page brings back the board's filters.
   - Assigned to shows each person with a round avatar and their full name, with a search.
+  - Circle in a task's window shows each circle with its own icon.
+  - Tags have delicate colours, one per tag.
   - Each task says who added it: a member, or the assistant from a meeting.
 ---
 Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; builds on Oscar's five-column board
@@ -38,6 +40,9 @@ Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; bui
   state with null.
 - **Assigned to** (`PersonPicker`): a list with round avatars (photo, or initials; a photo that doesn't load shows the
   initials), full names, "Me", a search box, and "Type a name…" as before. `loadTaskOptions` reads `avatar_url`.
+- **Circle** (`CirclePicker`): the task window and the new window choose a circle from a list with each circle's seal,
+  in the people picker's look (a native select can't show them). Other circle dropdowns (List, Drafts panel, meetings,
+  events, map) are a follow-up.
 - **Added by**: the task window and the new window say who added the task: a member (from `created_by`), or "the
   assistant, from a meeting" (`source`). A task just added in the window shows it at once (the database fills `created_by`). Signed-in people only, like
   assignees (decision #73).

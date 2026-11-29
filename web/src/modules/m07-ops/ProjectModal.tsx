@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { CirclePicker } from './CirclePicker'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { createClient } from '@/core/lib/supabase/client'
 import { setAgentContext } from '@/core/lib/agent-context'
@@ -174,10 +175,7 @@ export function ProjectModal({ project, subtasks, userId, userRole, leadCircles,
             <div>
               {label('Circle', 'pm-circle')}
               {canManage ? (
-                <select id="pm-circle" value={circle} onChange={e => { setCircle(e.target.value); if (teams.find(t => t.id === teamId)?.circle !== e.target.value) setTeamId('') }} className="v4-input pj5-field">
-                  <option value="">No circle</option>
-                  {circles.slugs.map(c => <option key={c} value={c}>{circles.meta(c).label}</option>)}
-                </select>
+                <CirclePicker id="pm-circle" value={circle} onChange={v => { setCircle(v); if (teams.find(t => t.id === teamId)?.circle !== v) setTeamId('') }} />
               ) : <div className="pm-read">{project.circle && circles.has(project.circle) ? <span className="tm5-circ"><CircleSeal slug={project.circle} size={16} />{circles.meta(project.circle).label}</span> : 'No circle'}</div>}
             </div>
             {(circleTeams.length > 0 || teamId) && (

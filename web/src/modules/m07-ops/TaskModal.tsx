@@ -2,6 +2,7 @@
 
 import { InlineIcon, Icon } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { CirclePicker } from './CirclePicker'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { partOfChoices } from './lib/task-edit'
 import { useEffect, useState } from 'react'
@@ -457,10 +458,7 @@ export function TaskModal({ task, canManage, userId, people, projects: projectsI
             <div>
               <label style={labelStyle} htmlFor="task-circle">Circle</label>
               {canManage ? (
-                <select id="task-circle" value={circle} onChange={e => pickCircle(e.target.value)} {...field(small)}>
-                  <option value="">No circle</option>
-                  {circles.slugs.map(c => <option key={c} value={c}>{RV ? circles.meta(c).label : `${circles.meta(c).emoji} ${circles.meta(c).label}`}</option>)}
-                </select>
+                <CirclePicker id="task-circle" value={circle} onChange={pickCircle} />
               ) : (
                 <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>{circleRead(task.circle)}</div>
               )}

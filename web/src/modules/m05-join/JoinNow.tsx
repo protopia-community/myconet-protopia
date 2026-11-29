@@ -14,7 +14,7 @@ import { DESCRIBES, pastel } from '@/core/lib/skills-interests'
 import { CLAIM_KEY, type JoinNowProfile, type Screen } from './join-now-screens'
 import './join-now.css'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
+import { CHOOSE_SHARED, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
 
 /**
  * The first onboarding with "joinAtOnce" (Sonia, 28 Nov 2026; design/decisions.md #107, the Miro board's blue row):
@@ -160,11 +160,17 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
   /** The last step: an explorer becomes a joining member, at once (the database decides, not this screen) */
   async function finish() {
     setError('')
-    if (preview) { go('in'); return }
+    if (preview) { setShown(true); go('in'); return }
     setBusy(true)
     const { error: err } = await supabase.rpc('join_now')
     setBusy(false)
     if (err) { setError(`Couldn’t finish joining: ${err.message}. Try again.`); return }
+    // Shown to other members by default, as when booking a stay (Sonia, 28 Nov: "default is it is shared"); the switch
+    // on You're in turns it off. Written only here, when they join, so a choice made later is never undone
+    if (!shown && userId) {
+      const { error: e2 } = await supabase.from('user_profiles').update({ show_to_members: true }).eq('id', userId)
+      if (!e2) setShown(true)
+    }
     go('in'); router.refresh()
   }
 
@@ -364,7 +370,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
                 <span id="jn-shown"><b>{SHOW_ME_LABEL}</b><small>{shown ? 'You’re listed on Members.' : 'Off: you’re not listed on Members or in search.'}</small></span>
                 <button type="button" role="switch" aria-checked={shown} aria-labelledby="jn-shown" onClick={flipShown}><i /></button>
               </div>
-              <p className="jn-text jn-text--small">{WHO_SEES_LINE}</p>
+              <p className="jn-text jn-text--small">{WHO_SEES_LINE} <Link href={CHOOSE_SHARED.href} className="jn-inline">{CHOOSE_SHARED.label}</Link></p>
               <div className="jn-next">
                 <Link href="/profile/edit"><Icon name="user" size={20} /><b>Finish your profile</b></Link>
                 <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>{STAYS_ON ? 'Stay with us' : 'Plan a stay'}</b></Link>

@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { dates, day, dayAt, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
-import { balanceDue, nights } from '../lib/deal'
+import { balanceDue, chargesTotal, nights } from '../lib/deal'
 import { STAGE_LABEL } from '../lib/stages'
 import type { StayDetail } from './admin-server'
 import type { ContactRow } from './contacts-server'
@@ -146,7 +146,8 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
   const room = d.rooms.find(x => x.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
-  const due = balanceDue(stay.total_amount, d.payments)
+  const due = balanceDue(stay.total_amount, d.payments, d.charges ?? [])
+  const extras = chargesTotal(d.charges ?? [])
   const toCheck = d.payments.filter(p => !p.checked_at && (p.claimed_at || p.wise_seen)).length
   const quiet = (t: string) => <span className="sty-quiet">{t}</span>
   return (
@@ -180,6 +181,7 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
       <Sec icon="briefcase" title="Deal and payment">
         {stay.total_amount === null ? <><dt>Total</dt><dd>{quiet('Set when an admin confirms')}</dd></> : <>
           <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}{stay.deposit_amount !== null ? quiet(` · deposit ${money(stay.deposit_amount, stay.currency)}`) : null}</dd>
+          {extras > 0 && <><dt>Extras</dt><dd>{money(extras, stay.currency)}</dd></>}
           <dt>Still to pay</dt><dd>{due ? money(due, stay.currency) : <Result tone="good">Paid</Result>}{toCheck ? <> <Result tone="attention">{toCheck} to check</Result></> : null}</dd>
           {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
           <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)}` : quiet('Not yet')}</dd>

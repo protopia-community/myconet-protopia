@@ -3,7 +3,7 @@ import { createServiceClient } from '@/core/lib/supabase/service'
 import { inviteCompanions } from '@/modules/m20-stays/book/private-server'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { parseStayInput } from '@/modules/m20-stays/lib/input'
-import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
+import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toTeam } from '@/modules/m20-stays/lib/messages'
 import { ensurePlaceholder, logStay, openByToken } from '@/modules/m20-stays/lib/server'
 import { EARLY } from '@/modules/m20-stays/lib/stages'
@@ -68,6 +68,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
   const summary = what.length ? [...new Set(what)].join(' and ') : 'changes'
   await logStay(service, stay.id, 'changed', { body: `They changed their request: ${summary}` })
-  await sendStayMessage(service, stay.id, await teamEmails(service), toTeam.wantsChanges(person.first_name, summary, `${appUrl()}/admin/stays/${stay.id}`), 'team')
+  await sendStayMessage(service, stay.id, 'team', toTeam.wantsChanges(person.first_name, summary, `${appUrl()}/admin/stays/${stay.id}`), 'team')
   return NextResponse.json({ ok: true })
 }

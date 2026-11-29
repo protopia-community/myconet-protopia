@@ -163,3 +163,9 @@
 .sty-more__menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: grid; gap: 6px; padding: 10px; background: var(--surface, #fff); border-radius: 16px; box-shadow: 0 12px 32px -12px rgba(17,19,23,.3); min-width: 220px; }
 .sty-more__menu .v4-btn { justify-content: flex-start; }
 .sty-photo { width: 88px; height: 88px; border-radius: 999px; object-fit: cover; margin: 0 0 12px; display: block; background: var(--ctl, #e3e8f4); }
+
+/* Add a stay: the booking's WhatsApp field (book/phone-field.css) inside the admin form */
+.sty-phone { display: grid; gap: 6px; font-size: 13px; color: var(--ink-3); }
+.sty-form .sty-phone .sb-phone__num { min-height: 44px; background: none; border-radius: 0; padding: 0 12px; outline: none; }
+.sty-form .sty-phone .sb-nowa { display: flex; font-size: 14px; color: var(--ink-2); }
+.sty-form .sty-phone .sb-nowa input { width: 18px; height: 18px; min-height: 0; padding: 0; }

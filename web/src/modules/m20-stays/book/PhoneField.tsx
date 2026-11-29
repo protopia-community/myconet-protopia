@@ -7,6 +7,7 @@
  */
 import { useState } from 'react'
 import { ComboBox, type ComboOption } from '@/core/components/v4/ComboBox'
+import './phone-field.css'
 
 /** Name, calling code (digits only), ISO code (for the flag). The common ones first, then A to Z */
 const FIRST: [string, string, string][] = [

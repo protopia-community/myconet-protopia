@@ -15,7 +15,7 @@ note could say it, and `stay_payments.kind` is deposit / balance / full.
   "I paid", Wise) and is checked as now. There's no paid flag on a charge and no new payment kind: Still to pay is the
   total plus charges, less checked payments (`lib/deal.ts › balanceDue`). Deposit paid / Fully paid still follow the
   stay's total alone, so a food charge never moves a stay back.
-- **Where it counts:** the stay page (Extras line, Still to pay), People › Contacts (Balance due, To be paid),
+- **Where it counts:** the stay page (Extras line, Still to pay), People › Contacts (Balance due, To be paid) and its side panel,
   Bookings › Arriving & leaving (to collect / still to pay), the guest's private page (Pay the rest, "with $140 for food"), the 14-day balance reminder and Send their link again.
 - **Deal and payment › Extra charges** (admins): the list with Remove, then Add a charge: food presets at
   `stays.food.perDay` ($20 a day: a day, a week $140, the whole stay), or kind, amount and note.

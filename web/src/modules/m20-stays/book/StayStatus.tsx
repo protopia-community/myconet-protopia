@@ -158,7 +158,8 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
       {error && <p className="sb-error" role="alert">{error}</p>}
       {(main || canCancel) && (
         <div className="sb-bar">
-          {asking
+          {/* Once cancelled the page refreshes in place: the question goes with the stay's Cancel (seen live, PROTO-3910) */}
+          {asking && canCancel
             ? <span className="rs-ask">{asked ? 'Cancel your request?' : 'Cancel your stay? The team will write to you about any payment.'} <button type="button" className="sb-back" onClick={onCancel}>Yes, cancel</button> <button type="button" className="sb-back" onClick={() => setAsking(false)}>Keep it</button></span>
             : canCancel ? <button type="button" className="sb-back" onClick={() => setAsking(true)}>Cancel<span className="rs-long"> this {asked ? 'request' : 'stay'}</span></button> : <span />}
           {main && (main.href

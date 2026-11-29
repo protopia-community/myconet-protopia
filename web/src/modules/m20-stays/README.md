@@ -89,8 +89,10 @@ Once an admin confirms (the room is booked and held `holdDays`), the booker's pr
 <community> Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
 "Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
 values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
-(its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
-`community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
+(its terms, then one "I agree" for both, **signed**: the full name typed and a signature drawn with a finger or a mouse,
+`book/SignatureBox.tsx`; both versions, the name and the time are kept: `agreements_version`, e.g.
+`community 0.5 · stay 0.2`, `signed_name` and `agreed_at`; the drawing is a PNG in the private `stay-signatures` bucket,
+`signature_path`, shown to the team on the stay's page) → **payment** (the deposit,
 `deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy ("write your full name": Copy gives `STAY-4821 Maya Rivers`, the code first so a bank that cuts it keeps it); one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows
@@ -120,11 +122,17 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
   coming!" the first time). **Payment is tracked by hand**: an admin taps Checked. The Wise email reader comes later
   and adds its payments with source `wise-email` (and `wise_seen`); Checked stays the admin's.
-- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret; the Worker has no
-  timer, so something outside calls it each morning): the hold reminder a day before, a hold that ran out without
-  "I paid" lets the room go (back to Talking, the team told), the balance reminder 14 days before arrival, Arriving
-  and Left by the calendar, forgetting what's due (`stays_forget_due`, migration `20270105000100_stays_daily.sql`),
-  and the morning summary to the team when something waits. Each reminder once per stay; safe to call twice.
+- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret). With
+  `"stays": { "dailyHour": 6 }` in instance config the Worker calls it itself: `scripts/instance.mjs` points wrangler at
+  `web/worker.ts` (OpenNext's handler plus `scheduled`) and adds an hourly Cron Trigger; the job runs at that hour in
+  `timeZone`, tried up to three times. Left out, nothing calls it (anyone with the key still can). The jobs: the hold
+  reminder a day before, a hold that ran out without "I paid" lets the room go (back to Talking, the team told; not
+  when the guest arrives today or is here: the summary asks the team), the balance reminder 14 days before arrival,
+  Arriving and Left by the calendar, forgetting what's due (`stays_forget_due`, migration
+  `20270105000100_stays_daily.sql`), and the morning summary to the team when something waits. Each reminder once per
+  stay and the summary once a day, so a second run does nothing twice. Test stays (someone on them has
+  `presence = 'test'`) get the guest's emails but no team email and no number in the summary; stays with no money here
+  (imported from room bookings, no total) never get a payment reminder.
 - **Members** (`20270105000000_stays_members.sql`): when an admin checks a stay's deposit, everyone on it with an
   account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
   later is promoted then. Without an account they stay a guest. Nobody is moved down.
@@ -227,7 +235,7 @@ One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the 
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
 widths, Group by, a filter bar; on a phone only Name is pinned) or Cards (a phone's default); a row, a card or a strip card
 opens the side panel (`PersonPanel`: **Open stay page** first, a room clash on top, then the stay page's sections, compact,
-read from `GET /api/stays/admin/<id>`, with the actions under Next step; then where they are, the last 10 log lines; #137). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+read from `GET /api/stays/admin/<id>`, with the actions under Next step; then where they are, the last 10 log lines; #138). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
 `set_presence`): On site, Away, Test account, with a note; beside a name it reads **Marked on site / Marked away** as a
 square tag with a pin. Test accounts and their stays are left out of every People list and count and the menu's

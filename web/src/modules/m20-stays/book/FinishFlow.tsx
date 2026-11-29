@@ -36,7 +36,7 @@ export interface FinishExtras {
   extras: number
   /** A payment said "I paid" and not yet checked */
   waiting: boolean
-  /** What the money says about VAT ("incl. 13% VAT"; '' for food only or no VAT), as the booking wizard says it */
+  /** What the money says about VAT ("incl. 10% VAT"; '' for food only or no VAT), as the booking wizard says it */
   vat: string
 }
 

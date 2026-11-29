@@ -1,5 +1,5 @@
 /**
- * A booker's Protopia Portal account, server only (service role). Two ways in, one ending:
+ * A booker's portal account, server only (service role). Two ways in, one ending:
  *
  * - On the booking's "Your account" step (Sonia, 29 Nov: "sign in, their email prefilled and set password, and then
  *   option to continue as guest") they choose a password with the request: startAccount makes the account at once,

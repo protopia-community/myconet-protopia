@@ -18,8 +18,8 @@ import { Thumb } from './Thumb'
 
 const firstLine = (s: string | null) => (s ? s.split(/(?<=[.!?])\s|\n/)[0].trim() : '')
 /**
- * Tax is added on top of the places' prices (stays.vatPercent, 13 in Protopia), so the prices say so (the QA pass,
- * 29 Nov: "13% VAT is added silently"): the place step's line and the price table "plus 13% VAT", a total "incl. 13% VAT"
+ * Tax is added on top of the places' prices (stays.vatPercent), so the prices say so (the QA pass,
+ * 29 Nov: "VAT is added silently"): the place step's line and the price table "plus 10% VAT", a total "incl. 10% VAT"
  */
 const VAT = STAY_RULES.vatPercent
 export const PLUS_VAT = VAT > 0 ? `plus ${VAT}% VAT` : ''

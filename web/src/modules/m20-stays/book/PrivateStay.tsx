@@ -11,6 +11,8 @@ import type { BookData } from './book-server'
 import type { PrivateView } from './private-server'
 import { FinishFlow, type FinishExtras } from './FinishFlow'
 import { StayStatus } from './StayStatus'
+// Its own look also inside the portal's shell, where StaysShell (which imports it) isn't around it
+import '../book.css'
 
 export function PrivateStay({ v, token, book, x, viewer = 'visitor', children }: { v: PrivateView; token: string; book: BookData; x: FinishExtras; viewer?: 'visitor' | 'mine' | 'signed-in'; children?: React.ReactNode }) {
   const router = useRouter()

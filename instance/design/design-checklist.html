@@ -1,0 +1,388 @@
+<title>Protopia Design Checklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600&display=swap">
+<style>
+/* Layout: one working column (max 860px): summary bar, one toolbar row, then the review's phases as lists. MyCoNet's own v4 tokens. */
+:root {
+  --bg: #F1F4FC; --surface: #FFFFFF; --bg-2: #F5F7FD;
+  --ink: #111317; --ink-2: #3A3F4A; --ink-3: #6B7180; --ink-4: #8A90A0;
+  --rule: rgba(17,19,23,.14); --rule-soft: rgba(17,19,23,.08);
+  --todo: #D6E4FF; --todo-ink: #2350B0;
+  --doing: #E5DCFF; --doing-ink: #5B3FB0;
+  --pr: #FFD9D6; --pr-ink: #AE3A35;
+  --live: #D3F1DC; --live-ink: #2E7A4A;
+  --wait: #FFF0B3; --wait-ink: #7A5B00;
+  --parked: #EBEEF7; --parked-ink: #5D6380;
+  --action: #D4F0DD; --action-ink: #235C3B;
+  --black: #111317; --on-black: #FFFFFF;
+  --display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --text: 'Inter', system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1115; --surface: #171A20; --bg-2: #1C2028;
+  --ink: #F1F3F7; --ink-2: #CDD2DC; --ink-3: #9AA1B0; --ink-4: #7C8393;
+  --rule: rgba(241,243,247,.16); --rule-soft: rgba(241,243,247,.08);
+  --todo: #22314F; --todo-ink: #A9C3FF; --doing: #2E2650; --doing-ink: #C9B8FF;
+  --pr: #43231F; --pr-ink: #FFB3AC; --live: #1D3A28; --live-ink: #9EDDB3;
+  --wait: #3D3315; --wait-ink: #F2D47A; --parked: #262A35; --parked-ink: #AEB4C6;
+  --action: #1D3A28; --action-ink: #A8E3BC; --black: #F1F3F7; --on-black: #111317;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F1115; --surface: #171A20; --bg-2: #1C2028;
+  --ink: #F1F3F7; --ink-2: #CDD2DC; --ink-3: #9AA1B0; --ink-4: #7C8393;
+  --rule: rgba(241,243,247,.16); --rule-soft: rgba(241,243,247,.08);
+  --todo: #22314F; --todo-ink: #A9C3FF; --doing: #2E2650; --doing-ink: #C9B8FF;
+  --pr: #43231F; --pr-ink: #FFB3AC; --live: #1D3A28; --live-ink: #9EDDB3;
+  --wait: #3D3315; --wait-ink: #F2D47A; --parked: #262A35; --parked-ink: #AEB4C6;
+  --action: #1D3A28; --action-ink: #A8E3BC; --black: #F1F3F7; --on-black: #111317;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink-2); font-family: var(--text); font-size: 15px; line-height: 1.5; margin: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 32px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--display); color: var(--ink); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: 40px; line-height: 1.05; font-weight: 600; }
+h2 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--todo-ink); }
+.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+.sub { color: var(--ink-3); font-size: 15px; max-width: 60ch; }
+@media (max-width: 640px) { h1 { font-size: 32px; } }
+
+/* summary */
+.summary { background: var(--surface); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.summary .big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.summary .big b { font-family: var(--display); font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-2); }
+.bar span { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-3); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+/* toolbar: one row */
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.seg button { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-3); cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--black); color: var(--on-black); }
+.spacer { flex: 1 1 auto; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--ink); }
+.btn { height: 38px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--black); color: var(--on-black); }
+.btn.ghost { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* phases and rows */
+.phase { display: flex; flex-direction: column; gap: 8px; }
+.phase-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
+.phase-head small { font-size: 13px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.row { border-top: 1px solid var(--rule-soft); }
+.row:first-child { border-top: 0; }
+.row-main { display: grid; grid-template-columns: 128px minmax(0,1fr) auto; gap: 12px; align-items: start; padding: 14px 16px; }
+.row-main .what { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-main .title { color: var(--ink); font-weight: 600; font-size: 15px; }
+.row.live .title { color: var(--ink-3); }
+.row-main .detail { color: var(--ink-3); font-size: 13px; }
+.row-main .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--ink-3); margin-top: 4px; align-items: center; }
+.row-main .meta .note { color: var(--ink-2); }
+.pr { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pr:hover { background: var(--bg-2); }
+.more { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--ink-3); cursor: pointer; display: grid; place-items: center; }
+.more:hover { background: var(--bg-2); }
+.more svg { transition: transform 140ms ease; }
+.row.open .more svg { transform: rotate(180deg); }
+@media (max-width: 640px) {
+  .row-main { grid-template-columns: minmax(0,1fr) auto; }
+  .row-main .status { grid-column: 1 / -1; }
+}
+
+/* status select, styled as the status pill (round, a dot) */
+.status { position: relative; display: inline-flex; }
+.status select { appearance: none; -webkit-appearance: none; border: 0; font: inherit; font-size: 13px; font-weight: 600; height: 28px; padding: 0 26px 0 24px; border-radius: 999px; cursor: pointer; width: 100%; max-width: 128px; }
+.status::before { content: ""; position: absolute; left: 10px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; pointer-events: none; }
+.status::after { content: ""; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); pointer-events: none; opacity: .7; }
+.status select:disabled { cursor: default; }
+.st-todo { color: var(--todo-ink); } .st-todo select { background: var(--todo); color: var(--todo-ink); }
+.st-doing { color: var(--doing-ink); } .st-doing select { background: var(--doing); color: var(--doing-ink); }
+.st-pr { color: var(--pr-ink); } .st-pr select { background: var(--pr); color: var(--pr-ink); }
+.st-live { color: var(--live-ink); } .st-live select { background: var(--live); color: var(--live-ink); }
+.st-wait { color: var(--wait-ink); } .st-wait select { background: var(--wait); color: var(--wait-ink); }
+.st-parked { color: var(--parked-ink); } .st-parked select { background: var(--parked); color: var(--parked-ink); }
+
+/* editor */
+.edit { padding: 0 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.edit label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); min-width: 0; }
+.edit .wide { grid-column: 1 / -1; }
+.edit input, .edit textarea, .edit select { font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--ink); background: var(--bg-2); border: 1px solid var(--rule-soft); border-radius: 12px; padding: 9px 12px; min-width: 0; width: 100%; }
+.edit textarea { min-height: 72px; resize: vertical; }
+.edit .acts { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.edit .acts small { color: var(--ink-4); font-size: 13px; }
+@media (max-width: 640px) { .edit { grid-template-columns: 1fr; } }
+
+.notice { background: var(--surface); border-radius: 16px; padding: 14px 16px; font-size: 13px; color: var(--ink-3); }
+.notice.err { background: var(--pr); color: var(--pr-ink); }
+.empty { padding: 28px 16px; text-align: center; color: var(--ink-3); font-size: 15px; }
+.how { font-size: 13px; color: var(--ink-3); display: flex; flex-direction: column; gap: 6px; }
+.how ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+:focus-visible { outline: 2px solid var(--todo-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .more svg { transition: none; } }
+</style>
+
+<main class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <div class="eyebrow">MyCoNet · Protopia · from the 22 Nov design review</div>
+    <h1>Design checklist</h1>
+    <p class="sub">Every step from the <a href="https://claude.ai/artifact/1yRRJsJJMmh7eKqZj5qT86" target="_blank" rel="noopener">design review</a>, in order. Change a status when something moves; everyone sees it.</p>
+  </header>
+
+  <section class="summary" id="summary" aria-live="polite">
+    <div class="big"><b id="sumLive">–</b><span id="sumText">Loading the checklist…</span></div>
+    <div class="bar" id="sumBar" aria-hidden="true"></div>
+    <div class="legend" id="sumLegend"></div>
+  </section>
+
+  <div id="msg" hidden></div>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Phase" id="phaseSeg"></div>
+    <span class="spacer"></span>
+    <label class="toggle"><input type="checkbox" id="hideLive"> Hide live</label>
+    <button class="btn ghost" id="addBtn" type="button" hidden>+ Add item</button>
+  </div>
+
+  <div id="phases"></div>
+
+  <section class="how">
+    <b style="color:var(--ink-2)">How we use it</b>
+    <ol>
+      <li>Monday: pick 1–3 items marked To do, in order. Set them to In progress.</li>
+      <li>Each item is one PR. Put its number on the item and set In a PR.</li>
+      <li>Friday: Sonia checks the week's PRs on her phone. Merged and deployed means Live.</li>
+      <li>Waiting means someone has to answer; the note says who.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(function () {
+  const PHASES = [
+    { n: 0, name: 'Stop the drift' },
+    { n: 1, name: 'Shared parts' },
+    { n: 2, name: 'The journey' },
+    { n: 3, name: 'Screens' },
+    { n: 4, name: 'Test with people' },
+  ];
+  const STATUS = [
+    { v: 'todo', label: 'To do' },
+    { v: 'doing', label: 'In progress' },
+    { v: 'wait', label: 'Waiting' },
+    { v: 'pr', label: 'In a PR' },
+    { v: 'live', label: 'Live' },
+    { v: 'parked', label: 'Parked' },
+  ];
+  const ORDER = ['live', 'pr', 'doing', 'wait', 'todo', 'parked'];
+  const label = v => (STATUS.find(s => s.v === v) || STATUS[0]).label;
+
+  let items = [];
+  let phase = 'all';
+  let hideLive = false;
+  let openId = null;
+  let canWrite = null;
+  let db = null, user = null;
+  let loaded = false;
+  let profiles = {};
+
+  try { hideLive = localStorage.getItem('dc-hide-live') === '1'; phase = localStorage.getItem('dc-phase') || 'all'; } catch (e) {}
+  const $ = id => document.getElementById(id);
+  $('hideLive').checked = hideLive;
+  $('hideLive').addEventListener('change', e => { hideLive = e.target.checked; try { localStorage.setItem('dc-hide-live', hideLive ? '1' : '0') } catch (e) {} render(); });
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'class') n.className = attrs[k];
+      else if (k === 'text') n.textContent = attrs[k];
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== undefined && attrs[k] !== null && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return n;
+  }
+
+  function prLink(pr) {
+    const s = String(pr || '').trim();
+    if (!s) return null;
+    if (/^https?:\/\//.test(s)) { const m = s.match(/\/pull\/(\d+)/); return { href: s, text: m ? '#' + m[1] : 'link' }; }
+    const core = s.match(/^core\s*#?(\d+)$/i);
+    if (core) return { href: 'https://github.com/regen-Tribe/myconet/pull/' + core[1], text: 'core #' + core[1] };
+    const n = s.match(/^#?(\d+)$/);
+    if (n) return { href: 'https://github.com/protopia-community/myconet-protopia/pull/' + n[1], text: '#' + n[1] };
+    return { href: null, text: s };
+  }
+
+  function showMsg(text, err) {
+    const m = $('msg'); m.hidden = !text; m.className = 'notice' + (err ? ' err' : ''); m.textContent = text || '';
+  }
+
+  function renderSeg() {
+    const seg = $('phaseSeg'); seg.replaceChildren();
+    const opts = [{ v: 'all', t: 'All' }].concat(PHASES.map(p => ({ v: String(p.n), t: p.name })));
+    for (const o of opts) seg.append(el('button', { type: 'button', 'aria-pressed': String(phase === o.v), onclick: () => { phase = o.v; try { localStorage.setItem('dc-phase', phase) } catch (e) {} render(); } }, o.t));
+  }
+
+  function renderSummary() {
+    const total = items.length;
+    const counts = {}; STATUS.forEach(s => counts[s.v] = 0);
+    items.forEach(i => { counts[i.status] = (counts[i.status] || 0) + 1; });
+    if (!loaded) return;
+    if (!total) { $('sumLive').textContent = '0'; $('sumText').textContent = 'items yet'; $('sumBar').replaceChildren(); $('sumLegend').replaceChildren(); return; }
+    $('sumLive').textContent = counts.live + ' of ' + total;
+    $('sumText').textContent = 'live · ' + counts.pr + ' in a PR · ' + counts.wait + ' waiting on someone';
+    const bar = $('sumBar'); bar.replaceChildren();
+    const leg = $('sumLegend'); leg.replaceChildren();
+    for (const v of ORDER) {
+      if (!counts[v]) continue;
+      bar.append(el('span', { style: 'width:' + (100 * counts[v] / total) + '%;background:var(--' + v + '-ink)' }));
+      leg.append(el('span', null, el('i', { style: 'background:var(--' + v + '-ink)' }), label(v) + ' ' + counts[v]));
+    }
+  }
+
+  function statusControl(item) {
+    const sel = el('select', { 'aria-label': 'Status of ' + item.title, disabled: canWrite === false ? true : undefined,
+      onchange: e => save(item.id, { status: e.target.value }) });
+    for (const s of STATUS) sel.append(el('option', { value: s.v, selected: item.status === s.v ? true : undefined }, s.label));
+    return el('span', { class: 'status st-' + item.status }, sel);
+  }
+
+  function chevron() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2'); svg.setAttribute('stroke-linecap', 'round');
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'm6 9 6 6 6-6'); svg.append(p); return svg;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso); if (isNaN(d)) return '';
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  function row(item) {
+    const link = prLink(item.pr);
+    const who = item.updatedBy && profiles[item.updatedBy] ? (profiles[item.updatedBy].name || 'Someone') : '';
+    const meta = el('div', { class: 'meta' },
+      link ? (link.href ? el('a', { class: 'pr', href: link.href, target: '_blank', rel: 'noopener' }, link.text) : el('span', { class: 'pr' }, link.text)) : null,
+      item.who ? el('span', null, item.who) : null,
+      item.note ? el('span', { class: 'note' }, item.note) : null,
+      item.updatedAt ? el('span', null, (who ? who + ' · ' : 'Changed ') + fmtDate(item.updatedAt)) : null,
+    );
+    const isOpen = openId === item.id;
+    const main = el('div', { class: 'row-main' },
+      statusControl(item),
+      el('div', { class: 'what' },
+        el('span', { class: 'title' }, item.title),
+        item.detail ? el('span', { class: 'detail' }, item.detail) : null,
+        meta.childNodes.length ? meta : null),
+      el('button', { class: 'more', type: 'button', 'aria-expanded': String(isOpen), 'aria-label': (isOpen ? 'Close ' : 'Edit ') + item.title,
+        onclick: () => { openId = isOpen ? null : item.id; render(); } }, chevron()));
+    const r = el('div', { class: 'row' + (item.status === 'live' ? ' live' : '') + (isOpen ? ' open' : '') }, main);
+    if (isOpen) r.append(editor(item));
+    return r;
+  }
+
+  function editor(item) {
+    const ro = canWrite === false;
+    const id = s => 'f-' + item.id + '-' + s;
+    const title = el('input', { id: id('title'), value: item.title || '', disabled: ro || undefined });
+    const detail = el('input', { id: id('detail'), value: item.detail || '', disabled: ro || undefined });
+    const pr = el('input', { id: id('pr'), value: item.pr || '', placeholder: '174, core 116 or a link', disabled: ro || undefined });
+    const who = el('input', { id: id('who'), value: item.who || '', placeholder: 'Sonia, Oscar, a session…', disabled: ro || undefined });
+    const ph = el('select', { id: id('phase'), disabled: ro || undefined });
+    PHASES.forEach(p => ph.append(el('option', { value: String(p.n), selected: item.phase === p.n ? true : undefined }, p.name)));
+    const note = el('textarea', { id: id('note'), disabled: ro || undefined }); note.value = item.note || '';
+    const btn = el('button', { class: 'btn primary', type: 'button', disabled: ro || undefined, onclick: async () => {
+      btn.disabled = true;
+      await save(item.id, { title: title.value.trim() || item.title, detail: detail.value.trim(), pr: pr.value.trim(), who: who.value.trim(), note: note.value.trim(), phase: Number(ph.value) });
+      openId = null; render();
+    } }, 'Save');
+    return el('div', { class: 'edit' },
+      el('label', { class: 'wide', for: id('title') }, 'Item', title),
+      el('label', { class: 'wide', for: id('detail') }, 'Details', detail),
+      el('label', { for: id('pr') }, 'PR', pr),
+      el('label', { for: id('who') }, 'Who', who),
+      el('label', { class: 'wide', for: id('phase') }, 'Phase', ph),
+      el('label', { class: 'wide', for: id('note') }, 'Note', note),
+      el('div', { class: 'acts' }, btn, el('button', { class: 'btn ghost', type: 'button', onclick: () => { openId = null; render(); } }, 'Cancel'),
+        ro ? el('small', null, 'You can look; the owner or an editor changes items.') : null));
+  }
+
+  function render() {
+    renderSeg();
+    renderSummary();
+    const box = $('phases'); box.replaceChildren();
+    if (!loaded) { box.append(el('div', { class: 'list' }, el('div', { class: 'empty' }, 'Loading the checklist…'))); return; }
+    if (!items.length) { box.append(el('div', { class: 'list' }, el('div', { class: 'empty' }, 'No items yet. The review’s steps appear here once they’re added.'))); return; }
+    for (const p of PHASES) {
+      if (phase !== 'all' && phase !== String(p.n)) continue;
+      const all = items.filter(i => i.phase === p.n).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      if (!all.length) continue;
+      const shown = all.filter(i => !(hideLive && i.status === 'live'));
+      const live = all.filter(i => i.status === 'live').length;
+      const sec = el('section', { class: 'phase', 'aria-label': p.name },
+        el('div', { class: 'phase-head' }, el('h2', null, p.name), el('small', null, live + ' of ' + all.length + ' live')));
+      const list = el('div', { class: 'list' });
+      if (!shown.length) list.append(el('div', { class: 'empty' }, 'Everything here is live.'));
+      shown.forEach(i => list.append(row(i)));
+      sec.append(list); box.append(sec);
+    }
+  }
+
+  async function save(id, patch) {
+    if (!db) return;
+    const uid = user ? await user.id() : null;
+    try {
+      await db.collection('items').doc(id).update(Object.assign({}, patch, { updatedAt: new Date().toISOString(), updatedBy: uid || null }));
+      showMsg('');
+    } catch (e) {
+      if (e && e.code === 'invalid_argument') { canWrite = false; showMsg('This checklist is read-only for you. The owner or an editor changes items.'); }
+      else showMsg('That change didn’t save. Try again in a moment.', true);
+      render();
+    }
+  }
+
+  async function addItem() {
+    if (!db) return;
+    const p = phase === 'all' ? 3 : Number(phase);
+    const max = Math.max(0, ...items.filter(i => i.phase === p).map(i => i.order || 0));
+    const uid = user ? await user.id() : null;
+    try {
+      const ref = await db.collection('items').add({ phase: p, order: max + 1, title: 'New item', detail: '', status: 'todo', pr: '', who: '', note: '', updatedAt: new Date().toISOString(), updatedBy: uid || null });
+      openId = ref.id;
+    } catch (e) { showMsg('The item couldn’t be added.', true); }
+  }
+  $('addBtn').addEventListener('click', addItem);
+
+  render();
+
+  (async () => {
+    if (!window.claude || !window.claude.use) { loaded = true; showMsg('Open this page in Claude to see and change the shared checklist.'); render(); return; }
+    [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db) { loaded = true; showMsg('The shared checklist isn’t available in this view. Sign in to Claude to see it.'); render(); return; }
+    if (user) {
+      const c = await user.can('data.write');
+      canWrite = c === null ? null : !!c;
+      $('addBtn').hidden = canWrite === false;
+    }
+    const timer = setTimeout(() => { if (!loaded) { showMsg('The checklist can’t be reached yet. It will appear when the connection comes back.'); } }, 10000);
+    db.collection('items').onSnapshot(async snap => {
+      items = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      if (!snap.metadata.fromCache) { clearTimeout(timer); showMsg(''); }
+      loaded = true;
+      const ids = [...new Set(items.map(i => i.updatedBy).filter(Boolean))];
+      if (user && ids.length) { try { profiles = await user.profiles(ids) || {}; } catch (e) {} }
+      render();
+    }, err => { clearTimeout(timer); loaded = true; showMsg('The checklist stopped updating. Reload the page to see the latest.', true); render(); });
+  })();
+})();
+</script>

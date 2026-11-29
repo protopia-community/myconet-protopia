@@ -7,7 +7,7 @@
  * status's colour. A bar opens the person in the same side panel as People.
  */
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { STATUS_LABEL, STATUSES, type Status } from '../lib/stages'
 import type { ContactRow } from './contacts-server'
 import type { Ctx } from './ContactsTable'
@@ -18,8 +18,8 @@ import '../status.css'
 
 export interface CalSeg { key: string; itemId: string; from: string; to: string; request: boolean; name: string; title: string; status: Status; stayId: string | null; rowKey: string | null }
 
-export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, days, today, rooms, groups, segs, losing, rows, ctx }: {
-  month?: string; monthLabel: string; prev: string; next: string; prevLabel: string; nextLabel: string
+export function CalendarBoard({ monthLabel, rangeLabel, prev, next, prevLabel, nextLabel, days, today, rooms, groups, segs, losing, rows, ctx }: {
+  month?: string; monthLabel: string; rangeLabel: string; prev: string; next: string; prevLabel: string; nextLabel: string
   days: string[]; today: string; rooms: { id: string; name: string; group: string }[]; groups: string[]
   segs: CalSeg[]; losing: { key: string; name: string; dates: string; room: string; stayId: string | null }[]
   rows: ContactRow[]; ctx: Ctx
@@ -36,6 +36,16 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
   const free = (list: { id: string }[], n: string, withRequests: boolean) =>
     list.filter(r => !segs.some(x => x.itemId === r.id && on(x, n) && (withRequests || !x.request))).length
   const row = open ? rows.find(r => r.key === open.key) ?? null : null
+  // The grid spans three months and scrolls sideways; open it on today (a day back, to see who just arrived) when today is in it
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = scroller.current
+    const cell = box?.querySelector<HTMLElement>('.mg-day.now')
+    const room = box?.querySelector<HTMLElement>('.mg-row--head .mg-room')
+    if (!box || !cell || !room) return
+    const id = requestAnimationFrame(() => { box.scrollLeft = Math.max(0, cell.offsetLeft - room.offsetWidth - cell.offsetWidth) })
+    return () => cancelAnimationFrame(id)
+  }, [first])
 
   return (
     <div className="mg">
@@ -55,13 +65,17 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
         </span>
       </div>
 
-      <div className="sh-scroll">
+      <div className="sh-scroll" ref={scroller} tabIndex={0} aria-label={`Beds night by night, ${rangeLabel}; scroll sideways for more dates`}>
         <div className="mg-grid" style={{ ['--days' as string]: days.length }}>
           <div className="mg-row mg-row--head">
             <span className="mg-room" />
             {days.map((d, i) => {
               const w = new Date(`${d}T12:00:00Z`).getUTCDay()
-              return <span key={d} className={`mg-day${w === 0 || w === 6 ? ' we' : ''}${d === today ? ' now' : ''}`} style={{ gridColumn: i + 2 }}><small>{'SMTWTFS'[w]}</small>{Number(d.slice(8))}</span>
+              const startsMonth = i > 0 && d.endsWith('-01')
+              return <span key={d} className={`mg-day${w === 0 || w === 6 ? ' we' : ''}${d === today ? ' now' : ''}${startsMonth ? ' m1' : ''}`} style={{ gridColumn: i + 2 }}>
+                {startsMonth && <em>{new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</em>}
+                <small>{'SMTWTFS'[w]}</small>{Number(d.slice(8))}
+              </span>
             })}
           </div>
           {groupsHere.map(g => {
@@ -104,7 +118,7 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
       {requests && (
         <section className="ct-sec mg-lose">
           <h3 className="sty-h2">Requests that would lose their bed <span className="sty-n">{losing.length}</span></h3>
-          {losing.length === 0 ? <p className="sty-quiet">None in {monthLabel}: every request&apos;s bed is still available on its nights.</p> : (
+          {losing.length === 0 ? <p className="sty-quiet">None from {rangeLabel}: every request&apos;s bed is still available on its nights.</p> : (
             <ul>{losing.map(x => (
               <li key={x.key}>{x.stayId ? <Link href={`/admin/stays/${x.stayId}`}>{x.name}</Link> : x.name} · {x.dates} · {x.room}: the bed is booked on some of those nights. Offer another bed, or other dates.</li>
             ))}</ul>

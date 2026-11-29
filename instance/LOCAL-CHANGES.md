@@ -21,6 +21,24 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/core/lib/instance.ts`, `web/src/core/components/shell/{AppShell,AppTopBar,AppFooter,MenuV4}.tsx`,
   `web/src/app/{layout,LandingClient}.tsx`, `web/src/app/auth/{login,reset-password}/page.tsx`, `changes/portal-name-shell.md`.
 - Core later? yes (`npm run upstream`): it's a core setting already.
+## 2026-11-29 — Stays: guests sign their agreements in the portal (Claude, for Sonia) · **core exception**
+- What: Finish booking's "I agree" asks for the full name and a signature drawn with a finger or a mouse; the PNG goes
+  to a private bucket, the name and path onto the stay; the team sees both on the stay's page. Behind `"stays"`.
+- Why: Sonia, 29 Nov: "add a signature box for contract agreements in the booking wizard so we have members sign in the portal".
+- Migration `20270118000000_stay_signatures.sql` (applied on Protopia, 29 Nov).
+- Files: `supabase/migrations/20270118000000_stay_signatures.sql`, `web/src/modules/m20-stays/book/{SignatureBox.tsx,FinishFlow.tsx}`,
+  `web/src/app/api/stays/link/[token]/finish/route.ts`, `web/src/modules/m20-stays/admin/StayPage.tsx`,
+  `web/src/modules/m20-stays/lib/types.ts`, `web/src/modules/m20-stays/{agreements.css,stays-admin.css,README.md}`,
+  `changes/stay-signature.md`.
+
+## 2026-11-29 — Stays' daily jobs run every morning from the Worker's own Cron Trigger (Claude, for Sonia) · **core exception**
+- What: `"stays": { "dailyHour": 6 }`; a custom Worker entry adds `scheduled`, an hourly cron runs `/api/stays/daily` at
+  06:00 Costa Rica time. The route sends the summary once a day, leaves test stays out of team emails and numbers, and
+  sends no payment reminders to stays with no money here. No migration; secret `STAYS_DAILY_SECRET`.
+- Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
+- Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
+  `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.
+- Core later? yes: `npm run upstream` after merge.
 
 ## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
 - What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
@@ -38,7 +56,6 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Also: every booker gets an account: the private link opens on "Choose a password" in every state (decision #135).
 - Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book/AccountBox.tsx,book/StayStatus.tsx,book.css,README.md}`,
   `design/decisions.md`, `changes/who-sees-you-slide.md`.
-=======
 
 ## 2026-11-29 — Stays: extra charges for food, laundry and more (Claude, for Sonia) · **core exception**
 - What: `stay_charges` (migration 20270117000000, not applied): food / laundry / other charges per stay, added in Deal

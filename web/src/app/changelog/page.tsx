@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.157.0',
+    date: '2026-11-29',
+    title: 'Every circle field shows the circles\' seals',
+    items: ['Choosing a circle (for a task, a meeting, an event or a place on the map) shows each circle with its seal, the same everywhere.'],
+  },
+  {
     version: 'v4.156.0',
     date: '2026-11-29',
     title: 'Operations board review: a window for every task, focus mode, tags, avatars and who added it',

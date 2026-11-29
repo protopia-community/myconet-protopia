@@ -1,4 +1,4 @@
-# 2026-11-29 — Second round to core: #285, #289, #294, #297, #301 (core PR open, for Sonia)
+# 2026-11-29 — Second round to core: #285, #289, #294, #297, #301 (released as v4.161.0, live, for Sonia)
 - Sonia: "Yes, send them". Core PR https://github.com/regen-Tribe/myconet/pull/201 (25 files, note
   `changes/stays-sign-cron-profile.md`, minor): Edit profile's eye on every tab (#285), booking screens (#289), the stay
   page's deal (#294), signatures in Finish booking with migration `20270118000000_stay_signatures.sql` (#297), the
@@ -12,4 +12,4 @@
 - Sonia: "Yes, ship it". #201 needed core main merged in by hand (decisions #135 and #136 filled core's gap; #286's
   entry left out), then shipped as **v4.161.0**. Core v4.161.1 (#203) followed; the Core update stopped on 9 files,
   merged by hand as PR #313 with Protopia's newer side kept (#299, #300, #303, #306, #309 came after #201 was cut).
-  LOCAL-CHANGES: six entries now in core removed. The coordinator merges and deploys #313.
+  LOCAL-CHANGES: six entries now in core removed. #313 merged (with #311 and #312) and live: v4.161.1, sha 240b129a.

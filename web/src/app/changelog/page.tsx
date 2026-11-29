@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.162.0',
+    date: '2026-11-29',
+    title: 'Stays: Your account in the booking, one money breakdown, People on a phone, and the booking QA pass',
+    items: ['Stays (communities that turn it on): booking has a Your account step (an account with email and password, or continue as a guest); the first opening of the stay link says your account is ready, and the stay page offers Sign in.', 'Stays: a stay\'s money is said once, in Deal and payment: a deal the team set beats the price list, the estimate says when VAT is included, stays booked before the portal show where their money is kept, and admins set or change a total without approving again.', 'Stays: booking says VAT out loud, Change goes back to the summary, work-trade adds up for a private room, the step count stays steady, prices are never cut off and place photos load fast; after sending you see your reference and can ask for the email again.', 'Stays: People works on a phone (cards, a side panel in the stay page\'s order, Approve and Decline there), test accounts are left out of every count, and the next action follows what the guest already did.', 'Stays: emails and the stay\'s pages say the same thing at each step; Finish booking shows your answers with Change and says what happens to what you paid if you cancel.', 'The top bar shows your name and photo straight away.'],
+  },
+  {
     version: 'v4.161.3',
     date: '2026-11-29',
     title: 'Balance reminders 3 days before arrival, then once more',

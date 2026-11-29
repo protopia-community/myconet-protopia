@@ -13,7 +13,7 @@ import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
 import { foodPerDay, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
-import { PRIVATE_LINE, SHOWN_LINE, SHOW_ME_LABEL, WHO_SEES_LINE } from '@/core/lib/who-sees'
+import { WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
 import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, oneIn, type KindInfo } from './kinds'
@@ -244,6 +244,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const tradeNote = price?.workTrade ? (price.workTrade.dorm ? `the dorm bed for your hours, food ${fmtMoney(price.workTrade.perDay)} a day` : `${fmtMoney(Math.round(price.workTrade.credit))} off for your hours, food included`) : null
   const nights = v.checkIn && v.checkOut ? Math.round((Date.parse(`${v.checkOut}T00:00Z`) - Date.parse(`${v.checkIn}T00:00Z`)) / 86400000) : 0
   const fullName = [v.booker.firstName, v.booker.lastName].filter(Boolean).join(' ')
+  /** The photo from Tell us about yourself, or their profile photo when signed in */
+  const myPhoto = v.photo || data.known?.avatar || ''
 
   return (
     // Phone: one column as before. Desktop (1024+): the place step is a gallery under its title; every other step puts
@@ -400,18 +402,31 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           )}
 
           {step === 'share' && (
+            // Who sees you, said plainly (Sonia, 29 Nov: "this whole slide can be much better and descriptive"): a preview of
+            // the profile, who sees what, and "Do not show my profile", unticked, so it's shared unless they tick it
             <div className="sb-share">
-              <div className="sb-card">
-                <span className="sb-av">{(v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
-                <span className="sb-card__txt"><b>{fullName || 'Your name'}</b><small>Members on site see your name</small></span>
-                <Icon name="eye" size={18} />
+              <div className="sb-prof">
+                <span className="sb-av sb-av--lg">{myPhoto ? <img src={myPhoto} alt="" /> : (v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+                <span className="sb-prof__txt">
+                  <small>{v.showProfile ? 'As members see it' : 'Only the team sees it'}</small>
+                  <b>{fullName || 'Your name'}</b>
+                  {v.about.trim() && <em>{v.about.trim()}</em>}
+                </span>
+                <span className={`sb-prof__tag sb-prof__tag--${v.showProfile ? 'on' : 'off'}`}><Icon name={v.showProfile ? 'eye' : 'lock'} size={14} /> {v.showProfile ? 'Shared' : 'Private'}</span>
               </div>
-              <button type="button" role="switch" aria-checked={v.showProfile} className="sb-switch" onClick={() => set('showProfile', !v.showProfile)}>
-                <span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={20} /></span>
-                <span className="sb-card__txt"><b>{SHOW_ME_LABEL}</b><small>{v.showProfile ? SHOWN_LINE : PRIVATE_LINE}</small></span>
-                <i className="sb-switch__track"><i /></i>
-              </button>
-              <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} Once you&apos;ve made your account, change it and choose what&apos;s shared from your profile.</p>
+              <ul className="sb-sees">
+                <li><span className="sb-badge sb-badge--yellow"><Icon name="user" size={18} /></span>
+                  <span><b>Your name</b><small>Always shown, so people here know who you are</small></span>
+                  <i>Seen by people staying here while you are</i></li>
+                <li className={v.showProfile ? '' : 'is-off'}><span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={18} /></span>
+                  <span><b>Your profile</b><small>{myPhoto ? 'Photo, what you’re up to, what brings you' : 'What you’re up to, what brings you'}</small></span>
+                  <i>{v.showProfile ? `Seen by every member of ${COMMUNITY_NAME}, here or away` : 'Seen only by the team'}</i></li>
+                <li><span className="sb-badge"><Icon name="shield" size={18} /></span>
+                  <span><b>Your email, WhatsApp and stay</b><small>Never shown to members</small></span>
+                  <i>Seen only by the team</i></li>
+              </ul>
+              <label className="sb-tick sb-hide"><input type="checkbox" checked={!v.showProfile} onChange={e => set('showProfile', !e.target.checked)} /> Do not show my profile to other members</label>
+              <p className="sb-note">Next, open the link we email you and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your profile lives and where you change this any time.</p>
             </div>
           )}
 
@@ -434,7 +449,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         </div>
       </div>
 
-      {error && <p className="sb-error" role="alert">{error}</p>}
+      {/* On Tell us about yourself the boxes say what's missing, so the same line under them is for screen readers only */}
+      {error && <p className={`sb-error${step === 'about' && mode === 'new' ? ' sb-error--sr' : ''}`} role="alert">{error}</p>}
       <div className="sb-bar">
         {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}><Icon name="left" size={16} /> Back</button>
           : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}><Icon name="left" size={16} /> Back</button>
@@ -484,7 +500,7 @@ function Sent({ sent }: { sent: { email: string; link: string | null; waiting: b
         <h1 className="sb-title">{sent.waiting ? "You're on our waiting list" : 'We got your request'}</h1>
         {sent.link
           ? <p className="sb-help">It's on your private page, where you can change it until we answer.</p>
-          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it to confirm your email and see your request.</p>}
+          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your stay and your profile live.</p>}
         <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>
       <div className="sb-bar">

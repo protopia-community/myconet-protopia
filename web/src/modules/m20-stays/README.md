@@ -31,7 +31,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Where would you like to help | The circles, and work exchange before (only after a yes); a Yes opens "Tell us about it" (where, and for how long), saved as "Yes: …" in `exchange_experience` |
 | Your details | Name, email, WhatsApp as two fields: the country's code (Costa Rica +506 first, then common ones, then A to Z; a number typed with its own + wins) and the number, saved as one `+50688887777` (`book/PhoneField.tsx`; signed in: only a missing WhatsApp) |
 | Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say) |
-| Who sees you | No account only: the name card ("Members on site see your name") and **Show me to other members**, on by default, tap to make private (`answers.show_profile`); the words are `core/lib/who-sees.ts`, shared with joining at once and the profile's eye |
+| Who sees you | No account only: their profile as members would see it (photo from About you, name, what they're up to), then who sees what (name: people here while they are; profile: every member, or only the team; email, WhatsApp and stay: only the team), and **Do not show my profile to other members**, unticked, so it's shared unless they tick it (`answers.show_profile`) |
 | Check and send | One summary card: the place's photo, name and estimate on top, then a row per answer with its icon and Change; "A request, not a commitment"; Turnstile |
 
 - **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
@@ -78,6 +78,9 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
+- **Choose a password** (decision #135): every booker gets an account. Without one, the private page's first card, in
+  every state and for anyone on the stay with an email, asks for a password (`AccountBox first`, `/account`); then it
+  says to sign in next time. The booking's done screen and Who sees you say the link is where they choose it.
 
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 

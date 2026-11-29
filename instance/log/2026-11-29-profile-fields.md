@@ -1,4 +1,4 @@
-# 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (PR #285, not merged, not deployed)
+# 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (PR #285, live 29 Nov: see 2026-11-29-profile-fields-live.md)
 
 - **What:** Sonia: "the formatting is not uniform. also spaces to add information are not appealing … still missing
   the eyeball icon and visibility settings for each one". She chose one eye per section (built in #243, switch was off).

@@ -7,7 +7,11 @@
  */
 import { Icon, type IconName } from '@/core/components/v4'
 
-export interface SummaryRow { icon: IconName; label: string; value: string; onEdit?: () => void }
+export interface SummaryRow {
+  icon: IconName; label: string; value: string; onEdit?: () => void
+  /** Shown whole, across the card (a deal the team wrote: "Food not included" mustn't be cut off) */
+  full?: boolean
+}
 
 export function SummaryCard({ photo, eyebrow, title, sub, onEditPlace, rows, children }: {
   photo: string | null
@@ -31,7 +35,7 @@ export function SummaryCard({ photo, eyebrow, title, sub, onEditPlace, rows, chi
       </div>
       <div className="sb-sum__rows">
         {rows.map(r => (
-          <div key={r.label} className="sb-line">
+          <div key={r.label} className={r.full ? 'sb-line sb-line--full' : 'sb-line'}>
             <span className="sb-line__icon"><Icon name={r.icon} size={16} /></span>
             <span className="sb-line__txt"><small>{r.label}</small><b>{r.value}</b></span>
             {r.onEdit ? <button type="button" onClick={r.onEdit} aria-label={`Change ${r.label.toLowerCase()}`}>Change</button> : <span />}

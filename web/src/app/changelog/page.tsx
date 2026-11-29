@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.155.1',
+    date: '2026-11-29',
+    title: 'The migration check catches two files with the same number',
+    items: ['Updates check that no two database changes share a number, so none is skipped by mistake.'],
+  },
+  {
     version: 'v4.155.0',
     date: '2026-11-29',
     title: 'Stays, member tiers and who sees each part of a profile (communities that turn them on)',

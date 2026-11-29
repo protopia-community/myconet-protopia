@@ -3,7 +3,7 @@
 /**
  * One person in a side panel, without leaving the table (Sonia, 28 Nov: "the database should also look much nicer like
  * airtable"). **Open stay page** first, then the stay's answers "intuitively divided by the sections", in the stay
- * page's order and names (About them · Contact · Accommodation · Volunteering · Deal and payment · Next step), compact;
+ * page's order and names (About them · Contact · Accommodation · Work-trade · Deal and payment · Next step), compact;
  * then every action, where they are (the team's word over the bookings) and the log. The stay is read from
  * `/api/stays/admin/<id>` when the panel opens; until then (or if that fails) the row's short facts show. Opened from
  * a Contacts row, an Applications to review card or a Calendar bar. On a phone it fills the screen.
@@ -169,13 +169,13 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
         <dt>Who&apos;s coming</dt><dd>{d.people.map(p => `${fullName(p)}${p.is_child ? ` (${p.age})` : ''}`).join(', ')}</dd>
         {stay.hold_until && stay.stage === 'confirmed' && <><dt>Held until</dt><dd>{dayAt(stay.hold_until)}</dd></>}
       </Sec>
-      <Sec icon="handshake" title="Volunteering">
+      <Sec icon="handshake" title="Work-trade">
         {stay.hours_per_week ? <>
           <dt>Hours a week</dt><dd>{stay.hours_per_week}{r.sheet ? quiet(` · ${r.sheet.guestTypeLabel}`) : null}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Own daily work</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
           {a.exchange_experience && <><dt>Done it before</dt><dd>{a.exchange_experience}</dd></>}
-        </> : <><dt>Hours</dt><dd>{quiet('Not contributing time this stay')}</dd></>}
+        </> : <><dt>Hours</dt><dd>{quiet('No work-trade this stay')}</dd></>}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
         {stay.total_amount === null ? <><dt>Total</dt><dd>{quiet('Set when an admin confirms')}</dd></> : <>

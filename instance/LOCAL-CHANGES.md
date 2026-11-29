@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Work-trade lists who's here and coming with their hours; the side panel says Work-trade (Claude, for Sonia) · **core exception**
+- What: Bookings › Work-trade grouped Here now · Coming · Asking with hours a week; admins set hours in the row or add
+  a booked stay with none (`stays.hours_per_week`, logged). The side panel's section is Work-trade. Behind `"stays"`;
+  no migration.
+- Files: `web/src/modules/m20-stays/admin/{WorkTrade,StaysAdminPage,PersonPanel}.tsx`, `web/src/modules/m20-stays/sheets.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/work-trade-list.md`.
+
 ## 2026-11-28 — Stay emails: logo and place photo back, buttons answer at once (Claude, for Sonia) · **core exception**
 - What: the emails' images come through the portal's own `/email-img/…` (only the mark and places' photos from the
   `branding` bucket); the stay routes send their emails after the response, so I paid and Checked answer at once.

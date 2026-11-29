@@ -164,9 +164,11 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     const prof = pid ? profile.get(pid) : undefined
     const pays = payOf.get(s.id) ?? []
     const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
-    const due = balanceDue(s.total_amount, pays, chargesOf.get(s.id))
+    // Booked before: the money is in the team's sheet, so no figure here (no due, no Paid, no Balance due)
+    const due = s.booked_before ? null : balanceDue(s.total_amount, pays, chargesOf.get(s.id))
     let money: ContactRow['money'] = null
-    if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
+    if (s.booked_before && !pending) money = { label: moneyElsewhere(), tone: 'neutral' }
+    else if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
     else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
     else if (['deposit_paid', 'arriving', 'on_site'].includes(s.stage) && due && due > 0) money = { label: `Balance due ${fmt(due, s.currency)}`, tone: 'neutral' }
     else if (['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && s.total_amount !== null && due === 0) money = { label: 'Paid', tone: 'good' }
@@ -197,7 +199,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       noWhatsapp: s.answers?.no_whatsapp === true,
       profileId: pid,
       stay: {
-        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as, s.booked_before), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
@@ -263,7 +265,7 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
     nights, days: nights === null ? null : nights + 1,
     // His To be paid: what's owed (the total, or work-trade's food / difference before a deal) plus extra charges
     // (food, laundry), less what's checked
-    paid, toBePaid: owed === null && !charges.length ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
+    paid, toBePaid: s.booked_before || (owed === null && !charges.length) ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
@@ -271,7 +273,7 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
       ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
       : null,
     foodCharged,
-    noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
+    noAmount: !s.booked_before && total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }
 }

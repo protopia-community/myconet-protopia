@@ -28,14 +28,20 @@ export const STAGE_LABEL: Record<Stage, string> = {
   left: 'Departed',
 }
 
-/** A stay's status: its stage, with Not coming split into Declined (an admin said no) and Cancelled */
-export type Status = Stage | 'declined'
+/**
+ * A stay's status: its stage, with Not coming split into Declined (an admin said no) and Cancelled, and Fully paid
+ * shown as Booked before for a stay booked before Stays (stays.booked_before: its money is in the team's sheet, so the
+ * portal doesn't know it's paid; Sonia, 29 Nov). Booked before holds its bed like Fully paid and moves on the same way
+ * (Ready to arrive, On site), still without money figures.
+ */
+export type Status = Stage | 'declined' | 'booked_before'
 export const STATUSES: Status[] = [
   'lead', 'new', 'talking', 'call_booked', 'confirmed', 'waiting_list', 'declined', 'deposit_paid', 'fully_paid',
-  'not_coming', 'arriving', 'on_site', 'left',
+  'booked_before', 'not_coming', 'arriving', 'on_site', 'left',
 ]
-export const STATUS_LABEL: Record<Status, string> = { ...STAGE_LABEL, declined: 'Declined' }
-export const statusOf = (stage: Stage, closedAs?: string | null): Status => (stage === 'not_coming' && closedAs === 'declined' ? 'declined' : stage)
+export const STATUS_LABEL: Record<Status, string> = { ...STAGE_LABEL, declined: 'Declined', booked_before: 'Booked before' }
+export const statusOf = (stage: Stage, closedAs?: string | null, bookedBefore?: boolean | null): Status =>
+  stage === 'not_coming' && closedAs === 'declined' ? 'declined' : stage === 'fully_paid' && bookedBefore ? 'booked_before' : stage
 
 /** The pipeline's columns, in order; Waitlist and Cancelled / Declined are folded away */
 export const PIPELINE: Stage[] = ['lead', 'new', 'talking', 'call_booked', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site', 'left']

@@ -498,7 +498,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               </>}
               {(mode === 'edit' || v.account !== 'guest') && <>
                 <p className="sb-label">What members see</p>
-                <p className="sb-note sb-note--top">Members are the people who live at {COMMUNITY_NAME} and everyone who has joined its portal. They find each other in Members.</p>
+                <p className="sb-note sb-note--top">Members are the people who live at {COMMUNITY_NAME} and everyone who has joined its portal. They find each other in Members, where you appear once your deposit is in.</p>
                 <div className="sb-prof">
                   <span className="sb-av sb-av--lg">{myPhoto ? <img src={myPhoto} alt="" /> : (v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
                   <span className="sb-prof__txt">

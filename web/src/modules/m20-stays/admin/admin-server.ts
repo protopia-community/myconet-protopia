@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { photoLinks } from '../lib/photo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/core/lib/supabase/server'
+import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '../lib/config'
 import { stayAccess } from '../lib/server'
 import { todayKey } from '../lib/show'
@@ -11,7 +12,8 @@ import type { Unmatched } from './UnmatchedMoney'
 
 export interface StaffRow { stay_id: string; next_step: string | null; next_step_on: string | null; guest_type?: string | null; role?: string | null }
 export interface RoomRow { id: string; name: string; tags?: string[]; is_active?: boolean; photo_url?: string | null; stay_prices?: unknown }
-export interface ProfileLite { id: string; username: string | null; approved: boolean }
+/** `account`: their own account (a confirmed email, not a placeholder); `approved`: shown in Members */
+export interface ProfileLite { id: string; username: string | null; approved: boolean; account: boolean }
 
 export interface StaysData {
   stays: StayRow[]
@@ -68,7 +70,7 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
     payments: (payments.data ?? []) as StayPaymentRow[],
     charges: (charges.data ?? []) as StayChargeRow[],
     rooms: (rooms.data ?? []) as RoomRow[],
-    profiles: (profiles ?? []) as ProfileLite[],
+    profiles: await withAccounts((profiles ?? []) as Omit<ProfileLite, 'account'>[]),
     unmatched: (unmatched.data ?? []) as Unmatched[],
   }
 }
@@ -140,7 +142,7 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     contacts: (contacts ?? []) as { person_id: string; phone: string | null; arrival: Record<string, unknown>; media: Record<string, unknown> }[],
     emergency: (emergency ?? []) as { person_id: string; name: string | null; phone: string | null; relation: string | null }[],
     otherStays: (otherStays ?? []) as Pick<StayRow, 'id' | 'ref' | 'check_in' | 'check_out' | 'stage'>[],
-    profiles: (profiles ?? []) as ProfileLite[],
+    profiles: await withAccounts((profiles ?? []) as Omit<ProfileLite, 'account'>[]),
     authors: Object.fromEntries((authors ?? []).map(a => [a.id, a.first_name || a.username || 'Someone'])) as Record<string, string>,
     sameRoom: (sameRoom ?? []) as Pick<StayRow, 'id' | 'ref' | 'item_id' | 'check_in' | 'check_out' | 'stage' | 'booking_id'>[],
     /** Photos from the booking: person id → a signed link (an hour) */
@@ -162,4 +164,28 @@ export async function loadFood(supabase: SupabaseClient, profileIds: string[]): 
 export function stayedBefore<T extends { stage: Stage; check_out: string | null }>(stays: T[], today: string): T[] {
   const happened: Stage[] = ['deposit_paid', 'fully_paid', 'arriving', 'on_site', 'left']
   return stays.filter(s => happened.includes(s.stage) && !!s.check_out && s.check_out.slice(0, 10) <= today)
+}
+
+/**
+ * Which of these profiles have their own account: a confirmed email that isn't a placeholder (the auth user, read with
+ * the service role; callers have checked the team's access). Admin's "Account" said "Placeholder profile" for someone
+ * who had made their account but wasn't in Members yet (QA, 29 Nov): `approved` is the Members switch, not the account.
+ */
+async function withAccounts(profiles: Omit<ProfileLite, 'account'>[]): Promise<ProfileLite[]> {
+  if (!profiles.length) return []
+  const want = new Set(profiles.map(p => p.id))
+  const has = new Set<string>()
+  try {
+    const service = createServiceClient()
+    for (let page = 1; page <= 20; page++) {
+      const { data, error } = await service.auth.admin.listUsers({ page, perPage: 1000 })
+      if (error) throw error
+      for (const u of data.users) if (want.has(u.id) && u.email_confirmed_at && !u.user_metadata?.placeholder) has.add(u.id)
+      if (data.users.length < 1000) break
+    }
+  } catch {
+    // No service role here (a local checkout): the Members switch is the best guess
+    return profiles.map(p => ({ ...p, account: p.approved }))
+  }
+  return profiles.map(p => ({ ...p, account: has.has(p.id) }))
 }

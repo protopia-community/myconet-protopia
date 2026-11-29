@@ -254,7 +254,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                       ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}</span>
                       : c === 'paid' && r.sheet?.noAmount ? <span className="sh-warn" title="Marked paid, but no amount was recorded (imported from the room bookings). Add the total on the stay page.">not recorded</span>
                       : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
-                      : c === 'toBePaid' && r.sheet?.toBePaidIsFood && r.sheet.toBePaid ? <span title="Food only: their hours cover the bed, and no total is set yet">{cell(r, c)} <small className="sh-sub">food</small></span>
+                      : c === 'toBePaid' && r.sheet?.owedNote && r.sheet.toBePaid ? <span title={r.sheet.owedNote === 'food' ? 'Their hours pay for a dorm bed: food only, until a total is set' : 'Their hours pay for a dorm bed: this place costs the difference plus food, until a total is set'}>{cell(r, c)} <small className="sh-sub">{r.sheet.owedNote}</small></span>
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
                       : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not asked</span>
                       : cell(r, c) || <span className="sh-none">–</span>}
@@ -266,7 +266,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
           ))}
         </table>
       </div>
-      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?. Work-trade: 20+ hours a week cover the bed and food is {FOOD_DAY_TEXT} a day, counted in To be paid until the team sets a total.</p>
+      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?. Work-trade: 20+ hours a week pay for a dorm bed and food is {FOOD_DAY_TEXT} a day; a nicer place costs the difference from a dorm bed plus food. That is To be paid until the team sets a total.</p>
     </div>
   )
 }

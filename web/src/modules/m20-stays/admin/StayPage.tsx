@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
-import { estimateStay, ratesFor, toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { stayPrice, workTradeOf } from '../lib/work-trade'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
 import { paymentReady } from '../lib/config'
-import { workTradeOf } from '../lib/work-trade'
 import { EVENT_LABEL } from '../lib/event-words'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
@@ -93,7 +93,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
   const roomRow = d.rooms.find(r => r.id === stay.item_id)
   const adults = d.people.filter(p => !p.is_child).length || 1
-  const est = stay.check_in && stay.check_out && roomRow ? estimateStay(ratesFor(toStayPrices(roomRow.stay_prices), adults), new Date(`${stay.check_in}T00:00`), new Date(`${stay.check_out}T00:00`)) : null
+  // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts), as the guest's page says
+  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
+  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), adults, stay.check_in, stay.check_out, stay.hours_per_week) : null
   const a = stay.answers ?? {}
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
 
@@ -164,7 +166,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
                 <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}</b>
-                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}` : ''}</small>
+                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}${est.workTrade ? ` (work-trade: ${est.workTrade.dorm ? 'dorm bed for the hours' : `${money(Math.round(est.workTrade.credit), stay.currency)} off for the hours`}, food ${money(est.workTrade.perDay, stay.currency)} a day)` : ''}` : ''}</small>
                 {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
               </span>
             </div>
@@ -190,9 +192,15 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             {stay.hours_per_week ? (
               <dl className="sty-dl">
                 <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
-                <dt>Bed and food</dt><dd>{(() => { const wt = workTradeOf(stay.hours_per_week, n); return wt.covered
-                  ? <>Bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}</>
-                  : <>Pays for the room ({wt.fromHours}+ hours a week would cover the bed)</> })()}</dd>
+                <dt>Bed and food</dt><dd>{(() => {
+                  const wt = workTradeOf(stay.hours_per_week, n), w = est?.workTrade
+                  if (w) return w.dorm
+                    ? <>Dorm bed covered by their hours · food {money(w.perDay, stay.currency)} a day ({money(w.food, stay.currency)})</>
+                    : <>Their hours pay for a dorm bed: this place costs the difference, {money(est!.total - w.food, stay.currency)}, plus food {money(w.food, stay.currency)} = {money(est!.total, stay.currency)}</>
+                  return wt.covered
+                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}</>
+                    : <>Pays for the room ({wt.fromHours}+ hours a week cover a dorm bed)</>
+                })()}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
@@ -274,7 +282,12 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
   const ready = !!s.item_id && !!s.check_in && !!s.check_out
   const t = Number(total)
   // Work-trade: 20+ hours a week cover the bed, and the stay pays only its food (lib/work-trade.ts)
-  const wt = workTradeOf(s.hours_per_week, nights(s.check_in, s.check_out))
+  // Work-trade (lib/work-trade.ts, #128): the total stayPrice gives (a dorm bed: food only; a nicer place: the difference plus food)
+  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
+  const roomRow = d.rooms.find(r => r.id === s.item_id)
+  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), d.people.filter(p => !p.is_child).length || 1, s.check_in, s.check_out, s.hours_per_week) : null
+  const wt = est?.workTrade ?? null
+  const suggest = wt ? Math.round(est!.total * 100) / 100 : null
   const confirm = () => run('confirm', () => fetch(`/api/stays/admin/${s.id}/confirm`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays: Number(hold) || holdDays, note: note || null, payLink, balanceLink }),
@@ -292,9 +305,9 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
           <Button size="sm" variant="secondary" icon="bed" onClick={changeRoom}>Change room or dates</Button>
         </p>
       )}
-      {wt.covered && wt.food !== null && (
-        <p className="sty-quiet">{s.hours_per_week} hours a week cover the bed: the total is the food, {money(wt.perDay, s.currency)} a day = <b>{money(wt.food, s.currency)}</b>.{' '}
-          {total !== String(wt.food) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(wt.food)); setDeposit(''); if (!note) setNote(`Bed covered by ${s.hours_per_week} hours a week of work-trade; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(wt.food, s.currency)}</Button>}</p>
+      {wt && suggest !== null && (
+        <p className="sty-quiet">{s.hours_per_week} hours a week pay for a dorm bed: {wt.dorm ? <>the total is the food, {money(wt.perDay, s.currency)} a day</> : <>this place costs the difference from a dorm bed plus food ({money(wt.perDay, s.currency)} a day)</>} = <b>{money(suggest, s.currency)}</b>.{' '}
+          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(suggest, s.currency)}</Button>}</p>
       )}
       <div className="sty-form">
         <label>Total<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>

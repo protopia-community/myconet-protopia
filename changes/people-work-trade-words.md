@@ -4,9 +4,11 @@ title: People shows hours and food, every field in the side panel, and one word 
 public: In People, the team sees each person's hours a week and the food they owe (20+ hours cover the bed, food is $20 a day), the side panel shows every field, and someone who is here is "On site" everywhere.
 ---
 Sonia's review of People (28 Nov). Behind `"stays"`; no migration.
-- **Work-trade** (`web/src/modules/m20-stays/lib/work-trade.ts`, one rule): from `stays.food.fromHours` (20) hours a
-  week the bed is covered and food is `stays.food.perDay` ($20) a day, apprentices included. The agreement's values,
-  the stay page (Bed and food; Approve suggests the food as the total) and People use it.
+- **Work-trade** (`web/src/modules/m20-stays/lib/work-trade.ts`, with #280's `stayPrice`): from 20 hours a week the
+  hours pay for a dorm bed and food is $20 a day; a nicer place costs the difference plus food. `workTradeOf` gives
+  each row's hours and food; the stay page's Bed and food and Approve's suggested total come from `stayPrice`, and so
+  does People's To be paid before a total is set (marked food / difference + food). Admin's stay list now reads the
+  places' prices.
 - **People's grid** (`admin/SheetTable.tsx`, `admin/contacts-server.ts`): Hours a week and Food columns; To be paid is
   the food until a total is set; **Team view** (default) and **Alban's sheet** (his order, plus hours and food);
   the export adds Hours a week and Food at the end. Name and Status pinned; headers not cut. The action shows only when

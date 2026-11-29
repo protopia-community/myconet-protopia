@@ -10,7 +10,8 @@ import { balanceDue } from '../lib/deal'
 import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
 import { kindOf } from '../book/kinds'
-import { workTradeOf } from '../lib/work-trade'
+import { stayPrice, workTradeOf, type PricedRoom } from '../lib/work-trade'
+import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
 import { EVENT_LABEL } from '../lib/event-words'
 import { statusOf, type Stage, type Status } from '../lib/stages'
 import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
@@ -72,8 +73,9 @@ export interface ContactRow {
     covered: boolean
     /** Food for the stay when the bed is covered (perDay × nights) */
     food: number | null
-    /** To be paid is the food alone, because the team hasn't set a total yet */
-    toBePaidIsFood: boolean
+    /** No total set yet: To be paid is what work-trade leaves (#128): "food" for a dorm bed, "difference + food" for a nicer
+     *  place; null = the total is set, or no work-trade */
+    owedNote: 'food' | 'difference + food' | null
     /** Fully paid, here or gone, but no amount was ever recorded (the stays imported from the room bookings) */
     noAmount: boolean
     role: string | null
@@ -126,6 +128,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const roomTags = new Map(data.rooms.map(r => [r.id, r.tags ?? []]))
+  const priced = new Map<string, PricedRoom>(data.rooms.map(r => [r.id, { tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) }]))
+  const allPriced = [...priced.values()]
   const countOn = new Map<string, number>()
   for (const p of data.people) countOn.set(p.stay_id, (countOn.get(p.stay_id) ?? 0) + 1)
 
@@ -204,7 +208,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
       presence: pid ? presenceOf.get(pid) ?? null : null,
-      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
+      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : [],
+        stayPrice(s.item_id ? priced.get(s.item_id) ?? null : null, allPriced, Math.max(1, (countOn.get(s.id) ?? 1)), s.check_in, s.check_out, s.hours_per_week)),
     })
   }
 
@@ -233,14 +238,16 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   return rows
 }
 
-function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[]): ContactRow['sheet'] {
+function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[], price: ReturnType<typeof stayPrice>): ContactRow['sheet'] {
   const nights = nightsBetween(s.check_in, s.check_out)
   const gt = guestTypeOf(nights, s.hours_per_week, staff?.guest_type)
   const paid = pays.filter(p => p.checked_at).reduce((n, p) => n + Number(p.amount ?? 0), 0)
   const wt = workTradeOf(s.hours_per_week, nights)
   const total = s.total_amount === null ? null : Number(s.total_amount)
-  // Without a total yet, a covered bed still owes its food: that's what's to be paid until the team sets the deal
-  const owed = total ?? wt.food
+  // Without a total yet, work-trade still leaves something to pay (#128): a dorm bed its food, a nicer place the
+  // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
+  const wtTotal = price?.workTrade ? price.total : wt.food
+  const owed = total ?? wtTotal
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
   return {
     guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
@@ -249,7 +256,7 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: strin
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, toBePaidIsFood: total === null && wt.food !== null,
+    covered: wt.covered, food: wt.food, owedNote: total === null && wtTotal !== null ? (price?.workTrade && !price.workTrade.dorm ? 'difference + food' : 'food') : null,
     noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }

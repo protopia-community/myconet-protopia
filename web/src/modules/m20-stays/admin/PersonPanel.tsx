@@ -116,10 +116,10 @@ function Facts({ r }: { r: ContactRow }) {
       <h3 className="pp-sub">Work-trade and money</h3>
       <dl className="pp-facts">
         {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
-        {row('Bed and food', x?.covered ? `Bed covered by their hours · food ${usd(x.food) ?? '$20 a day'}` : x?.hours ? 'Pays for the room' : null)}
+        {row('Bed and food', x?.covered ? `Their hours pay for a dorm bed · food ${usd(x.food) ?? '$20 a day'}${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the room' : null)}
         {row(COL_LABEL.total, s.total !== null ? usd(s.total) : x?.noAmount ? unknown : 'Set when an admin approves')}
         {row(COL_LABEL.paid, x?.noAmount ? unknown : usd(x?.paid))}
-        {row(COL_LABEL.toBePaid, x?.noAmount ? unknown : x?.toBePaid !== null && x?.toBePaid !== undefined ? <>{usd(x.toBePaid)}{x.toBePaidIsFood ? <span className="sty-quiet"> · food only</span> : null}</> : null)}
+        {row(COL_LABEL.toBePaid, x?.noAmount ? unknown : x?.toBePaid !== null && x?.toBePaid !== undefined ? <>{usd(x.toBePaid)}{x.owedNote ? <span className="sty-quiet"> · {x.owedNote}</span> : null}</> : null)}
         {r.money && row('Money', <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>)}
         {row(COL_LABEL.payMethod, v('payMethod'))}
       </dl>
@@ -208,7 +208,7 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
         {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? null : quiet(' · worked out from nights and hours')}</dd></>}
         {stay.hours_per_week ? <>
           <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
-          <dt>Bed and food</dt><dd>{wt.covered ? <>Bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)})` : ''}</> : `Pays for the room (${wt.fromHours}+ hours a week cover the bed)`}</dd>
+          <dt>Bed and food</dt><dd>{wt.covered ? <>Their hours pay for a dorm bed · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)})` : ''}{r.sheet?.owedNote === 'difference + food' ? quiet(' · this place costs the difference') : null}</> : `Pays for the room (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Own daily work</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
           {a.exchange_experience && <><dt>Done it before</dt><dd>{a.exchange_experience}</dd></>}
@@ -217,7 +217,7 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
       <Sec icon="briefcase" title="Deal and payment">
         {stay.total_amount === null ? <>
           <dt>Total</dt><dd>{r.sheet?.noAmount ? <span className="pp-unknown">not recorded</span> : quiet('Set when an admin approves')}</dd>
-          {wt.food !== null && <><dt>Still to pay</dt><dd>{money(Math.max(0, wt.food - (r.sheet?.paid ?? 0)), stay.currency)}{quiet(' · food only')}</dd></>}
+          {r.sheet?.owedNote && r.sheet.toBePaid !== null && <><dt>Still to pay</dt><dd>{money(r.sheet.toBePaid, stay.currency)}{quiet(` · ${r.sheet.owedNote}`)}</dd></>}
         </> : <>
           <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}{stay.deposit_amount !== null ? quiet(` · deposit ${money(stay.deposit_amount, stay.currency)}`) : null}</dd>
           <dt>Still to pay</dt><dd>{due ? money(due, stay.currency) : <Result tone="good">Paid</Result>}{toCheck ? <> <Result tone="attention">{toCheck} to check</Result></> : null}</dd>

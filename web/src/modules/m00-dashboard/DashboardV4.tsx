@@ -88,7 +88,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const myStay = STAYS_ON && userId ? await loadMyStay(supabase, userId) : null
 
   // The one next step, by role (the green box). Words: LEXICON.md
-  let next: { title: string; text: string; href: string } | null = !userId
+  let next = !userId
     ? { title: 'Create account', text: DESIGN_REVIEW ? `Join ${communityName} in two steps.` : `Join ${communityName} by invitation.`, href: '/auth/signup' }
     : !isJoining
       ? application
@@ -109,8 +109,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const review = DESIGN_REVIEW && userId
     ? await Promise.all([loadMenuState(supabase, userId, role), !isJoining ? loadJoinPath(supabase, userId, role) : null])
     : null
-  // No step from the menu (nothing waiting on them, nothing late or due): no green box either (decisions #133)
-  if (review) next = review[0].next ? { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href } : null
+  if (review?.[0].next) next = { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href }
   const joinPath = review?.[1] ?? null
   // Member tiers: where you are says it (on site until…, extended community, your stay starts…), not the role
   const [tierCounts, myTier, onSite] = MEMBER_TIERS
@@ -231,7 +230,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             </>
           ) : (
             <>
-              {next && <NextStep title={next.title} text={next.text} href={next.href} />}
+              <NextStep title={next.title} text={next.text} href={next.href} />
               {joinPath && (
                 <div className="v4-card jr-dash">
                   <JoinPathView path={joinPath} hrefs={{ values: stepHref('values'), profile: stepHref('profile'), application: stepHref('application') }} />

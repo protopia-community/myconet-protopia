@@ -3,9 +3,9 @@
  * of work for food (full dorm bed exchange) and we can align with the hospitality lead tomorrow"). From `stays.food.fromHours` hours a
  * week (20) the hours pay for a dorm bed in full and the person pays `stays.food.perDay` (USD 20) a day for food:
  *   a dorm bed → food only; any other place → its price less a dorm bed's price, plus the food.
- * Under 20 hours (Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h = 300usd"):
- * every full `stays.food.everyHours` (5) hours a week take `offPerMonth` (USD 150) off the price, pro rata by nights (a
- * month is 30 nights): 5–9 hours USD 150 a month, 10–14 USD 300, 15–19 USD 450. It replaces the old "10% off for 5
+ * Under `fromHours` (Sonia, 29 Nov: the discount jumps every few hours, not by the hour):
+ * every full `stays.food.everyHours` hours a week take `offPerMonth` off the price, pro rata by nights (a
+ * month is 30 nights): with everyHours 5 and offPerMonth X, 5–9 hours take X a month, 10–14 take 2X, 15–19 take 3X. It replaces the old "10% off for 5
  * hours a week". One function, so the wizard, the private page, Admin and the emails say the same number; the team
  * still confirms the total.
  */
@@ -49,7 +49,7 @@ export function hoursOff(hours: number | null | undefined, nights: number, rule:
   return { amount: Math.round(perMonth * nights / MONTH_NIGHTS * 100) / 100, perMonth, hours: steps * rule.everyHours }
 }
 
-/** "USD 150 off a month for every 5 hours a week": the rule in words, or null when it's off */
+/** "USD X off a month for every N hours a week": the rule in words, or null when it's off */
 export function hoursOffLine(fmt: (n: number) => string): string | null {
   const r = STAY_SETTINGS?.food
   return r?.everyHours && r.offPerMonth ? `${fmt(r.offPerMonth)} off a month for every ${r.everyHours} hours a week` : null

@@ -124,7 +124,6 @@ function staysPublic(sr) {
     },
     food: { perDay: Number(sr.food?.perDay ?? 0), fromHours: Number(sr.food?.fromHours ?? 20), everyHours: Number(sr.food?.everyHours ?? 0), offPerMonth: Number(sr.food?.offPerMonth ?? 0) },
     sheetName: typeof sr.sheetName === 'string' ? sr.sheetName.slice(0, 40) : '',
-    reviewUrl: sr.reviewUrl ?? '',
   }
 }
 

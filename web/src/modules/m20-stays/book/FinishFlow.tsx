@@ -102,6 +102,9 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
     }
   }
 
+  // What to write in Wise's reference: their full name (Sonia, 29 Nov: easy to remember), after the stay's code when
+  // they copy it, so a reference cut short by the bank still keeps the code
+  const payRef = [s.ref, v.me.first_name, v.me.last_name].filter(Boolean).join(' ')
   const copy = (label: string, value: string) => { void navigator.clipboard?.writeText(value); setCopied(label); setTimeout(() => setCopied(''), 1500) }
 
   const title: Record<Step, string> = {
@@ -113,7 +116,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
     stay: 'What we said yes to. If something is off, tell us before you go on.',
     live: contract ? 'Our values and the Community Agreements. Read them once for this stay.' : 'Read them once for this stay, then agree.',
     terms: 'The terms of your stay. Then one "I agree" for both.',
-    pay: `Use the reference ${s.ref}, so we can find your payment.`,
+    pay: 'In the payment\'s reference, write your full name, so we can find it.',
     paid: 'Add a screenshot if you like: it helps us find it.',
     almost: "You'll receive your confirmation soon. We're excited to have you.",
   }
@@ -205,7 +208,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
             {kind === 'deposit' && !balance && <p className="sb-note">The rest, {money(total - deposit, s.currency)}, is due when you arrive.</p>}
             <div className="sb-check">
               <CopyLine label="Amount" value={money(amount, s.currency)} copied={copied} onCopy={copy} />
-              <CopyLine label="Reference" value={s.ref} copied={copied} onCopy={copy} />
+              <CopyLine label="Reference" value={payRef} copied={copied} onCopy={copy} />
               {!wiseLink && ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
             </div>
             {wiseLink
@@ -216,7 +219,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
 
         {step === 'paid' && (
           <div className="sb-fields">
-            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)} with the reference ${s.ref}`} /></div>
+            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)} with the reference ${payRef}`} /></div>
             <label className="sb-file">
               <Icon name="image" size={18} /> {file ? file.name : 'Add a screenshot (optional)'}
               <input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />

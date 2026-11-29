@@ -1,4 +1,4 @@
-# 2026-11-29 — Booking QA pass (PR open, not merged)
+# 2026-11-29 — Booking QA pass (PR #299 open, not merged)
 - From the coordinator's QA findings on the booking wizard (P2 and P3), for Sonia's "polish and test the whole booking
   flow… both mobile and desktop". Details: `changes/booking-qa-pass.md`; decision #137 (Back and Continue pinned at the
   bottom on a desktop).

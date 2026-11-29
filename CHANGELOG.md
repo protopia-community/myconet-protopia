@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.155.2 — 2026-11-29 — Dropdown arrows stay inside their frame
+
+Alban (28 Nov, on the meeting review's Circle and Subcircle pickers): the arrow is cut off at the right edge, "it's
+happening in many places". The browser's own arrow sits on the edge of the box, so pill (`.v4-select`) and rounded
+frames clipped it. One rule in `web/src/app/globals.css` now gives every single-choice `<select>` a drawn chevron
+12px inside the frame, with 34px of room for it on the right and an ellipsis for long labels (a lighter one in dark
+mode). It uses `!important` longhands so inline `background:` or `padding:` styles can't drop it; the v4 field rule
+sets `background-color` instead of the `background` shorthand for the same reason. Multi-select lists and the
+Radix `Select` (its own icon) are untouched. No migration.
+
 ## v4.155.1 — 2026-11-29 — The migration check catches two files with the same number
 
 Two branches each added a core migration numbered `20270110000000` (Stays' lead stage and Profile visibility, on

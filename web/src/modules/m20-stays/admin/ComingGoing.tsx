@@ -9,7 +9,7 @@ import type { StaysData } from './admin-server'
 import type { LooseBooking } from './SheetViews'
 
 /**
- * Bookings › Arriving & leaving (decision #124; was "Arrivals" for both lists): who comes and goes in the next seven
+ * Bookings › Arriving & leaving (decision #125; was "Arrivals" for both lists): who comes and goes in the next seven
  * days, one row per stay, with what the team needs on the day, in Sonia's order of value: the date and arrival time,
  * the room, nights, what's still to pay, WhatsApp, and for a leaver whether the room is taken again that day. Diet
  * and allergies only when given. Only admins and the hospitality lead open it (requireStaysTeam), the people who read

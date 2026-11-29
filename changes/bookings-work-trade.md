@@ -6,7 +6,7 @@ public:
   - The Arrivals tab is now Arriving & leaving.
   - Each row there shows what the team needs on the day - date and arrival time, room, nights, what's still to pay, a WhatsApp button, and for someone leaving whether the next guest arrives the same day. Diet shows only when it's given.
 ---
-From Sonia's review of Admin › Bookings (decision #124; LEXICON: **work-trade**, **Arriving & leaving**):
+From Sonia's review of Admin › Bookings (decision #125; LEXICON: **work-trade**, **Arriving & leaving**):
 - **Work-trade** (`admin/WorkTrade.tsx`, was `Contributions.tsx`): the tab, its empty state, the stay page's section
   (was Volunteering, "No work-trade this stay") and the team email's row (Work-trade: 10 hours a week). The address is
   `?view=work-trade`; `?view=contributions` and `/admin/stays?view=contributions` still open it. M08 Achievements, the

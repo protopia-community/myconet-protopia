@@ -177,7 +177,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
 - **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
   **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
-  **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #124.
+  **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #125.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
   Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. The database keeps
   its stage values; `lead` is new (migration 20270110000000: someone added by hand from a DM, no request yet; the

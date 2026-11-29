@@ -93,10 +93,10 @@ select tests.ok('import: applied, four stays', (select private.stays_from_bookin
 select tests.ok('import: a second run makes none', (select private.stays_from_bookings(true)->>'made') = '0');
 select tests.ok('import: today''s bookings are On site, the old one Left, next month Fully paid',
   (select string_agg(stage, ',' order by check_in) from public.stays where source_channel = 'bookings') = 'left,on_site,on_site,fully_paid');
-select tests.ok('import: a deal note only on the stays on site (none on a stay that ended or on Booked before)',
-  (select count(*) from public.stays where source_channel = 'bookings' and deal_note is not null) = 2);
-select tests.ok('import: the stay ahead of today is Booked before (Fully paid, money kept outside), the others aren''t',
-  (select string_agg(stage, ',') from public.stays where source_channel = 'bookings' and booked_before) = 'fully_paid');
+select tests.ok('import: no deal note on any import (the guest reads it; Booked before says it)',
+  (select count(*) from public.stays where source_channel = 'bookings' and deal_note is not null) = 0);
+select tests.ok('import: the stays ahead of today and here now are Booked before (money kept outside), the one that ended isn''t',
+  (select string_agg(stage, ',' order by check_in) from public.stays where source_channel = 'bookings' and booked_before) = 'on_site,on_site,fully_paid');
 select tests.ok('import: the pending booking and the drill are left out',
   not exists (select 1 from public.stays where booking_id in ('00000000-0000-0000-0000-0000000000d5', '00000000-0000-0000-0000-0000000000d6')));
 select tests.ok('import: a placeholder with no real address gets no email on the stay',

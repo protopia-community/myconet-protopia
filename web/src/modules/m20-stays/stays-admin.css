@@ -50,13 +50,17 @@
 .sty-people, .sty-pays, .sty-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sty-people li, .sty-pays li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .sty-people small, .sty-pays small { flex-basis: 100%; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
-.sty-log { margin-top: 12px; max-height: 420px; overflow-y: auto; }
+.sty-log { margin-top: 12px; }
+.sty-log + .v4-btn { margin-top: 10px; }
 .sty-log li { display: grid; gap: 2px; font-size: 13px; }
 .sty-log small { color: var(--ink-4); font-size: 11px; }
 .sty-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: 15px; }
 .sty-dl dt { color: var(--ink-3); font-size: 13px; padding-top: 2px; }
 .sty-dl dd { margin: 0; overflow-wrap: anywhere; }
 .sty-dl__row { display: contents; }
+/* On a phone a long label (Daily work for their own projects) pushed the values to the right edge, under the
+   assistant's round button: labels wrap at about a third, values start further left (the coordinator's 375px check) */
+@media (max-width: 639px) { .sty-dl { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); } }
 
 /* Forms: the control fill, no outlines (#64, #67) */
 .sty-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 8px; }

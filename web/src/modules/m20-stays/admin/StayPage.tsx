@@ -166,7 +166,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <div className="sty-place">
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
-                <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was free' : 'No room yet')}</b>
+                <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}</b>
                 <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}` : ''}</small>
                 {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
               </span>

@@ -54,7 +54,7 @@ export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: C
           {s && (
             <dl className="pp-facts">
               <dt>Stay</dt><dd>{s.ref} · {s.checkIn ? dates(s.checkIn, s.checkOut) : 'No dates yet'}</dd>
-              <dt>Room</dt><dd>{s.room ?? (s.nothingFree ? 'Nothing free (waitlist)' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}</dd>
+              <dt>Room</dt><dd>{s.room ?? (s.nothingFree ? 'Nothing available (waitlist)' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}</dd>
               {r.money && <><dt>Money</dt><dd><Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result></dd></>}
               {r.nextStep && <><dt>Next step</dt><dd>{r.nextStep}{r.nextStepOn ? ` · ${day(r.nextStepOn)}` : ''}</dd></>}
               {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.hours ? ` · ${r.sheet.hours} h a week` : ''}</dd></>}

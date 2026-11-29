@@ -173,6 +173,12 @@ always shown in plain words (`web/src/modules/m15-bookings/lib/tag-labels.ts`, t
 `private-room` → **Private room**, `female` → **Women only**, `male` → **Men only**; any other tag is sentence-cased
 (`outdoor` → **Outdoor**). Never show the slug.
 
+**available** for a place to stay (or a tool) that nobody has booked: "Glass house 1 is available", "Available from
+28 Nov", "When it's available", "Available beds", "Nothing they wanted was available"; its opposite on a calendar is
+**booked** (the key: Available · Booked). Never **free** for this: next to prices it reads as no charge (Sonia,
+2026-11-28: "use 'available' when talking about accommodation availability, free is confusing when also listing
+prices"). **free** only means no charge.
+
 ## Knowledge and the assistant
 
 | Say | Means | Not |

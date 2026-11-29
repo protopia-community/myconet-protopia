@@ -291,7 +291,7 @@ function GroupCard({ vm, group }: { vm: BookingsV4Model; group: GroupEntry }) {
   const where = first.location ?? first.place?.name ?? null
   return (
     <div className="v4-card v4-item v4-item--group">
-      <ItemMedia photo={photo} category={first.category} badge={vm.now ? (free === 0 ? 'All in use now' : `${free} of ${group.items.length} free now`) : null} busy={free === 0} />
+      <ItemMedia photo={photo} category={first.category} badge={vm.now ? (free === 0 ? 'All in use now' : `${free} of ${group.items.length} available now`) : null} busy={free === 0} />
       <div className="v4-item__body">
         <b>{group.title}</b>
         <small>{[`${group.items.length} ${group.unit}s`, cap ? `${cap} ${cap === 1 ? 'person' : 'people'} each` : null, where, fromPrice(first.stay_prices)].filter(Boolean).join(' · ')}</small>

@@ -259,7 +259,7 @@ export function pipelineCards(data: StaysData, peopleOf: Map<string, StayPersonR
     id: s.id,
     stage: s.stage,
     title: partyName(peopleOf.get(s.id) ?? []),
-    meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : s.nothing_free ? 'Nothing free' : null].filter(Boolean).join(' · '),
+    meta: [dates(s.check_in, s.check_out), s.item_id ? roomName.get(s.item_id) : s.nothing_free ? 'Nothing available' : null].filter(Boolean).join(' · '),
     next: next.get(s.id)?.next_step ?? null,
     late: !!next.get(s.id)?.next_step_on && next.get(s.id)!.next_step_on! <= todayKey(),
     clash: clashes.has(s.id),

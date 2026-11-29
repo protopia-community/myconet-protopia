@@ -44,6 +44,9 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && r.email && s.isBooker) {
     return { key: 'link', label: 'Remind about the balance', now: !!s.checkIn && s.checkIn <= addDays(today, 14) }
   }
+  // The guest's "You're coming!" email promises a message two days before they arrive: the daily job makes the stay
+  // Arriving then, and this asks the team to send it (once a next step is set, that one shows instead)
+  if (s.stage === 'arriving' && !r.nextStep && r.phone) return { key: talk, label: by('Ask about their arrival on WhatsApp', 'Call about their arrival'), now: true }
   if (r.nextStep) return { key: 'next', label: `Next step: ${r.nextStep}`, now: false }
   if (OPEN.includes(s.stage) && (!s.checkOut || s.checkOut >= today)) return { key: 'next', label: 'Set a next step', now: EARLY.includes(s.stage) }
   return { key: 'open', label: 'Open', now: false }

@@ -129,7 +129,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           )}
         </div>
         <div className="sb-content">
-          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay, before you arrive. Use the reference {s.ref}.</p>}
+          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. Use the reference {s.ref}.</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
             sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
@@ -171,4 +171,10 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
       )}
     </div>
   )
+}
+
+/** "food", "food and laundry", "extras": what the guest's extra charges are for, in a few words */
+function extrasWord(charges: PrivateView['charges']): string {
+  const kinds = [...new Set(charges.map(c => c.kind))]
+  return kinds.length && !kinds.includes('other') ? kinds.join(' and ') : 'extras'
 }

@@ -8,11 +8,15 @@ export function defaultDeposit(total: number, rule: StaySettings['deposit'] = ST
   return cents(Math.min(rule.max, (total * rule.percent) / 100))
 }
 
-/** What is still to pay, after the checked payments */
-export function balanceDue(total: number | null, checked: { amount: number | null; checked_at: string | null }[]): number | null {
-  if (total === null) return null
+/** Extra charges (food, laundry, other) added up */
+export const chargesTotal = (charges: { amount: number | string }[] = []) => cents(charges.reduce((s, c) => s + Number(c.amount || 0), 0))
+
+/** What is still to pay: the total plus extra charges, after the checked payments. Null before there's a total or a
+ *  charge. Deposit paid / Fully paid still follow the total alone (stay_payment_check) */
+export function balanceDue(total: number | null, checked: { amount: number | null; checked_at: string | null }[], charges: { amount: number | string }[] = []): number | null {
+  if (total === null && !charges.length) return null
   const paid = checked.filter(p => p.checked_at).reduce((s, p) => s + (p.amount ?? 0), 0)
-  return cents(Math.max(0, total - paid))
+  return cents(Math.max(0, (total ?? 0) + chargesTotal(charges) - paid))
 }
 
 /** Nights between two YYYY-MM-DD dates */

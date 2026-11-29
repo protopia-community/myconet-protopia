@@ -265,7 +265,7 @@ export const toGuest = {
       lines: [`${amt} is still to pay for your stay, by ${day(by)}.`, 'Your private link has the payment details and the reference to use.'],
       card: guestCard(f, s, { extra: [{ label: 'Still to pay', value: amt, strong: true }, { label: 'Due by', value: day(by) }] }),
       button: { label: 'Pay the balance', url: link },
-      next: "Pay with the stay's reference so we can find it. We'll let you know once we've checked it.",
+      next: "Write your full name in the payment's reference so we can find it. We'll let you know once we've checked it.",
       reach: GUEST_REACH, why: GUEST_WHY,
     }
   },
@@ -318,17 +318,19 @@ export const toTeam = {
   paid: (name: string, amount: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
     subject: `${name} says they paid ${amount}: check payment`,
     headline: `${name} says they paid ${amount}`,
-    lines: ["Look for it in Wise with the stay's reference, then tap Checked."],
+    lines: ["Look for it in Wise by their name or the stay's reference, then tap Checked."],
     card: teamCard(f, undefined, { extra: [{ label: 'Says they paid', value: amount, strong: true }] }),
     button: { label: 'Check payment', url },
     next: 'When you tap Checked, they get "You\'re coming!" by email.',
   }),
-  /** The Wise email reader found a payment with the stay's reference */
-  wiseReceived: (name: string, amount: string, ref: string, url: string): StayEmail => (f = NO_FACTS) => ({
+  /** The Wise email reader found a payment with the stay's reference, or (byName) with a guest's name and no reference */
+  wiseReceived: (name: string, amount: string, ref: string, url: string, byName = false): StayEmail => (f = NO_FACTS) => ({
     ...teamMsg(f, {
       subject: `Wise received ${amount} for ${ref} (${name})`,
       headline: `Wise received ${amount}`,
-      lines: ["It matches the stay's reference. Look at it, then tap Checked."],
+      lines: [byName
+        ? "It has no reference: it was matched by the guest's name. Make sure it's theirs, then tap Checked."
+        : "It matches the stay's reference. Look at it, then tap Checked."],
       card: teamCard(f, undefined, { extra: [{ label: 'Wise received', value: amount, strong: true }] }),
       button: { label: 'Check payment', url },
       next: 'When you tap Checked, they get "You\'re coming!" by email.',

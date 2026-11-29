@@ -129,7 +129,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
  * One most useful action per person, the same one My dashboard shows (DashboardV4 reads this too):
  *   explorer         → Start joining, then the next of the three join steps (core/lib/join-path.ts)
  *   joining member   → finish the profile, then the first agreement (it makes you a member)
- *   everyone joined  → only what's really theirs, first match wins (Sonia, 29 Nov, design/decisions.md #131):
+ *   everyone joined  → only what's really theirs, first match wins (Sonia, 29 Nov, design/decisions.md #132):
  *     1. a person waiting on you (join application, stay request, booking request; leads and admins), the oldest,
  *        with their name and photo
  *     2. a review of the stay you just left (two weeks after check-out, when stays.reviewUrl is set)

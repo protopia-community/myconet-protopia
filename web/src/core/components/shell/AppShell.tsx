@@ -69,8 +69,11 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
     return <FocusShell isLoggedIn={isLoggedIn} joined={done}>{children}</FocusShell>
   }
 
-  // Booking a stay and its private link open on their own, signed in or not (M20, only with "stays.requests" on)
-  if (STAYS_ON && (pathname === '/book' || pathname.startsWith('/stay/'))) {
+  // Booking a stay and its private link open on their own (M20, only with "stays.requests" on). Signed in, a stay's
+  // private page keeps the portal's menu (Sonia, 29 Nov: "the navbar disappears in this view"); the booking wizard
+  // and "lost your link" stay on their own for everyone
+  const ownStayPage = isLoggedIn && pathname.startsWith('/stay/') && pathname !== '/stay/lost'
+  if (STAYS_ON && (pathname === '/book' || pathname.startsWith('/stay/')) && !ownStayPage) {
     return <StaysShell isLoggedIn={isLoggedIn} pathname={pathname}>{children}</StaysShell>
   }
 
@@ -105,7 +108,7 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
         <main className={menu ? 'v4-main' : undefined} style={{ overflowY: 'auto', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
           {/* Phones: Join the portal / Stay with us / Your stay under the top bar (computers have it in the menu); not on the
               Dashboard, which has its own, nor in Admin */}
-          {menu?.cta && pathname !== '/dashboard' && !pathname.startsWith('/admin') && <StayButtons cta={menu.cta} size="sm" className="stb-strip" />}
+          {menu?.cta && pathname !== '/dashboard' && !pathname.startsWith('/admin') && !pathname.startsWith('/stay/') && <StayButtons cta={menu.cta} size="sm" className="stb-strip" />}
           <div style={{ flex: 1 }}>{children}</div>
           <AppFooter />
         </main>

@@ -137,7 +137,7 @@
   // Ask and Do read the second brain (v4.74.0; Oscar 2026-11-20: "on for both", tiered — members the meeting notes
   // and boards, leads and admins also the hand-written notes).
   "assistant": { "secondBrain": true },
-  "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board" },
+  "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board", "reportsFolder": "community coordination operations/reports" },
 
   // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.
   // Stays off until the MEETINGS_SMTP_PASSWORD secret (a Gmail app password) is set.

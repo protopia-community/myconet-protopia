@@ -12,3 +12,12 @@ export const EVENT_LABEL: Record<string, string> = {
 }
 
 export const eventLabel = (kind: string) => EVENT_LABEL[kind] ?? kind
+
+/**
+ * A log entry's text as shown, for entries written in older words (QA, 29 Nov: "Placeholder profile made" read as
+ * jargon). New entries are written in these words already (lib/server.ts, the confirm route).
+ */
+export function eventBody(body: string): string {
+  if (/^Placeholder profile made( for the booker)?$/.test(body)) return `Profile made for ${body.endsWith('booker') ? 'the booker' : 'them'} (no account yet: a placeholder profile)`
+  return body
+}

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/core/lib/supabase/server'
 import { loadBranding } from '@/core/lib/branding-server'
 import { loadMenuState } from '@/core/lib/menu-server'
+import { JOIN_REVIEWER } from '@/core/lib/join-path'
 import { menuGroups } from '@/core/lib/nav'
 import { isFullMember, isJoiningOrAbove } from '@/core/lib/roles'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
@@ -105,14 +106,14 @@ export default async function HomeV4() {
   const steps: Step[] | null = !uid
     ? [
         { title: `Read about ${name}`, text: 'What we’re building and how we live', href: '/about', done: false },
-        { title: 'Meet the members', text: 'Who’s here and what they offer', href: '/members', done: false },
+        { title: 'Meet the members', text: 'Who they are and what they offer', href: '/members', done: false },
         { title: 'Create your account', text: 'Then tell us who you are, in three short steps', href: '/auth/signup', done: false },
       ]
     : !joined
       ? [
           { title: `Read about ${name}`, text: 'What we’re building and how we live', href: '/about', done: false },
           { title: 'Fill in your profile', text: 'A photo and a line about you', href: '/profile/edit', done: hasProfile },
-          { title: appRes.data ? 'Your application is in' : 'Start joining', text: appRes.data ? 'A circle lead answers within a week' : 'Tell the community who you are', href: '/join', done: !!appRes.data },
+          { title: appRes.data ? 'You’ve asked to join' : 'Start joining', text: appRes.data ? `${JOIN_REVIEWER[0].toUpperCase()}${JOIN_REVIEWER.slice(1)} answers within a week` : 'Tell the community who you are', href: '/join', done: !!appRes.data },
         ]
       : !member
         ? [
@@ -168,7 +169,7 @@ export default async function HomeV4() {
       <header className={`hv4-hero${steps ? ' hv4-hero--journey' : ''}`} style={branding.banner_url ? { backgroundImage: `url(${branding.banner_url})` } : undefined}>
         <span className="hv4-hero__chip">
           {BRAND_MARK ? <img src={BRAND_MARK} alt="" aria-hidden="true" /> : null}
-          {name} <i>on MyCoNet</i>
+          {name} <i>Portal</i>
         </span>
         <div className="hv4-hero__in">
           <h1>{firstName ? <>Welcome, <em>{firstName}</em></> : <>Welcome to <em>{name}</em></>}</h1>
@@ -204,7 +205,7 @@ export default async function HomeV4() {
       )}
 
       {/* 3 · The community, and the portal */}
-      <section className="hv4-pair" aria-label={`About ${name} and MyCoNet`}>
+      <section className="hv4-pair" aria-label={`About ${name} and its portal`}>
         <div className="hv4-card hv4-about">
           <span className="hv4-eyebrow">The community</span>
           <h2 className="hv4-h">About {name}</h2>
@@ -216,9 +217,9 @@ export default async function HomeV4() {
         <div className="hv4-portal">
           <MyceliumDrawing />
           <span className="hv4-eyebrow">Your portal</span>
-          <h2 className="hv4-h">This is MyCoNet, your way into {name}</h2>
+          <h2 className="hv4-h">This is the {name} Portal, your way in</h2>
           <p>
-            Everything {name} does together lives here: who’s here and what they offer, what’s on, the work we share,
+            Everything {name} does together lives here: who the members are and what they offer, what’s on, the work we share,
             our agreements and the decisions we take. What you add keeps the community’s second brain up to date,
             so nothing gets lost between meetings.
           </p>

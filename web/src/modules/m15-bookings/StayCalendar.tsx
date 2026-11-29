@@ -99,7 +99,8 @@ export function StayCalendar({ stays, today, checkIn, checkOut, onChange }: {
             if (isIn || isOut) cls.push('is-end')
             if (between) cls.push('is-between')
             if (key === todayKey) cls.push('is-today')
-            const state = isIn ? 'check-in' : isOut ? 'check-out' : past ? 'past' : isTaken && !canLeave ? (mine.has(key) ? 'your stay' : 'taken') : blocked ? 'not available' : 'free'
+            // "available" and "booked", never "free" (LEXICON: it reads as no charge next to prices)
+            const state = isIn ? 'check-in' : isOut ? 'check-out' : past ? 'past' : isTaken && !canLeave ? (mine.has(key) ? 'your stay' : 'booked') : blocked ? 'not available' : 'available'
             return (
               <button key={key} type="button" className={cls.join(' ')} disabled={blocked && !isIn && !isOut}
                 aria-label={`${longDay(d)}, ${state}`} aria-pressed={isIn || isOut} onClick={() => pick(key)}>

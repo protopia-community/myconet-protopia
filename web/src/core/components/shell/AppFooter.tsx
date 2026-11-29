@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { VERSION } from '@/core/lib/version'
-import { COMMUNITY_NAME, PORTAL_NAME } from '@/core/lib/instance'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 
 export default function AppFooter() {
   return (
@@ -15,7 +15,7 @@ export default function AppFooter() {
       flexShrink: 0,
     }}>
       <span style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--ink-4)' }}>
-        {PORTAL_NAME ?? `${COMMUNITY_NAME} · MyCoNet`}
+        {COMMUNITY_NAME} Portal
       </span>
       <Link href="/changelog" style={{
         display: 'inline-flex', alignItems: 'center', gap: 5,

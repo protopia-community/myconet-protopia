@@ -29,11 +29,6 @@ export const JOIN_AT_ONCE = DESIGN_REVIEW && process.env.NEXT_PUBLIC_JOIN_AT_ONC
  *  explorers and guests see two numbers (people on site now, members); members see who is on site, hidden people
  *  by name. A community turns it on with "tiers": true and `community_settings.member_tiers` in its database
  *  (supabase/migrations/20270108000000_member_tiers.sql; core/lib/tiers.ts). Built on the design review's look. */
-/** What the portal calls itself on screens (Sonia, 29 Nov: "Protopia Portal", never MyCoNet): "<community> Portal"
- *  once joining is instant (the same switch names the page title and the stay emails); null keeps "<community> on
- *  MyCoNet" in the menu, the top bar and the footer. */
-export const PORTAL_NAME: string | null = JOIN_AT_ONCE ? `${COMMUNITY_NAME} Portal` : null
-
 export const MEMBER_TIERS = DESIGN_REVIEW && process.env.NEXT_PUBLIC_MEMBER_TIERS === '1'
 
 /** The Blueprint's working name for the neighborhood, falling back to the short name. */

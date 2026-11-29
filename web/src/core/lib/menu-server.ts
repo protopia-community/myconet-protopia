@@ -80,7 +80,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
     const waiting = app?.status === 'pending' || app?.status === 'reviewing'
     return {
       next: waiting
-        ? { title: 'Your application is in', line: 'A circle lead reads it and answers you.', href: '/join' }
+        ? { title: DESIGN_REVIEW ? 'You’ve asked to join' : 'Your application is in', line: `${cap(JOIN_REVIEWER)} reads it and answers you.`, href: '/join' }
         : { title: 'Start joining', line: 'Joining lets you offer help on tasks and ask to join a circle.', href: '/join' },
       journey: 0,
       counts,
@@ -219,12 +219,15 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     }
   }
 
-  // 1. A person waiting on you, the oldest first (leads and admins; RLS and the queries above decide who counts)
+  // 1. A person waiting on you (leads and admins; RLS and the queries above decide who counts): a stay request first,
+  // the same as without the design review (nobody has answered it yet, and a guest is choosing dates; QA, 29 Nov: the
+  // card showed older booking requests while a stay request waited), then the oldest of the others
   const waiting = ([
+    ['stay', counts.people, stays.oldest ? { created_at: stays.oldest, user_profiles: null } as Waiting : undefined],
     ['application', counts.applications, appsRes.data?.[0] as Waiting | undefined],
     ['booking', counts.bookings, bookingsRes.data?.[0] as Waiting | undefined],
-    ['stay', counts.people, stays.oldest ? { created_at: stays.oldest, user_profiles: null } as Waiting : undefined],
-  ] as const).filter(([, n, w]) => n > 0 && w?.created_at).sort((a, b) => a[2]!.created_at.localeCompare(b[2]!.created_at))
+  ] as const).filter(([, n, w]) => n > 0 && w?.created_at)
+    .sort((a, b) => Number(b[0] === 'stay') - Number(a[0] === 'stay') || a[2]!.created_at.localeCompare(b[2]!.created_at))
   if (waiting.length) {
     const [kind, n, w] = waiting[0]
     const who = kind === 'stay' ? stays.who ?? undefined : whoOf(w)

@@ -114,7 +114,7 @@ function Row({ r, leaver, today }: { r: DayRow; leaver: boolean; today: string }
           <span className="cg-tags">
             {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
             {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
-            {r.turnover === false && r.room && <Tag icon="bed">Free after</Tag>}
+            {r.turnover === false && r.room && <Tag icon="bed">Room available after</Tag>}
             {r.food.map((f, i) => (
               <span key={i} className="cg-food">
                 {f.diet && <Tag icon="bowl">{f.who ? `${f.who}: ` : ''}{f.diet}</Tag>}

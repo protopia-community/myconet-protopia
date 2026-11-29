@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { modLabel } from '@/core/lib/module-label'
 
 const STATUS_META: Record<string, { label: string; color: string }> = {
-  pending:   { label: 'Pending',   color: '#f59e0b' },
+  pending:   { label: 'Proposed',  color: '#f59e0b' },
   accepted:  { label: 'Accepted',  color: '#22c55e' },
   active:    { label: 'Active',    color: '#3b82f6' },
   rejected:  { label: 'Declined',  color: '#ef4444' },

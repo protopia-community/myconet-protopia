@@ -62,7 +62,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   so it says nothing about VAT.
 - **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
   is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
-  Back and Continue stay at the bottom of the screen on a desktop (decision #138); the done screen shows the reference,
+  Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
   "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
@@ -239,10 +239,13 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 
 One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
-widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: **Open stay page** first, then the stay
-page's sections, compact, read from `GET /api/stays/admin/<id>`; then actions, where they are, the last 10 log lines). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+widths, Group by, a filter bar; on a phone only Name is pinned) or Cards (a phone's default); a row, a card or a strip card
+opens the side panel (`PersonPanel`: **Open stay page** first, a room clash on top, then the stay page's sections, compact,
+read from `GET /api/stays/admin/<id>`, with the actions under Next step; then where they are, the last 10 log lines; #138). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
-`set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
+`set_presence`): On site, Away, Test account, with a note; beside a name it reads **Marked on site / Marked away** as a
+square tag with a pin. Test accounts and their stays are left out of every People list and count and the menu's
+(`lib/test-accounts.ts`); `/admin/people?tests=1` shows them.
 
 ## The pages (`admin/`)
 

@@ -17,11 +17,22 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: the coordinator's QA findings on the booking wizard: "incl. 13% VAT" / "plus 13% VAT" on prices; the red line
   clears once answered; Change returns to the summary; finished steps tappable; work-trade words right for any place;
   done screen with reference, send again and Explore; P3 fixes (card names, marks key, step count, phone groups,
-  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #138.
+  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #139.
 - Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
 - Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,PhoneField.tsx}`, `web/src/modules/m20-stays/{book.css,README.md}`,
   `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m15-bookings/StayCalendar.tsx`,
   `web/src/app/api/stays/request/route.ts`, `design/decisions.md`, `changes/booking-qa-pass.md`.
+
+## 2026-11-29 — People on a phone; side panel in the stay page's order; test accounts out of every count (Claude, for Sonia) · **core exception**
+- What: phone grid pins only Name and Cards is a phone's default; cards open the side panel; Needs action is its own
+  filter; the panel follows the stay page (About them first, actions under Next step) and shows a room clash, also on
+  review cards; "Marked on site" tag; test accounts out of every People list and count and the menu's
+  (`lib/test-accounts.ts`, `?tests=1`); tab counts mean "needs the team"; the menu's next step puts a stay request first;
+  words (not recorded, Type, 1 stay, Room available after, Imported room booking, the placeholder log line, $, years);
+  grid polish (sticky group labels, no jump, 14px resize, Type on click). Decision #138. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/**` (admin, lib, css), `web/src/core/lib/menu-server.ts`,
+  `web/src/app/admin/people/page.tsx`, `web/src/app/api/stays/admin/[id]/confirm/route.ts`, `LEXICON.md`,
+  `design/decisions.md`, `changes/people-phone-panel.md`.
 
 ## 2026-11-29 — Stays: guests sign their agreements in the portal (Claude, for Sonia) · **core exception**
 - What: Finish booking's "I agree" asks for the full name and a signature drawn with a finger or a mouse; the PNG goes

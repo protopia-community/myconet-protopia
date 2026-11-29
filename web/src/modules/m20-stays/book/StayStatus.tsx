@@ -156,7 +156,10 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
             <div className="rs-go">
               <div className="rs-go__btns">
                 <a className="sb-go" href="/about" target="_blank" rel="noopener"><Icon name="compass" size={16} /> Explore the portal</a>
-                <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>
+                {/* With their account, Join the portal said the opposite of "Your account is ready" (QA, 29 Nov) */}
+                {x.hasAccount
+                  ? <a className="rs-go__soft" href="/auth/login"><Icon name="key" size={16} /> Sign in</a>
+                  : <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>}
               </div>
               {x.hasAccount
                 ? <p className="rs-go__line"><Icon name="key" size={14} /> Sign in to come back to your stay, or keep this link.</p>

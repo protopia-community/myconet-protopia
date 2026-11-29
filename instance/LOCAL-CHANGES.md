@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Your account fixes on the stay page (Claude, for Sonia) · **core exception**
+- What: after Create account, the private link's first opening says "Your account is ready" (the service client no
+  longer memoizes reads, so a read after its own write sees it; one first opening only; a later one waits for it);
+  the profile leaves placeholder mode (`approved = true`), so Admin says "Has an account"; Sign in instead of Join the
+  portal with an account; "Send it again" / Get a new link say when the limits stopped the email. No migration.
+- Why: the coordinator's re-test of #306, 29 Nov (P2, P2, P3).
+- Files: `web/src/core/lib/supabase/service.ts`, `web/src/app/api/stays/lost-link/route.ts`,
+  `web/src/modules/m20-stays/lib/{account,server}.ts`, `web/src/modules/m20-stays/book/{private-server.ts,StayStatus,BookFlow,LostLink}.tsx`,
+  `changes/account-fixes.md`, screenshots in `instance/design/screenshots/account-fixes-2026-11-29/`.
+- Core later? yes, with the next Stays batch (`npm run upstream`).
+
 ## 2026-11-29 — No name flash in the top bar (Claude, for Sonia) · **core exception**
 - What: the top bar starts from the server's `isLoggedIn` and `me`, so a signed-in person no longer sees "? Member" /
   "Sign in" for 1–3 s. The "Protopia Portal" name in the menu and footer came with core v4.158.1 (#194), so this

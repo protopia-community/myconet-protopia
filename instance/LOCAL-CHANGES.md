@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Stays: extra charges for food, laundry and more (Claude, for Sonia) · **core exception**
+- What: `stay_charges` (migration 20270117000000, not applied): food / laundry / other charges per stay, added in Deal
+  and payment (food presets from `stays.food.perDay`), counted in Still to pay everywhere; paid through ordinary
+  payments. Behind `"stays"`.
+- Files: `supabase/migrations/20270117000000_stay_charges.sql`, `web/src/modules/m20-stays/lib/{deal,types}.ts`,
+  `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts,contacts-server.ts}`,
+  `web/src/modules/m20-stays/book/{private-server.ts,StayStatus.tsx,FinishFlow.tsx}`,
+  `web/src/app/api/stays/{daily,admin/[id]/send-link}/route.ts`, `web/src/modules/m20-stays/stays-admin.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/stay-extra-charges.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

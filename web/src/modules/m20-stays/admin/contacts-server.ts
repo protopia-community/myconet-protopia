@@ -116,6 +116,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     }
   }
   const stayById = new Map(data.stays.map(s => [s.id, s]))
+  const chargesOf = new Map<string, StaysData['charges']>()
+  for (const c of data.charges ?? []) chargesOf.set(c.stay_id, [...(chargesOf.get(c.stay_id) ?? []), c])
   const payOf = new Map<string, StayPaymentRow[]>()
   for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
   const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
@@ -151,7 +153,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     const prof = pid ? profile.get(pid) : undefined
     const pays = payOf.get(s.id) ?? []
     const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
-    const due = balanceDue(s.total_amount, pays)
+    const due = balanceDue(s.total_amount, pays, chargesOf.get(s.id))
     let money: ContactRow['money'] = null
     if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
     else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
@@ -199,7 +201,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
       presence: pid ? presenceOf.get(pid) ?? null : null,
-      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
+      sheet: sheetOf(s, pays, chargesOf.get(s.id) ?? [], staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : []),
     })
   }
 
@@ -218,7 +220,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   return rows
 }
 
-function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[]): ContactRow['sheet'] {
+function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges'], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[]): ContactRow['sheet'] {
   const nights = nightsBetween(s.check_in, s.check_out)
   const gt = guestTypeOf(nights, s.hours_per_week, staff?.guest_type)
   const paid = pays.filter(p => p.checked_at).reduce((n, p) => n + Number(p.amount ?? 0), 0)
@@ -226,7 +228,8 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: strin
   return {
     guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
     nights, days: nights === null ? null : nights + 1,
-    paid, toBePaid: s.total_amount === null ? null : Math.max(0, Number(s.total_amount) - paid),
+    // His To be paid: the total plus extra charges (food, laundry), less what's checked
+    paid, toBePaid: balanceDue(s.total_amount, pays, charges),
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,

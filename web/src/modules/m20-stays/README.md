@@ -243,6 +243,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 | `stay_emergency` | The emergency contact | admins, `stay_settings.general_managers` |
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
 | `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
+| `stay_charges` | Extra charges on a stay (migration 20270117000000): `food`, `laundry` or `other`, an amount and a note, added and removed in the stay page's **Deal and payment** (food presets from `stays.food.perDay`: a day, a week, the whole stay). Counted in **Still to pay** everywhere (`lib/deal.ts › balanceDue`: the total plus charges, less checked payments): the stay page, Contacts' money and To be paid, the guest's Pay the rest, the balance reminder. Paid through `stay_payments` like the rest; Deposit paid / Fully paid still follow the total alone. Every add and removal is logged (`deal`) | admins write, the hospitality lead reads |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
 | `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
 

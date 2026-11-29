@@ -3,6 +3,7 @@ import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { DraftSwipe } from './DraftSwipe'
 import { useEffect, useState } from 'react'
 import { setAgentContext } from '@/core/lib/agent-context'
+import { sectionUrl } from '@/core/lib/section-return'
 import { createClient } from '@/core/lib/supabase/client'
 import { fmtTaskWhen, isTaskOverdue } from '@/core/lib/tasks'
 import { isJoiningOrAbove } from '@/core/lib/roles'
@@ -26,6 +27,7 @@ import { NameTag } from './NameTag'
 import { TaskModal, BellIcon, SubscriberNames, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { TeamPicker } from './TeamPicker'
 import { PriorityPicker } from './Priority'
+import { TagPicker, TagPills, tagSuggestions } from './TagPicker'
 import { PermissionNoticeModal } from './PermissionNoticeModal'
 import { LinkedEventsList } from '@/modules/m14-events/LinkedEventsList'
 import type { CalendarEvent } from '@/modules/m14-events/types'
@@ -129,6 +131,7 @@ export default function ProjectDetailClient({
   const [editCircle, setEditCircle] = useState<CircleSlug | ''>(circles.has(project.circle) ? project.circle : '')
   const [editTeam, setEditTeam] = useState(project.team_id ?? '')
   const [editDeadline, setEditDeadline] = useState<string | null>(project.deadline ?? null)
+  const [editTags, setEditTags] = useState<string[]>(project.tags ?? [])
   const [savingSettings, setSavingSettings] = useState(false)
 
   // ── Proposal form ─────────────────────────────────────────────────────────
@@ -359,6 +362,7 @@ export default function ProjectDetailClient({
       circle: editCircle || null,
       team_id: editTeam || null,
       deadline: editDeadline || null,
+      ...(project.tags != null || editTags.length ? { tags: editTags } : {}),
     }).eq('id', project.id).select('id')
     setSavingSettings(false)
     if (error || !data?.length) {
@@ -371,6 +375,10 @@ export default function ProjectDetailClient({
     }
     router.refresh()
   }
+
+  // Back to the board with the filters it had in this tab (Protopia's board review, 28 Nov)
+  const boardHref = '/operations'
+  const backToBoard = (e: React.MouseEvent) => { const to = sectionUrl(boardHref); if (to !== boardHref && !e.metaKey && !e.ctrlKey) { e.preventDefault(); router.push(to) } }
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -396,7 +404,7 @@ export default function ProjectDetailClient({
         </div>
       ) : V4 ? (
         <>
-          <Link href="/operations" className="v4-back"><V4Icon name="left" size={14} />Operations</Link>
+          <Link href={boardHref} onClick={backToBoard} className="v4-back"><V4Icon name="left" size={14} />Operations</Link>
           {/* The prototype's project hero: the circle's colour, its name, the lead and the calendar at hand */}
           <div className="pj4-hero" style={{ ['--c' as string]: circles.has(project.circle) ? circles.meta(project.circle).color : '#8a8f9c' }}>
             {circles.has(project.circle) && (
@@ -409,7 +417,7 @@ export default function ProjectDetailClient({
           </div>
         </>
       ) : (
-      <Link href="/operations" style={{ fontSize: 13, color: 'var(--ink-4)', fontWeight: 500, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, marginBottom: 28 }}>
+      <Link href={boardHref} onClick={backToBoard} style={{ fontSize: 13, color: 'var(--ink-4)', fontWeight: 500, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, marginBottom: 28 }}>
         ← Operations
       </Link>
       )}
@@ -1013,6 +1021,12 @@ export default function ProjectDetailClient({
               </div>
 
               <div style={{ marginBottom: 12 }}>
+                <label htmlFor="pj-tags" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>Tags</label>
+                {settingsBlock ? (project.tags?.length ? <TagPills tags={project.tags} max={10} /> : <span style={{ fontSize: 13, color: 'var(--ink-4)' }}>No tags</span>)
+                  : <TagPicker id="pj-tags" value={editTags} onChange={setEditTags} suggestions={tagSuggestions([project, ...deliverables])} />}
+              </div>
+
+              <div style={{ marginBottom: 12 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>Status</label>
                 <select value={editStatus} onChange={e => setEditStatus(e.target.value)} aria-label="Status" {...rv('v4-input pj5-field', { ...inputStyle, padding: '8px 12px', fontSize: 13 })}>
                   <option value="later">Later</option>
@@ -1099,6 +1113,8 @@ export default function ProjectDetailClient({
           people={people}
           projects={projectOptions}
           teams={teams}
+          tagSuggestions={tagSuggestions([project, ...deliverables])}
+          fullPageLink={false}
           onClose={() => setEditModal(null)}
           onSaved={t => {
             // Filed into another project, or onto the board: it leaves this project's list

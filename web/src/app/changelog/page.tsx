@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.161.0',
+    date: '2026-11-29',
+    title: 'Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab',
+    items: ['Stays (communities that turn it on): Finish booking\'s \\"I agree\\" asks for your full name and a signature drawn with a finger or a mouse; the team sees both on the stay\'s page.', 'Stays: the morning jobs (Ready to arrive, hold reminders and releases, the team\'s summary) run on their own each morning in the community\'s time zone.', 'Stays: booking fits a laptop screen, Who sees you shows your profile as members see it, and the private link asks you to choose a password first; your stay\'s page shows the deal the team wrote and a full progress bar once you\'re here.', 'Edit profile (with the design review): one field layout, nicer boxes, and the eye on every tab; your own profile shows what members see first.'],
+  },
+  {
     version: 'v4.160.0',
     date: '2026-11-29',
     title: 'One calendar for who stays where',

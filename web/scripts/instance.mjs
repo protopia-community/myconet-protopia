@@ -61,6 +61,7 @@ export function loadInstance() {
     if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stays.meetLink: an https:// link')
     if (sr.agreements?.url && !/^https:\/\//.test(sr.agreements.url)) problems.push('stays.agreements.url: an https:// link')
     if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stays.deposit: { "max": 500, "percent": 50 }')
+    if (sr.dailyHour !== undefined && sr.dailyHour !== false && !(Number.isInteger(sr.dailyHour) && sr.dailyHour >= 0 && sr.dailyHour <= 23)) problems.push('stays.dailyHour: the hour of the morning jobs in the community\'s time zone, 0–23 (false = off)')
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
     if (sr.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sr.email.from ?? '')) problems.push('stays.email.from: an email address')
     if (sr.teamEmail !== undefined && !((typeof sr.teamEmail === 'string' || Array.isArray(sr.teamEmail)) && teamEmails(sr).every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))) problems.push('stays.teamEmail: an email address, or a list of them')
@@ -69,10 +70,21 @@ export function loadInstance() {
   return cfg
 }
 
+/** The hour (0–23, community time) Stays' daily jobs run, or null: "stays.dailyHour", only with Stays on */
+function staysDailyHour(cfg) {
+  const h = cfg.stays?.requests === true ? cfg.stays.dailyHour : undefined
+  return Number.isInteger(h) ? h : null
+}
+
 function wranglerConfig(cfg) {
+  // Timed jobs (only Stays' daily jobs so far) need the custom entry that adds `scheduled` (web/worker.ts) and a Cron
+  // Trigger. It fires hourly, as crons run on UTC; worker.ts runs each job at its own hour in the community's zone.
+  // The list is always written, so turning the jobs off removes the trigger on the next deploy.
+  const timed = staysDailyHour(cfg) !== null
   return {
     $schema: 'node_modules/wrangler/config-schema.json',
-    main: '.open-next/worker.js',
+    main: timed ? 'worker.ts' : '.open-next/worker.js',
+    triggers: { crons: timed ? ['0 * * * *'] : [] },
     name: cfg.cloudflare.workerName,
     ...(cfg.cloudflare.accountId ? { account_id: cfg.cloudflare.accountId } : {}),
     workers_dev: true,
@@ -163,6 +175,8 @@ function publicEnv(cfg) {
     } : {}),
     // Where the team's emails go (lib/mail.ts › teamEmails), comma-separated; empty = every admin and the hospitality lead(s)
     ...(cfg.stays?.requests === true ? { STAYS_TEAM_EMAIL: teamEmails(cfg.stays).join(',') } : {}),
+    // The hour Stays' daily jobs run in the community's time zone (web/worker.ts; the key: STAYS_DAILY_SECRET)
+    ...(staysDailyHour(cfg) !== null ? { STAYS_DAILY_HOUR: String(staysDailyHour(cfg)) } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
     // The community hosts people on site: Edit profile asks what brings you, daily work, experience, ideas, diet

@@ -50,6 +50,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
   const card = room ? cardOf(kindInfos(book.rooms), room.id) : undefined
   const photo = (card as { photo?: string | null } | undefined)?.photo ?? room?.photo ?? null
   const adults = v.people.filter(p => !p.is_child).length || 1
+  // The team's deal written on the stay without a total yet (a hand-made work-trade, Sonia's own stay on 29 Nov): the
+  // deal is the answer, not the list-price estimate
+  const dealOnly = s.total_amount === null && !!s.deal_note?.trim()
   // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts)
   const est = stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week)
   const nights = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00Z`) - Date.parse(`${s.check_in}T00:00Z`)) / 86400000) : 0
@@ -83,6 +86,8 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
     s.stage === 'on_site' ? "You're here" : s.stage === 'left' ? 'Your stay' : "You're coming",
   ]
   const now = asked ? 1 : s.stage === 'confirmed' ? 3 : booked || s.stage === 'on_site' ? 4 : s.stage === 'left' ? 5 : -1
+  // Bars: the finished steps; on site, the last one too (Sonia, 29 Nov: "one stick left" while she was already here)
+  const filled = s.stage === 'on_site' ? 5 : now
 
   // One main action
   const payRest = booker && booked && x.due > 0 && !x.waiting
@@ -103,11 +108,13 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
     ...(s.total_amount !== null ? [{ icon: 'check-circle' as IconName, label: 'Total', value: `${money(s.total_amount, s.currency)}${s.deal_note ? ` · ${s.deal_note}` : ''}` }] : []),
     ...(booker && v.phone ? [{ icon: 'phone' as IconName, label: noWa ? 'Phone (no WhatsApp)' : 'WhatsApp', value: showPhone(v.phone) }] : []),
     ...(booker && (s.answers.about || s.answers.what_brings_you) ? [{ icon: 'chat' as IconName, label: 'About you', value: [s.answers.about, s.answers.what_brings_you].filter(Boolean).join(' · ') }] : []),
+    // Last and across the card, whole
+    ...(dealOnly ? [{ icon: 'handshake' as IconName, label: 'Your deal', value: s.deal_note!.trim(), full: true }] : []),
   ]
 
   return (
     <div className="sb sb--flow sb--split rs">
-      <div className="sb-progress sb-progress--steps" aria-hidden="true">{journey.map((_, i) => <i key={i} className={i < now || now === 5 ? 'on' : undefined} />)}</div>
+      <div className="sb-progress sb-progress--steps" aria-hidden="true">{journey.map((_, i) => <i key={i} className={i < filled ? 'on' : undefined} />)}</div>
       <div className="sb-body">
         <div className="sb-intro">
           <div className="sb-head">
@@ -129,16 +136,16 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           )}
         </div>
         <div className="sb-content">
-          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. Use the reference {s.ref}.</p>}
+          {/* Choose a password first, in every state, for anyone on the stay with an email (decision: every booker gets an
+              account; Sonia, 29 Nov: "let's go with the proposal") */}
+          {viewer === 'visitor' && !x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} first />}
+          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment's reference, write your full name, so we can find it.</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
-            title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
-            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
+            title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
+            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
             rows={rows} />
-          {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && (booker || (!x.hasAccount && v.me.email)) && (
-            <div className="rs-extra">
-              {booker && <KeepPosted token={token} initial={!!s.answers.keep_posted} />}
-              {!x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} open={!!s.answers.want_account && booker} />}
-            </div>
+          {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
+            <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>
           )}
           {/* Nothing to do now: where to go next (Sonia, 28 Nov: "how do i explore the portal") */}
           {!mustAct && (viewer === 'visitor' ? (
@@ -147,7 +154,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
                 <a className="sb-go" href="/about" target="_blank" rel="noopener"><Icon name="compass" size={16} /> Explore the portal</a>
                 <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>
               </div>
-              <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay.</p>
+              {x.hasAccount
+                ? <p className="rs-go__line"><Icon name="key" size={14} /> Sign in to come back to your stay, or keep this link.</p>
+                : <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay until you choose a password.</p>}
             </div>
           ) : (
             <div className="rs-go">

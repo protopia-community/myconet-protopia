@@ -31,7 +31,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 | Where would you like to help | The circles, and work exchange before (only after a yes); a Yes opens "Tell us about it" (where, and for how long), saved as "Yes: …" in `exchange_experience` |
 | Your details | Name, email, WhatsApp as two fields: the country's code (Costa Rica +506 first, then common ones, then A to Z; a number typed with its own + wins) and the number, saved as one `+50688887777` (`book/PhoneField.tsx`; signed in: only a missing WhatsApp) |
 | Tell us about yourself | About them, what brings them, how they heard (only when the link doesn't say) |
-| Who sees you | No account only: the name card ("Members on site see your name") and **Show me to other members**, on by default, tap to make private (`answers.show_profile`); the words are `core/lib/who-sees.ts`, shared with joining at once and the profile's eye |
+| Who sees you | No account only: their profile as members would see it (photo from About you, name, what they're up to), then who sees what (name: people here while they are; profile: every member, or only the team; email, WhatsApp and stay: only the team), and **Do not show my profile to other members**, unticked, so it's shared unless they tick it (`answers.show_profile`) |
 | Check and send | One summary card: the place's photo, name and estimate on top, then a row per answer with its icon and Change; "A request, not a commitment"; Turnstile |
 
 - **The look** (decision #117): each screen has its mark (one icon on a pastel round) and "Step n of N" over the
@@ -78,6 +78,9 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
+- **Choose a password** (decision #135): every booker gets an account. Without one, the private page's first card, in
+  every state and for anyone on the stay with an email, asks for a password (`AccountBox first`, `/account`); then it
+  says to sign in next time. The booking's done screen and Who sees you say the link is where they choose it.
 
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 
@@ -86,8 +89,10 @@ Once an admin confirms (the room is booked and held `holdDays`), the booker's pr
 <community> Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
 "Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
 values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
-(its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
-`community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
+(its terms, then one "I agree" for both, **signed**: the full name typed and a signature drawn with a finger or a mouse,
+`book/SignatureBox.tsx`; both versions, the name and the time are kept: `agreements_version`, e.g.
+`community 0.5 · stay 0.2`, `signed_name` and `agreed_at`; the drawing is a PNG in the private `stay-signatures` bucket,
+`signature_path`, shown to the team on the stay's page) → **payment** (the deposit,
 `deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy ("write your full name": Copy gives `STAY-4821 Maya Rivers`, the code first so a bank that cuts it keeps it); one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows
@@ -117,11 +122,17 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
   coming!" the first time). **Payment is tracked by hand**: an admin taps Checked. The Wise email reader comes later
   and adds its payments with source `wise-email` (and `wise_seen`); Checked stays the admin's.
-- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret; the Worker has no
-  timer, so something outside calls it each morning): the hold reminder a day before, a hold that ran out without
-  "I paid" lets the room go (back to Talking, the team told), the balance reminder 14 days before arrival, Arriving
-  and Left by the calendar, forgetting what's due (`stays_forget_due`, migration `20270105000100_stays_daily.sql`),
-  and the morning summary to the team when something waits. Each reminder once per stay; safe to call twice.
+- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret). With
+  `"stays": { "dailyHour": 6 }` in instance config the Worker calls it itself: `scripts/instance.mjs` points wrangler at
+  `web/worker.ts` (OpenNext's handler plus `scheduled`) and adds an hourly Cron Trigger; the job runs at that hour in
+  `timeZone`, tried up to three times. Left out, nothing calls it (anyone with the key still can). The jobs: the hold
+  reminder a day before, a hold that ran out without "I paid" lets the room go (back to Talking, the team told; not
+  when the guest arrives today or is here: the summary asks the team), the balance reminder 14 days before arrival,
+  Arriving and Left by the calendar, forgetting what's due (`stays_forget_due`, migration
+  `20270105000100_stays_daily.sql`), and the morning summary to the team when something waits. Each reminder once per
+  stay and the summary once a day, so a second run does nothing twice. Test stays (someone on them has
+  `presence = 'test'`) get the guest's emails but no team email and no number in the summary; stays with no money here
+  (imported from room bookings, no total) never get a payment reminder.
 - **Members** (`20270105000000_stays_members.sql`): when an admin checks a stay's deposit, everyone on it with an
   account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
   later is promoted then. Without an account they stay a guest. Nobody is moved down.

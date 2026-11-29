@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay emails: logo and place photo back, buttons answer at once (Claude, for Sonia) · **core exception**
+- What: the emails' images come through the portal's own `/email-img/…` (only the mark and places' photos from the
+  `branding` bucket); the stay routes send their emails after the response, so I paid and Checked answer at once.
+  Behind `"stays"`; no migration.
+- Files: `web/src/app/email-img/[...path]/route.ts`, `web/src/modules/m20-stays/lib/{email-images.ts,email-layout.ts,mail.ts,notify.ts,incoming.ts}`,
+  `web/src/app/api/stays/{request,daily,link/[token]/{paid,cancel,update,finish}}/route.ts`, `web/src/modules/m20-stays/README.md`,
+  `instance/scripts/stay-emails-preview.ts`, `changes/stay-emails-images-fast.md`.
 ## 2026-11-28 — Booking asks for WhatsApp when the number on file can't be used (Claude, for Sonia) · **core exception**
 - What: signed in with a number on file but no country code, the wizard skipped the WhatsApp screen and Send request
   then refused it with no box to fix it. The screen is skipped only for a whole +number. Behind `"stays"`; no migration.

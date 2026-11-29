@@ -8,9 +8,10 @@
  * Kept plain enough for Gmail's spam filter (28 Nov: the first emails in this layout went to Spam, sent from a Gmail
  * account with links to workers.dev): no hidden text (no hidden preview line padded with invisible characters), no
  * images from another host than the portal's own (the logo and place photos live on Supabase storage, a host phishing
- * mail often uses), and one link to the portal, the button. The old two-line emails had none of these and reached
- * the inbox; the headers (smtp.ts) are the same for both.
+ * mail often uses: they come through the portal's `/email-img/…`, `email-images.ts`), and one link to the portal, the
+ * button. The old two-line emails had none of these and reached the inbox; the headers (smtp.ts) are the same for both.
  */
+import { emailImageUrl } from './email-images'
 import type { StayMessage } from './messages'
 
 const BRAND_MARK = process.env.NEXT_PUBLIC_BRAND_MARK || ''
@@ -31,16 +32,10 @@ function button(label: string, url: string) {
 </td></tr></table>`
 }
 
-/** An image only from the portal's own host: from anywhere else it reads as spam (see above) */
-function ownImage(url: string | null | undefined, siteUrl: string): string | null {
-  if (!url || !siteUrl) return null
-  try { return new URL(url, siteUrl).host === new URL(siteUrl).host ? url : null } catch { return null }
-}
-
 function card(m: StayMessage, siteUrl: string) {
   const c = m.card
   if (!c) return ''
-  const photo = ownImage(c.photo, siteUrl)
+  const photo = emailImageUrl(c.photo, siteUrl)
   const pill = c.status ? `<span class="pill" style="display:inline-block;font-family:${FONT};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;background:${c.status.tone === 'bad' ? C.redSoft : C.greenSoft};color:${c.status.tone === 'bad' ? C.red : C.green}">${esc(c.status.label)}</span>` : ''
   const rows = c.rows.filter(r => r.value).map((r, i) => `<tr>
 <td class="muted" valign="top" style="padding:${i ? '9px' : '0'} 12px 0 0;font-family:${FONT};font-size:14px;line-height:20px;color:${C.muted};white-space:nowrap;width:1%">${esc(r.label)}</td>
@@ -61,7 +56,7 @@ ${c.note ? `<p class="muted" style="margin:12px 0 0;font-family:${FONT};font-siz
 }
 
 export function renderEmail(m: StayMessage, portal: string, siteUrl: string) {
-  const logo = ownImage(BRAND_MARK, siteUrl)
+  const logo = emailImageUrl(BRAND_MARK, siteUrl)
   const lines = m.lines.slice(0, 3).map(l => `<p class="text" style="margin:0 0 10px;font-family:${FONT};font-size:16px;line-height:24px;color:${C.text}">${esc(l)}</p>`).join('\n')
   // The team's emails put the facts first, to act fast (the card right under the headline)
   const links = (m.links ?? []).map(l => `<a href="${esc(l.url)}" style="color:${C.green};font-weight:600;text-decoration:underline">${esc(l.label)}</a>`).join(' &nbsp;·&nbsp; ')

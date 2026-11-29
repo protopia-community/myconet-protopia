@@ -5,6 +5,7 @@
  * From the community's own address, so replies reach its inbox. When no secret is set, or sending fails, nothing
  * breaks: the message (subject and recipient count, never the link) goes into the stay's log as "email not sent".
  */
+import { after } from 'next/server'
 import { realEmail } from './show'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from '@/modules/m18-meetings/lib/smtp'
@@ -16,13 +17,29 @@ import { logStay } from './server'
 export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.STAYS_SMTP_HOST && process.env.STAYS_SMTP_PASSWORD)
 
 /**
- * Sends one message to each address (nobody sees the others) and logs it on the stay. A message written from the
- * stay's facts (the summary card, the subject's place and reference) reads them here, once. Never throws
+ * Runs a stay's emails after the response, so nobody waits on SMTP (28 Nov: "Send" on I paid and "Checked" on the
+ * stay's page took 6–8 s). Under OpenNext `after()` is the Worker's waitUntil, which keeps it running for up to 30 s
+ * after the response. Anything that throws goes into the stay's log as "email not sent". Outside a request (a
+ * script) it runs at once.
  */
-export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[], email: StayEmail, who: 'guest' | 'team',
-  opts: { keepStayPeople?: boolean } = {}) {
+export function afterResponse(service: SupabaseClient, stayId: string, task: () => Promise<unknown>) {
+  const run = () => task().catch(e =>
+    logStay(service, stayId, 'email_not_sent', { body: (e instanceof Error ? e.message : String(e)).slice(0, 200) }).catch(() => {}))
+  try { after(run) } catch { void run() }
+}
+
+/**
+ * Sends one message to each address (nobody sees the others) and logs it on the stay. `'team'`: the admins and the
+ * hospitality lead(s), looked up then. A message written from the stay's facts (the summary card, the subject's
+ * place and reference) reads them here, once. **After the response** (`afterResponse`), unless `wait` (the daily
+ * job, which nobody waits on and which sends many). Never throws
+ */
+export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[] | 'team', email: StayEmail, who: 'guest' | 'team',
+  opts: { keepStayPeople?: boolean; wait?: boolean } = {}) {
+  if (!opts.wait) { afterResponse(service, stayId, () => sendStayMessage(service, stayId, to, email, who, { ...opts, wait: true })); return }
+  const recipients = to === 'team' ? await teamEmails(service) : to
   // Stand-in addresses (people from the old sheets, ghost profiles) can't receive mail: they're left out
-  let list = [...new Set(to.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
+  let list = [...new Set(recipients.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
   // A team email never goes to someone on that stay, even when they're on the team (Sonia booked as a guest and got
   // "New stay request: Sonia…"): they get only the guest's emails. The morning summary isn't about one stay: it keeps all
   if (who === 'team' && !opts.keepStayPeople) {

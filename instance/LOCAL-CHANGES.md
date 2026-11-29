@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Stay emails and screens agree at each step (Claude, for Sonia) · **core exception**
+- What: the request emails ask to open the private link and choose a password (as #289's done screen); the footer
+  says to reply to the email until the team has written; the arrival promise matches a team next action; the payment
+  reference is the full name everywhere; two team-email wording fixes. No migration. Send upstream with the next batch.
+- Files: `web/src/modules/m20-stays/lib/messages.ts`, `web/src/modules/m20-stays/book/{StayStatus,FinishFlow}.tsx`,
+  `web/src/modules/m20-stays/admin/next-action.ts`, `web/src/app/api/stays/daily/route.ts`, `changes/journey-pass.md`.
+
 ## 2026-11-29 — Core exceptions are in core v4.155.0 (Claude, for Sonia)
 - What: Stays, member tiers, the profile eyes and everything else listed here as **core exception** up to #284
   went to core as regen-Tribe/myconet#195 (v4.155.0, from PR #287); this repo took it in #291. Their entries

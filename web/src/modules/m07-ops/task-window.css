@@ -20,8 +20,6 @@
 .pp-pop { position: absolute; z-index: 20; left: auto; right: 0; top: calc(100% + 6px); width: max(100%, 260px);
   background: var(--surface, #fff); border-radius: 14px; box-shadow: 0 0 0 1px var(--rule, rgba(17,19,23,.12)), 0 16px 40px rgba(17,19,23,.16);
   overflow: hidden; }
-/* (a list as wide as its field, for a field in the left column: CirclePicker) */
-.pp-pop.pp-pop--fit { left: 0; right: 0; width: auto; min-width: 200px; }
 .pp-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--rule, rgba(17,19,23,.1)); color: var(--ink-4, #9aa0ab); }
 /* (beats the v4 look's rule for bare inputs in a window) */
 .pp .pp-search input.pp-q:not(#_), .pp .pp-search input.pp-q:not(#_):focus { flex: 1; border: 0; outline: 0; background: none; box-shadow: none; padding: 0; min-height: 0; height: auto; border-radius: 0; font: inherit; font-size: 14px; color: var(--ink, #111317); min-width: 0; }

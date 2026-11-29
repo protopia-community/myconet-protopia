@@ -2,7 +2,7 @@
 
 import { InlineIcon, Icon } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
-import { CirclePicker } from './CirclePicker'
+import { CirclePicker } from '@/core/components/v4/CirclePicker'
 import { DESIGN_REVIEW } from '@/core/lib/instance'
 import { partOfChoices } from './lib/task-edit'
 import { useEffect, useState } from 'react'

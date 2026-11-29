@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Bookings' Calendar scrolls sideways to later dates (Claude, for Sonia) · **core exception**
+- What: the Calendar shows three months from the chosen one at a fixed width per night, scrolls sideways with the
+  room names pinned, and opens on today; later months are marked in the header. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/{CalendarBoard.tsx,SheetViews.tsx}`, `web/src/modules/m20-stays/{sheets.css,README.md}`,
+  `changes/bookings-calendar-scroll.md`.
+
 ## 2026-11-28 — People: hours and food, every field in the side panel, one word per idea (Claude, for Sonia) · **core exception**
 - What: Hours a week and Food in People's grid (20+ hours cover the bed, food $20 a day, in To be paid until a total
   is set); Team view and Alban's sheet; Name and Status pinned; the action only when there is one; "not recorded"

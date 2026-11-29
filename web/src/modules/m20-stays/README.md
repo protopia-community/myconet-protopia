@@ -178,7 +178,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   before a yes whose next action is due, and join applications), money with no stay, then **Contacts** (the table, his
   columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
-- **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
+- **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, three months by bed, scrolling sideways) ·
   **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
   **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #125.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
@@ -191,8 +191,9 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   Tools & spaces; `/admin/users` and `/admin/permissions` open Roles. A stay's page stays `/admin/stays/<id>`.
 
 - **Alban's sheets** (decision #111): Contacts' **Sheet view** (`admin/SheetTable.tsx`) shows his columns, switchable,
-  and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
-  row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
+  and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is three months from
+  `?month=YYYY-MM` with a row per bed (`admin/SheetViews.tsx › MonthGrid`; fixed-width nights that scroll sideways, room
+  names pinned, opening on today; the arrows move a month), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
   **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.

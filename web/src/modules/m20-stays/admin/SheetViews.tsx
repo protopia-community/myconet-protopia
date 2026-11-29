@@ -72,7 +72,10 @@ export const ROOM_GROUPS = ['Cabins', 'Private rooms', 'Dorm: female', 'Dorm: ma
 export function MonthGrid({ data, peopleOf, loose, month, today, rows, ctx }: {
   data: StaysData; peopleOf: Map<string, StayPersonRow[]>; loose: LooseBooking[]; month: string; today: string; rows: ContactRow[]; ctx: Ctx
 }) {
-  const days = daysIn(month)
+  // Three months from the chosen one, so the Calendar scrolls sideways to later dates (Sonia, 29 Nov: "cannot scroll
+  // to the side to reveal more dates"); the arrows still move it a month at a time.
+  const second = nextMonth(month), third = nextMonth(second)
+  const days = [...daysIn(month), ...daysIn(second), ...daysIn(third)]
   const first = days[0], end = addDays(days[days.length - 1], 1)
   const rooms = data.rooms.filter(r => r.is_active !== false).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
     .map(r => ({ id: r.id, name: r.name, group: roomGroup(r) }))
@@ -81,7 +84,7 @@ export function MonthGrid({ data, peopleOf, loose, month, today, rows, ctx }: {
   const roomName = new Map(rooms.map(r => [r.id, r.name]))
   const keys = new Set(all.map(x => x.rowKey).filter(Boolean))
   return (
-    <CalendarBoard month={month} monthLabel={monthName(month)} prev={prevMonth(month)} next={nextMonth(month)} prevLabel={monthName(prevMonth(month)).split(' ')[0]} nextLabel={monthName(nextMonth(month)).split(' ')[0]}
+    <CalendarBoard month={month} monthLabel={monthName(month)} rangeLabel={`${monthName(month).split(' ')[0]} to ${monthName(third)}`} prev={prevMonth(month)} next={nextMonth(month)} prevLabel={monthName(prevMonth(month)).split(' ')[0]} nextLabel={monthName(nextMonth(month)).split(' ')[0]}
       days={days} today={today} rooms={rooms} groups={ROOM_GROUPS}
       segs={all.map(x => ({ key: x.key, itemId: x.itemId, from: x.from, to: x.to, request: x.kind === 'request', name: x.name, title: x.title, status: x.status, stayId: x.stayId, rowKey: x.rowKey }))}
       losing={losing.map(x => ({ key: x.key, name: x.name, dates: dates(x.from, x.to), room: roomName.get(x.itemId) ?? '', stayId: x.stayId }))}

@@ -91,7 +91,8 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'days': return x?.days?.toString() ?? ''
     case 'nights': return x?.nights?.toString() ?? ''
     case 'total': return cash(s?.total, s?.currency, forExport)
-    case 'paid': return s ? cash(x?.paid, s.currency, forExport) : ''
+    // Booked before: blank like To be paid (the money is in the team's sheet), not "$0"
+    case 'paid': return s && !x?.elsewhere ? cash(x?.paid, s.currency, forExport) : ''
     case 'toBePaid': return cash(x?.toBePaid, s?.currency, forExport)
     case 'room': return s?.room ?? ''
     case 'roomType': return x?.roomType ?? ''
@@ -129,7 +130,7 @@ const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' 
 /** Default column widths in px; dragging a header's edge changes them, remembered on this device */
 const WIDTH: Record<Col | 'name', number> = {
   name: 210, status: 170, action: 190, code: 112, type: 150, arrival: 108, departure: 112, days: 68, nights: 84, total: 84, paid: 80,
-  toBePaid: 156, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
+  toBePaid: 188, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
   hours: 116, food: 88,
 }
 export type GroupBy = '' | 'status' | 'type' | 'month'
@@ -273,7 +274,10 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                       ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}</span>
                       : c === 'paid' && r.sheet?.noAmount ? <span className="sh-warn" title="Marked paid, but no amount was recorded (imported from the room bookings). Add the total on the stay page.">not recorded</span>
                       : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
-                      : c === 'toBePaid' && r.sheet?.owedNote && r.sheet.toBePaid ? <span title={r.sheet.owedNote === 'food' ? 'Their hours pay for a dorm bed: food only, until a total is set' : r.sheet.owedNote === 'difference' ? 'Their hours pay for a dorm bed: this place costs the difference, until a total is set; food is in the extra charges' : 'Their hours pay for a dorm bed: this place costs the difference plus food, until a total is set'}>{cell(r, c)} <small className="sh-sub">{r.sheet.owedNote}</small></span>
+                      : c === 'toBePaid' && r.sheet?.estimate && r.sheet.toBePaid ? (
+                        // No total yet: the price list's estimate, in the stay page's words ("About $304 · incl. 13% VAT")
+                        <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
+                      )
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
                       : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>
                       : cell(r, c) || <span className="sh-none">–</span>}

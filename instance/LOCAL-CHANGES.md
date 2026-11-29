@@ -24,6 +24,37 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `changes/account-fixes.md`, screenshots in `instance/design/screenshots/account-fixes-2026-11-29/`.
 - Core later? yes, with the next Stays batch (`npm run upstream`).
 
+## 2026-11-29 — Finish booking: VAT said, work-trade room price adds up (Claude, for Sonia) · **core exception**
+- What: "incl. 13% VAT" wherever a guest sees the total (as the wizard says it); the stay agreement's Room price on
+  work-trade is the place less the dorm bed the hours pay for; errors clear once fixed; Back on every Finish booking
+  screen; "You paid …" whole on a phone. No migration.
+- Why: the coordinator's re-test of the booking flow (29 Nov), after #311.
+- Files: `web/src/modules/m20-stays/book/{FinishFlow.tsx,StayStatus.tsx,private-server.ts}`,
+  `web/src/modules/m20-stays/lib/{money,agreements}.ts`, `web/src/modules/m20-stays/book.css`,
+  `web/src/app/stay/[token]/page.tsx`, `changes/finish-booking-vat.md`.
+- Core later? yes (`npm run upstream`).
+
+## 2026-11-29 — People: the stay page's money in the side panel; next action after the link; Stayed before (Claude, for Sonia) · **core exception**
+- What: the side panel's Deal and payment uses `lib/money.ts` (Booked before, deal note, "About $X · incl. 13% VAT"); the
+  grid's To be paid says "about" in whole dollars with the VAT, Paid blank for Booked before; an approved booker who
+  opened the link or agreed is asked about the deposit, and Needs action flags "No deposit, arriving soon" (3 days);
+  Stayed before is past stays that happened (`stayedBefore`); rows and panel use `lib/clash.ts`; Approve/Decline in
+  the panel and on the review card; reference on Cards; Grid/Cards per screen size; "held until". Behind `"stays"`; no migration.
+- Why: the coordinator's re-test of People on v4.160.0 (P2 1–4, 6 and the P3 list).
+- Files: `web/src/modules/m20-stays/admin/{PersonPanel,ContactsTable,SheetTable,StayPage}.tsx`,
+  `web/src/modules/m20-stays/admin/{contacts-server,next-action,admin-server,estimate}.ts`, `web/src/modules/m20-stays/{contacts,panel}.css`,
+  `changes/people-money-next.md`.
+
+## 2026-11-29 — Finish booking and the stay page: eight QA fixes (Claude, for Sonia) · **core exception**
+- What: no stale Confirmed screen after "I paid"; Wise stays at hand; no "I paid" without a way to pay; answers shown
+  read-only with Change; one progress on the private page, all ticked at You're coming; "pay the rest before you
+  arrive" (Sonia's reminder answer); Cancel asks in a card that quotes the stay agreement's cancelling lines; one
+  "I agree and sign". Config note reworded. Decision #143. No migration.
+- Why: the coordinator's QA of the booking flow (Sonia, 29 Nov), waiting on #293 and #297.
+- Files: `web/src/modules/m20-stays/book/{FinishFlow,StayStatus,PrivateStay}.tsx`, `web/src/modules/m20-stays/book.css`,
+  `instance/config.jsonc`, `changes/finish-booking-qa.md`, `design/decisions.md`.
+- Core later? yes (`npm run upstream`).
+
 ## 2026-11-29 — No name flash in the top bar (Claude, for Sonia) · **core exception**
 - What: the top bar starts from the server's `isLoggedIn` and `me`, so a signed-in person no longer sees "? Member" /
   "Sign in" for 1–3 s. The "Protopia Portal" name in the menu and footer came with core v4.158.1 (#194), so this
@@ -53,27 +84,6 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/admin/people/page.tsx`, `web/src/app/api/stays/admin/[id]/confirm/route.ts`, `LEXICON.md`,
   `design/decisions.md`, `changes/people-phone-panel.md`.
 
-## 2026-11-29 — Stays: guests sign their agreements in the portal (Claude, for Sonia) · **core exception**
-- What: Finish booking's "I agree" asks for the full name and a signature drawn with a finger or a mouse; the PNG goes
-  to a private bucket, the name and path onto the stay; the team sees both on the stay's page. Behind `"stays"`.
-- Why: Sonia, 29 Nov: "add a signature box for contract agreements in the booking wizard so we have members sign in the portal".
-- Migration `20270118000000_stay_signatures.sql` (applied on Protopia, 29 Nov).
-- Files: `supabase/migrations/20270118000000_stay_signatures.sql`, `web/src/modules/m20-stays/book/{SignatureBox.tsx,FinishFlow.tsx}`,
-  `web/src/app/api/stays/link/[token]/finish/route.ts`, `web/src/modules/m20-stays/admin/StayPage.tsx`,
-  `web/src/modules/m20-stays/lib/types.ts`, `web/src/modules/m20-stays/{agreements.css,stays-admin.css,README.md}`,
-  `changes/stay-signature.md`.
-
-## 2026-11-29 — Stays' daily jobs run every morning from the Worker's own Cron Trigger (Claude, for Sonia) · **core exception**
-- What: `"stays": { "dailyHour": 6 }`; a custom Worker entry adds `scheduled`, an hourly cron runs `/api/stays/daily` at
-  06:00 Costa Rica time. The route sends the summary once a day, leaves test stays out of team emails and numbers, and
-  sends no payment reminders to stays with no money here. Balance reminders 3 days before arrival and once more a day
-  later (was 14 days; Sonia's rule, 29 Nov). No migration; secret `STAYS_DAILY_SECRET`.
-- Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
-- Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
-  `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-balance-3-days.md`.
-- Core later? sent: the timed run in regen-Tribe/myconet#201, the balance reminders in regen-Tribe/myconet#202 (stacked
-  on #201). The exception ends when a core release with both is taken.
-
 ## 2026-11-29 — Stays: one money breakdown, Booked before, money without approving again (Claude, for Sonia) · **core exception**
 - What: the stay page says its money once (`lib/money.ts`; a deal beats the estimate, "incl. 13% VAT"); **Booked before**
   for the stays imported ahead of today (`stays.booked_before`, "Money in Alban's sheet"); admins set the money on any
@@ -86,43 +96,6 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/api/stays/admin/[id]/{money,link}/route.ts`, `supabase/tests/tiers-boundary.sql`, `LEXICON.md`,
   `design/decisions.md`, `changes/stay-page-money.md`.
 - Core later? yes, with the Stays upstream.
-
-## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
-- What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
-  **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note
-  asks for the full name in the payment's reference. Behind `"stays"`; no
-  migration.
-- Files: `web/src/modules/m20-stays/book/{StayStatus,SummaryCard}.tsx`, `web/src/modules/m20-stays/book.css`,
-  `changes/stay-progress-deal.md`.
-
-## 2026-11-29 — Booking: About you fits the screen; Who sees you shows the profile and who sees what (Claude, for Sonia) · **core exception**
-- What: the About you step fits a laptop screen (the third question hid under Continue) and the pinned bar casts an
-  edge when more is below; Who sees you shows the photo, a profile preview, who sees each part, and "Do not show my
-  profile to other members" unticked by default. Behind `"stays"`; no migration.
-- Why: Sonia, 29 Nov: "3rd question is hidden", "already show my photo", "this whole slide can be much better and descriptive".
-- Also: every booker gets an account: the private link opens on "Choose a password" in every state (decision #135).
-- Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book/AccountBox.tsx,book/StayStatus.tsx,book.css,README.md}`,
-  `design/decisions.md`, `changes/who-sees-you-slide.md`.
-
-## 2026-11-29 — Stays: extra charges for food, laundry and more (Claude, for Sonia) · **core exception**
-- What: `stay_charges` (migration 20270117000000, not applied): food / laundry / other charges per stay, added in Deal
-  and payment (food presets from `stays.food.perDay`), counted in Still to pay everywhere; paid through ordinary
-  payments. Behind `"stays"`.
-- Files: `supabase/migrations/20270117000000_stay_charges.sql`, `web/src/modules/m20-stays/lib/{deal,types}.ts`,
-  `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts,contacts-server.ts}`,
-  `web/src/modules/m20-stays/book/{private-server.ts,StayStatus.tsx,FinishFlow.tsx}`,
-  `web/src/app/api/stays/{daily,admin/[id]/send-link}/route.ts`, `web/src/modules/m20-stays/stays-admin.css`,
-  `web/src/modules/m20-stays/README.md`, `changes/stay-extra-charges.md`.
-
-## 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (Claude, for Sonia) · **core exception**
-- What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
-  hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests
-  and travel plans are one pale card each. The section eye says "Who sees this: Members ▾". Your own profile page
-  shows what members see first, then "Just for you" (Only me sections, what's missing, You and Protopia). `"sectionVisibility": true`.
-  Decision #134. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
-- Files: `web/src/app/profile/edit/page.tsx`, `web/src/modules/m01-network/{profile-review.css,section-eye.css,SectionEye.tsx,ProfileReview.tsx}`,
-  `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
-- Core later? yes, with the profile visibility upstream (workstream E).
 
 ## 2026-11-29 — The next step shows only what's yours (Claude, for Sonia) · **core exception**
 - What: for everyone joined, the menu's and My dashboard's next step is, first match wins: a person waiting on you
@@ -149,6 +122,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   reference is the full name everywhere; two team-email wording fixes. No migration. Send upstream with the next batch.
 - Files: `web/src/modules/m20-stays/lib/messages.ts`, `web/src/modules/m20-stays/book/{StayStatus,FinishFlow}.tsx`,
   `web/src/modules/m20-stays/admin/next-action.ts`, `web/src/app/api/stays/daily/route.ts`, `changes/journey-pass.md`.
+
+## 2026-11-29 — More core exceptions are in core: v4.158.0 and v4.161.0 (Claude, for Sonia)
+- What: extra charges (#278) went to core as v4.158.0 (regen-Tribe/myconet#199); signatures (#297), the daily
+  jobs' Cron Trigger (#301), the stay page's deal and progress bar (#294), About you and Who sees you (#289) and
+  Edit profile's eye on every tab (#285) as v4.161.0 (regen-Tribe/myconet#201). Their entries are removed; this
+  repo took them with the v4.161.1 update. Still Protopia-only below: the next step (#286, Sonia's choice) and the
+  PRs merged after #201 was cut (#293, #299, #300, #306, #309, the QA fixes), which still need their own upstream.
 
 ## 2026-11-29 — Core exceptions are in core v4.155.0 (Claude, for Sonia)
 - What: Stays, member tiers, the profile eyes and everything else listed here as **core exception** up to #284

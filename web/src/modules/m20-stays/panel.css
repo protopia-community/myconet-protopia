@@ -45,3 +45,6 @@
 /* The panel lists every field of the row (Sonia, 28 Nov: "some fields are not readable at all"), in three groups */
 .pp-sub { margin: 4px 0 -4px 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); font-weight: 600; }
 .pp-unknown { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: #fff4d6; color: #7a5300; font-size: 11px; font-weight: 600; }
+/* Approve and Decline in plain sight for an application, above the other actions */
+.ct-decide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ct-decide .ct-chip { display: inline-flex; align-items: center; gap: 6px; }

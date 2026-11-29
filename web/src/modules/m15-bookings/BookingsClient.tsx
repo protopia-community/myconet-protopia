@@ -89,7 +89,7 @@ export default function BookingsClient({
     .filter(i => !tag || i.tags.includes(tag))
     // Under the design review the tags' plain words match too ("women" finds `female`)
     .filter(i => !q || [i.name, i.description ?? '', i.location ?? '', ...i.tags, ...(DESIGN_REVIEW ? i.tags.map(tagLabel) : [])].some(s => s.toLowerCase().includes(q)))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
 
   const myBookings = userId ? bookings.filter(b => b.user_id === userId && inScope(b)) : []
   const myUpcoming = now ? myBookings.filter(b => isHolding(b) && new Date(b.ends_at) > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : []
@@ -498,7 +498,7 @@ export default function BookingsClient({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {scopeItems
                 .filter(i => canManageItem(i, userId, role, leadCircles))
-                .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name))
+                .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }))
                 .map(i => (
                   <div key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 8, padding: '9px 12px', opacity: i.is_active ? 1 : 0.6 }}>
                     <Icon name={CATEGORY_META[i.category].icon} size={16} />

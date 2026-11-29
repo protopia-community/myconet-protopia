@@ -4,6 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/core/lib/supabase/server'
 import { STAYS_ON } from '../lib/config'
 import { stayAccess } from '../lib/server'
+import { todayKey } from '../lib/show'
+import type { Stage } from '../lib/stages'
 import type { StayAccess, StayChargeRow, StayEventRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import type { Unmatched } from './UnmatchedMoney'
 
@@ -96,14 +98,15 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     personIds.length ? supabase.from('stay_contacts').select('person_id, phone, arrival, media').in('person_id', personIds) : none,
     // Only admins and the general manager get rows back
     personIds.length ? supabase.from('stay_emergency').select('person_id, name, phone, relation').in('person_id', personIds) : none,
-    // Stayed before: other stays of anyone on this one
+    // Stayed before: other stays of anyone on this one that happened and are over (the coordinator's re-test: future
+    // cancelled stays and the current one were listed): paid or later, checked out by today
     (async () => {
       if (!profileIds.length) return []
       const { data: before } = await supabase.from('stay_people').select('stay_id, profile_id').in('profile_id', profileIds).neq('stay_id', id)
       const beforeIds = [...new Set((before ?? []).map(b => b.stay_id))]
       if (!beforeIds.length) return []
       const { data } = await supabase.from('stays').select('id, ref, check_in, check_out, stage').in('id', beforeIds).order('check_in', { ascending: false })
-      return data ?? []
+      return stayedBefore((data ?? []) as Pick<StayRow, 'id' | 'ref' | 'check_in' | 'check_out' | 'stage'>[], todayKey())
     })(),
     profileIds.length ? supabase.from('user_profiles').select('id, username, approved').in('id', profileIds) : none,
     // Who wrote each log line
@@ -152,4 +155,11 @@ export async function loadFood(supabase: SupabaseClient, profileIds: string[]): 
   const { data, error } = await supabase.from('user_food').select('user_id, diet, diet_other, allergies').in('user_id', profileIds)
   if (error) return { ready: false, food: {} }
   return { ready: true, food: Object.fromEntries((data ?? []).map(f => [f.user_id, { diet: f.diet ?? [], diet_other: f.diet_other ?? null, allergies: f.allergies ?? null }])) }
+}
+
+/** The stays that count as "Stayed before": they happened (paid, here or gone; not a request, a cancellation or an
+ *  unpaid approval) and are over (checked out by `today`). One rule for the stay page and the People side panel. */
+export function stayedBefore<T extends { stage: Stage; check_out: string | null }>(stays: T[], today: string): T[] {
+  const happened: Stage[] = ['deposit_paid', 'fully_paid', 'arriving', 'on_site', 'left']
+  return stays.filter(s => happened.includes(s.stage) && !!s.check_out && s.check_out.slice(0, 10) <= today)
 }

@@ -13,6 +13,8 @@ import type { StayChargeRow, StayPaymentRow, StayPersonRow, StayRow } from '../l
 import { STAY_SETTINGS } from '../lib/config'
 import { balanceDue, chargesTotal } from '../lib/deal'
 import { loadAgreements, stayValues } from '../lib/agreements'
+import { vatSay } from '../lib/money'
+import { stayPrice, type PricedRoom } from '../lib/work-trade'
 import type { BookValues } from './BookFlow'
 import type { FinishExtras } from './FinishFlow'
 
@@ -105,14 +107,17 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
 }
 
 /** What Finish booking needs: the values and agreements to agree to, the payment details, whether they have an account */
-export async function finishExtras(service: SupabaseClient, v: PrivateView): Promise<FinishExtras> {
+export async function finishExtras(service: SupabaseClient, v: PrivateView, rooms: (PricedRoom & { id: string })[] = []): Promise<FinishExtras> {
+  // The place's price for these dates and what work-trade takes off (lib/work-trade.ts), as the wizard and the page show it
+  const room = rooms.find(r => r.id === v.stay.item_id) ?? null
+  const est = stayPrice(room, rooms, v.people.filter(p => !p.is_child).length || 1, v.stay.check_in, v.stay.check_out, v.stay.hours_per_week)
   const [{ data: values }, firstRead] = await Promise.all([
     service.from('community_values').select('title, description').order('sort_order'),
     loadAgreements(),
   ])
   // The stay agreement filled in for this stay (the Community Agreements' version goes into it; the notes are cached)
   const agreements = firstRead.stay
-    ? await loadAgreements(stayValues(v.stay, v.people, v.roomName, firstRead.community?.version ?? ''))
+    ? await loadAgreements(stayValues(v.stay, v.people, v.roomName, firstRead.community?.version ?? '', est))
     : firstRead
   let hasAccount = false
   if (v.me.profile_id) {
@@ -127,6 +132,7 @@ export async function finishExtras(service: SupabaseClient, v: PrivateView): Pro
     due: balanceDue(v.stay.total_amount, v.payments, v.charges) ?? 0,
     extras: chargesTotal(v.charges),
     waiting: v.payments.some(p => p.claimed_at && !p.checked_at),
+    vat: vatSay(est),
   }
 }
 

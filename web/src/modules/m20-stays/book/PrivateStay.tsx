@@ -5,7 +5,7 @@
  * the time, where the stay is with one main action (StayStatus, every state the guest can land on).
  */
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { BookFlow } from './BookFlow'
 import type { BookData } from './book-server'
 import type { PrivateView } from './private-server'
@@ -19,9 +19,15 @@ export function PrivateStay({ v, token, book, x, viewer = 'visitor', children }:
   const [editing, setEditing] = useState(false)
   const [finishing, setFinishing] = useState<'' | 'all' | 'balance'>('')
   const [error, setError] = useState('')
+  // Closing Finish booking reads the stay again first and closes once it's in: closing straight away showed the screen
+  // from before ("Confirmed … pay to keep it" after "I paid") until a reload (QA, 29 Nov)
+  const [reading, startReading] = useTransition()
+  const [closing, setClosing] = useState(false)
+  if (closing && !reading) { setClosing(false); setFinishing('') }
+  const closeFinish = () => { setClosing(true); startReading(() => router.refresh()) }
 
   if (editing) return <BookFlow data={book} siteKey="" mode="edit" initial={v.values} token={token} onDone={() => setEditing(false)} />
-  if (finishing) return <FinishFlow v={v} token={token} x={x} balance={finishing === 'balance'} onClose={() => setFinishing('')} />
+  if (finishing) return <FinishFlow v={v} token={token} x={x} balance={finishing === 'balance'} closing={closing} onClose={closeFinish} />
 
   async function cancel() {
     setError('')

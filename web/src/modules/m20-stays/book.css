@@ -258,6 +258,7 @@
 .sb-sum__rows { padding: 2px 14px 4px; }
 .sb-sum .sb-line { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; padding: 7px 0; }
 .sb-sum .sb-line b { -webkit-line-clamp: 2; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.sb-sum .sb-line--full b { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .sb-line__icon { width: 32px; height: 32px; border-radius: 999px; background: var(--ctl, #e3e8f4); display: grid; place-items: center; color: var(--ink-2); }
 .sb-sum .sb-line__txt { display: grid; gap: 1px; min-width: 0; }
 .sb-sum .sb-turnstile { margin: 4px 14px 12px; }
@@ -397,6 +398,7 @@
   .sb--split .sb-sum__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding: 4px 18px 8px; }
   .sb--split .sb-sum .sb-line { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); padding: 10px 0; }
   .sb--split .sb-sum .sb-line:nth-child(-n+2) { border-top: 0; }
+  .sb--split .sb-sum .sb-line--full { grid-column: 1 / -1; }
   .sb--split .sb-sum .sb-turnstile { margin: 4px 18px 14px; }
 }
 

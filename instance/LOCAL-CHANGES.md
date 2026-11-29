@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
+- What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
+  **Your deal** (whole, across the card) and the room's name instead of the list-price estimate. Behind `"stays"`; no
+  migration.
+- Files: `web/src/modules/m20-stays/book/{StayStatus,SummaryCard}.tsx`, `web/src/modules/m20-stays/book.css`,
+  `changes/stay-progress-deal.md`.
+
 ## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
 - What: everything below marked **core exception** up to main 5426f277 (#284) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one
   PR (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,

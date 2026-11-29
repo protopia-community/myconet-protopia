@@ -20,7 +20,23 @@ Open:
   release; the next core push will show whether core's Actions run.
 - Oscar's open core PR regen-Tribe/myconet#185 waits on Sonia. `CLAUDE.md` still names him as a maintainer (a core file:
   change it in core if this lasts).
-- ~~Secret scanning and push protection off~~: switched on for both repos with Sonia's OK (same evening). A push that
-  contains a recognised secret is now refused. `regen-Tribe/myconet-rtrn` (also public) is not done yet.
+- ~~Secret scanning and push protection off~~: switched on with Sonia's OK (same evening) for both repos and for
+  `regen-Tribe/myconet-rtrn`, the third public repo. A push that contains a recognised secret is now refused.
+- **Tokens that were Oscar's stopped working with his removal.** `SECOND_BRAIN_GITHUB_TOKEN` (Protopia: agreements and
+  the meeting notes; see `2026-11-29-phone-fixes-team-inbox-live.md`). Also the Bitwarden item "RTRN — second brain
+  GitHub token": checked 29 Nov, it belongs to `brucester` and now gets 404 on `regen-Tribe/rtrn-second-brain`, so RTRN's
+  second brain is cut off too if its Worker uses it.
+  - **Protopia fixed (29 Nov, ~01:40 UTC):** new fine-grained token on Sonia's account (`wensonia`; resource owner
+    protopia-community, only `protopia-second-brain`, Contents read/write, expires 2027-11-29), in Bitwarden as
+    "GitHub — Protopia second brain (MyCoNet)", in the Regen Tribe org's "Regen Tribe — shared" collection (Sonia and
+    Oscar can both open it). Secret (name only) `SECOND_BRAIN_GITHUB_TOKEN` replaced on the Worker
+    `myconet-protopia` with `wrangler secret put` (no code deploy). Checked with the token: both agreement notes and the
+    meetings folder answer 200. Not yet seen: a Finish booking and a meeting note end to end on the live portal.
+  - **RTRN token made, not installed:** new token on `wensonia` (resource owner regen-Tribe, only `rtrn-second-brain`,
+    Contents read/write, expires 2027-11-29), in the same shared collection as "GitHub — RTRN second brain (MyCoNet)";
+    it answers 200 on the repo and on `operations/meetings`. The old item is renamed "SUPERSEDED (dead 2026-11-28)".
+    Its Worker (`myconet`) is on Oscar's Cloudflare account, so it can't be put in from here. Waiting on Oscar:
+    `npx wrangler secret put SECOND_BRAIN_GITHUB_TOKEN --name myconet` with that item (or RTRN moves to a Cloudflare
+    account Sonia controls).
 - Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
   upstream (handover workstream E).

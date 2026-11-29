@@ -130,7 +130,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
         <Oops error={error} at={['link', 'stage']} />
       </header>
 
-      {/* Sections in Sonia's order: About them · Contact · Accommodation · Volunteering · Deal and payment · Next step · Log */}
+      {/* Sections in Sonia's order: About them · Contact · Accommodation · Work-trade · Deal and payment · Next step · Log */}
       <div className="sty-grid">
         <div className="sty-main">
           <Section icon="user" title="About them">
@@ -166,7 +166,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <div className="sty-place">
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
-                <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was free' : 'No room yet')}</b>
+                <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}</b>
                 <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}` : ''}</small>
                 {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
               </span>
@@ -189,7 +189,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <Oops error={error} at={['room']} />
           </Section>
 
-          <Section icon="handshake" title="Volunteering">
+          <Section icon="handshake" title="Work-trade">
             {stay.hours_per_week ? (
               <dl className="sty-dl">
                 <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
@@ -197,7 +197,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
               </dl>
-            ) : <p className="sty-quiet">Not contributing time this stay.</p>}
+            ) : <p className="sty-quiet">No work-trade this stay.</p>}
           </Section>
         </div>
 

@@ -20,6 +20,45 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/app/email-img/[...path]/route.ts`, `web/src/modules/m20-stays/lib/{email-images.ts,email-layout.ts,mail.ts,notify.ts,incoming.ts}`,
   `web/src/app/api/stays/{request,daily,link/[token]/{paid,cancel,update,finish}}/route.ts`, `web/src/modules/m20-stays/README.md`,
   `instance/scripts/stay-emails-preview.ts`, `changes/stay-emails-images-fast.md`.
+## 2026-11-28 — Booking asks for WhatsApp when the number on file can't be used (Claude, for Sonia) · **core exception**
+- What: signed in with a number on file but no country code, the wizard skipped the WhatsApp screen and Send request
+  then refused it with no box to fix it. The screen is skipped only for a whole +number. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/book/BookFlow.tsx`, `changes/known-phone.md`.
+
+## 2026-11-28 — Booking: More about it month by month; "available", never "free" (Claude, for Sonia) · **core exception**
+- What: the calendar under a place goes month by month (a year ahead); places and tools say "available" (and
+  "booked") instead of "free"/"taken" on the stays screens, emails, Admin and Resources' badges; LEXICON says so.
+  No migration. Decision #124.
+- Files: `LEXICON.md`, `web/src/modules/m20-stays/book/{places.tsx,kinds.ts,BookFlow.tsx,StayStatus.tsx}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `web/src/modules/m20-stays/lib/{messages.ts,input.ts}`,
+  `web/src/modules/m20-stays/admin/{CalendarBoard,StayPage,StaysAdminPage,PersonPanel,ContactsTable,AddStay}.tsx`,
+  `web/src/app/api/stays/daily/route.ts`, `web/src/modules/m15-bookings/{StayCalendar,BookingsV4,BookingsClient,ItemModal}.tsx`,
+  `design/decisions.md`, `design/screenshots/available-months-2026-11-28/`, `changes/available-months.md`.
+
+## 2026-11-29 — Bookings: work-trade, Arriving & leaving, rows with what the day needs (Claude, for Sonia) · **core exception**
+- What: Sonia's review of Admin › Bookings (decision #125, LEXICON). Contributions is **Work-trade** (tab, empty state,
+  the stay page's section, the team email's row; `?view=contributions` still works); the Arrivals tab is **Arriving &
+  leaving** (`?view=arrivals`), one row per stay with date and arrival time, room, nights, still to pay, WhatsApp, and
+  for leavers whether the next guest arrives the same day; diet only when given. Behind `"stays"`; no migration.
+- Files: `LEXICON.md`, `design/decisions.md`, `web/src/modules/m20-stays/admin/{ComingGoing,WorkTrade,StaysAdminPage,StayPage}.tsx`,
+  `web/src/modules/m20-stays/{stays-admin,sheets}.css`, `web/src/modules/m20-stays/lib/messages.ts`,
+  `web/src/modules/m20-stays/README.md`, `web/src/app/admin/{bookings,stays}/page.tsx`, `changes/bookings-work-trade.md`.
+
+## 2026-11-28 — Finish booking: a saved copy of the agreements (Claude, for Sonia) · **core exception**
+- What: the token lost access, GitHub said 404, and guests skipped the stay agreement and agreed to "draft". Sonia:
+  "Yes, add the fallback". Every good read saves the note's text; a failed read uses it (same version); the team gets
+  one email a day per note. Behind `"stays"`. **Core migration** `20270116000000_stays_agreement_copies.sql`: not
+  applied, to apply before deploying.
+- Files: `supabase/migrations/20270116000000_stays_agreement_copies.sql`, `supabase/tests/agreement-copies-boundary.sql`,
+  `web/src/modules/m20-stays/lib/{agreement-copies.ts,agreements.ts,mail.ts,messages.ts}`,
+  `web/src/modules/m20-stays/README.md`, `changes/agreements-saved-copy.md`.
+
+## 2026-11-29 — People's side panel in the stay page's sections (Claude, for Sonia) · **core exception**
+- What: `PersonPanel` shows Open stay page first, then About them · Contact · Accommodation · Volunteering · Deal and
+  payment · Next step, compact, read from the stay page's own API; the row's short facts while it loads. Behind
+  `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/PersonPanel.tsx`, `web/src/modules/m20-stays/panel.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/person-panel-sections.md`.
 
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all

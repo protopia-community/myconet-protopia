@@ -79,18 +79,20 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } | null>(null)
   const [turnstile, setTurnstile] = useState('')
 
-  // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp
+  // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp, or one saved without its
+  // country code (an older contact: skipping the screen left no box, and Send request said the number was missing)
+  const knownPhone = PHONE.test(cleanPhone(data.known?.phone ?? ''))
   const steps: StepKey[] = useMemo(() => {
     // The place first, then the dates (Sonia, 28 Nov)
     const s: StepKey[] = ['room', 'dates', 'who', 'time']
     if (v.contribute) s.push('help')
-    if (!signedIn || !data.known?.phone || mode === 'edit') s.push('contact')
+    if (!signedIn || !knownPhone || mode === 'edit') s.push('contact')
     if (!signedIn || (data.known?.about ?? '').trim().length < 3 || (data.known?.whatBrings ?? '').trim().length < 3 || mode === 'edit') s.push('about')
     // Who sees you, its own screen; signed in, they chose it when they joined
     if (!signedIn) s.push('share')
     s.push('check')
     return s
-  }, [signedIn, data.known, mode, v.contribute])
+  }, [signedIn, data.known, knownPhone, mode, v.contribute])
   const [i, setI] = useState(mode === 'edit' ? steps.length - 1 : 0)
   const step = steps[Math.min(i, steps.length - 1)]
   const top = useRef<HTMLDivElement>(null)
@@ -218,7 +220,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
-    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
+    dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is available. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
     who: 'Someone with different dates books on their own.',
     time: 'Discounts or a full exchange depend on the hours.',
@@ -266,7 +268,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                   return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
                 })} />
               {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-                <p className="pl-ok"><Icon name="check" size={16} /> {chosenKind?.one ?? chosen} is free{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
+                <p className="pl-ok"><Icon name="check" size={16} /> {chosenKind?.one ?? chosen} is available{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
               ) : (
                 <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                   onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}

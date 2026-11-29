@@ -129,7 +129,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           )}
         </div>
         <div className="sb-content">
-          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay, before you arrive. Use the reference {s.ref}.</p>}
+          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
             sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}

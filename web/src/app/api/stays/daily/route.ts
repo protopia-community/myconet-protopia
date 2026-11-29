@@ -100,8 +100,8 @@ export async function POST(req: NextRequest) {
   ])
   const lines = [
     // The statuses' words (Miro's list): Applied, Ready to arrive
-    newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} payments to check` : '', noStay ? `${noStay} money with no stay found` : '',
-    arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} next steps due` : '',
+    newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} ${toCheck.length === 1 ? 'payment' : 'payments'} to check` : '', noStay ? `${noStay} money with no stay found` : '',
+    arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} ${stepsDue === 1 ? 'next step' : 'next steps'} due` : '',
   ].filter(Boolean)
   if (lines.length) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting

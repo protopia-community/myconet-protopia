@@ -262,5 +262,6 @@ function CopyLine({ label, value, copied, onCopy }: { label: string; value: stri
 
 /** "You're coming!" and the dates, for the private page once the payment is checked */
 export function ComingNote({ v }: { v: PrivateView }) {
-  return <p className="sb-note">Arriving {day(v.stay.check_in)}. 48 hours before, we&apos;ll ask a few last details.</p>
+  // The same promise as the "You're coming!" email, kept by the team's "Ask about their arrival" (admin/next-action.ts)
+  return <p className="sb-note">Arriving {day(v.stay.check_in)}. Two days before, we&apos;ll {v.stay.answers.no_whatsapp ? 'call or text you' : 'message you on WhatsApp'} about your arrival time.</p>
 }

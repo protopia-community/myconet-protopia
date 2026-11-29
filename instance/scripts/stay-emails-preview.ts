@@ -53,7 +53,7 @@ async function main() {
     ['17-team-wise-received', toTeam.wiseReceived('Maya Rivers + 1', '$500', 'PROTO-4752', admin), confirmed],
     ['18-team-cancelled', toTeam.cancelled('Maya', s, admin), { ...base, stage: 'not_coming', closedAs: 'cancelled' }],
     ['19-team-hold-ran-out', toTeamDaily.holdEnded('Maya Rivers + 1', admin), { ...base, stage: 'talking' }],
-    ['20-team-morning-summary', toTeamDaily.morning(['2 applied', '1 payments to check', '3 ready to arrive'], 'https://myconet-protopia.protopiaregenhood.workers.dev/admin/people'), base],
+    ['20-team-morning-summary', toTeamDaily.morning(['2 applied', '1 payment to check', '3 ready to arrive'], 'https://myconet-protopia.protopiaregenhood.workers.dev/admin/people'), base],
   ]
   const index: string[] = []
   for (const [name, email, f] of all) {

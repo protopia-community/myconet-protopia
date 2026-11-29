@@ -29,7 +29,7 @@ Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; bui
   the width (`.ops4-board--focus`). Off by default; the five-column scrolling board is unchanged.
 - **Tags**: `tags text[]` on `deliverables` and `projects` (at most 10, 1–30 characters each, GIN indexes), migration
   `20270115000000_task_tags.sql`. `TagPicker` in the task window, the new window and the task page's settings: type one,
-  or pick one already used on the board (Shopping list and Research are offered before there are any). Grey pills on the
+  or pick one already used on the board (Shopping list and Research are offered before there are any). Pills in delicate tints (one per tag name) on the
   cards and the window's subtask rows; an **All tags** filter on the board (`?tag=`), counted on the phone's Filter button.
 - **Filters after a task's page.** The top bar's back arrow went back through the browser only when it knew the last page;
   after a fresh load, or opening the same task twice, it went to plain `/operations`. The board now remembers its address

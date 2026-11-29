@@ -15,6 +15,15 @@ export function cleanTag(raw: string, known: string[] = []) {
   return known.find(k => k.toLowerCase() === t.toLowerCase()) ?? t
 }
 
+/** Eight delicate tints (task-window.css `.tg-c0`–`.tg-c7`), lighter than the status pastels. A tag keeps its tint
+ *  everywhere because it comes from its name ("Research" is always the same colour), whatever its spelling's case. */
+export const TAG_TINTS = 8
+export function tagTint(tag: string) {
+  let h = 0
+  for (const ch of tag.toLowerCase()) h = (h * 31 + ch.codePointAt(0)!) >>> 0
+  return `tg-c${h % TAG_TINTS}`
+}
+
 /** Every tag in use, most used first, then the starter ones */
 export function tagSuggestions(rows: { tags?: string[] | null }[]) {
   const count = new Map<string, { name: string; n: number }>()
@@ -31,7 +40,7 @@ export function TagPills({ tags, max = 3 }: { tags?: string[] | null; max?: numb
   if (!tags?.length) return null
   return (
     <span className="tg-pills">
-      {tags.slice(0, max).map(t => <span key={t} className="tg-pill">{t}</span>)}
+      {tags.slice(0, max).map(t => <span key={t} className={`tg-pill ${tagTint(t)}`}>{t}</span>)}
       {tags.length > max && <span className="tg-pill tg-pill--more">+{tags.length - max}</span>}
     </span>
   )
@@ -61,7 +70,7 @@ export function TagPicker({ id, value, onChange, suggestions }: {
       {value.length > 0 && (
         <div className="tg-chosen">
           {value.map(t => (
-            <span key={t} className="tg-pill tg-pill--on">
+            <span key={t} className={`tg-pill tg-pill--on ${tagTint(t)}`}>
               {t}
               <button type="button" aria-label={`Remove the tag ${t}`} onClick={() => onChange(value.filter(v => v !== t))}><Icon name="x" size={12} /></button>
             </span>
@@ -80,7 +89,7 @@ export function TagPicker({ id, value, onChange, suggestions }: {
       )}
       {offer.length > 0 && (
         <div className="tg-offer" aria-label="Tags used on the board">
-          {offer.map(s => <button key={s} type="button" className="tg-pill tg-pill--add" onMouseDown={e => e.preventDefault()} onClick={() => add(s)}><Icon name="plus" size={12} />{s}</button>)}
+          {offer.map(s => <button key={s} type="button" className={`tg-pill tg-pill--add ${tagTint(s)}`} onMouseDown={e => e.preventDefault()} onClick={() => add(s)}><Icon name="plus" size={12} />{s}</button>)}
         </div>
       )}
     </div>

@@ -89,7 +89,7 @@ Protopia Portal account?") → **your stay** (the stay agreement's first part fi
 values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
 (its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
 `community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
-`deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy; one
+`deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy ("write your full name": Copy gives `PROTO-4821 Maya Rivers`, the code first so a bank that cuts it keeps it); one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows
 `stays.wise.details` with Copy, or, with none set, "We'll send you the payment details on WhatsApp", while the stay's
@@ -280,6 +280,12 @@ stay (`pay_link`, `balance_link`), books the room for the booker on those nights
 room and nights are flagged to admins (`lib/overlaps.ts`).
 
 **References**: made by the database (`private.new_stay_ref`), unique, `<prefix>-<4 digits>` (5 once they run out).
+Guests are asked to write their **full name** in Wise's reference (easy to remember); the code is a bonus. The payments
+reader (`lib/incoming.ts`) matches by the code when there is one, otherwise by name (`findByName`): a stay that can still
+receive money (Confirmed, Deposit paid, Ready to arrive, Staying) with a guest whose first and last name are in the
+reference (accents and case ignored), or else the sender's name. Several fit: the amount (deposit, whole stay or the
+rest) decides. Still unclear: it waits in "money with no stay found" for an admin. The team's email says when it was
+matched by name, and nothing is ever marked Checked by itself.
 
 **Deposit** (`lib/deal.ts`): `deposit.max` or `deposit.percent` of the total, whichever is less ($500 or 50%).
 

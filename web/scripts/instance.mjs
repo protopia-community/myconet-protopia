@@ -63,6 +63,7 @@ export function loadInstance() {
     if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stays.deposit: { "max": 500, "percent": 50 }')
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
     if (sr.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sr.email.from ?? '')) problems.push('stays.email.from: an email address')
+    if (sr.teamEmail !== undefined && !((typeof sr.teamEmail === 'string' || Array.isArray(sr.teamEmail)) && teamEmails(sr).every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))) problems.push('stays.teamEmail: an email address, or a list of them')
   }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
@@ -88,6 +89,12 @@ function wranglerConfig(cfg) {
 
 function gitSha() {
   try { return execSync('git rev-parse HEAD', { cwd: WEB, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' }
+}
+
+/** "stays.teamEmail": one address or a list, as a list (empty when unset) */
+function teamEmails(sr) {
+  const v = sr?.teamEmail
+  return (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []).map(e => String(e).trim()).filter(Boolean)
 }
 
 /** What the browser may see of the stays module's settings ("stays"; nothing secret lives there): the known keys only */
@@ -153,6 +160,8 @@ function publicEnv(cfg) {
     ...(cfg.stays?.requests === true && cfg.stays.email ? {
       STAYS_EMAIL_FROM: cfg.stays.email.from, STAYS_SMTP_HOST: cfg.stays.email.smtpHost ?? 'smtp.gmail.com', STAYS_SMTP_PORT: String(cfg.stays.email.smtpPort ?? 465),
     } : {}),
+    // Where the team's emails go (lib/mail.ts › teamEmails), comma-separated; empty = every admin and the hospitality lead(s)
+    ...(cfg.stays?.requests === true ? { STAYS_TEAM_EMAIL: teamEmails(cfg.stays).join(',') } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it
     NEXT_PUBLIC_GIT_SHA: gitSha(),
     // The community hosts people on site: Edit profile asks what brings you, daily work, experience, ideas, diet

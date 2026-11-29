@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay team emails go to the shared inbox (Claude, for Sonia) · **core exception**
+- What: a new `stays.teamEmail` setting (one address or a list → `STAYS_TEAM_EMAIL`). When set, every team email (new
+  request, "I paid", changes wanted, cancelled, a hold that ran out, the morning summary, Wise received) goes only
+  there; when empty, every admin and the hospitality lead(s) as before. Protopia sets it to its shared Gmail
+  (protopiaregenhood@gmail.com), so the whole-journey test and real bookings stay out of people's own inboxes (Sonia,
+  28 Nov: "let's just use protopiaregenhood for now"). Behind `"stays"`; no migration, no secret.
+- Files: `instance/config.jsonc`, `web/scripts/instance.mjs`, `web/src/modules/m20-stays/lib/mail.ts`,
+  `web/src/modules/m20-stays/README.md`, `changes/stay-team-email.md`.
+
 ## 2026-11-28 — Stay emails reach the inbox again (Claude, for Sonia) · **core exception**
 - What: the guest's "Confirmed: … Finish booking" email in the new layout (#262) went to Gmail's Spam. The layout no
   longer has a hidden preview line, images from another host than the portal (logo, place photo on Supabase storage)

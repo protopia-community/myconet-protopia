@@ -104,7 +104,12 @@
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",
     // Stays' emails, from Protopia's Gmail (password: the STAYS_SMTP_PASSWORD secret). With no secret, each message
     // is written into the stay's log instead
-    "email": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465 }
+    "email": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465 },
+    // Where the team's emails go (new request, "I paid", changes wanted, cancelled, a hold that ran out, the morning
+    // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
+    // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
+    // hospitality lead(s), as before
+    "teamEmail": "protopiaregenhood@gmail.com"
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the

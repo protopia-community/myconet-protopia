@@ -151,6 +151,12 @@ declined, cancelled (when they cancel), lost link, and from the daily jobs the h
 team: new request, changes wanted, "says they paid", Wise received, cancelled, a hold that ran out, and the morning
 summary.
 
+**Who "the team" is** (`lib/mail.ts › teamEmails`): the shared address in `stays.teamEmail` (one address or a list →
+`STAYS_TEAM_EMAIL`, comma-separated) when it's set, so every team email reaches one inbox the team shares and test
+bookings stay out of people's own inboxes (Protopia: its shared Gmail, Sonia, 28 Nov). When it's empty: every admin and
+the hospitality lead(s), by their account emails. Either way a team email never goes to an address on that stay (the
+morning summary excepted), so a test booking made with the shared address itself sends the team nothing.
+
 ## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 
 "A people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his split."

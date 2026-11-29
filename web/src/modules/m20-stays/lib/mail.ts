@@ -55,8 +55,14 @@ export async function sendStayMessage(service: SupabaseClient, stayId: string, t
   })
 }
 
-/** Admins and the hospitality lead(s): their account emails */
+/**
+ * Who gets the team's emails. The shared address(es) in instance config stays.teamEmail (→ STAYS_TEAM_EMAIL,
+ * comma-separated) when set, so bookings reach one inbox the team shares; otherwise every admin and the hospitality
+ * lead(s), by their account emails. sendStayMessage still leaves out anyone on the stay itself
+ */
 export async function teamEmails(service: SupabaseClient): Promise<string[]> {
+  const shared = (process.env.STAYS_TEAM_EMAIL ?? '').split(',').map(s => s.trim()).filter(Boolean)
+  if (shared.length) return shared
   // The hospitality lead: leads of a circle with the "hosting" duty (step 2)
   const { data: hosting } = await service.from('circles').select('slug').contains('duties', ['hosting']).is('archived_at', null)
   const { data: admins } = await service.from('user_profiles').select('id').eq('role', 'admin')

@@ -10,7 +10,7 @@ Protopia inbox ──filter: only Wise's "you received"──▶ payments Gmail 
                                                         ▼
             POST /api/stays/payments/incoming  (x-stays-key = STAYS_PAYMENTS_SECRET)
                                                         │
-          a stay's reference (PROTO-4821) found? ──yes──▶ the stay: "Wise received $500", source wise-email
+          a stay's reference (STAY-4821) found? ──yes──▶ the stay: "Wise received $500", source wise-email
                                                  └─no───▶ Admin › Stays › Today: "Money with no stay found"
 ```
 
@@ -36,7 +36,7 @@ Protopia inbox ──filter: only Wise's "you received"──▶ payments Gmail 
    `cd web && npx wrangler secret put STAYS_PAYMENTS_SECRET` (the portal), and the same value as `SECRET` below.
 5. **The script**: signed in to the payments account, open script.google.com › New project, paste
    `wise-reader.gs`, and in Project Settings › Script properties add `ENDPOINT`
-   (`https://<portal>/api/stays/payments/incoming`), `SECRET`, `PREFIX` (`PROTO`).
+   (`https://<portal>/api/stays/payments/incoming`), `SECRET`, `PREFIX` (your community's reference prefix, `STAY` by default).
 6. Run **`testParse`** (it asks for permission to read the mailbox and to call the portal). Its log shows what it
    would send for the newest emails. If the amount, currency, sender or reference come out empty, adjust the
    patterns in `amount_`, `sender_` or `reference_` for Wise's wording, or `QUERY`, and run it again.
@@ -50,7 +50,7 @@ To stop it: delete the trigger (Triggers, left menu), or remove `STAYS_PAYMENTS_
   `unmatched`, `duplicate`, `invalid`, `error`), so the script labels only what it can let go.
 - `web/src/modules/m20-stays/lib/incoming.ts`: the matching. A guest's "I paid" for about the same amount gets what
   Wise saw; otherwise the stay gets a payment with source `wise-email`. Never checked. The team is emailed
-  "Wise received $500 for PROTO-4821 (Lena)".
+  "Wise received $500 for STAY-4821 (Lena)".
 - `stay_incoming_payments` (migration `20270106000000_stays_incoming_payments.sql`): every email's facts, readable by
   admins and the hospitality lead, kept 12 months. Admins match money with no stay found by its reference, or set
   it aside ("Not for a stay"), on Admin › Stays › Today; it's also in the morning summary.

@@ -59,12 +59,12 @@ export interface ContactRow {
   /** The team's word over the bookings (member tiers, public.presence): on site, away, or a test account; null =
    *  what the bookings say */
   presence: { kind: 'on_site' | 'away' | 'test'; note: string; endsOn: string | null } | null
-  /** Alban's sheet's columns (Sonia, 28 Nov: "match the files Alban is already using"); null without a stay */
+  /** the team's sheet's columns (Sonia, 28 Nov: "match the files the team is already using"); null without a stay */
   sheet: null | {
     guestType: GuestType; guestTypeLabel: string; guestTypeSet: boolean
     nights: number | null; days: number | null
     paid: number; toBePaid: number | null
-    /** The kind of place ("Female dorm", "Glass house"), his "accommodation" */
+    /** The kind of place ("Female dorm", "Glass house"), the team sheet's "accommodation" */
     roomType: string | null
     /** Only where it was asked: a women's or men's dorm bed */
     gender: 'F' | 'M' | null
@@ -214,7 +214,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   }
 
   // Someone the team marked On site (who lives here, with no stay) is listed even without "Everyone" (Sonia, 28 Nov:
-  // "we agreed that Alban is on-site now - where is he here?")
+  // "we agreed that [the hospitality lead] is on-site now - where are they here?")
   const onStays = new Set(rows.map(r => r.profileId).filter(Boolean))
   if (!everyone) {
     const missing = [...presenceOf.entries()].filter(([pid, p]) => p?.kind === 'on_site' && !onStays.has(pid)).map(([pid]) => pid)

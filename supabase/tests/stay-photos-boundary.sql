@@ -35,7 +35,7 @@ update public.user_profiles set role = 'admin' where id = '00000000-0000-0000-00
 update public.user_profiles set role = 'circle_lead', lead_circles = '{hospitality}' where id = '00000000-0000-0000-0000-0000000000a2';
 update public.user_profiles set role = 'circle_lead', lead_circles = '{kitchen}' where id = '00000000-0000-0000-0000-0000000000a3';
 update public.user_profiles set role = 'member' where id = '00000000-0000-0000-0000-0000000000a4';
-update public.stay_settings set ref_prefix = 'PROTO';
+update public.stay_settings set ref_prefix = 'TEST';
 
 -- A request with no account (as the booking link makes it) and its booker, then the photo the server keeps
 set local role service_role;

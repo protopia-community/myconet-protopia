@@ -1,6 +1,6 @@
 /**
  * What Wise says came in (step 7), server only: the payments reader (payments-reader/wise-reader.gs) posts each
- * "you received" email's facts; this keeps each email once, finds the stay by its reference (PROTO-4821) and records
+ * "you received" email's facts; this keeps each email once, finds the stay by its reference (STAY-4821) and records
  * the money on it. Nothing here marks a payment checked: an admin's Checked decides. An email with no stay waits as
  * "money with no stay found" until an admin matches it (matchIncoming) or sets it aside.
  */
@@ -42,7 +42,7 @@ export function parseIncoming(raw: unknown): IncomingFacts | null {
   }
 }
 
-/** The stay's reference in what the payer wrote, or in the subject: PROTO-4821, proto 4821, PROTO4821 */
+/** The stay's reference in what the payer wrote, or in the subject: STAY-4821, stay 4821, STAY4821 */
 export function findRef(prefix: string, ...texts: (string | null)[]): string | null {
   const re = new RegExp(`\\b${prefix.replace(/[^A-Za-z0-9]/g, '')}[\\s_-]?(\\d{4,6})\\b`, 'i')
   for (const t of texts) {

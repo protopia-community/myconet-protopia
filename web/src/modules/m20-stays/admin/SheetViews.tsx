@@ -1,9 +1,9 @@
 /**
- * Admin › Stays, Alban's sheets as views (Sonia, 28 Nov: "let's try to match the files Alban is already using"):
- * - MonthGrid: his "Availability and Occupancy" tabs, a month with one row per bed and a name across the nights.
- *   Requests that hold nothing are faint, "?Name" (his prospects). Under it, per night: free beds, free if the requests
+ * Admin › Stays, the team's sheets as views (Sonia, 28 Nov: "let's try to match the files the team is already using"):
+ * - MonthGrid: the team sheet's "Availability and Occupancy" tabs, a month with one row per bed and a name across the nights.
+ *   Requests that hold nothing are faint, "?Name" (the team sheet's prospects). Under it, per night: free beds, free if the requests
  *   book, and the requests that would lose their bed.
- * - MonthsTable: his "Monthly Arrivals" and "Monthly Totals": who arrives, nights sold, total, paid, to be paid,
+ * - MonthsTable: the team sheet's "Monthly Arrivals" and "Monthly Totals": who arrives, nights sold, total, paid, to be paid,
  *   occupancy.
  * Server components; the data is what loadStays read with the team's own session.
  */
@@ -65,7 +65,7 @@ export function roomGroup(r: { name: string; tags?: string[] }): string {
 export const ROOM_GROUPS = ['Cabins', 'Private rooms', 'Dorm: female', 'Dorm: male']
 
 /**
- * The Calendar (Bookings' page): his Availability and Occupancy tabs, a month with one row per bed, grouped by kind of
+ * The Calendar (Bookings' page): the team sheet's Availability and Occupancy tabs, a month with one row per bed, grouped by kind of
  * room with free beds per group, requests as "?Name" (can be hidden), bars in their status's colour that open the
  * person's side panel. The data is worked out here; CalendarBoard draws it and filters it.
  */
@@ -89,7 +89,7 @@ export function MonthGrid({ data, peopleOf, loose, month, today, rows, ctx }: {
   )
 }
 
-/** His Monthly Arrivals and Monthly Totals, from three months back to six ahead */
+/** The team sheet's Monthly Arrivals and Monthly Totals, from three months back to six ahead */
 export function MonthsTable({ data, peopleOf, loose, today }: { data: StaysData; peopleOf: Map<string, StayPersonRow[]>; loose: LooseBooking[]; today: string }) {
   let m = monthKey(today)
   for (let i = 0; i < 3; i++) m = prevMonth(m)

@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
+- What: everything below marked **core exception** up to main 18c5ba4a is made general and sent to core as one PR
+  (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
+  screenshots under `instance/design/screenshots/`. Remove the core-exception entries once core releases it and
+  this repo takes the update.
+
 ## 2026-11-28 — People: hours and food, every field in the side panel, one word per idea (Claude, for Sonia) · **core exception**
 - What: Hours a week and Food in People's grid (20+ hours cover the bed, food $20 a day, in To be paid until a total
   is set); Team view and Alban's sheet; Name and Status pinned; the action only when there is one; "not recorded"

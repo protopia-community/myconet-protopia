@@ -130,7 +130,7 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
 ## Messages (`lib/messages.ts`, `lib/mail.ts`, `lib/email-layout.ts`, `lib/email-facts.ts`)
 
 The proposal's list: subject says what happened, for which place and dates, with the stay's reference ("Your request
-for Glass house 1, 14–31 Dec · PROTO-4752"); a short warm headline, three lines at most, the **summary card** (the
+for Glass house 1, 14–31 Dec · STAY-4752"); a short warm headline, three lines at most, the **summary card** (the
 place's photo, dates, nights, who's coming, the reference, the estimate or the team's total, where the stay stands in
 the guest's words), **one button** to the portal, **what happens next**, and a footer (how to reach the team, why they
 got it). Guests get a fresh private link in each email (`lib/notify.ts`), the team a link to the stay's page. The team's
@@ -149,7 +149,7 @@ live on Supabase storage, so they come through the portal's **`/email-img/<file>
 anything else is a 404. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
 (`lib/email-facts.ts`: two queries) and the email says less, never fails, when they can't be read. Whole dollars; a
 hold's end date in the community's time zone. Preview every email with a made-up guest:
-`instance/scripts/stay-emails-preview.ts` (screenshots: `design/screenshots/stay-emails-2026-11-28/`).
+`instance/scripts/stay-emails-preview.ts`.
 
 Sent with the meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`,
 `STAYS_SMTP_HOST`, `STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community>
@@ -170,15 +170,15 @@ morning summary excepted), so a test booking made with the shared address itself
 
 ## Admin: People and Bookings (decision #112; Sonia, 28 Nov)
 
-"A people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches his split."
+"A people list with contacts as a regular CRM, and bookings with a calendar as we have now - that matches the team's split."
 With Stays on the Admin menu is **Bookings**, then **People** (Sonia: "call it bookings and then people"), and Applications only while one is pending (`admin/StaysAdminPage.tsx › renderPeople,
 renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as before.
 
-- **People** (`/admin/people`, Alban's Protopia_CRM): **Applications to review** on top when any wait (stay requests
-  before a yes whose next action is due, and join applications), money with no stay, then **Contacts** (the table, his
+- **People** (`/admin/people`, the team's CRM sheet): **Applications to review** on top when any wait (stay requests
+  before a yes whose next action is due, and join applications), money with no stay, then **Contacts** (the table, the team sheet's
   columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
-- **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
+- **Bookings** (`/admin/bookings`, the team's Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
   **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
   **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #125.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
@@ -190,11 +190,11 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 - Old addresses: `/admin/stays` (and its `?view=`) and `/admin/stays/rooms` redirect; `/admin/places` opens Bookings ›
   Tools & spaces; `/admin/users` and `/admin/permissions` open Roles. A stay's page stays `/admin/stays/<id>`.
 
-- **Alban's sheets** (decision #111): Contacts' **Sheet view** (`admin/SheetTable.tsx`) shows his columns, switchable,
-  and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
+- **The team's sheets** (decision #111): Contacts' **Sheet view** (`admin/SheetTable.tsx`) shows the sheet's columns, switchable,
+  and exports the team sheet's Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
   row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
-  **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
+  **Work-trade** (`admin/WorkTrade.tsx`: the team sheet's Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:
@@ -257,7 +257,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 | `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
 | `stay_agreement_copies` | The last good text of each agreements note (path, text, version, read time), whether it's failing and why, the last email to the team about it | the server only |
-| `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
+| `stay_settings` | One row: the general managers, the reference prefix (`STAY` → `STAY-4821`, set per community) | admins, the hospitality lead |
 
 **Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff
 tables. **Only admins** confirm (`stay_confirm`), decline (`stay_decline`), set the total and mark a payment checked

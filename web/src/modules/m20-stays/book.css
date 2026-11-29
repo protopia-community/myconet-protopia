@@ -362,7 +362,6 @@
 .rs-next li.done i { background: var(--green, #d3f1dc); color: var(--green-ink, #2e7a4a); }
 .rs-next li.now { color: var(--ink); font-weight: 600; }
 .rs-next li.now i { background: var(--ink); color: #fff; }
-.rs-ask { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-2); flex-wrap: wrap; }
 
 /* Desktop (Sonia, 28 Nov: "this should be desktop size on desktop and mobile maintained"; decision #118). Phones and
    tablets keep the one column above. From 1024px the wizard uses the screen: the place step is a gallery under its
@@ -532,3 +531,15 @@
 .sb-done__again button { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .sb-done__again button:disabled { color: var(--ink-3); cursor: default; }
 .sb-nowa span { min-width: 0; }
+
+/* Finish booking and the private page, the QA fixes (29 Nov): answers shown with Change, signing is the "I agree",
+   and Cancel asks in a card that says what happens to the money */
+.sb-line--answer b { -webkit-line-clamp: 3; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.sb-about > .sb-check + .sb-check { margin-top: 8px; }
+.sb-agree { margin: 14px 0 8px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.rs-cancel { display: grid; gap: 10px; margin: 0 16px 12px; padding: 18px; border-radius: 20px; background: var(--surface, #fff); box-shadow: 0 6px 24px rgba(17, 19, 23, .12); font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.rs-cancel p { margin: 0; }
+.rs-cancel ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.rs-cancel__title { font-size: 19px; font-weight: 600; color: var(--ink); }
+.rs-cancel__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 4px; }
+.rs-cancel__yes { border: 0; background: none; padding: 10px 4px; font: inherit; font-weight: 600; color: var(--red-ink, #a3321f); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

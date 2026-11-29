@@ -18,7 +18,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   (Where to help shown skipped); the marks on the photo so the price isn't cut; Back and Continue keep one width on every
   step; Check and send shows About and Account whole, no empty cell; More about it opens on the first available month;
   place photos resized through `/_next/image` (the IMAGES binding); Turnstile loaded once, light theme. Behind `"stays"`;
-  no migration. Decision #144.
+  no migration. Decision #145.
 - Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
 - Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,SummaryCard.tsx,Thumb.tsx}`,
   `web/src/modules/m20-stays/{book.css,README.md}`, `design/decisions.md`, `changes/booking-qa-leftovers.md`.

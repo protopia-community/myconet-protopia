@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.155.1 — 2026-11-29 — The migration check catches two files with the same number
+
+Two branches each added a core migration numbered `20270110000000` (Stays' lead stage and Profile visibility, on
+Protopia, 2026-11-28). `migrations:check` and the deploy check only compared core against a community's files, so
+they didn't see it; merged, `supabase db push` would have applied one and skipped the other without a word.
+`web/scripts/migration-check.mjs` (`checkMigrationFiles`) now also refuses two files with one number in the same
+folder (`supabase/migrations/` or `instance/migrations/`). `npm run migrations:check` and every deploy stop on it.
+`supabase/migrations/README.md` says so. No migration; no files renamed (Profile visibility's file was already
+renumbered `20270111000000` on its branch; Protopia's database has `20270110000000` as `stays_lead`).
+
 ## v4.155.0 — 2026-11-29 — Stays, member tiers and who sees each part of a profile (communities that turn them on)
 
 From the Protopia community repo (protopia-community/myconet-protopia), where these were built behind switches as

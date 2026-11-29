@@ -545,3 +545,6 @@
 .rs-cancel__title { font-size: 19px; font-weight: 600; color: var(--ink); }
 .rs-cancel__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 4px; }
 .rs-cancel__yes { border: 0; background: none; padding: 10px 4px; font: inherit; font-weight: 600; color: var(--red-ink, #a3321f); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* A line that must be read whole (Finish booking's "You paid $X with the reference …"; QA re-test, 29 Nov: cut off on a phone) */
+.sb-line--wrap b { display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }

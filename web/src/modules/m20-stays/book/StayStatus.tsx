@@ -112,7 +112,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
     { icon: 'calendar', label: 'Dates', value: `${dates(s.check_in, s.check_out)}${nights ? ` · ${nightsWord}` : ''}` },
     { icon: 'users', label: 'Coming', value: v.people.map(p => (p.is_child ? `${p.first_name} (${p.age})` : fullName(p))).join(', ') },
     { icon: 'hand', label: 'Work-trade', value: s.hours_per_week ? `${s.hours_per_week} hours a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}` : 'Not this time' },
-    ...(s.total_amount !== null ? [{ icon: 'check-circle' as IconName, label: 'Total', value: `${money(s.total_amount, s.currency)}${s.deal_note ? ` · ${s.deal_note}` : ''}` }] : []),
+    ...(s.total_amount !== null ? [{ icon: 'check-circle' as IconName, label: 'Total', value: `${money(s.total_amount, s.currency)}${x.vat ? `, ${x.vat}` : ''}${s.deal_note ? ` · ${s.deal_note}` : ''}` }] : []),
     ...(booker && v.phone ? [{ icon: 'phone' as IconName, label: noWa ? 'Phone (no WhatsApp)' : 'WhatsApp', value: showPhone(v.phone) }] : []),
     ...(booker && (s.answers.about || s.answers.what_brings_you) ? [{ icon: 'chat' as IconName, label: 'About you', value: [s.answers.about, s.answers.what_brings_you].filter(Boolean).join(' · ') }] : []),
     // Last and across the card, whole
@@ -149,10 +149,10 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           {viewer === 'visitor' && v.me.email && (x.hasAccount
             ? <AccountBox token={token} email={v.me.email} first ready />
             : <AccountBox token={token} email={v.me.email} first={!(v.me.is_booker && s.answers.account === 'guest')} />)}
-          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
+          {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.vat ? ` (${x.vat})` : ''}{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
-            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
+            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
             rows={rows} />
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
             <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>

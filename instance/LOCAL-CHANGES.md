@@ -17,7 +17,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: Finish booking's "I agree" asks for the full name and a signature drawn with a finger or a mouse; the PNG goes
   to a private bucket, the name and path onto the stay; the team sees both on the stay's page. Behind `"stays"`.
 - Why: Sonia, 29 Nov: "add a signature box for contract agreements in the booking wizard so we have members sign in the portal".
-- Migration `20270118000000_stay_signatures.sql` (not applied yet; apply before deploying).
+- Migration `20270118000000_stay_signatures.sql` (applied on Protopia, 29 Nov).
 - Files: `supabase/migrations/20270118000000_stay_signatures.sql`, `web/src/modules/m20-stays/book/{SignatureBox.tsx,FinishFlow.tsx}`,
   `web/src/app/api/stays/link/[token]/finish/route.ts`, `web/src/modules/m20-stays/admin/StayPage.tsx`,
   `web/src/modules/m20-stays/lib/types.ts`, `web/src/modules/m20-stays/{agreements.css,stays-admin.css,README.md}`,

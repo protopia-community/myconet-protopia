@@ -16,6 +16,6 @@ needs both. Once signed, the screen says "Signed by <name> on <date>"; Back show
   again.
 - Admin › the stay's page › Deal and payment shows the signature (signed link) and the name; stays agreed before this
   say "Agreed before signatures".
-- **Migration `20270118000000_stay_signatures.sql`** (not applied): `stays.signed_name`, `stays.signature_path`, the
+- **Migration `20270118000000_stay_signatures.sql`** (applied on Protopia): `stays.signed_name`, `stays.signature_path`, the
   private `stay-signatures` bucket (PNG, 256 KB) read by admins and the hospitality lead (`private.stays_host()`), and
-  no write policy (only the server writes). **Apply it before deploying**: without it, "I agree" fails.
+  no write policy (only the server writes). Without it, "I agree" fails.

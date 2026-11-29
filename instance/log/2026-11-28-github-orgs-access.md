@@ -25,7 +25,13 @@ Open:
 - **Tokens that were Oscar's stopped working with his removal.** `SECOND_BRAIN_GITHUB_TOKEN` (Protopia: agreements and
   the meeting notes; see `2026-11-29-phone-fixes-team-inbox-live.md`). Also the Bitwarden item "RTRN — second brain
   GitHub token": checked 29 Nov, it belongs to `brucester` and now gets 404 on `regen-Tribe/rtrn-second-brain`, so RTRN's
-  second brain is cut off too if its Worker uses it. Fix: Sonia makes new fine-grained tokens on her own account (one per
-  org, Contents read/write), saves them in Bitwarden, and they go in with `wrangler secret put`.
+  second brain is cut off too if its Worker uses it.
+  - **Protopia fixed (29 Nov, ~01:40 UTC):** new fine-grained token on Sonia's account (`wensonia`; resource owner
+    protopia-community, only `protopia-second-brain`, Contents read/write, expires 2027-11-29), in Bitwarden as
+    "GitHub — Protopia second brain (MyCoNet)". Secret (name only) `SECOND_BRAIN_GITHUB_TOKEN` replaced on the Worker
+    `myconet-protopia` with `wrangler secret put` (no code deploy). Checked with the token: both agreement notes and the
+    meetings folder answer 200. Not yet seen: a Finish booking and a meeting note end to end on the live portal.
+  - **RTRN not done:** its Worker (`myconet`) is on Oscar's Cloudflare account, so a new token can't be put in from
+    here. Waiting on Sonia: who can reach that account, or move RTRN to a Cloudflare account she controls.
 - Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
   upstream (handover workstream E).

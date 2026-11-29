@@ -1,4 +1,4 @@
-# 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (PR open, not merged)
+# 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (PR #294, open, not merged)
 
 Who: Claude, for Sonia (asked through the Recent sessions review: "Progress bar + your deal"). Code only; no migration.
 

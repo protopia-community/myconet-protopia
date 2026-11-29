@@ -105,6 +105,14 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   deposit, balance); an empty table row or `{{#if key}}…{{/if}}` block is left out. **Food** (`stays.food`: USD 20 a
   day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Without the notes:
   the values and `agreements.url`, one "I agree", as before.
+- **The agreements' saved copy** (`lib/agreement-copies.ts`, table `stay_agreement_copies`; 28 Nov, after the token
+  lost access and guests agreed to "draft"): every read that works saves the note's text, version and read time when
+  the text changed. A read that fails (no token, GitHub 401/403/404, network, 8-second timeout) uses that copy instead:
+  the same parsing, the same version, the same steps. The team gets one email a day per note while it fails
+  (`toTeamNotice.agreementsUnread` to `teamEmails`, saying why and from when the copy is; never a token). No copy yet:
+  as before, logged as an error, the team still told. The copy fills itself on the first good read after the migration
+  (`20270116000000`); a fallback is kept 1 minute, a good read 5. Local dev reads the copy but never records a failure
+  or claims the day's email.
 - **Routes**: `/api/stays/link/<token>/finish` (answers, stay, agree, posted; room and hours for links already open), `/paid` (multipart, source
   `guest`), `/account` (sets a password on a placeholder only, then `stays_promote`), and for admins
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
@@ -244,6 +252,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 | `stay_staff` | The next step and its date | admins, the hospitality lead |
 | `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
+| `stay_agreement_copies` | The last good text of each agreements note (path, text, version, read time), whether it's failing and why, the last email to the team about it | the server only |
 | `stay_settings` | One row: the general managers, the reference prefix (`PROTO` → `PROTO-4821`) | admins, the hospitality lead |
 
 **Who does what.** A person reads their own stays (as the booker or one of the people on it), never the staff

@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Finish booking: a saved copy of the agreements (Claude, for Sonia) · **core exception**
+- What: the token lost access, GitHub said 404, and guests skipped the stay agreement and agreed to "draft". Sonia:
+  "Yes, add the fallback". Every good read saves the note's text; a failed read uses it (same version); the team gets
+  one email a day per note. Behind `"stays"`. **Core migration** `20270116000000_stays_agreement_copies.sql`: not
+  applied, to apply before deploying.
+- Files: `supabase/migrations/20270116000000_stays_agreement_copies.sql`, `supabase/tests/agreement-copies-boundary.sql`,
+  `web/src/modules/m20-stays/lib/{agreement-copies.ts,agreements.ts,mail.ts,messages.ts}`,
+  `web/src/modules/m20-stays/README.md`, `changes/agreements-saved-copy.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

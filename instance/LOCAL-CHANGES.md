@@ -23,6 +23,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `design/decisions.md`, `changes/who-sees-you-slide.md`.
 =======
 
+## 2026-11-29 — Stays: extra charges for food, laundry and more (Claude, for Sonia) · **core exception**
+- What: `stay_charges` (migration 20270117000000, not applied): food / laundry / other charges per stay, added in Deal
+  and payment (food presets from `stays.food.perDay`), counted in Still to pay everywhere; paid through ordinary
+  payments. Behind `"stays"`.
+- Files: `supabase/migrations/20270117000000_stay_charges.sql`, `web/src/modules/m20-stays/lib/{deal,types}.ts`,
+  `web/src/modules/m20-stays/admin/{StayPage.tsx,admin-server.ts,contacts-server.ts}`,
+  `web/src/modules/m20-stays/book/{private-server.ts,StayStatus.tsx,FinishFlow.tsx}`,
+  `web/src/app/api/stays/{daily,admin/[id]/send-link}/route.ts`, `web/src/modules/m20-stays/stays-admin.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/stay-extra-charges.md`.
+
 ## 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (Claude, for Sonia) · **core exception**
 - What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
   hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests

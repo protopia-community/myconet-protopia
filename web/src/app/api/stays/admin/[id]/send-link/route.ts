@@ -25,7 +25,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     await tellBooker(service, id, link => toGuest.confirmed(stay, link)); sent = 'finish booking'
   } else if (['deposit_paid', 'arriving'].includes(stay.stage)) {
     const { data: pays } = await gate.mine.from('stay_payments').select('*').eq('stay_id', id)
-    const due = balanceDue(stay.total_amount, (pays ?? []) as StayPaymentRow[]) ?? 0
+    const { data: charges } = await gate.mine.from('stay_charges').select('amount').eq('stay_id', id)
+    const due = balanceDue(stay.total_amount, (pays ?? []) as StayPaymentRow[], charges ?? []) ?? 0
     if (due > 0) { await tellBooker(service, id, link => toGuest.balanceDue(stay, due, stay.check_in ?? '', link)); sent = 'balance' }
     else await tellBooker(service, id, link => toGuest.coming(stay, link))
   } else {

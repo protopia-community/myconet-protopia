@@ -61,7 +61,7 @@ export async function loadOnSite(supabase: SupabaseClient, userId: string | null
     .sort((a, b) => Number(b.you) - Number(a.you) || a.name.localeCompare(b.name))
 }
 
-/** "Stayed at Protopia: Mar–May 2026 · Jan 2027" for a profile, as far as you may see it. Empty when none. */
+/** "Stayed at <community>: Mar–May 2026 · Jan 2027" for a profile, as far as you may see it. Empty when none. */
 export async function loadStayedLine(supabase: SupabaseClient, profileId: string): Promise<{ line: string; nowHere: boolean } | null> {
   if (!MEMBER_TIERS) return null
   const { data, error } = await supabase.rpc('stayed_months', { p_profile: profileId })

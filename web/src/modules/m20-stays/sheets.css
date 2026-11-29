@@ -1,4 +1,4 @@
-/* Admin › Stays as Alban's sheets: the Sheet view, Months, Log, Work-trade (tables) and the month by bed.
+/* Admin › Stays as the team's sheets: the Sheet view, Months, Log, Work-trade (tables) and the month by bed.
    A sheet is wide: it scrolls sideways inside its own box, never the page. */
 .sh { display: grid; gap: 10px; min-width: 0; }
 .sh-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

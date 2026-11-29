@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Icon } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { isJoiningOrAbove } from '@/core/lib/roles'
-import { COMMUNITY_DESCRIPTION, COMMUNITY_NAME } from '@/core/lib/instance'
+import { COMMUNITY_DESCRIPTION, COMMUNITY_NAME, SECTION_VISIBILITY } from '@/core/lib/instance'
 import { AvatarCropper } from '@/core/components/AvatarCropper'
 import { uploadAvatarBlob } from '@/core/lib/avatar'
 import { HomePicker } from '@/core/components/v4/HomePicker'
@@ -167,7 +167,8 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
     if (err) { setError(`Couldn’t finish joining: ${err.message}. Try again.`); return }
     // Shown to other members by default, as when booking a stay (Sonia, 28 Nov: "default is it is shared"); the switch
     // on You're in turns it off. Written only here, when they join, so a choice made later is never undone
-    if (!shown && userId) {
+    // Only where Stays or the eyes are on; elsewhere the switch starts off, as before
+    if ((STAYS_ON || SECTION_VISIBILITY) && !shown && userId) {
       const { error: e2 } = await supabase.from('user_profiles').update({ show_to_members: true }).eq('id', userId)
       if (!e2) setShown(true)
     }
@@ -370,7 +371,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
                 <span id="jn-shown"><b>{SHOW_ME_LABEL}</b><small>{shown ? 'You’re listed on Members.' : 'Off: you’re not listed on Members or in search.'}</small></span>
                 <button type="button" role="switch" aria-checked={shown} aria-labelledby="jn-shown" onClick={flipShown}><i /></button>
               </div>
-              <p className="jn-text jn-text--small">{WHO_SEES_LINE} <Link href={CHOOSE_SHARED.href} className="jn-inline">{CHOOSE_SHARED.label}</Link></p>
+              {SECTION_VISIBILITY && <p className="jn-text jn-text--small">{WHO_SEES_LINE} <Link href={CHOOSE_SHARED.href} className="jn-inline">{CHOOSE_SHARED.label}</Link></p>}
               <div className="jn-next">
                 <Link href="/profile/edit"><Icon name="user" size={20} /><b>Finish your profile</b></Link>
                 <Link href={STAYS_ON ? '/book' : '/amenities'}><Icon name="bed" size={20} /><b>{STAYS_ON ? 'Stay with us' : 'Plan a stay'}</b></Link>

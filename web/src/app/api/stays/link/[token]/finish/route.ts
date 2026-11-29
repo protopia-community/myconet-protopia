@@ -14,8 +14,10 @@ import { loadAgreements, versionLabel } from '@/modules/m20-stays/lib/agreements
  *   stay      "Your stay" (room, dates, hours, money) is right, or "changes wanted" (the team is told; the hold stays)
  *   room      the room and dates are right, or "changes wanted" (older screens; kept for links already open)
  *   hours     the volunteer hours are right, or not quite (older screens)
- *   agree     one "I agree" to the values, the Community Agreements and the stay agreement: both notes' versions
- *             (as the second brain has them now, lib/agreements.ts) and the time are kept
+ *   agree     one "I agree" to the values, the Community Agreements and the stay agreement, signed: their full name
+ *             typed and their signature drawn (a PNG, into the private stay-signatures bucket: only admins and the
+ *             hospitality lead see it). Both notes' versions (as the second brain has them now, lib/agreements.ts),
+ *             the name, the signature and the time are kept
  *   posted    "Keep me posted", on or off (any time, also after the stay)
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
@@ -25,7 +27,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const opened = await openByToken(service, token)
   if (!opened || !opened.person.is_booker) return NextResponse.json({ error: 'Only the person who booked can do this.' }, { status: 403 })
   const { stay, person } = opened
-  const b = await req.json().catch(() => ({})) as { action?: string; ok?: boolean; note?: string; about?: string; whatBrings?: string; phone?: string; noWhatsapp?: boolean; wantAccount?: boolean; on?: boolean }
+  const b = await req.json().catch(() => ({})) as { action?: string; ok?: boolean; note?: string; about?: string; whatBrings?: string; phone?: string; noWhatsapp?: boolean; wantAccount?: boolean; on?: boolean; name?: string; signature?: string }
   const now = new Date().toISOString()
   const answers: StayAnswers = { ...stay.answers, finish: { ...(stay.answers.finish ?? {}) } }
   const note = typeof b.note === 'string' ? b.note.trim().slice(0, 500) : ''
@@ -69,11 +71,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       return NextResponse.json({ ok: true, told: true })
     }
     case 'agree': {
+      if (stay.agreed_at) return NextResponse.json({ ok: true, already: true })
+      const name = typeof b.name === 'string' ? b.name.trim().replace(/\s+/g, ' ').slice(0, 200) : ''
+      if (name.split(' ').length < 2) return NextResponse.json({ error: 'Type your first and last name to sign.' }, { status: 400 })
+      const png = signaturePng(b.signature)
+      if (!png) return NextResponse.json({ error: 'Sign in the box with your finger or mouse.' }, { status: 400 })
+      const path = `${stay.id}/${crypto.randomUUID()}.png`
+      const { error: upErr } = await service.storage.from('stay-signatures').upload(path, png, { contentType: 'image/png' })
+      if (upErr) return NextResponse.json({ error: 'Could not keep your signature. Please try again.' }, { status: 500 })
       const docs = await loadAgreements()
       const version = versionLabel(docs)
       const what = docs.stay ? `the ${STAY_SETTINGS?.agreements.title ?? 'agreements'} and the stay agreement` : `the ${STAY_SETTINGS?.agreements.title ?? 'agreements'}`
-      await service.from('stays').update({ agreements_version: version, agreed_at: now, answers }).eq('id', stay.id)
-      await logStay(service, stay.id, 'agreed', { body: `Agreed to the values, ${what} (${version})` })
+      const { error } = await service.from('stays').update({ agreements_version: version, agreed_at: now, signed_name: name, signature_path: path, answers }).eq('id', stay.id)
+      if (error) return NextResponse.json({ error: 'Could not save it. Please try again.' }, { status: 500 })
+      await logStay(service, stay.id, 'agreed', { body: `Agreed to the values, ${what} (${version}), signed as ${name}` })
       return NextResponse.json({ ok: true })
     }
     default:
@@ -81,4 +92,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   }
   await service.from('stays').update({ answers }).eq('id', stay.id)
   return NextResponse.json({ ok: true })
+}
+
+/** A drawn signature as the box sends it (a PNG data URL), as bytes; null when it isn't one or is too big (256 KB) */
+function signaturePng(v: unknown): Uint8Array | null {
+  if (typeof v !== 'string') return null
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(v)
+  if (!m || m[1].length > 350_000) return null
+  let bytes: Uint8Array
+  try { bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)) } catch { return null }
+  // The PNG signature: 89 50 4E 47
+  if (bytes.length < 100 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) return null
+  return bytes.length <= 262_144 ? bytes : null
 }

@@ -4,7 +4,7 @@
  * Finish booking (proposal module A, after an admin said yes), on the private link: check your answers (and "Create
  * your Protopia Portal account?"), "Your stay" (the stay agreement's summary filled in: room, dates, hours, money; or
  * "Changes wanted"), "How we live here" (the values as cards, then the Community Agreements), "Your stay agreement"
- * (its terms, then one "I agree" for both, before any payment; Sonia, 28 Nov), the payment (deposit or the whole stay, and one "Pay with Wise" button to the Wise link an admin
+ * (its terms, then one "I agree" for both, signed with their full name and a drawn signature, before any payment; Sonia, 28 and 29 Nov), the payment (deposit or the whole stay, and one "Pay with Wise" button to the Wise link an admin
  * made for this stay; without one, the account details with copy buttons), "I paid" with an optional screenshot, then
  * "Almost booked!". One screen each, phone first. Payment is checked by hand: an admin taps Checked.
  */
@@ -18,6 +18,7 @@ import type { PrivateView } from './private-server'
 import { AccountBox, KeepPosted } from './AccountBox'
 import { DocHead, Folds, Md, ValueCards } from './AgreementText'
 import { PhoneField } from './PhoneField'
+import { SignatureBox, Signed, type Signature } from './SignatureBox'
 import type { Agreements } from '../lib/agreements'
 
 type Step = 'answers' | 'stay' | 'live' | 'terms' | 'pay' | 'paid' | 'almost'
@@ -60,6 +61,10 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
   const [note, setNote] = useState('')
   const [told, setTold] = useState(false)
   const [agree, setAgree] = useState(!!s.agreed_at)
+  // When they agreed (and signed): kept here too, so Back to that screen shows it signed instead of asking again
+  const [agreedAt, setAgreedAt] = useState(s.agreed_at)
+  // The signature under "I agree": their full name (filled from the booking) and the drawing
+  const [sig, setSig] = useState<Signature>({ name: s.signed_name ?? [v.me.first_name, v.me.last_name].filter(Boolean).join(' '), image: null })
   const deposit = Number(s.deposit_amount ?? 0), total = Number(s.total_amount ?? 0)
   const [kind, setKind] = useState<'deposit' | 'full' | 'balance'>(balance ? 'balance' : 'deposit')
   const amount = kind === 'deposit' ? deposit : kind === 'full' ? total : x.due
@@ -89,7 +94,13 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
         await post({ action: 'stay', ok: false, note }); setTold(true); setBusy(false); return
       }
       if (step === 'stay') await post({ action: 'stay', ok: true })
-      if (step === agreeAt) { if (!agree) throw new Error('Tick "I agree" to go on.'); if (!s.agreed_at) await post({ action: 'agree' }) }
+      if (step === agreeAt && !agreedAt) {
+        if (!agree) throw new Error('Tick "I agree" to go on.')
+        if (sig.name.trim().split(/\s+/).length < 2) throw new Error('Type your first and last name to sign.')
+        if (!sig.image) throw new Error('Sign in the box with your finger or mouse.')
+        await post({ action: 'agree', name: sig.name, signature: sig.image })
+        setAgreedAt(new Date().toISOString())
+      }
       if (step === 'paid') {
         const f = new FormData(); f.set('kind', kind); if (file) f.set('screenshot', file)
         const res = await fetch(`/api/stays/link/${token}/paid`, { method: 'POST', body: f })
@@ -117,7 +128,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
     answers: 'Change anything that has moved on.',
     stay: 'What we said yes to. If something is off, tell us before you go on.',
     live: contract ? 'Our values and the Community Agreements. Read them once for this stay.' : 'Read them once for this stay, then agree.',
-    terms: 'The terms of your stay. Then one "I agree" for both.',
+    terms: 'The terms of your stay. Then one "I agree" for both, and your signature.',
     pay: 'In the payment\'s reference, write your full name, so we can find it.',
     paid: 'Add a screenshot if you like: it helps us find it.',
     almost: "You'll receive your confirmation soon. We're excited to have you.",
@@ -126,6 +137,11 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
     answers: 'Continue', stay: change === 'stay' ? 'Send to the team' : 'Yes, that\'s right',
     live: agreeAt === 'live' ? 'I agree, continue' : 'Next', terms: 'I agree, go to payment', pay: 'I paid', paid: 'Send', almost: 'Back to your stay',
   }
+
+  // Signed already: the name and the date; otherwise the box, once "I agree" is ticked
+  // (an element, not a component made here: that would start the drawing again on every change)
+  const sign = agreedAt ? <Signed name={s.signed_name ?? sig.name} at={agreedAt} />
+    : agree ? <SignatureBox value={sig} onChange={setSig} disabled={busy} /> : null
 
   return (
     <div className="sb sb--finish">
@@ -184,7 +200,8 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
               : x.settings?.agreements.url
                 ? <a className="sb-doc" href={x.settings.agreements.url} target="_blank" rel="noopener"><Icon name="file" size={18} /> Read the {x.settings.agreements.title} <Icon name="external" size={14} /></a>
                 : <p className="sb-note">The {x.settings?.agreements.title ?? 'Community Agreements'} are being written; the team goes through them with you on arrival.</p>}
-            {agreeAt === 'live' && <label className="sb-tick"><input type="checkbox" checked={agree} disabled={!!s.agreed_at} onChange={e => setAgree(e.target.checked)} /> I agree to honor these values and the {x.settings?.agreements.title ?? 'Community Agreements'}</label>}
+            {agreeAt === 'live' && <label className="sb-tick"><input type="checkbox" checked={agree} disabled={!!agreedAt} onChange={e => setAgree(e.target.checked)} /> I agree to honor these values and the {x.settings?.agreements.title ?? 'Community Agreements'}</label>}
+            {agreeAt === 'live' && sign}
           </div>
         )}
 
@@ -193,9 +210,10 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
             <DocHead doc={contract} label="" />
             <Folds parts={contract.parts.slice(1)} />
             <label className="sb-tick ag-tick">
-              <input type="checkbox" checked={agree} disabled={!!s.agreed_at} onChange={e => setAgree(e.target.checked)} />
+              <input type="checkbox" checked={agree} disabled={!!agreedAt} onChange={e => setAgree(e.target.checked)} />
               <span>I&apos;ve read the {ca?.title || x.settings?.agreements.title || 'Community Agreements'}{ca?.version ? ` (version ${ca.version})` : ''} and my stay agreement{contract.version ? ` (version ${contract.version})` : ''}, and I agree to both.</span>
             </label>
+            {sign}
           </div>
         )}
 

@@ -170,7 +170,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 - **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
   Arrivals · Contributions · **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`).
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
-  Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. The database keeps
+  Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · On site · Departed. The database keeps
   its stage values; `lead` is new (migration 20270110000000: someone added by hand from a DM, no request yet; the
   hospitality lead moves between Lead, Applied, In review and Call booked). Declined is Not coming with
   `closed_as = 'declined'` (`statusOf`). **Missing items** (agreements, balance, arrival time, WhatsApp) is a flag on

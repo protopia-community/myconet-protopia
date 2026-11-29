@@ -14,39 +14,71 @@ import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
 import { STATUS_LABEL, type Status } from '../lib/stages'
-import { ACTION_ORDER, stc } from './status-ui'
+import { ACTION_ORDER, rowStatus, stc } from './status-ui'
 import { PresenceBadge } from './PresenceBadge'
 import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
 import { StatusPill } from './StatusPill'
 import { day } from '../lib/show'
+import { STAY_SETTINGS } from '../lib/config'
 import type { ContactRow } from './contacts-server'
 
-type Col = 'code' | 'type' | 'arrival' | 'departure' | 'days' | 'nights' | 'total' | 'paid' | 'toBePaid' | 'room' | 'roomType'
-  | 'gender' | 'source' | 'email' | 'phone' | 'payMethod' | 'status' | 'action' | 'nextStep'
-const COL_LABEL: Record<Col, string> = {
+export type Col = 'code' | 'type' | 'arrival' | 'departure' | 'days' | 'nights' | 'total' | 'paid' | 'toBePaid' | 'room' | 'roomType'
+  | 'gender' | 'source' | 'email' | 'phone' | 'payMethod' | 'status' | 'action' | 'nextStep' | 'hours' | 'food'
+export const COL_LABEL: Record<Col, string> = {
   code: 'Code', type: 'Type', arrival: 'Arrival', departure: 'Departure', days: 'Days', nights: 'Nights', total: 'Total',
   paid: 'Paid', toBePaid: 'To be paid', room: 'Room', roomType: 'Room type', gender: 'Gender', source: 'Source',
   email: 'Email', phone: 'Phone', payMethod: 'Payment method', status: 'Status', action: 'Next action', nextStep: 'Next step',
+  hours: 'Hours a week', food: 'Food',
 }
 const ALL: Col[] = ['status', 'action', ...(Object.keys(COL_LABEL) as Col[]).filter(c => c !== 'status' && c !== 'action')]
-/** His order (the Contacts tab of Protopia_CRM) */
-const SHEET_VIEW: Col[] = ['status', 'action', 'code', 'type', 'arrival', 'departure', 'nights', 'total', 'paid', 'toBePaid', 'roomType', 'source', 'email', 'phone']
-const NUM: Col[] = ['days', 'nights', 'total', 'paid', 'toBePaid']
-const KEY = 'stays-sheet-columns'
+/** His order (the Contacts tab of Protopia_CRM), with the hours and food his Contributions tab kept */
+const SHEET_VIEW: Col[] = ['status', 'action', 'code', 'type', 'arrival', 'departure', 'days', 'nights', 'total', 'paid', 'toBePaid', 'roomType', 'gender', 'source', 'email', 'phone', 'payMethod', 'hours', 'food']
+/** What the team needs first, on one screen (Sonia, 28 Nov: "are the most important actions outlined?"): the status
+ *  and the one action, when, what kind of stay and its hours, then what's still to pay; the rest scrolls */
+const DEFAULT_VIEW: Col[] = ['status', 'action', 'arrival', 'departure', 'type', 'hours', 'toBePaid', 'food', 'nights', 'roomType', 'code', 'total', 'paid', 'source', 'phone', 'email']
+const NUM: Col[] = ['days', 'nights', 'total', 'paid', 'toBePaid', 'hours', 'food']
+/** v2: the hours and food columns came in, and the default order changed; a saved v1 list would hide them */
+const KEY = 'stays-sheet-columns-v2'
 
 function parseCols(v: string | null): Col[] {
   try {
     const saved = JSON.parse(v ?? 'null') as Col[] | null
     if (Array.isArray(saved) && saved.every(c => ALL.includes(c))) return saved
   } catch { /* not ours */ }
-  return SHEET_VIEW
+  return DEFAULT_VIEW
+}
+
+const FOOD_DAY_TEXT = `$${STAY_SETTINGS?.food.perDay || 20}`
+
+/**
+ * The one next action, only when there is one (Sonia, 28 Nov: "are the most important actions outlined?"): due now is
+ * a filled button, a real step that can wait is an outlined one, and a row with nothing to do says when they come or
+ * go instead of a "Set a next step" or "Open" on every row (the whole row opens the person anyway).
+ */
+function ActionCell({ r, access, today, onOpen }: { r: ContactRow; access: StayAccess; today: string; onOpen?: (r: ContactRow) => void }) {
+  if (!r.stay) return <span className="sh-none">–</span>
+  const a = nextAction(r, { access, today })
+  const idle = a.key === 'open' || (a.key === 'next' && !r.nextStep && !a.now)
+  if (!idle) return <button type="button" className={`sh-act${a.now ? ' now' : ''}`} onClick={() => onOpen?.(r)}>{a.label}</button>
+  return <span className="sh-when">{when(r.stay, today)}</span>
+}
+
+/** "Arrives in 5 days", "Leaves tomorrow", "Left 28 Nov": what a row with nothing to do needs you to know */
+function when(s: NonNullable<ContactRow['stay']>, today: string): string {
+  const daysTo = (d: string) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000)
+  const inDays = (n: number) => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`)
+  if (['not_coming', 'declined'].includes(s.status)) return ''
+  if (s.checkIn && daysTo(s.checkIn) >= 0) return `Arrives ${inDays(daysTo(s.checkIn))}`
+  if (s.checkOut && daysTo(s.checkOut) >= 0) return `Leaves ${inDays(daysTo(s.checkOut))}`
+  if (s.checkOut) return `Left ${day(s.checkOut)}`
+  return ''
 }
 
 const amount = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(Math.round(n * 100) / 100))
 
 /** One cell's value, as text (what the sheet and the export show) */
-function cell(r: ContactRow, c: Col, forExport = false): string {
+export function cell(r: ContactRow, c: Col, forExport = false): string {
   const s = r.stay, x = r.sheet
   switch (c) {
     case 'code': return s?.ref ?? ''
@@ -65,6 +97,8 @@ function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'email': return r.email ?? ''
     case 'phone': return r.phone ?? ''
     case 'payMethod': return x?.payMethod ?? ''
+    case 'hours': return x?.hours ? String(x.hours) : ''
+    case 'food': return x?.food !== null && x?.food !== undefined ? amount(x.food) : ''
     case 'status': return s ? STATUS_LABEL[s.status] : ''
     case 'action': return ''
     case 'nextStep': return r.nextStep ?? ''
@@ -80,7 +114,7 @@ const EXPORT: { head: string; col: Col | 'n' | 'name' }[] = [
   { head: 'Nights', col: 'nights' }, { head: 'Total', col: 'total' }, { head: 'Paid', col: 'paid' },
   { head: 'To be paid', col: 'toBePaid' }, { head: 'Accommodation', col: 'roomType' }, { head: 'Gender', col: 'gender' },
   { head: 'Source', col: 'source' }, { head: 'Email', col: 'email' }, { head: 'Phone', col: 'phone' },
-  { head: 'Payment method', col: 'payMethod' },
+  { head: 'Payment method', col: 'payMethod' }, { head: 'Hours a week', col: 'hours' }, { head: 'Food', col: 'food' },
 ]
 function table(rows: ContactRow[]): string[][] {
   const withStay = rows.filter(r => r.stay)
@@ -91,8 +125,9 @@ const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' 
 
 /** Default column widths in px; dragging a header's edge changes them, remembered on this device */
 const WIDTH: Record<Col | 'name', number> = {
-  name: 210, status: 200, action: 200, code: 104, type: 150, arrival: 88, departure: 92, days: 60, nights: 68, total: 80, paid: 72,
-  toBePaid: 92, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
+  name: 210, status: 170, action: 190, code: 112, type: 150, arrival: 96, departure: 110, days: 68, nights: 84, total: 84, paid: 80,
+  toBePaid: 104, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
+  hours: 76, food: 88,
 }
 export type GroupBy = '' | 'status' | 'type' | 'month'
 const monthOf = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'No dates')
@@ -150,7 +185,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
   const groups: { key: string; label: string; rows: ContactRow[]; status?: Status }[] = []
   if (!groupBy) groups.push({ key: 'all', label: '', rows })
   else {
-    const keyOf = (r: ContactRow) => groupBy === 'status' ? (r.stay?.status ?? 'none') : groupBy === 'type' ? (r.sheet?.guestType ?? 'none') : (r.stay?.checkIn?.slice(0, 7) ?? '9999')
+    const keyOf = (r: ContactRow) => groupBy === 'status' ? (rowStatus(r) ?? 'none') : groupBy === 'type' ? (r.sheet?.guestType ?? 'none') : (r.stay?.checkIn?.slice(0, 7) ?? '9999')
     const order = groupBy === 'status' ? [...ACTION_ORDER, 'none'] : groupBy === 'type' ? [...GUEST_TYPES, 'none'] : [...new Set(rows.map(keyOf))].sort()
     for (const k of order) {
       const list = rows.filter(r => keyOf(r) === k)
@@ -160,12 +195,16 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
     }
   }
   const width = widths.name + cols.reduce((n, c) => n + widths[c], 0)
+  // The status stays in view next to the name when the grid scrolls sideways (Sonia, 28 Nov: the status, action and
+  // type slid under the name and "some fields are not readable at all")
+  const pin = (c: Col, i: number) => i === 0 && c === 'status'
 
   return (
     <div className="sh">
       <div className="sh-tools">
         <button type="button" className={`ct-chip${picking ? ' on' : ''}`} aria-expanded={picking} onClick={() => setPicking(v => !v)}><Icon name="filter" size={14} />Columns</button>
-        <button type="button" className="ct-chip" onClick={() => { keep(SHEET_VIEW); storeWidths('{}') }}>Sheet view</button>
+        <button type="button" className="ct-chip" onClick={() => { keep(DEFAULT_VIEW); storeWidths('{}') }} title="Status, action, dates, type, hours and what's to pay first">Team view</button>
+        <button type="button" className="ct-chip" onClick={() => { keep(SHEET_VIEW); storeWidths('{}') }} title="The columns of Alban's Protopia_CRM, in his order">Alban&apos;s sheet</button>
         <button type="button" className="ct-chip" onClick={() => keep(ALL)}>All columns</button>
         <span className="sh-gap" />
         <button type="button" className="ct-chip" onClick={download} disabled={!stays}><Icon name="file" size={14} />Download as CSV</button>
@@ -182,7 +221,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
           <colgroup><col style={{ width: widths.name }} />{cols.map(c => <col key={c} style={{ width: widths[c] }} />)}</colgroup>
           <thead><tr>
             <th>Name<span className="sh-rs" onPointerDown={e => startResize(e, 'name')} aria-hidden="true" /></th>
-            {cols.map(c => <th key={c} className={NUM.includes(c) ? 'num' : undefined}>{COL_LABEL[c]}<span className="sh-rs" onPointerDown={e => startResize(e, c)} aria-hidden="true" /></th>)}
+            {cols.map((c, i) => <th key={c} title={COL_LABEL[c]} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: widths.name } : undefined}>{COL_LABEL[c]}<span className="sh-rs" onPointerDown={e => startResize(e, c)} aria-hidden="true" /></th>)}
           </tr></thead>
           {groups.map(g => (
             <tbody key={g.key}>
@@ -202,17 +241,22 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                       {r.presence && <PresenceBadge p={r.presence} />}
                     </span>
                   </th>
-                  {cols.map(c => (
-                    <td key={c} className={NUM.includes(c) ? 'num' : undefined}>
-                      {c === 'status' ? <span className="sh-pill"><StatusPill status={r.stay?.status ?? null} missing={r.stay?.missing} /></span>
-                      : c === 'action' ? (() => { const a = nextAction(r, { access, today }); return !r.stay ? <span className="sh-none">–</span> : <button type="button" className={`sh-act${a.now ? ' now' : ''}`} onClick={() => onOpen?.(r)}>{a.label}</button> })()
+                  {cols.map((c, i) => (
+                    <td key={c} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: widths.name } : undefined}>
+                      {c === 'status' ? <span className="sh-pill"><StatusPill status={rowStatus(r)} missing={r.stay?.missing} /></span>
+                      : c === 'action' ? <ActionCell r={r} access={access} today={today} onOpen={onOpen} />
                       : c === 'type' && r.stay && canSet ? (
                         <select className={`sh-type sh-type--${r.sheet?.guestType ?? 'guest'}`} value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`}
                           onChange={e => void setType(r.stay!.id, e.target.value)}>
-                          <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]}` : 'Worked out'}</option>
+                          <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]} ?` : 'Worked out'}</option>
                           {GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
                         </select>
-                      ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}</span>
+                      ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}</span>
+                      : c === 'paid' && r.sheet?.noAmount ? <span className="sh-warn" title="Marked paid, but no amount was recorded (imported from the room bookings). Add the total on the stay page.">not recorded</span>
+                      : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
+                      : c === 'toBePaid' && r.sheet?.toBePaidIsFood && r.sheet.toBePaid ? <span title="Food only: their hours cover the bed, and no total is set yet">{cell(r, c)} <small className="sh-sub">food</small></span>
+                      : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
+                      : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not asked</span>
                       : cell(r, c) || <span className="sh-none">–</span>}
                     </td>
                   ))}
@@ -222,7 +266,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
           ))}
         </table>
       </div>
-      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it.</p>
+      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?. Work-trade: 20+ hours a week cover the bed and food is {FOOD_DAY_TEXT} a day, counted in To be paid until the team sets a total.</p>
     </div>
   )
 }

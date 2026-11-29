@@ -6,7 +6,7 @@ import { STAY_SETTINGS, STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { publicBookingOpen } from '@/modules/m20-stays/lib/guard'
 import { BookingClosed } from '@/modules/m20-stays/book/BookingClosed'
 
-export const metadata = { title: 'Book a stay' }
+export const metadata = { title: 'Stay with us' }
 
 /**
  * Booking a stay (M20, "stays.requests"): the public booking link, no account needed (?via=instagram, ?via=member:sonia,

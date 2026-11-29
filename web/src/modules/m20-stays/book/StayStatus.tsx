@@ -97,7 +97,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
   const rows: SummaryRow[] = [
     { icon: 'calendar', label: 'Dates', value: `${dates(s.check_in, s.check_out)}${nights ? ` · ${nightsWord}` : ''}` },
     { icon: 'users', label: 'Coming', value: v.people.map(p => (p.is_child ? `${p.first_name} (${p.age})` : fullName(p))).join(', ') },
-    { icon: 'hand', label: 'Time', value: s.hours_per_week ? `${s.hours_per_week} hours a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}` : 'Not this time' },
+    { icon: 'hand', label: 'Work-trade', value: s.hours_per_week ? `${s.hours_per_week} hours a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}` : 'Not this time' },
     ...(s.total_amount !== null ? [{ icon: 'check-circle' as IconName, label: 'Total', value: `${money(s.total_amount, s.currency)}${s.deal_note ? ` · ${s.deal_note}` : ''}` }] : []),
     ...(booker && v.phone ? [{ icon: 'phone' as IconName, label: noWa ? 'Phone (no WhatsApp)' : 'WhatsApp', value: showPhone(v.phone) }] : []),
     ...(booker && (s.answers.about || s.answers.what_brings_you) ? [{ icon: 'chat' as IconName, label: 'About you', value: [s.answers.about, s.answers.what_brings_you].filter(Boolean).join(' · ') }] : []),
@@ -150,7 +150,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           ) : (
             <div className="rs-go">
               <div className="rs-go__btns"><a className="sb-go" href="/dashboard"><Icon name="home" size={16} /> Go back to the portal</a></div>
-              {viewer === 'mine' && <p className="rs-go__line">You can review your booking in your Dashboard, under Your stay.</p>}
+              {viewer === 'mine' && <p className="rs-go__line">You can see your stay in your Dashboard, under Your stay.</p>}
             </div>
           ))}
         </div>

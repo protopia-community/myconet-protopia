@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { logStay, openByToken } from '@/modules/m20-stays/lib/server'
 import { setAvatar } from '@/modules/m20-stays/lib/photo'
@@ -40,6 +41,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       if (file) await setAvatar(service, user.id, { bytes: new Uint8Array(await file.arrayBuffer()), type: file.type || 'image/jpeg' })
     }
   }
-  await logStay(service, stay.id, 'changed', { body: `${person.first_name} made their Protopia Portal account`, data: { person: person.id } })
+  await logStay(service, stay.id, 'changed', { body: `${person.first_name} made their ${COMMUNITY_NAME} Portal account`, data: { person: person.id } })
   return NextResponse.json({ ok: true, email: person.email })
 }

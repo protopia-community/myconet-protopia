@@ -19,7 +19,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
 import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { actionRank, PHASES, stc } from './status-ui'
+import { actionRank, PHASES, rowStatus, stc } from './status-ui'
 import { PersonPanel } from './PersonPanel'
 import '../status.css'
 import { dates, day, money, smsLink, telLink, whatsappLink } from '../lib/show'
@@ -66,7 +66,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const rows = useMemo(() => (showTest ? all : all.filter(r => r.presence?.kind !== 'test')), [all, showTest])
   const counts = useMemo(() => {
     const c = new Map<string, number>()
-    for (const r of rows) { const k = r.stay?.status ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
+    for (const r of rows) { const k = rowStatus(r) ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
     return c
   }, [rows])
   const needing = rows.filter(r => r.needs.length > 0).length
@@ -76,7 +76,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
     const words = q.trim().toLowerCase()
     const list = rows.filter(r =>
       (!needsOnly || sheet || r.needs.length > 0)
-      && (!stage || (stage === 'none' ? !r.stay : r.stay?.status === stage))
+      && (!stage || (stage === 'none' ? !rowStatus(r) : rowStatus(r) === stage))
       && (!type || r.sheet?.guestType === type)
       && (!month || r.stay?.checkIn?.slice(0, 7) === month)
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))
@@ -84,7 +84,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
     // due now first, the most urgent first; then by arrival (Departed: the most recent first)
     const due = (r: ContactRow) => { const a = nextAction(r, { access, today }); return a.now ? URGENCY[a.key] : 99 }
     const by: Record<Sort, (a: ContactRow, b: ContactRow) => number> = {
-      action: (a, b) => actionRank(a.stay?.status) - actionRank(b.stay?.status) || due(a) - due(b)
+      action: (a, b) => actionRank(rowStatus(a)) - actionRank(rowStatus(b)) || due(a) - due(b)
         || (a.stay?.status === 'left' ? (b.stay?.checkOut ?? '').localeCompare(a.stay?.checkOut ?? '') : (a.stay?.checkIn ?? '9999').localeCompare(b.stay?.checkIn ?? '9999'))
         || a.name.localeCompare(b.name),
       next: (a, b) => (a.nextStepOn ?? '9999').localeCompare(b.nextStepOn ?? '9999') || b.needs.length - a.needs.length || a.name.localeCompare(b.name),
@@ -338,7 +338,7 @@ export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; 
               <div className="ct-choices">{stages.map(x => <button key={x} type="button" className="ct-chip" disabled={busy} onClick={() => go(`Moved to ${STAGE_LABEL[x]}`, async () => await supabase.from('stays').update({ stage: x }).eq('id', s.id))}>{STAGE_LABEL[x]}</button>)}</div>
             </div>
           )}
-          {panel === 'confirm' && <ConfirmPanel r={r} busy={busy} holdDays={holdDays} onConfirm={body => go('Confirmed: Finish booking link sent', () => fetch(`/api/stays/admin/${s.id}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))} />}
+          {panel === 'confirm' && <ConfirmPanel r={r} busy={busy} holdDays={holdDays} onConfirm={body => go('Approved: Finish booking link sent', () => fetch(`/api/stays/admin/${s.id}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))} />}
           {panel === 'decline' && <DeclinePanel busy={busy} onDecline={reason => go('Declined', () => fetch(`/api/stays/admin/${s.id}/decline`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }) }))} />}
           {panel === 'check' && r.toCheck && (
             <div className="ct-form">
@@ -408,13 +408,13 @@ function ConfirmPanel({ r, busy, holdDays, onConfirm }: { r: ContactRow; busy: b
   const t = Number(total)
   return (
     <div className="ct-form">
-      <span>Confirm {s.ref}: {s.room}, {dates(s.checkIn, s.checkOut)}. The room is held {holdDays} days and {r.name.split(' ')[0]} is emailed to finish booking.</span>
+      <span>Approve {s.ref}: {s.room}, {dates(s.checkIn, s.checkOut)}. The room is held {holdDays} days and {r.name.split(' ')[0]} is emailed to finish booking.</span>
       <div className="ct-line">
         <input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="Total" aria-label="Total" />
         <input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? `Deposit ${defaultDeposit(t)}` : 'Deposit'} aria-label="Deposit" />
         <input className="v4-input" type="url" value={link} onChange={e => setLink(e.target.value)} placeholder={`Wise link (name it ${s.ref})`} aria-label="Wise payment link" />
         <button type="button" className="ct-chip ct-chip--go" disabled={busy || total === '' || !(t >= 0)}
-          onClick={() => onConfirm({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays, note: null, payLink: link })}>Confirm the stay</button>
+          onClick={() => onConfirm({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays, note: null, payLink: link })}>Approve the stay</button>
       </div>
     </div>
   )

@@ -29,7 +29,7 @@ export function PipelineBoard({ cards, columns, labels }: { cards: PipelineCard[
 
   return (
     <div className="sty-pipe">
-      <div className="sty-pipe__pick" role="tablist" aria-label="Stage">
+      <div className="sty-pipe__pick" role="tablist" aria-label="Status">
         {columns.map(c => (
           <button key={c} type="button" role="tab" aria-selected={c === active} className={c === active ? 'on' : undefined} onClick={() => setActive(c)}>
             <i className={`stc-dot ${stc(c)}`} aria-hidden="true" />{labels[c]} <span>{counts.get(c)}</span>

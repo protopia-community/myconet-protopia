@@ -145,7 +145,7 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_COMMUNITY_TIME_ZONE: cfg.timeZone ?? 'UTC',
     // The community's second brain on GitHub (meeting notes are saved there); the token is the
     // SECOND_BRAIN_GITHUB_TOKEN secret
-    ...(cfg.knowledge?.repo ? { KNOWLEDGE_REPO: cfg.knowledge.repo, KNOWLEDGE_BRANCH: cfg.knowledge.branch ?? 'main', KNOWLEDGE_MEETINGS_FOLDER: cfg.knowledge.meetingsFolder ?? 'operations/meetings', KNOWLEDGE_BOARD_FOLDER: cfg.knowledge.boardFolder ?? 'operations/board' } : {}),
+    ...(cfg.knowledge?.repo ? { KNOWLEDGE_REPO: cfg.knowledge.repo, KNOWLEDGE_BRANCH: cfg.knowledge.branch ?? 'main', KNOWLEDGE_MEETINGS_FOLDER: cfg.knowledge.meetingsFolder ?? 'operations/meetings', KNOWLEDGE_BOARD_FOLDER: cfg.knowledge.boardFolder ?? 'operations/board', KNOWLEDGE_REPORTS_FOLDER: cfg.knowledge.reportsFolder ?? 'operations/reports' } : {}),
     // Ask and Do read the second brain (v4.74.0): "assistant": { "secondBrain": true } + knowledge.repo + the token
     ...(cfg.assistant?.secondBrain ? { ASSISTANT_SECOND_BRAIN: 'on' } : {}),
     // Meeting notes email (needs the MEETINGS_SMTP_PASSWORD secret)

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { useProfileCompletion } from '@/core/contexts/ProfileCompletion'
 import { VERSION } from '@/core/lib/version'
-import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW, PORTAL_NAME } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
@@ -41,9 +41,13 @@ function computeCompletion(
   return Math.round(checks.filter(Boolean).length / checks.length * 100)
 }
 
-export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed, role }: {
+export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed, role, signedIn = false, me = null }: {
   /** The viewer's role from layout.tsx (the bell shows what fits it) */
   role?: string
+  /** What the server already knows (layout.tsx), so the bar is right from the first paint: no "Sign in" on a phone or
+   *  "? Member" on a computer for a second while the browser asks Supabase (Sonia's QA, 29 Nov) */
+  signedIn?: boolean
+  me?: { name: string; avatar: string | null; username: string | null } | null
   onMobileNavToggle?: () => void
   mobileNavOpen?: boolean
   onDesktopNavToggle?: () => void
@@ -57,9 +61,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   const titleRef = useRef<HTMLSpanElement>(null)
   const { logo_url } = useBranding()
   const [user, setUser] = useState<User | null>(null)
-  const [displayName, setDisplayName] = useState('')
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [username, setUsername] = useState<string | null>(null)
+  // Until the browser's own check answers, trust the server's
+  const [authKnown, setAuthKnown] = useState(false)
+  const [displayName, setDisplayName] = useState(me?.name ?? '')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(me?.avatar ?? null)
+  const [username, setUsername] = useState<string | null>(me?.username ?? null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -77,6 +83,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     const supabase = createClient()
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user)
+      setAuthKnown(true)
       if (data.user) {
         Promise.all([
           supabase.from('user_profiles')
@@ -111,6 +118,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null)
+      setAuthKnown(true)
       if (!session?.user) { setDisplayName(''); setAvatarUrl(null); setUsername(null); setProfilePct(null) }
     })
     return () => subscription.unsubscribe()
@@ -188,6 +196,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     closeTimer.current = setTimeout(() => setMenuOpen(false), 120)
   }
 
+  const isIn = authKnown ? !!user : signedIn
   const initials = displayName.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?'
 
   // Design review: the profile bar isn't on every page; finishing your profile is the menu's next step when it matters
@@ -304,9 +313,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
           <Link href="/home" className="topbar-brand-names" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', minWidth: 0 }}>
-            <span className="topbar-brand-myconet" style={{ fontSize: 15, fontWeight: 500, color: 'var(--ink-3)' }}>MyCoNet</span>
-            <span className="topbar-brand-sub" style={{ color: 'var(--ink-4)', fontWeight: 400, fontSize: 15 }}>·</span>
-            <span className="topbar-name" style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{COMMUNITY_NAME}</span>
+            {!PORTAL_NAME && <>
+              <span className="topbar-brand-myconet" style={{ fontSize: 15, fontWeight: 500, color: 'var(--ink-3)' }}>MyCoNet</span>
+              <span className="topbar-brand-sub" style={{ color: 'var(--ink-4)', fontWeight: 400, fontSize: 15 }}>·</span>
+            </>}
+            <span className="topbar-name" style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{PORTAL_NAME ?? COMMUNITY_NAME}</span>
           </Link>
           {DESIGN === 'v4' ? (
             // v4: the version as small plain text, no pill (Sonia, 20 Nov)
@@ -341,7 +352,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
         {user && role && <BellPanel userId={user.id} role={role} />}
 
         {/* User pill + dropdown */}
-        {user ? (
+        {isIn ? (
           <div
             ref={menuRef}
             onMouseEnter={openMenu}

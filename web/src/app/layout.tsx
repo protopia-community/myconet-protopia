@@ -12,7 +12,7 @@ import { loadCircleRows } from '@/core/lib/circles-server'
 import { CirclesProvider } from '@/core/components/CirclesProvider'
 import { loadBranding } from '@/core/lib/branding-server'
 import { BrandingProvider } from '@/core/components/BrandingProvider'
-import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW, JOIN_AT_ONCE, PORTAL_NAME } from '@/core/lib/instance'
 import { loadMenuState } from '@/core/lib/menu-server'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { loadMyStay, stayCta } from '@/modules/m20-stays/lib/my-stay'
@@ -28,7 +28,7 @@ const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tig
 
 // With joining at once, people read "<community> Portal", never MyCoNet (LEXICON.md › Joining; Sonia, 28 Nov): the tab,
 // and the link preview an invite link shows on WhatsApp
-const TITLE = JOIN_AT_ONCE ? `${COMMUNITY_NAME} Portal` : `${COMMUNITY_NAME} · MyCoNet`
+const TITLE = PORTAL_NAME ?? `${COMMUNITY_NAME} · MyCoNet`
 const DESCRIPTION = JOIN_AT_ONCE
   ? `The ${COMMUNITY_NAME} Portal: where the people of ${COMMUNITY_NAME} meet, plan and decide together.`
   : `The member portal for ${COMMUNITY_NAME}, a regenerative neighborhood. Connect, plan, and build together.`

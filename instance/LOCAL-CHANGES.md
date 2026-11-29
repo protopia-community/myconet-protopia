@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — "Protopia Portal" in the shell; no name flash in the top bar (Claude, for Sonia) · **core exception**
+- What: `PORTAL_NAME` ("<community> Portal" when `joinAtOnce` is on) replaces "on MyCoNet" / "· MyCoNet" in the menu, top
+  bar, footer, sign-in, new password and landing footnote; the top bar starts from the server's `isLoggedIn` and `me`, so
+  no "? Member" / "Sign in" for 1–3 s. Off for other communities (their `joinAtOnce` is off). No migration.
+- Why: Sonia's rule "Protopia Portal, never MyCoNet"; the CRM QA pass of 29 Nov found both.
+- Files: `web/src/core/lib/instance.ts`, `web/src/core/components/shell/{AppShell,AppTopBar,AppFooter,MenuV4}.tsx`,
+  `web/src/app/{layout,LandingClient}.tsx`, `web/src/app/auth/{login,reset-password}/page.tsx`, `changes/portal-name-shell.md`.
+- Core later? yes (`npm run upstream`): it's a core setting already.
+
 ## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
 - What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
   **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note

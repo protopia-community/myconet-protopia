@@ -9,7 +9,7 @@ import { CommunityGlance } from '@/modules/home/CommunityGlance'
 import { CirclesPreview, ResourcesPreview, StaysPreview, type CirclesPreviewData, type PreviewItem } from '@/modules/home/ModulePreviews'
 import { CLUBHOUSE, MEMBER_MODULES } from '@/core/lib/nav'
 import { moduleOn } from '@/core/lib/modules'
-import { COMMUNITY_NAME, DEFAULT_PURPOSE, FRAMEWORK_CREDIT } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DEFAULT_PURPOSE, FRAMEWORK_CREDIT, PORTAL_NAME } from '@/core/lib/instance'
 import BannerImage from '@/core/components/BannerImage'
 import ModuleOverview from '@/modules/home/ModuleOverview'
 import AskSection from '@/modules/home/AskSection'
@@ -776,7 +776,7 @@ function Closing({ name }: { name: string | null }) {
           <Link className="lp-btn lp-btn-primary" href="/auth/signup">Create account <Arrow /></Link>
           <Link className="lp-btn lp-btn-secondary" href="/members">Just browse first</Link>
         </div>
-        <div className="lp-footnote">{COMMUNITY_NAME} · MyCoNet · RNF · {VERSION}</div>
+        <div className="lp-footnote">{PORTAL_NAME ?? `${COMMUNITY_NAME} · MyCoNet`} · RNF · {VERSION}</div>
       </div>
     </section>
   )

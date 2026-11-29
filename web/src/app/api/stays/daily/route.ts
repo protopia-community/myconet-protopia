@@ -119,9 +119,9 @@ export async function POST(req: NextRequest) {
   ])
   const lines = [
     // The statuses' words (Miro's list): Applied, Ready to arrive
-    newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} payments to check` : '', noStay ? `${noStay} money with no stay found` : '',
-    arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} next steps due` : '',
-    holdsToDecide ? `${holdsToDecide} holds ran out for guests arriving or here: you decide` : '',
+    newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} ${toCheck.length === 1 ? 'payment' : 'payments'} to check` : '', noStay ? `${noStay} money with no stay found` : '',
+    arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} ${stepsDue === 1 ? 'next step' : 'next steps'} due` : '',
+    holdsToDecide ? `${holdsToDecide} ${holdsToDecide === 1 ? 'hold ran out for a guest' : 'holds ran out for guests'} arriving or here: you decide` : '',
   ].filter(Boolean)
   // Once a day: a second run the same day finds today's summary in the log
   let summary = lines.length ? 'already sent today' : 'nothing waits'

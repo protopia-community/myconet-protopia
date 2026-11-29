@@ -14,7 +14,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
 ## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
-- What: everything below marked **core exception** up to main 357015f2 (#283) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one
+- What: everything below marked **core exception** up to main 5426f277 (#284) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one
   PR (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
   screenshots under `instance/design/screenshots/`. Remove the core-exception entries once core releases it and
   this repo takes the update.

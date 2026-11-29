@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.161.1',
+    date: '2026-11-29',
+    title: 'Agreements\' filters use the same words as the cards',
+    items: ['On Agreements\' admin page the filters read Proposed and Declined, the same words as each agreement\'s status, and the chosen filter is dark again so you can read it.'],
+  },
+  {
     version: 'v4.161.0',
     date: '2026-11-29',
     title: 'Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab',

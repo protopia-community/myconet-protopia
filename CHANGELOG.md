@@ -5,6 +5,15 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.161.1 — 2026-11-29 — Agreements' filters use the same words as the cards
+
+Found while checking v4.158.1 (#194, one word per idea) live: the cards on Agreements' admin page said Proposed and
+Declined, but the filter tabs above them still read "Pending" and "Rejected" (built from the database values).
+The tabs and the empty message now take their words from the same status list (`STATUS_META` in
+`m06-agreements/AgreementsAdminClient.tsx`), as LEXICON's **agreement** and **Accept / Decline** rows say. The chosen tab was white text on white: v4's rule that paints
+every button bordered with `var(--rule)` as a surface (`globals.css`, `!important`) also caught it, so the chosen tab now
+has a dark border of its own. No migration.
+
 ## v4.161.0 — 2026-11-29 — Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab
 
 From the Protopia community repo (Protopia PRs #285, #289, #294, #297, #301; 29 Nov 2026, Sonia), behind the same

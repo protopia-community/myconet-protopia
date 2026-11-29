@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.158.0',
+    date: '2026-11-29',
+    title: 'Stays: extra charges for food, laundry and more, counted in what\'s still to pay',
+    items: ['A stay\'s Deal and payment has Extra charges - food, laundry or other, each with an amount and a note - counted in Still to pay.', 'Food is one tap at the community\'s rate - a day, a week or the whole stay.', 'The guest\'s private page counts them in Pay the rest and says what they\'re for.'],
+  },
+  {
     version: 'v4.157.0',
     date: '2026-11-29',
     title: 'Every circle field shows the circles\' seals',

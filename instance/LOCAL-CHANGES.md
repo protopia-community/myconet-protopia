@@ -26,6 +26,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/modules/m20-stays/book/{AgreementText.tsx,FinishFlow.tsx}`, `web/src/modules/m20-stays/agreements.css`,
   `web/src/app/api/stays/link/[token]/finish/route.ts`, `design/decisions.md`,
   `design/screenshots/finish-mobile-2026-11-28/`, `changes/finish-mobile.md`.
+## 2026-11-28 — Stay team emails go to the shared inbox (Claude, for Sonia) · **core exception**
+- What: a new `stays.teamEmail` setting (one address or a list → `STAYS_TEAM_EMAIL`). When set, every team email (new
+  request, "I paid", changes wanted, cancelled, a hold that ran out, the morning summary, Wise received) goes only
+  there; when empty, every admin and the hospitality lead(s) as before. Protopia sets it to its shared Gmail
+  (protopiaregenhood@gmail.com), so the whole-journey test and real bookings stay out of people's own inboxes (Sonia,
+  28 Nov: "let's just use protopiaregenhood for now"). Behind `"stays"`; no migration, no secret.
+- Files: `instance/config.jsonc`, `web/scripts/instance.mjs`, `web/src/modules/m20-stays/lib/mail.ts`,
+  `web/src/modules/m20-stays/README.md`, `changes/stay-team-email.md`.
 
 ## 2026-11-28 — Stay emails reach the inbox again (Claude, for Sonia) · **core exception**
 - What: the guest's "Confirmed: … Finish booking" email in the new layout (#262) went to Gmail's Spam. The layout no

@@ -14,6 +14,7 @@ import { Icon } from '@/core/components/v4'
 import { PhotoStrip } from '@/core/components/PhotoStrip'
 import { STAY_RULES, estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
 import { addMonth, freeFor, freeStretches, included, monthNights, shareOf, type KindInfo } from './kinds'
+import { Thumb } from './Thumb'
 
 const firstLine = (s: string | null) => (s ? s.split(/(?<=[.!?])\s|\n/)[0].trim() : '')
 /**
@@ -42,11 +43,15 @@ export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
         return (
           <div key={k.name} className={`pl-card${on ? ' on' : ''}`}>
             <button type="button" className="pl-card__pick" aria-pressed={on} aria-label={`${k.label}, ${fromNight(k)}${marksSay(k).length ? `, ${marksSay(k).join(', ').toLowerCase()}` : ''}`} onClick={() => onChoose(k)}>
-              {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={24} /></span>}
+              {/* From 640px the marks sit on the photo's corner, so the price keeps its whole line (the re-test, 29 Nov:
+                  "from $100/nig…" at 1024 and 1280); on a phone's wide row they stay beside the price */}
+              <span className="pl-card__pic">
+                {k.photo ? <Thumb src={k.photo} sizes="(min-width: 1024px) 330px, (min-width: 640px) 46vw, 96px" /> : <span className="pl-card__ph"><Icon name="bed" size={24} /></span>}
+                <Marks k={k} />
+              </span>
               <span className="pl-card__txt">
                 <span className="pl-card__name"><b>{k.label}</b></span>
                 {k.description && <small className="pl-card__line">{firstLine(k.description)}</small>}
-                {/* The marks beside the price, so the name keeps the whole width */}
                 <span className="pl-card__row"><small className="pl-card__price">{fromNight(k, true)}</small><Marks k={k} /></span>
               </span>
               {on && <span className="pl-card__on"><Icon name="check" size={16} /></span>}
@@ -123,7 +128,7 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
             const e = est(k)
             return (
               <button key={k.name} type="button" className="pl-nf__alt" onClick={() => onSwitch(k, rooms[0].id)}>
-                {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={18} /></span>}
+                {k.photo ? <Thumb src={k.photo} sizes="52px" /> : <span className="pl-card__ph"><Icon name="bed" size={18} /></span>}
                 <span><b>{k.label}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all${INCL_VAT ? `, ${INCL_VAT}` : ''}` : fromNight(k)}</small></span>
                 <Icon name="right" size={16} />
               </button>
@@ -155,12 +160,19 @@ const AHEAD = 11
  */
 function Availability({ k, today }: { k: KindInfo; today: string }) {
   const now = today.slice(0, 7)
-  // With under a week of this month left, open on the next one (the arrow still goes back)
-  const [month, setMonth] = useState(() => monthNights([], now, today).nights.filter(n => !n.past).length < 7 ? addMonth(now, 1) : now)
+  // Open on the first month with an available night (the re-test, 29 Nov: "Available from 29 Nov" opened on December,
+  // so those November nights weren't shown); fully booked all year, this month
+  const [month, setMonth] = useState(() => {
+    for (let n = 0; n <= AHEAD; n++) {
+      const m = addMonth(now, n)
+      if (monthNights(k.rooms, m, today).nights.some(x => !x.past && x.free > 0)) return m
+    }
+    return now
+  })
   const { lead, nights } = monthNights(k.rooms, month, today)
   const many = k.rooms.length > 1
-  // Opened on next month (under a week of this one left): the words still count this month's last nights, so it never
-  // says "from 1 Dec" when 29 and 30 Nov are open (the QA pass, 29 Nov)
+  // On next month, the words still count this month's last nights, so it never says "from 1 Dec" when 29 and 30 Nov are
+  // open (the QA pass, 29 Nov)
   const before = month === addMonth(now, 1) ? monthNights(k.rooms, now, today).nights : []
   const stretches = freeStretches([...before, ...nights], dayMonth)
   const name = `${MONTH[Number(month.slice(5, 7)) - 1]}${month.slice(0, 4) === today.slice(0, 4) ? '' : ` ${month.slice(0, 4)}`}`

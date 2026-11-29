@@ -24,6 +24,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `changes/account-fixes.md`, screenshots in `instance/design/screenshots/account-fixes-2026-11-29/`.
 - Core later? yes, with the next Stays batch (`npm run upstream`).
 
+## 2026-11-29 — Booking leftovers: steady step count, whole prices, Continue in one place, small photos (Claude, for Sonia) · **core exception**
+- What: the coordinator's re-test of the booking wizard after #299: the bar and "Step x of 9" count the same screens
+  (Where to help shown skipped); the marks on the photo so the price isn't cut; Back and Continue keep one width on every
+  step; Check and send shows About and Account whole, no empty cell; More about it opens on the first available month;
+  place photos resized through `/_next/image` (the IMAGES binding); Turnstile loaded once, light theme. Behind `"stays"`;
+  no migration. Decision #145.
+- Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,SummaryCard.tsx,Thumb.tsx}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `design/decisions.md`, `changes/booking-qa-leftovers.md`.
+
 ## 2026-11-29 — Finish booking: VAT said, work-trade room price adds up (Claude, for Sonia) · **core exception**
 - What: "incl. 13% VAT" wherever a guest sees the total (as the wizard says it); the stay agreement's Room price on
   work-trade is the place less the dorm bed the hours pay for; errors clear once fixed; Back on every Finish booking

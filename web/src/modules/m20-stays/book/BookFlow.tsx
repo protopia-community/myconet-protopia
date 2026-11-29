@@ -103,8 +103,16 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   }, [signedIn, data.known, knownPhone, mode, v.contribute])
   const [i, setI] = useState(mode === 'edit' ? steps.length - 1 : 0)
   const step = steps[Math.min(i, steps.length - 1)]
-  // "Step 4 of 8" became "of 9" after Yes on Time (the QA pass, 29 Nov): until Time is answered, Where to help counts
-  const total = steps.length + (v.contribute === null ? 1 : 0)
+  // The bar and "Step 4 of 9" count the same screens, and the count never changes with an answer (the re-test, 29 Nov:
+  // "Not this time" turned "of 9" into "of 8", and a phone's bar had 8 segments under "of 9"): Where to help keeps its
+  // place after Time, marked skipped after "Not this time"
+  const shownSteps = useMemo(() => {
+    if (steps.includes('help')) return steps
+    const t = steps.indexOf('time') + 1
+    return [...steps.slice(0, t), 'help' as StepKey, ...steps.slice(t)]
+  }, [steps])
+  const at = shownSteps.indexOf(step)
+  const total = shownSteps.length
   // Change from Check and send: Continue goes straight back to the summary, not through every step after it
   const [backToCheck, setBackToCheck] = useState(false)
   // A reload restores the answers from this tab; until then nothing shows, so Step 1 doesn't flash first
@@ -294,17 +302,19 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     // the question on the left and the answers, then Back and Continue, on the right (decision #118)
     <div className={`sb sb--flow ${step === 'room' ? 'sb--gallery' : 'sb--split'}`} style={restored ? undefined : { visibility: 'hidden' }}>
       {/* A segment per screen; on a desktop each with its name, the ones done a way back to them */}
-      <nav className="sb-progress sb-progress--steps" aria-label="Steps">{steps.map((s, j) => (
+      <nav className="sb-progress sb-progress--steps" aria-label="Steps">{shownSteps.map((s, j) => (
         // A step done is a way back to it, the bar and its name both (the QA pass, 29 Nov: tappable on a phone too)
-        j < i
+        !steps.includes(s) && v.contribute === false
+          ? <span key={s} className={`sb-progress__skip${j < at ? ' on' : ''}`} title={`${stepName[s]}: skipped`}><i /><b className="sb-progress__name">{stepName[s]}</b></span>
+          : j < at && steps.includes(s)
           ? <button key={s} type="button" className="on" onClick={() => go(s)} aria-label={`Back to ${stepName[s]}`} title={stepName[s]}><i /><b className="sb-progress__name">{stepName[s]}</b></button>
-          : <span key={s} className={j <= i ? 'on' : undefined} aria-current={j === i ? 'step' : undefined}><i /><b className="sb-progress__name">{stepName[s]}</b></span>
+          : <span key={s} className={j <= at ? 'on' : undefined} aria-current={j === at ? 'step' : undefined}><i /><b className="sb-progress__name">{stepName[s]}</b></span>
       ))}</nav>
       <div className="sb-body" ref={top}>
         <div className="sb-intro">
           <div className="sb-head">
             <span className={`sb-badge sb-badge--${LOOK[step].tint}`}><Icon name={LOOK[step].icon} size={20} /></span>
-            <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${total}`}</span>
+            <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${at + 1} of ${total}`}</span>
           </div>
           <h1 className="sb-title">{title[step]}</h1>
           <p className="sb-help">{help[step]}</p>
@@ -521,12 +531,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               rows={[
                 { icon: 'calendar', label: 'Dates', value: `${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`, onEdit: () => go('dates') },
                 { icon: 'users', label: 'Coming', value: ['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', '), onEdit: () => go('who') },
-                { icon: 'hand', label: 'Work-trade', value: v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time', onEdit: () => go('time') },
+                { icon: 'hand', label: 'Work-trade', value: v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time', onEdit: () => go('time'), full: true },
                 ...(steps.includes('contact') ? [{ icon: 'phone' as const, label: v.noWhatsapp ? 'You · phone (no WhatsApp)' : 'You', value: [fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · '), onEdit: () => go('contact'), full: true }] : []),
-                ...(steps.includes('about') ? [{ icon: 'chat' as const, label: 'About you', value: [v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet', onEdit: () => go('about') }] : []),
+                ...(steps.includes('about') ? [{ icon: 'chat' as const, label: 'About you', value: [v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet', onEdit: () => go('about'), full: true }] : []),
                 ...(steps.includes('share') ? [mode === 'new'
-                  ? { icon: (v.account === 'guest' ? 'user' : 'key') as IconName, label: 'Your account', value: v.account === 'guest' ? 'Continue as a guest: your name and photo, on site only' : `Create account: ${v.booker.email} · ${v.showProfile ? 'profile shared with members' : 'profile private'}`, onEdit: () => go('share') }
-                  : { icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share') }] : []),
+                  ? { icon: (v.account === 'guest' ? 'user' : 'key') as IconName, label: 'Your account', value: v.account === 'guest' ? 'Continue as a guest: your name and photo, on site only' : `Create account: ${v.booker.email} · ${v.showProfile ? 'profile shared with members' : 'profile private'}`, onEdit: () => go('share'), full: true }
+                  : { icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share'), full: true }] : []),
               ]}>
               {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
             </SummaryCard>
@@ -619,29 +629,42 @@ function Sent({ sent }: { sent: SentInfo }) {
   )
 }
 
-/** Cloudflare Turnstile, rendered explicitly (developers.cloudflare.com/turnstile/get-started/client-side-rendering/) */
+type TurnstileApi = { render: (el: HTMLElement, o: Record<string, unknown>) => string; remove: (id: string) => void }
+const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile
+let turnstileScript: Promise<void> | null = null
+/** The script, added once per page however often Check and send opens (the re-test, 29 Nov: "already loaded") */
+function loadTurnstile(): Promise<void> {
+  if (turnstileApi()) return Promise.resolve()
+  turnstileScript ??= new Promise<void>((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true
+    s.onload = () => resolve()
+    s.onerror = () => { turnstileScript = null; s.remove(); reject(new Error('Turnstile did not load')) }
+    document.head.appendChild(s)
+  })
+  return turnstileScript
+}
+
+/**
+ * Cloudflare Turnstile, rendered explicitly (developers.cloudflare.com/turnstile/get-started/client-side-rendering/):
+ * once per opening of Check and send, never twice into the same box ("already rendered"), and in the light theme, as
+ * the card around it (the re-test, 29 Nov: a dark "Verify you are human" box in the light card)
+ */
 function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    type TS = { render: (el: HTMLElement, o: Record<string, unknown>) => string; remove: (id: string) => void }
-    const w = window as unknown as { turnstile?: TS }
     let id: string | null = null
-    const draw = () => {
-      if (!box.current || !w.turnstile || id) return
-      id = w.turnstile.render(box.current, {
-        sitekey: siteKey, size: 'flexible', appearance: 'interaction-only',
+    let gone = false
+    loadTurnstile().then(() => {
+      const api = turnstileApi()
+      if (gone || !box.current || !api) return
+      id = api.render(box.current, {
+        sitekey: siteKey, size: 'flexible', appearance: 'interaction-only', theme: 'light',
         callback: (t: string) => onToken(t), 'expired-callback': () => onToken(''), 'error-callback': () => onToken(''),
       })
-    }
-    if (w.turnstile) draw()
-    else {
-      const s = document.createElement('script')
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      s.async = true
-      s.onload = draw
-      document.head.appendChild(s)
-    }
-    return () => { if (id && w.turnstile) w.turnstile.remove(id) }
+    }).catch(() => onToken(''))
+    return () => { gone = true; if (id) turnstileApi()?.remove(id) }
   }, [siteKey, onToken])
   return <div ref={box} className="sb-turnstile" />
 }

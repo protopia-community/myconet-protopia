@@ -24,7 +24,7 @@ import '../panel.css'
 
 import { PRESENCE, PresenceBadge } from './PresenceBadge'
 import { EVENT_LABEL } from '../lib/event-words'
-import { workTradeOf } from '../lib/work-trade'
+import { foodPerDay, workTradeOf } from '../lib/work-trade'
 import { COL_LABEL, cell, type Col } from './SheetTable'
 import { rowStatus } from './status-ui'
 
@@ -116,7 +116,7 @@ function Facts({ r }: { r: ContactRow }) {
       <h3 className="pp-sub">Work-trade and money</h3>
       <dl className="pp-facts">
         {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
-        {row('Bed and food', x?.covered ? `Their hours pay for a dorm bed · food ${usd(x.food) ?? '$20 a day'}${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the room' : null)}
+        {row('Bed and food', x?.covered ? `Their hours pay for a dorm bed · food ${usd(x.food) ?? `${usd(foodPerDay())} a day`}${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the room' : null)}
         {row(COL_LABEL.total, s.total !== null ? usd(s.total) : x?.noAmount ? unknown : 'Set when an admin approves')}
         {row(COL_LABEL.paid, x?.noAmount ? unknown : usd(x?.paid))}
         {row(COL_LABEL.toBePaid, x?.noAmount ? unknown : x?.toBePaid !== null && x?.toBePaid !== undefined ? <>{usd(x.toBePaid)}{x.owedNote ? <span className="sty-quiet"> · {x.owedNote}</span> : null}</> : null)}

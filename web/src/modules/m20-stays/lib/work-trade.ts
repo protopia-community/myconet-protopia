@@ -1,6 +1,6 @@
 /**
  * What a stay costs with work-trade (Sonia, 28 Nov: "let's use 20 usd a day for volunteers for now everywhere for 20h
- * of work for food (full dorm bed exchange) and we can align with Alban tomorrow"). From `stays.food.fromHours` hours a
+ * of work for food (full dorm bed exchange) and we can align with the hospitality lead tomorrow"). From `stays.food.fromHours` hours a
  * week (20) the hours pay for a dorm bed in full and the person pays `stays.food.perDay` (USD 20) a day for food:
  *   a dorm bed → food only; any other place → its price less a dorm bed's price, plus the food.
  * Under 20 hours nothing changes yet (the "10% for 5 hours" note is still only a note). One function, so the wizard,

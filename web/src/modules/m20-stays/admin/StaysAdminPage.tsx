@@ -25,7 +25,7 @@ export type PeopleView = 'contacts' | 'pipeline' | 'payments' | 'log' | 'months'
 export type BookingsView = 'calendar' | 'arrivals' | 'work-trade' | 'rooms' | 'tools'
 /**
  * Admin is People and Bookings (Sonia, 28 Nov: "a people list with contacts as a regular CRM, and bookings with a
- * calendar as we have now - that matches his split"): People is Alban's Protopia_CRM sheet, Bookings his Availability
+ * calendar as we have now - that matches the team's split"): People is the team's CRM sheet, Bookings its Availability
  * and Occupancy sheet.
  */
 const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
@@ -90,7 +90,7 @@ export function BookingsHead({ on, counts }: { on: BookingsView; counts?: Partia
 }
 
 /**
- * Admin › People, the CRM (Alban's Protopia_CRM): on top, Applications to review when there are any (stay requests and
+ * Admin › People, the CRM (the team's CRM sheet): on top, Applications to review when there are any (stay requests and
  * join applications waiting for someone); then Contacts, everyone in one table. Pipeline, Payments, Log and Months are
  * tabs; Roles is the old Permissions page.
  */
@@ -148,7 +148,7 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
 }
 
 /**
- * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arriving & leaving, Work-trade,
+ * Admin › Bookings (the team's Availability and Occupancy sheet): Calendar (a month by bed), Arriving & leaving, Work-trade,
  * Rooms (the places to stay: prices, photos, approval) and Tools & spaces (their requests and inventory).
  */
 export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {

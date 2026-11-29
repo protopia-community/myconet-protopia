@@ -38,7 +38,7 @@ export function UnmatchedMoney({ rows, admin }: { rows: Unmatched[]; admin: bool
             onClick={admin ? () => { setOpen(open === r.id ? '' : r.id); setError('') } : undefined} />
           {admin && open === r.id && (
             <div className="sty-row sty-match">
-              <input className="v4-input sty-input" value={ref} onChange={e => setRef(e.target.value)} placeholder="The stay's reference, e.g. PROTO-4821" aria-label="The stay's reference" />
+              <input className="v4-input sty-input" value={ref} onChange={e => setRef(e.target.value)} placeholder="The stay's reference, as on the stay's page" aria-label="The stay's reference" />
               <Button size="sm" disabled={busy || !ref.trim()} onClick={() => act(r.id, 'match')}>Match</Button>
               <Button size="sm" variant="quiet" disabled={busy} onClick={() => act(r.id, 'aside')}>Not for a stay</Button>
               {error && <p className="sty-error" role="alert">{error}</p>}

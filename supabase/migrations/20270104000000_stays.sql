@@ -22,7 +22,7 @@ create table if not exists public.stay_settings (
   id                  boolean primary key default true check (id),
   -- The people who may read emergency contacts, besides admins
   general_managers    uuid[] not null default '{}',
-  -- The start of each stay's payment reference: PROTO-4821
+  -- The start of each stay's payment reference: STAY-4821
   ref_prefix          text not null default 'STAY' check (ref_prefix ~ '^[A-Z][A-Z0-9]{1,9}$'),
   updated_at          timestamptz not null default now()
 );
@@ -61,7 +61,7 @@ create policy "stay settings: admins edit" on public.stay_settings
 
 create table if not exists public.stays (
   id               uuid primary key default gen_random_uuid(),
-  -- Unique per stay, for matching payments: PROTO-4821
+  -- Unique per stay, for matching payments: STAY-4821
   ref              text not null unique,
   -- The booker's profile: a placeholder until claimed. Null until the private link is opened (or an admin
   -- adds the stay), so a typed email never joins someone else's profile
@@ -211,7 +211,7 @@ create table if not exists public.stay_payments (
   claimed_at      timestamptz,
   -- In the private stay-payments bucket
   screenshot_path text check (length(screenshot_path) <= 300),
-  -- { "amount": 500, "currency": "USD", "sender": "…", "reference": "PROTO-4821", "received_at": "…" }
+  -- { "amount": 500, "currency": "USD", "sender": "…", "reference": "STAY-4821", "received_at": "…" }
   wise_seen       jsonb check (wise_seen is null or jsonb_typeof(wise_seen) = 'object'),
   wise_seen_at    timestamptz,
   checked_by      uuid references public.user_profiles(id) on delete set null,
@@ -248,7 +248,7 @@ as $$
 $$;
 grant execute on function private.my_stay(uuid) to authenticated;
 
--- ── References: PROTO-4821, unique, made by the database ──────────────────────
+-- ── References: STAY-4821, unique, made by the database ──────────────────────
 
 create or replace function private.new_stay_ref()
  returns text language plpgsql volatile security definer set search_path to ''

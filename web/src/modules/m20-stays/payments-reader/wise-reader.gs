@@ -4,13 +4,13 @@
  * community's inbox). For each new one it reads the amount, the currency, who sent it and the reference, sends just
  * those facts to the portal, and labels the email so it's read once. Nothing else in the mailbox is touched or sent.
  *
- * The portal keeps each email once, finds the stay by its reference (PROTO-4821) and shows "Wise received $500" on
+ * The portal keeps each email once, finds the stay by its reference (STAY-4821) and shows "Wise received $500" on
  * the stay; an admin still taps Checked. Money that names no stay waits on Admin › Stays › Today.
  *
  * Setup: see README.md beside this file. Script properties (Project Settings › Script properties):
  *   ENDPOINT  https://<portal>/api/stays/payments/incoming
  *   SECRET    the STAYS_PAYMENTS_SECRET the portal has (in Bitwarden)
- *   PREFIX    the stays' reference prefix, default PROTO
+ *   PREFIX    the stays' reference prefix, default STAY (set it to your community's prefix)
  *   QUERY     optional: which emails to read (Gmail search), default below
  * Then run testParse() once (reads, logs, sends nothing), then installTrigger().
  */
@@ -30,7 +30,7 @@ function run() {
     var endpoint = props.getProperty('ENDPOINT');
     var secret = props.getProperty('SECRET');
     if (!endpoint || !secret) throw new Error('Set ENDPOINT and SECRET in the script properties first.');
-    var prefix = props.getProperty('PREFIX') || 'PROTO';
+    var prefix = props.getProperty('PREFIX') || 'STAY';
     var threads = GmailApp.search(props.getProperty('QUERY') || DEFAULT_QUERY, 0, PER_RUN);
     if (!threads.length) return;
 
@@ -78,7 +78,7 @@ function run() {
 /** Reads the newest matching emails and logs what it would send. Sends nothing, labels nothing */
 function testParse() {
   var props = PropertiesService.getScriptProperties();
-  var prefix = props.getProperty('PREFIX') || 'PROTO';
+  var prefix = props.getProperty('PREFIX') || 'STAY';
   GmailApp.search(props.getProperty('QUERY') || DEFAULT_QUERY, 0, 5).forEach(function (thread) {
     thread.getMessages().forEach(function (m) {
       console.log(m.getSubject() + '\n  → ' + JSON.stringify(readMessage_(m, prefix)));
@@ -147,9 +147,9 @@ function sender_(subject, body) {
   return m ? m[1].trim().slice(0, 200) : null;
 }
 
-/** The payer's reference: a "Reference: …" line, else the stay's reference anywhere (PROTO-4821) */
+/** The payer's reference: a "Reference: …" line, else the stay's reference anywhere (STAY-4821) */
 function reference_(t, prefix) {
-  // "Reference: PROTO-4821", or "Payment reference" with the text on the next line
+  // "Reference: STAY-4821", or "Payment reference" with the text on the next line
   var line = t.match(/(?:payment )?reference(?: or note)?[ \t]*(?::|-|\n)[ \t]*\n?[ \t]*([^\n]{1,120})/i);
   if (line && /[A-Za-z0-9]{2}/.test(line[1])) return line[1].trim();
   var p = String(prefix).replace(/[^A-Za-z0-9]/g, '');

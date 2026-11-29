@@ -18,7 +18,9 @@ again and core releases stop conflicting with Protopia. Every part is **off by d
   review, contacts as a grid with a side panel, Pipeline, Payments, Log, Months, Roles) and Admin › **Bookings**
   (Calendar by bed, Arriving & leaving, Work-trade, Manage places), the stay page in sections, Finish booking
   (agreements read from the second brain with a saved copy, deposit, "I paid", "You're coming!"), work-trade pricing
-  (`stays.food`), shared rooms, a stay and its bed kept in step, team emails (to one shared inbox with
+  (`stays.food`) and a Work-trade list (Here now · Coming · Asking, hours set in the list), payments found by the
+  guest's full name in the reference as well as by the stay's code, a Calendar that scrolls sideways over three
+  months, shared rooms, a stay and its bed kept in step, team emails (to one shared inbox with
   `stays.teamEmail`), a morning job (`POST /api/stays/daily`, `STAYS_DAILY_SECRET`) and an optional Wise payments
   reader (`payments-reader/`, `STAYS_PAYMENTS_SECRET`). New settings: `stays.requests`, `meetLink`, `deposit`,
   `holdDays`, `wise.details`, `agreements`, `turnstileSiteKey`, `email`, `teamEmail`, `food`, `sheetName`

@@ -1,6 +1,7 @@
 /**
  * What Wise says came in (step 7), server only: the payments reader (payments-reader/wise-reader.gs) posts each
- * "you received" email's facts; this keeps each email once, finds the stay by its reference (STAY-4821) and records
+ * "you received" email's facts; this keeps each email once, finds the stay by its reference (STAY-4821) or, without
+ * one, by the guest's full name in the reference (findByName), and records
  * the money on it. Nothing here marks a payment checked: an admin's Checked decides. An email with no stay waits as
  * "money with no stay found" until an admin matches it (matchIncoming) or sets it aside.
  */
@@ -52,11 +53,54 @@ export function findRef(prefix: string, ...texts: (string | null)[]): string | n
   return null
 }
 
+/** Words of a name or a reference, lower case, without accents: "María O'Neil" → maria, oneil (initials dropped) */
+export function nameWords(t: string | null | undefined): string[] {
+  return (t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '')
+    .split(/[^a-z0-9]+/).filter(w => w.length > 1)
+}
+
+/** The person's name is in the text: a word of their first name and a word of their last name (no last name: never) */
+export function nameIn(p: { first_name: string; last_name: string | null }, text: string | null): boolean {
+  const have = new Set(nameWords(text))
+  return nameWords(p.first_name).some(w => have.has(w)) && nameWords(p.last_name).some(w => have.has(w))
+}
+
+/** Stays that can still receive money: confirmed and not fully paid yet */
+const WAITING: StayRow['stage'][] = ['confirmed', 'deposit_paid', 'arriving', 'on_site']
+
+/**
+ * No reference (Sonia, 29 Nov: "let's make it accessible"; guests write their full name in Wise's reference): the
+ * stay waiting for money with a guest of that name. The name they wrote counts first, the sender's only when it
+ * names nobody. Several stays fit: the amount decides (deposit, whole stay or the rest). Still unclear, or none:
+ * null, and the team matches it by hand.
+ */
+async function findByName(service: SupabaseClient, f: IncomingFacts): Promise<StayRow | null> {
+  if (!f.reference && !f.sender) return null
+  const { data: stays } = await service.from('stays').select('*').in('stage', WAITING)
+  if (!stays?.length) return null
+  const { data: people } = await service.from('stay_people').select('stay_id, first_name, last_name')
+    .in('stay_id', stays.map(s => s.id)).eq('is_child', false)
+  const fits = (text: string | null) => (stays as StayRow[]).filter(s => (people ?? []).some(p => p.stay_id === s.id && nameIn(p, text)))
+  let found = fits(f.reference)
+  if (!found.length) found = fits(f.sender)
+  if (found.length === 1) return found[0]
+  if (found.length > 1 && f.amount !== null) {
+    const owed = (s: StayRow) => {
+      const total = s.total_amount === null ? null : Number(s.total_amount)
+      const deposit = s.deposit_amount === null ? null : Number(s.deposit_amount)
+      return [total, deposit, total !== null && deposit !== null ? total - deposit : null]
+    }
+    const byAmount = found.filter(s => owed(s).some(a => a !== null && Math.abs(a - f.amount!) < 1))
+    if (byAmount.length === 1) return byAmount[0]
+  }
+  return null
+}
+
 /**
  * Records the money on the stay: a guest's "I paid" that Wise hasn't confirmed yet gets what Wise saw; otherwise a
  * new payment with source "wise-email". Never checked. Returns the payment's id.
  */
-async function recordOnStay(service: SupabaseClient, f: IncomingFacts, stay: StayRow, by: string | null): Promise<string | null> {
+async function recordOnStay(service: SupabaseClient, f: IncomingFacts, stay: StayRow, by: string | null, byName = false): Promise<string | null> {
   const seen = { amount: f.amount, currency: f.currency, sender: f.sender, reference: f.reference, received_at: f.receivedAt, message_id: f.messageId }
   const { data: pays } = await service.from('stay_payments').select('*').eq('stay_id', stay.id).order('created_at')
   const list = (pays ?? []) as StayPaymentRow[]
@@ -76,28 +120,28 @@ async function recordOnStay(service: SupabaseClient, f: IncomingFacts, stay: Sta
     paymentId = data?.id ?? null
   }
   await logStay(service, stay.id, 'wise', {
-    by, body: `Wise received ${money(f.amount, f.currency ?? stay.currency)}${f.sender ? ` from ${f.sender}` : ''}${by ? ' (matched by hand)' : ''}`,
+    by, body: `Wise received ${money(f.amount, f.currency ?? stay.currency)}${f.sender ? ` from ${f.sender}` : ''}${by ? ' (matched by hand)' : byName ? ' (matched by name, no reference)' : ''}`,
     data: { message_id: f.messageId, payment: paymentId },
   })
   const { data: people } = await service.from('stay_people').select('*').eq('stay_id', stay.id).order('sort_order')
   await sendStayMessage(service, stay.id, 'team',
-    toTeam.wiseReceived(partyName((people ?? []) as StayPersonRow[]), money(f.amount, f.currency ?? stay.currency), stay.ref, `${appUrl()}/admin/stays/${stay.id}`), 'team')
+    toTeam.wiseReceived(partyName((people ?? []) as StayPersonRow[]), money(f.amount, f.currency ?? stay.currency), stay.ref, `${appUrl()}/admin/stays/${stay.id}`, byName), 'team')
   return paymentId
 }
 
 export type IncomingResult = 'matched' | 'unmatched' | 'duplicate' | 'error'
 
-/** One email from the reader: kept once, matched by reference when it names a stay */
+/** One email from the reader: kept once, matched by the stay's reference, or else by the guest's name (findByName) */
 export async function takeIncoming(service: SupabaseClient, f: IncomingFacts, prefix: string): Promise<IncomingResult> {
   const { data: row, error } = await service.from('stay_incoming_payments').insert({
     message_id: f.messageId, received_at: f.receivedAt, amount: f.amount, currency: f.currency, sender: f.sender, reference: f.reference, subject: f.subject,
   }).select('id').single()
   if (error) return error.code === '23505' ? 'duplicate' : 'error'
   const ref = findRef(prefix, f.reference, f.subject)
-  if (!ref) return 'unmatched'
-  const { data: stay } = await service.from('stays').select('*').eq('ref', ref).maybeSingle()
+  const byRef = ref ? (await service.from('stays').select('*').eq('ref', ref).maybeSingle()).data as StayRow | null : null
+  const stay = byRef ?? await findByName(service, f)
   if (!stay) return 'unmatched'
-  const paymentId = await recordOnStay(service, f, stay as StayRow, null)
+  const paymentId = await recordOnStay(service, f, stay, null, !byRef)
   await service.from('stay_incoming_payments').update({ stay_id: stay.id, payment_id: paymentId }).eq('id', row.id)
   return 'matched'
 }

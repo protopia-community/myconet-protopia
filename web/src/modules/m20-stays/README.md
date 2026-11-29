@@ -1,8 +1,7 @@
 # M20 — Stays (optional)
 
 The record behind every stay, for a community that hosts guests, volunteers and people staying a while.
-Built for Protopia first ("Coming to Protopia", Nov 2026: proposal https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz,
-Miro frame "Questions by screen"). **Off unless the community turns it on**: `"stays": { …, "requests": true }` in `instance/config.jsonc`, the same key
+Built for Protopia first (Nov 2026; its proposal and Miro board live with that community). **Off unless the community turns it on**: `"stays": { …, "requests": true }` in `instance/config.jsonc`, the same key
 as the prices (`lib/config.ts › STAYS_ON`).
 
 A **stay** exists on its own, next to room bookings (M15). It can exist before it has a room (the waiting list),
@@ -84,12 +83,12 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 
 Once an admin confirms (the room is booked and held `holdDays`), the booker's private page says "Finish booking by
 <date>". One screen each: **check your answers** (about, what brings them, WhatsApp with the wizard's country code and "I don't have WhatsApp" box, and "Create your
-Protopia Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
+<community> Portal account?") → **your stay** (the stay agreement's first part filled in: room, dates, hours, food, total, deposit;
 "Yes, that's right", or "Changes wanted": a line to the team; the hold stays) → **how we live here** (the Blueprint's
 values as cards, one column on a phone with the first sentence and More, then the Community Agreements, each section folded to its title, Open all) → **your stay agreement**
 (its terms, then one "I agree" for both; both versions and the time are kept: `agreements_version`, e.g.
 `community 0.5 · stay 0.2`, and `agreed_at`) → **payment** (the deposit,
-`deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy; one
+`deposit.max` or `deposit.percent` whichever is less, or the whole stay; the amount and the reference with Copy ("write your full name": Copy gives `STAY-4821 Maya Rivers`, the code first so a bank that cuts it keeps it); one
 **Pay with Wise** button to the Wise link the admin made for that payment when confirming (`stays.pay_link`, and
 `balance_link` for the balance), opening in a new tab, then "I paid"; a payment with no link of its own shows
 `stays.wise.details` with Copy, or, with none set, "We'll send you the payment details on WhatsApp", while the stay's
@@ -178,7 +177,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   before a yes whose next action is due, and join applications), money with no stay, then **Contacts** (the table, the team sheet's
   columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
-- **Bookings** (`/admin/bookings`, the team's Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
+- **Bookings** (`/admin/bookings`, the team's Availability and Occupancy sheet): **Calendar** (default, three months by bed, scrolling sideways) ·
   **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
   **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #125.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
@@ -191,10 +190,11 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   Tools & spaces; `/admin/users` and `/admin/permissions` open Roles. A stay's page stays `/admin/stays/<id>`.
 
 - **The team's sheets** (decision #111): Contacts' **Sheet view** (`admin/SheetTable.tsx`) shows the sheet's columns, switchable,
-  and exports the team sheet's Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
-  row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
+  and exports the team sheet's Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is three months from
+  `?month=YYYY-MM` with a row per bed (`admin/SheetViews.tsx › MonthGrid`; fixed-width nights that scroll sideways, room
+  names pinned, opening on today; the arrows move a month), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
-  **Work-trade** (`admin/WorkTrade.tsx`: the team sheet's Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
+  **Work-trade** (`admin/WorkTrade.tsx`: the team sheet's Contributions tab, grouped Here now · Coming · Asking with each group's hours a week; admins set anyone's hours there, `stays.hours_per_week`, logged; the team sets the role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:
@@ -278,6 +278,12 @@ stay (`pay_link`, `balance_link`), books the room for the booker on those nights
 room and nights are flagged to admins (`lib/overlaps.ts`).
 
 **References**: made by the database (`private.new_stay_ref`), unique, `<prefix>-<4 digits>` (5 once they run out).
+Guests are asked to write their **full name** in Wise's reference (easy to remember); the code is a bonus. The payments
+reader (`lib/incoming.ts`) matches by the code when there is one, otherwise by name (`findByName`): a stay that can still
+receive money (Confirmed, Deposit paid, Ready to arrive, Staying) with a guest whose first and last name are in the
+reference (accents and case ignored), or else the sender's name. Several fit: the amount (deposit, whole stay or the
+rest) decides. Still unclear: it waits in "money with no stay found" for an admin. The team's email says when it was
+matched by name, and nothing is ever marked Checked by itself.
 
 **Deposit** (`lib/deal.ts`): `deposit.max` or `deposit.percent` of the total, whichever is less ($500 or 50%).
 

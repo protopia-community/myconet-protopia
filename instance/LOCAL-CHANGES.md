@@ -14,10 +14,30 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
 ## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
-- What: everything below marked **core exception** up to main 18c5ba4a is made general and sent to core as one PR
-  (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
+- What: everything below marked **core exception** up to main 357015f2 (#283) is made general and sent to core as one
+  PR (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
   screenshots under `instance/design/screenshots/`. Remove the core-exception entries once core releases it and
   this repo takes the update.
+
+## 2026-11-29 — Pay with your name in the reference (Claude, for Sonia) · **core exception**
+- What: Finish booking asks guests to write their full name in Wise's reference (Copy gives `PROTO-4821 Maya Rivers`);
+  the payments reader matches a payment with no code by the guest's name and the amount, and the team's email says so.
+  Behind `"stays"`; no migration. Decision #130.
+- Why: Sonia, 29 Nov: about 20 people a month, so make it accessible; a name is remembered, a code has to be copied.
+- Files: `web/src/modules/m20-stays/{lib/incoming.ts,lib/messages.ts,book/FinishFlow.tsx,README.md}`, `design/decisions.md`, `changes/pay-by-name.md`.
+
+## 2026-11-29 — Bookings' Calendar scrolls sideways to later dates (Claude, for Sonia) · **core exception**
+- What: the Calendar shows three months from the chosen one at a fixed width per night, scrolls sideways with the
+  room names pinned, and opens on today; later months are marked in the header. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/{CalendarBoard.tsx,SheetViews.tsx}`, `web/src/modules/m20-stays/{sheets.css,README.md}`,
+  `changes/bookings-calendar-scroll.md`.
+
+## 2026-11-29 — Work-trade lists who's here and coming with their hours; the side panel says Work-trade (Claude, for Sonia) · **core exception**
+- What: Bookings › Work-trade grouped Here now · Coming · Asking with hours a week; admins set hours in the row or add
+  a booked stay with none (`stays.hours_per_week`, logged). The side panel's section is Work-trade. Behind `"stays"`;
+  no migration.
+- Files: `web/src/modules/m20-stays/admin/{WorkTrade,StaysAdminPage,PersonPanel}.tsx`, `web/src/modules/m20-stays/sheets.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/work-trade-list.md`.
 
 ## 2026-11-28 — People: hours and food, every field in the side panel, one word per idea (Claude, for Sonia) · **core exception**
 - What: Hours a week and Food in People's grid (20+ hours cover the bed, food $20 a day, in To be paid until a total

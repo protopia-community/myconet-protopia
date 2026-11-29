@@ -5,7 +5,7 @@ payment show on its stay ("Wise received $500") without anyone reading the inbox
 admin still taps Checked on the stay (Admin › Stays). Proposal: "Coming to Protopia" › Payments.
 
 ```
-Protopia inbox ──filter: only Wise's "you received"──▶ payments Gmail (its own account)
+The team inbox ──filter: only Wise's "you received"──▶ payments Gmail (its own account)
                                                         │ wise-reader.gs, every hour
                                                         ▼
             POST /api/stays/payments/incoming  (x-stays-key = STAYS_PAYMENTS_SECRET)

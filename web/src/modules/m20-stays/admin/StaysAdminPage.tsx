@@ -15,7 +15,7 @@ import { StaysLocked } from './StaysLocked'
 import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
 import { LogList, type LogRow } from './LogList'
-import { WorkTrade, type WorkTradeRow } from './WorkTrade'
+import { WorkTrade, type WorkTradeRow, type WorkTradeCandidate } from './WorkTrade'
 import { ComingGoing, dayRows, loadDayContacts } from './ComingGoing'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -160,6 +160,7 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const weekEnd = addDays(today, 7)
   const workTrade = workTradeRows(data, peopleOf, roomName, today)
+  const workTradeOthers = view === 'work-trade' ? workTradeCandidates(data, peopleOf, today) : []
   const counts: Partial<Record<BookingsView, number>> = {
     arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
     'work-trade': workTrade.length,
@@ -176,7 +177,7 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
         const contacts = await loadDayContacts(gate.supabase, data.people.map(p => p.id))
         return <ComingGoing ready={ready} today={today} rows={dayRows({ data, today, peopleOf, roomName, food, contacts, loose })} />
       })()}
-      {view === 'work-trade' && <WorkTrade rows={workTrade} canSet={gate.access.admin || gate.access.host} />}
+      {view === 'work-trade' && <WorkTrade rows={workTrade} others={workTradeOthers} canSet={gate.access.admin || gate.access.host} canSetHours={gate.access.admin} />}
       {/* The places to stay (the Bookings inventory, accommodation only) and the tools and spaces, each in its own tab */}
       {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
       {view === 'tools' && await renderBookings('resources', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
@@ -235,8 +236,19 @@ function workTradeRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, 
         stayId: s.id, name: partyName(peopleOf.get(s.id) ?? []) || s.ref, ref: s.ref, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         dates: s.check_in ? dates(s.check_in, s.check_out) : 'No dates yet', option: GUEST_TYPE_LABEL[gt.type], hours: s.hours_per_week,
         skills: s.skills ?? [], role: st?.role ?? null, stage: STAGE_LABEL[s.stage],
+        // Here now (on site, or booked and already arrived) · Coming (booked) · Asking (a request, not booked yet)
+        when: BOOKED.includes(s.stage) ? (s.check_in && s.check_in <= today ? 'here' : 'coming') : 'asking',
       }
     })
+}
+
+/** Booked stays here now or coming with no hours recorded (most came from the old sheets): an admin can add their
+ *  work-trade hours on the Work-trade tab */
+function workTradeCandidates(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, today: string): WorkTradeCandidate[] {
+  return data.stays
+    .filter(s => !s.hours_per_week && BOOKED.includes(s.stage) && (!s.check_out || s.check_out > today))
+    .sort((a, b) => (a.check_in ?? '9999').localeCompare(b.check_in ?? '9999'))
+    .map(s => ({ stayId: s.id, label: `${partyName(peopleOf.get(s.id) ?? []) || s.ref} · ${s.check_in ? dates(s.check_in, s.check_out) : 'no dates'}` }))
 }
 
 /** The Log: the stays' own events, newest first, with who did each (the team's names) */

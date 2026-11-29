@@ -1,5 +1,5 @@
 # 2026-11-29 — Core exceptions sent to core (PR open, for Sonia)
-- Branch `claude/upstream-stays-core` (on core v4.154.1, from main 18c5ba4a): Stays, member tiers, the profile eyes,
+- Branch `claude/upstream-stays-core` (on core v4.154.1, from main 357015f2, with #281–#283): Stays, member tiers, the profile eyes,
   the Stay with us / Join buttons, place-first booking, shared beds and work-trade, made general for core and sent
   with `npm run upstream` as one core PR with one note (`changes/stays-tiers-profile-eyes.md`).
 - Made general: `PROTO` examples are `STAY` (Protopia's prefix stays in `instance/migrations`), Protopia's people and
@@ -7,10 +7,10 @@
   New setting `stays.sheetName` ("Alban's sheet" in our config, so People looks the same here). Without Stays, core
   keeps Permissions, the Bookings header and the join switch starting off; the "who sees you" line needs the eyes.
 - Moved: 299 screenshots from `design/screenshots/` to `instance/design/screenshots/` (PR bodies link by sha, so
-  nothing breaks); `instance/CONTRIBUTING.md` says new ones go there. Removed the 47 per-PR notes in `changes/`.
+  nothing breaks); `instance/CONTRIBUTING.md` says new ones go there. Removed the 50 per-PR notes in `changes/`.
 - Checked: `tsc` clean, lint 0 errors, boundary tests on a local Postgres (stays 118, tiers 80, eyes 49, photos 16,
   agreement copies 10; 0 failures). Not deployed, no migration applied (comment-only edits to applied migrations).
 - Waiting on: Sonia's OK (and Oscar's, if that still applies) to merge and release in core; then Protopia takes the
-  core update and the core-exception entries leave `instance/LOCAL-CHANGES.md`. PRs opened after main 18c5ba4a
-  (#278, #281, #282 and the stay-page-menu work) still edit core files and need their own upstream, or drift stays red.
+  core update and the core-exception entries leave `instance/LOCAL-CHANGES.md`. PRs merged after main 357015f2
+  (#278 extra charges, the stay-page-menu work, and anything new) still edit core files and need their own upstream, or drift stays red.
 - Core PR regen-Tribe/myconet#185 (migrations:check catches same-number files) is still open.

@@ -498,7 +498,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               </>}
               {(mode === 'edit' || v.account !== 'guest') && <>
                 <p className="sb-label">What members see</p>
-                <p className="sb-note sb-note--top">Members are the people who live at {COMMUNITY_NAME} and everyone who has joined its portal. They find each other in Members.</p>
+                <p className="sb-note sb-note--top">Members are the people who live at {COMMUNITY_NAME} and everyone who has joined its portal. They find each other in Members, where you appear once your deposit is in.</p>
                 <div className="sb-prof">
                   <span className="sb-av sb-av--lg">{myPhoto ? <img src={myPhoto} alt="" /> : (v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
                   <span className="sb-prof__txt">
@@ -595,11 +595,12 @@ interface SentInfo { email: string; link: string | null; waiting: boolean; noWha
  * otherwise a look around the community while they wait (not only "About")
  */
 function Sent({ sent }: { sent: SentInfo }) {
-  const [again, setAgain] = useState<'' | 'busy' | 'done' | 'error'>('')
+  const [again, setAgain] = useState<'' | 'busy' | 'done' | 'limited' | 'error'>('')
   async function sendAgain() {
     setAgain('busy')
     const res = await fetch('/api/stays/lost-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: sent.email }) }).catch(() => null)
-    setAgain(res?.ok ? 'done' : 'error')
+    const out = res?.ok ? await res.json().catch(() => ({})) as { limited?: boolean } : null
+    setAgain(!out ? 'error' : out.limited ? 'limited' : 'done')
   }
   return (
     <div className="sb">
@@ -614,6 +615,7 @@ function Sent({ sent }: { sent: SentInfo }) {
               ? <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Keep that email: the link is how you come back to your stay, and where you can create your {COMMUNITY_NAME} Portal account later.</p>
               : <p className="sb-help">We sent a link to <b>{sent.email}</b>. Open it to confirm it&apos;s you: that starts your {COMMUNITY_NAME} Portal account. From then on, sign in with your email and your password.</p>}
             <p className="sb-note sb-done__again">{again === 'done' ? <>Sent again. Look in Spam or Promotions too.</>
+              : again === 'limited' ? <>We sent it a moment ago, so not again yet: look in your inbox, and in Spam or Promotions.</>
               : again === 'error' ? <>That didn&apos;t work. <button type="button" onClick={sendAgain}>Try again</button></>
               : <>Didn&apos;t get the email? <button type="button" disabled={again === 'busy'} onClick={sendAgain}>{again === 'busy' ? 'Sending…' : 'Send it again'}</button></>}</p>
           </>}

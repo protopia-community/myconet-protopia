@@ -3,12 +3,13 @@ import { createServiceClient } from '@/core/lib/supabase/service'
 import { staysTeamApi } from '@/modules/m20-stays/admin/api-auth'
 import { toGuest } from '@/modules/m20-stays/lib/messages'
 import { tellBooker } from '@/modules/m20-stays/lib/notify'
+import { showInMembers } from '@/modules/m20-stays/lib/account'
 import type { StayRow } from '@/modules/m20-stays/lib/types'
 
 /**
  * An admin marks a payment checked (or records one received and checks it). The database checks it's an admin and
- * moves the stay to Deposit paid or Fully paid, making members of those with an account. The first time the stay is
- * paid for, the guest gets "You're coming!".
+ * moves the stay to Deposit paid or Fully paid, making members of those with an account; they then appear in Members
+ * (showInMembers). The first time the stay is paid for, the guest gets "You're coming!".
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await staysTeamApi({ admin: true })
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { data, error } = await gate.mine.rpc('stay_payment_check', { p_payment: payment })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   const after = data as StayRow
+  if (['deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(after.stage)) await showInMembers(createServiceClient(), id)
   if (before.stage === 'confirmed' && ['deposit_paid', 'fully_paid'].includes(after.stage)) {
     await tellBooker(createServiceClient(), id, link => toGuest.coming(after, link))
   }

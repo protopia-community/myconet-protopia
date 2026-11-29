@@ -257,7 +257,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
       <Sec icon="chat" title="Contact">
         <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : quiet('No email')}</dd>
         <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{phone}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
-        <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
+        <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
         {booker && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
       </Sec>
       <Sec icon="bed" title="Accommodation">

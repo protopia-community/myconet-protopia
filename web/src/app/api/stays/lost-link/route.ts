@@ -7,7 +7,11 @@ import { toGuest } from '@/modules/m20-stays/lib/messages'
 import { issueLink } from '@/modules/m20-stays/lib/server'
 import { stayLink } from '@/modules/m20-stays/lib/tokens'
 
-/** A lost private link: a new one, to the email on the stay. Answers the same either way, so it reveals nothing */
+/**
+ * A lost private link: a new one, to the email on the stay. Answers the same whether or not we know the email, so it
+ * reveals nothing; over the limits (asked too often) it says so, `limited`, and sends nothing (QA, 29 Nov: "Sent again"
+ * while nothing went out)
+ */
 export async function POST(req: NextRequest) {
   if (!STAYS_ON) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const { email } = await req.json().catch(() => ({})) as { email?: string }
@@ -15,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return NextResponse.json({ error: "That email doesn't look right." }, { status: 400 })
   const service = createServiceClient()
   const over = await withinLimits(service, 'lost_link', clientIp(req), e)
-  if (over) return NextResponse.json({ ok: true })
+  if (over) return NextResponse.json({ ok: true, limited: true })
 
   // Their newest stay that is still open (or the newest of all)
   const { data: rows } = await service.from('stay_people').select('id, stay_id, created_at').eq('email', e).order('created_at', { ascending: false }).limit(10)

@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — People: the stay page's money in the side panel; next action after the link; Stayed before (Claude, for Sonia) · **core exception**
+- What: the side panel's Deal and payment uses `lib/money.ts` (Booked before, deal note, "About $X · incl. 13% VAT"); the
+  grid's To be paid says "about" in whole dollars with the VAT, Paid blank for Booked before; an approved booker who
+  opened the link or agreed is asked about the deposit, and Needs action flags "No deposit, arriving soon" (3 days);
+  Stayed before is past stays that happened (`stayedBefore`); rows and panel use `lib/clash.ts`; Approve/Decline in
+  the panel and on the review card; reference on Cards; Grid/Cards per screen size; "held until". Behind `"stays"`; no migration.
+- Why: the coordinator's re-test of People on v4.160.0 (P2 1–4, 6 and the P3 list).
+- Files: `web/src/modules/m20-stays/admin/{PersonPanel,ContactsTable,SheetTable,StayPage}.tsx`,
+  `web/src/modules/m20-stays/admin/{contacts-server,next-action,admin-server,estimate}.ts`, `web/src/modules/m20-stays/{contacts,panel}.css`,
+  `changes/people-money-next.md`.
 ## 2026-11-29 — Finish booking and the stay page: eight QA fixes (Claude, for Sonia) · **core exception**
 - What: no stale Confirmed screen after "I paid"; Wise stays at hand; no "I paid" without a way to pay; answers shown
   read-only with Change; one progress on the private page, all ticked at You're coming; "pay the rest before you

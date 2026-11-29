@@ -6,6 +6,7 @@
  * skipped). The same screens change a request from the private link (mode "edit").
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Icon, type IconName } from '@/core/components/v4'
 import { Seal } from '@/core/components/v4/CircleSeal'
@@ -13,11 +14,10 @@ import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
 import { foodPerDay, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
-import { WHO_SEES_LINE } from '@/core/lib/who-sees'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
 import { cardOf, chosenLabel, freeFor, fullNights, groupKinds, kindInfos, oneIn, type KindInfo } from './kinds'
-import { NotFree, PlaceCards, PlacePop } from './places'
+import { INCL_VAT, NotFree, PLUS_VAT, PlaceCards, PlacePop } from './places'
 import { PhoneField, showPhone } from './PhoneField'
 import { SummaryCard } from './SummaryCard'
 import { PhotoPick } from './PhotoPick'
@@ -77,7 +77,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const set = <K extends keyof BookValues>(k: K, val: BookValues[K]) => setV(o => ({ ...o, [k]: val }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } | null>(null)
+  const [sent, setSent] = useState<SentInfo | null>(null)
   const [turnstile, setTurnstile] = useState('')
 
   // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp, or one saved without its
@@ -96,6 +96,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   }, [signedIn, data.known, knownPhone, mode, v.contribute])
   const [i, setI] = useState(mode === 'edit' ? steps.length - 1 : 0)
   const step = steps[Math.min(i, steps.length - 1)]
+  // "Step 4 of 8" became "of 9" after Yes on Time (the QA pass, 29 Nov): until Time is answered, Where to help counts
+  const total = steps.length + (v.contribute === null ? 1 : 0)
+  // Change from Check and send: Continue goes straight back to the summary, not through every step after it
+  const [backToCheck, setBackToCheck] = useState(false)
+  // A reload restores the answers from this tab; until then nothing shows, so Step 1 doesn't flash first
+  const [restored, setRestored] = useState(mode !== 'new')
   const top = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollTo({ top: 0 }); content.current?.scrollTo({ top: 0 }) }, [i])
@@ -114,6 +120,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
         if (typeof saved.i === 'number' && saved.i > 0) setI(saved.i)
       }
     } catch { /* private browsing: nothing kept */ }
+    setRestored(true)
   }, [mode, data.prefill, data.rooms])
   useEffect(() => {
     if (mode !== 'new' || !saveKey.current) return
@@ -129,6 +136,11 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const chosenKind = kinds.find(k => k.name === chosen) ?? null
   // The calendar of a kind: a night is taken only when every bed or room of that kind is
   const calendarStays = useMemo(() => (chosenKind ? fullNights(chosenKind.rooms) : []), [chosenKind])
+  // Work-trade in words that fit the place: a dorm bed is paid by the hours; any other place costs the difference
+  const isDorm = !!chosenKind?.tags.includes('dorm-bed')
+  const tradeLine = isDorm
+    ? `Work-trade: your hours pay for the dorm bed. Food is ${fmtMoney(foodPerDay())} a day.`
+    : `Work-trade: your hours pay for a dorm bed's price, so ${chosenKind ? oneIn(chosenKind) : 'your place'} costs only the difference. Food is ${fmtMoney(foodPerDay())} a day on top.`
   const [more, setMore] = useState<KindInfo | null>(null)
   /** A free place of the kind on those dates (the first), or none */
   const freeOf = (k: KindInfo | null, a: string, b: string) => (k ? k.rooms.find(x => freeFor(x, a, b))?.id ?? '' : '')
@@ -152,14 +164,16 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       for (const p of v.others) {
         if (!p.firstName.trim()) return p.isChild ? 'Each child needs a first name.' : 'Each person needs a first name.'
         if (p.isChild && !(Number(p.age) >= 0 && Number(p.age) <= 17 && p.age !== '')) return `How old is ${p.firstName}?`
-        if (!p.isChild && !EMAIL.test(p.email.trim())) return `${p.firstName} needs an email for their invite.`
+        if (!p.isChild && !p.email.trim()) return `${p.firstName} needs an email for their invite.`
+        if (!p.isChild && !EMAIL.test(p.email.trim())) return `${p.firstName}'s email doesn't look complete: check it.`
       }
     }
     if (k === 'time' && v.contribute === null) return 'Choose yes or no.'
     if (k === 'time' && v.contribute && !v.hoursPerWeek) return 'How many hours a week?'
     if (k === 'contact') {
       if (!v.booker.firstName.trim()) return 'Tell us your first name.'
-      if (!signedIn && !EMAIL.test(v.booker.email.trim())) return 'We need your email to send your private link.'
+      if (!signedIn && !v.booker.email.trim()) return 'We need your email to send your private link.'
+      if (!signedIn && !EMAIL.test(v.booker.email.trim())) return 'That email doesn\'t look complete (like name@example.com): check it.'
       if (!PHONE.test(cleanPhone(v.phone))) return v.noWhatsapp ? 'Your phone number, with its country.' : 'Your WhatsApp number, with its country.'
     }
     // Both questions about them are needed (Sonia, 28 Nov: "all these questions except photo should be required"); a request
@@ -179,6 +193,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       return
     }
     setError('')
+    // After a Change from the summary, straight back to it, unless a Yes on Time opened Where to help
+    if (backToCheck && step !== 'check' && !(step === 'time' && v.contribute && !v.skills.length)) { setBackToCheck(false); return setI(steps.length - 1) }
     if (step !== 'check') return setI(i + 1)
     setBusy(true)
     const body = {
@@ -194,7 +210,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     const res = await fetch(mode === 'edit' ? `/api/stays/link/${token}/update` : '/api/stays/request', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     })
-    const out = await res.json().catch(() => ({})) as { error?: string; link?: string | null; email?: string; waiting?: boolean }
+    const out = await res.json().catch(() => ({})) as { error?: string; link?: string | null; email?: string; waiting?: boolean; ref?: string }
     setBusy(false)
     if (!res.ok) {
       setError(out.error ?? 'Something went wrong. Please try again.')
@@ -204,7 +220,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (mode === 'edit') { onDone?.(); router.refresh(); return }
     try { sessionStorage.removeItem(saveKey.current) } catch { /* nothing kept */ }
     saveKey.current = ''
-    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp })
+    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp, ref: out.ref ?? null })
   }
 
   if (sent) return <Sent sent={sent} />
@@ -222,26 +238,36 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   }
   /** The short names on the desktop's progress bar (the coordinator's audit, 28 Nov: not only segments) */
   const stepName: Record<StepKey, string> = {
-    room: 'Place', dates: 'Dates', who: "Who's coming", time: 'Time', help: 'Where to help',
-    contact: signedIn ? (v.noWhatsapp ? 'Phone' : 'WhatsApp') : 'Your details', about: 'About you', share: 'Who sees you',
-    check: mode === 'edit' ? 'Check' : 'Check and send',
+    // One or two short words each, so nine fit in one line on a laptop (the QA pass at 1280: "Who's c…")
+    room: 'Place', dates: 'Dates', who: 'Who', time: 'Time', help: 'Help',
+    contact: signedIn ? (v.noWhatsapp ? 'Phone' : 'WhatsApp') : 'Details', about: 'About', share: 'Sharing',
+    check: mode === 'edit' ? 'Check' : 'Send',
   }
   const help: Record<StepKey, string> = {
     dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is available. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
-    room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
+    room: `Tap a place to choose it, or More about it for photos, prices and where it is.${PLUS_VAT ? ` Prices are ${PLUS_VAT}.` : ''}`,
     who: 'Someone with different dates books on their own.',
-    time: workTradeLine(fmtMoney) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.',
+    time: (isDorm ? workTradeLine(fmtMoney) : workTradeHours() ? `From ${workTradeHours()} hours a week your hours pay for a dorm bed: ${chosenKind ? oneIn(chosenKind) : 'another place'} costs the difference, plus ${fmtMoney(foodPerDay())} a day for food.` : null) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.',
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
-    share: WHO_SEES_LINE,
+    share: 'Choose whether other members see your profile. Your email, WhatsApp and stay details are only for the team.',
     check: "A request, not a commitment: you'll read and accept the agreements before paying.",
   }
-  const go = (k: StepKey) => { setError(''); setI(steps.indexOf(k)) }
+  const go = (k: StepKey) => { setError(''); if (step === 'check' && mode === 'new') setBackToCheck(true); setI(steps.indexOf(k)) }
   // With 20+ hours a week the hours pay for a dorm bed and food is $20 a day (lib/work-trade.ts)
   const price = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, v.contribute ? v.hoursPerWeek : 0) : null
   const estimate = price ? { total: price.total } : null
-  const tradeNote = price?.workTrade ? (price.workTrade.dorm ? `the dorm bed for your hours, food ${fmtMoney(price.workTrade.perDay)} a day` : `${fmtMoney(Math.round(price.workTrade.credit))} off for your hours, food included`) : null
+  // What the hours do, in words that add up (the QA pass, 29 Nov: "food included" when food is on top): a dorm bed is
+  // only the food; another place is its price less a dorm bed's, plus the food
+  const tradeNote = price?.workTrade ? (price.workTrade.dorm
+    ? `the dorm bed for your hours, food ${fmtMoney(price.workTrade.perDay)} a day`
+    : `${fmtMoney(Math.round(price.workTrade.credit + price.workTrade.food))} off for your hours, plus ${fmtMoney(Math.round(price.workTrade.food))} for food`) : null
+  /** VAT is in the total unless it's only food (a dorm bed on work-trade) */
+  const vatSay = price && INCL_VAT && !price.workTrade?.dorm ? `, ${INCL_VAT}` : ''
+  // The line under the answers says what's still missing, and goes once it's answered (the QA pass, 29 Nov: it stayed
+  // and covered the calendar's answer). Check and send keeps what the server said.
+  const shown = !error ? '' : step === 'check' ? error : problem(step)
   const nights = v.checkIn && v.checkOut ? Math.round((Date.parse(`${v.checkOut}T00:00Z`) - Date.parse(`${v.checkIn}T00:00Z`)) / 86400000) : 0
   const fullName = [v.booker.firstName, v.booker.lastName].filter(Boolean).join(' ')
   /** The photo from Tell us about yourself, or their profile photo when signed in */
@@ -250,19 +276,19 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   return (
     // Phone: one column as before. Desktop (1024+): the place step is a gallery under its title; every other step puts
     // the question on the left and the answers, then Back and Continue, on the right (decision #118)
-    <div className={`sb sb--flow ${step === 'room' ? 'sb--gallery' : 'sb--split'}`}>
+    <div className={`sb sb--flow ${step === 'room' ? 'sb--gallery' : 'sb--split'}`} style={restored ? undefined : { visibility: 'hidden' }}>
       {/* A segment per screen; on a desktop each with its name, the ones done a way back to them */}
       <nav className="sb-progress sb-progress--steps" aria-label="Steps">{steps.map((s, j) => (
-        <span key={s} className={j <= i ? 'on' : undefined} aria-current={j === i ? 'step' : undefined}>
-          <i />
-          {j < i ? <button type="button" className="sb-progress__name" onClick={() => go(s)}>{stepName[s]}</button> : <b className="sb-progress__name">{stepName[s]}</b>}
-        </span>
+        // A step done is a way back to it, the bar and its name both (the QA pass, 29 Nov: tappable on a phone too)
+        j < i
+          ? <button key={s} type="button" className="on" onClick={() => go(s)} aria-label={`Back to ${stepName[s]}`} title={stepName[s]}><i /><b className="sb-progress__name">{stepName[s]}</b></button>
+          : <span key={s} className={j <= i ? 'on' : undefined} aria-current={j === i ? 'step' : undefined}><i /><b className="sb-progress__name">{stepName[s]}</b></span>
       ))}</nav>
       <div className="sb-body" ref={top}>
         <div className="sb-intro">
           <div className="sb-head">
             <span className={`sb-badge sb-badge--${LOOK[step].tint}`}><Icon name={LOOK[step].icon} size={20} /></span>
-            <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${steps.length}`}</span>
+            <span className="sb-step">{mode === 'edit' && step === 'check' ? 'Your request' : `Step ${i + 1} of ${total}`}</span>
           </div>
           <h1 className="sb-title">{title[step]}</h1>
           <p className="sb-help">{help[step]}</p>
@@ -286,7 +312,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                   return { ...o, checkIn: a, checkOut: b, itemId: keep ? o.itemId : (freeOf(chosenKind, a, b) || (b ? '' : o.itemId)) }
                 })} />
               {v.checkIn && v.checkOut && chosenKind && (placeId ? (
-                <p className="pl-ok"><Icon name="check" size={16} /> {chosenKind?.one ?? chosen} is available{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all` : ''}. Prices are an estimate.</p>
+                <p className="pl-ok"><Icon name="check" size={16} /> <span>{chosenKind?.one ?? chosen} is available{estimate ? ` · about ${fmtMoney(Math.round(estimate.total))} in all${vatSay}` : ''}. Prices are an estimate.</span></p>
               ) : (
                 <NotFree kind={chosen} kinds={kinds} checkIn={v.checkIn} checkOut={v.checkOut} adults={adults} nothingFree={v.nothingFree} wish={v.wish}
                   onSwitch={(k, itemId) => setV(o => ({ ...o, kind: k.name, itemId, nothingFree: false }))}
@@ -332,9 +358,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
                   <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
                 ))}</div>
-                {(() => { const from = workTradeHours(); return from && v.hoursPerWeek && v.hoursPerWeek >= from ? <p className="sb-note"><Icon name="check" size={14} /> Work-trade: a dorm bed in exchange for your hours. Food is {fmtMoney(foodPerDay())} a day.</p> : null })()}
-                <p className="sb-label">Daily work for your own projects?</p>
-                <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Daily work for your own projects" />
+                {(() => { const from = workTradeHours(); return from && v.hoursPerWeek && v.hoursPerWeek >= from ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p> : null })()}
+                <p className="sb-label">Besides helping here, will you work on your own job or projects?</p>
+                <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Besides helping here, will you work on your own job or projects?" />
               </>}
             </div>
           )}
@@ -379,7 +405,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               </>}
               <h2 className="sb-ask"><Icon name="phone" size={18} /> {v.noWhatsapp ? 'Your phone number' : 'Your WhatsApp'}</h2>
               <PhoneField value={v.phone} onChange={p => set('phone', p)} label={v.noWhatsapp ? 'Phone number' : 'WhatsApp number'} />
-              <label className="sb-nowa"><input type="checkbox" checked={!!v.noWhatsapp} onChange={e => set('noWhatsapp', e.target.checked)} /> I don&apos;t have WhatsApp. This is my phone number</label>
+              <label className="sb-nowa" htmlFor="sb-nowa"><input id="sb-nowa" type="checkbox" checked={!!v.noWhatsapp} onChange={e => set('noWhatsapp', e.target.checked)} /> <span>I don&apos;t have WhatsApp. This is my phone number</span></label>
             </div>
           )}
 
@@ -388,12 +414,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
               {mode === 'new' && <PhotoPick value={v.photo ?? ''} current={data.known?.avatar} signedIn={signedIn} onChange={p => set('photo', p)} />}
               <label className="sb-q" htmlFor="sb-about"><span className="sb-ask">What are you up to in this world?</span></label>
               <textarea id="sb-about" className="v4-input" rows={3} value={v.about} onChange={e => set('about', e.target.value)} maxLength={1000} placeholder="What you're doing in this life, what you're exploring"
-                aria-invalid={!!error && v.about.trim().length < 3} aria-describedby={error && v.about.trim().length < 3 ? 'sb-about-miss' : undefined} />
-              {error && mode === 'new' && v.about.trim().length < 3 && <p id="sb-about-miss" className="sb-miss">A line or two is plenty.</p>}
+                aria-invalid={!!shown && v.about.trim().length < 3} aria-describedby={shown && v.about.trim().length < 3 ? 'sb-about-miss' : undefined} />
+              {shown && mode === 'new' && v.about.trim().length < 3 && <p id="sb-about-miss" className="sb-miss">A line or two is plenty.</p>}
               <label className="sb-q" htmlFor="sb-brings"><span className="sb-ask">What brings you to {COMMUNITY_NAME}?</span></label>
               <textarea id="sb-brings" className="v4-input" rows={3} value={v.whatBrings} onChange={e => set('whatBrings', e.target.value)} maxLength={1000} placeholder="A line or two"
-                aria-invalid={!!error && v.whatBrings.trim().length < 3} aria-describedby={error && v.whatBrings.trim().length < 3 ? 'sb-brings-miss' : undefined} />
-              {error && mode === 'new' && v.whatBrings.trim().length < 3 && <p id="sb-brings-miss" className="sb-miss">A line or two is plenty.</p>}
+                aria-invalid={!!shown && v.whatBrings.trim().length < 3} aria-describedby={shown && v.whatBrings.trim().length < 3 ? 'sb-brings-miss' : undefined} />
+              {shown && mode === 'new' && v.whatBrings.trim().length < 3 && <p id="sb-brings-miss" className="sb-miss">A line or two is plenty.</p>}
               {!signedIn && !data.via.channel && <>
                 <label className="sb-q" htmlFor="sb-heard"><span className="sb-ask">How did you hear about us? <small>optional</small></span></label>
                 <input id="sb-heard" className="v4-input" value={v.heardFrom} onChange={e => set('heardFrom', e.target.value)} maxLength={200} placeholder="A friend, Instagram, Workaway…" />
@@ -433,13 +459,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           {step === 'check' && (
             <SummaryCard photo={!v.nothingFree ? chosenKind?.photo ?? null : null} eyebrow={v.nothingFree ? 'What you would like' : 'Your place'}
               title={v.nothingFree ? v.wish : place ? chosenLabel(place, data.rooms) : ''}
-              sub={estimate ? `About ${fmtMoney(Math.round(estimate.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'}${tradeNote ? ` (${tradeNote})` : ''} · an estimate` : null}
+              sub={estimate ? `About ${fmtMoney(Math.round(estimate.total))} for ${nights} ${nights === 1 ? 'night' : 'nights'}${vatSay}${tradeNote ? ` (${tradeNote})` : ''} · an estimate` : null}
               onEditPlace={() => go('room')}
               rows={[
                 { icon: 'calendar', label: 'Dates', value: `${showDates(v.checkIn, v.checkOut)}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`, onEdit: () => go('dates') },
                 { icon: 'users', label: 'Coming', value: ['You', ...v.others.map(p => (p.isChild ? `${p.firstName} (${p.age})` : p.firstName))].join(', '), onEdit: () => go('who') },
                 { icon: 'hand', label: 'Work-trade', value: v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time', onEdit: () => go('time') },
-                ...(steps.includes('contact') ? [{ icon: 'phone' as const, label: v.noWhatsapp ? 'You · phone (no WhatsApp)' : 'You', value: [fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · '), onEdit: () => go('contact') }] : []),
+                ...(steps.includes('contact') ? [{ icon: 'phone' as const, label: v.noWhatsapp ? 'You · phone (no WhatsApp)' : 'You', value: [fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · '), onEdit: () => go('contact'), full: true }] : []),
                 ...(steps.includes('about') ? [{ icon: 'chat' as const, label: 'About you', value: [v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet', onEdit: () => go('about') }] : []),
                 ...(steps.includes('share') ? [{ icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share') }] : []),
               ]}>
@@ -450,7 +476,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       </div>
 
       {/* On Tell us about yourself the boxes say what's missing, so the same line under them is for screen readers only */}
-      {error && <p className={`sb-error${step === 'about' && mode === 'new' ? ' sb-error--sr' : ''}`} role="alert">{error}</p>}
+      {shown && <p className={`sb-error${step === 'about' && mode === 'new' ? ' sb-error--sr' : ''}`} role="alert">{shown}</p>}
       <div className="sb-bar">
         {i > 0 && mode === 'new' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(i - 1) }}><Icon name="left" size={16} /> Back</button>
           : mode === 'edit' && step !== 'check' ? <button type="button" className="sb-back" onClick={() => { setError(''); setI(steps.length - 1) }}><Icon name="left" size={16} /> Back</button>
@@ -458,8 +484,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           // The first step: on a desktop "None of these work for me" sits here, beside Continue (decision #119)
           : <span>{step === 'room' && <button type="button" className={`sb-chip pl-none${v.nothingFree ? ' on' : ''}`} aria-pressed={v.nothingFree} onClick={() => setV(o => ({ ...o, nothingFree: !o.nothingFree }))}>None of these work for me</button>}</span>}
         <button type="button" className="sb-go" disabled={busy} onClick={next}>
-          {busy ? 'Sending…' : step === 'check' ? (mode === 'edit' ? 'Save changes' : 'Send request') : mode === 'edit' ? 'Done' : 'Continue'}
-          {!busy && step !== 'check' && mode === 'new' && <Icon name="right" size={16} />}
+          {busy ? 'Sending…' : step === 'check' ? (mode === 'edit' ? 'Save changes' : 'Send request') : mode === 'edit' ? 'Done' : backToCheck ? 'Back to the summary' : 'Continue'}
+          {!busy && step !== 'check' && mode === 'new' && !backToCheck && <Icon name="right" size={16} />}
         </button>
       </div>
     </div>
@@ -492,20 +518,39 @@ function Seg<K extends string>({ value, options, onPick, label }: { value: K | '
   )
 }
 
-function Sent({ sent }: { sent: { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } }) {
+interface SentInfo { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean; ref: string | null }
+
+/**
+ * The request is in (the QA pass, 29 Nov): its reference, where the link went, "Didn't get the email? Send it again"
+ * (the lost-link route: a new private link to the same email), and one main step: the request when signed in,
+ * otherwise a look around the community while they wait (not only "About")
+ */
+function Sent({ sent }: { sent: SentInfo }) {
+  const [again, setAgain] = useState<'' | 'busy' | 'done' | 'error'>('')
+  async function sendAgain() {
+    setAgain('busy')
+    const res = await fetch('/api/stays/lost-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: sent.email }) }).catch(() => null)
+    setAgain(res?.ok ? 'done' : 'error')
+  }
   return (
     <div className="sb">
       <div className="sb-body sb-done">
         <span className="sb-done__mark"><Icon name="check" size={28} /></span>
         <h1 className="sb-title">{sent.waiting ? "You're on our waiting list" : 'We got your request'}</h1>
+        {sent.ref && <p className="sb-done__ref">Reference <b>{sent.ref}</b></p>}
         {sent.link
-          ? <p className="sb-help">It's on your private page, where you can change it until we answer.</p>
-          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your stay and your profile live.</p>}
+          ? <p className="sb-help">It&apos;s on your private page, where you can change it until we answer.</p>
+          : <>
+            <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your stay and your profile live.</p>
+            <p className="sb-note sb-done__again">{again === 'done' ? <>Sent again. Look in Spam or Promotions too.</>
+              : again === 'error' ? <>That didn&apos;t work. <button type="button" onClick={sendAgain}>Try again</button></>
+              : <>Didn&apos;t get the email? <button type="button" disabled={again === 'busy'} onClick={sendAgain}>{again === 'busy' ? 'Sending…' : 'Send it again'}</button></>}</p>
+          </>}
         <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>
       <div className="sb-bar">
         <span />
-        {sent.link ? <a className="sb-go" href={sent.link}>See your request</a> : <a className="sb-go" href="/about">About {COMMUNITY_NAME}</a>}
+        {sent.link ? <a className="sb-go" href={sent.link}>See your request</a> : <Link className="sb-go" href="/">Explore {COMMUNITY_NAME} <Icon name="right" size={16} /></Link>}
       </div>
     </div>
   )

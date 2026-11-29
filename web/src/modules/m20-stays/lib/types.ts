@@ -35,6 +35,9 @@ export interface StayRow {
   decided_at: string | null
   agreements_version: string | null
   agreed_at: string | null
+  /** The full name typed when signing, and the drawn signature in the private stay-signatures bucket */
+  signed_name: string | null
+  signature_path: string | null
   purge_after: string | null
   created_at: string
   updated_at: string
@@ -77,6 +80,18 @@ export interface StayPersonRow {
   link_sent_at: string | null
   link_opened_at: string | null
   sort_order: number
+}
+
+/** An extra charge on a stay (food, laundry, other): owed on top of the total, paid through stay_payments */
+export interface StayChargeRow {
+  id: string
+  stay_id: string
+  kind: 'food' | 'laundry' | 'other'
+  amount: number
+  currency: string
+  note: string | null
+  created_by: string | null
+  created_at: string
 }
 
 export interface StayPaymentRow {

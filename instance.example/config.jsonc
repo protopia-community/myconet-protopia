@@ -67,6 +67,8 @@
   //   "food": { "perDay": 0, "fromHours": 20 }   work-trade: from fromHours a week the hours pay for a dorm bed and the
   //     person pays perDay for food (0 = off) · "teamEmail": "" one shared inbox for the team's emails (empty = admins
   //     and the hospitality lead) · "sheetName": "" the People grid's button for the team sheet's column order
+  //   "dailyHour": 6   the hour, in "timeZone", the Worker's own Cron Trigger runs the daily jobs (holds, reminders,
+  //     Ready to arrive, the team's morning summary; needs STAYS_DAILY_SECRET). Left out = nothing calls them
 
   // Time zone for task times and dates said in meetings ("by Friday")
   "timeZone": "UTC",

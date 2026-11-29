@@ -24,7 +24,7 @@ export interface DayRow {
   time: string | null
   room: string | null
   nights: number | null
-  /** Still to pay after the checked payments, only when more than 0 */
+  /** Still to pay (the total plus extra charges) after the checked payments, only when more than 0 */
   due: string | null
   phone: string | null
   noWhatsapp: boolean
@@ -53,6 +53,8 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   const leaving = booked.filter(s => s.check_out && s.check_out >= today && s.check_out < end).sort((a, b) => a.check_out!.localeCompare(b.check_out!))
   const paysOf = new Map<string, StaysData['payments']>()
   for (const p of data.payments) paysOf.set(p.stay_id, [...(paysOf.get(p.stay_id) ?? []), p])
+  const chargesOf = new Map<string, StaysData['charges']>()
+  for (const c of data.charges ?? []) chargesOf.set(c.stay_id, [...(chargesOf.get(c.stay_id) ?? []), c])
 
   // A room taken again the day a leaver goes: another booked stay, or a booking made in Rooms, starting that day
   const starts = new Map<string, string[]>()
@@ -64,7 +66,7 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   const row = (s: StayRow, date: string, leaver: boolean): DayRow => {
     const people = peopleOf.get(s.id) ?? []
     const booker = people.find(p => p.is_booker) ?? people[0]
-    const due = ['confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage) ? balanceDue(s.total_amount, paysOf.get(s.id) ?? []) : null
+    const due = ['confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage) ? balanceDue(s.total_amount, paysOf.get(s.id) ?? [], chargesOf.get(s.id)) : null
     return {
       stayId: s.id,
       name: partyName(people) || s.ref,

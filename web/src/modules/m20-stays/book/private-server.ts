@@ -8,9 +8,9 @@ import { appUrl, sendStayMessage } from '../lib/mail'
 import { toGuest } from '../lib/messages'
 import { claimOnFirstOpen, issueLink, logStay, openByToken } from '../lib/server'
 import { stayLink } from '../lib/tokens'
-import type { StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
+import type { StayChargeRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import { STAY_SETTINGS } from '../lib/config'
-import { balanceDue } from '../lib/deal'
+import { balanceDue, chargesTotal } from '../lib/deal'
 import { loadAgreements, stayValues } from '../lib/agreements'
 import type { BookValues } from './BookFlow'
 import type { FinishExtras } from './FinishFlow'
@@ -22,6 +22,8 @@ export interface PrivateView {
   roomName: string | null
   phone: string | null
   payments: StayPaymentRow[]
+  /** Extra charges (food, laundry, other): kind and amount only, counted in what's still to pay */
+  charges: Pick<StayChargeRow, 'kind' | 'amount' | 'note'>[]
   /** The values to start "Change your request" from */
   values: BookValues
 }
@@ -57,10 +59,11 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
   if (!stay || !me) return null
   const { data: people } = await service.from('stay_people').select('id, first_name, last_name, is_booker, is_child, age, email').eq('stay_id', stayId).order('sort_order')
   const booker = (people ?? []).find(p => p.is_booker)
-  const [{ data: item }, { data: contact }, { data: payments }] = await Promise.all([
+  const [{ data: item }, { data: contact }, { data: payments }, { data: charges }] = await Promise.all([
     stay.item_id ? service.from('booking_items').select('name').eq('id', stay.item_id).maybeSingle() : Promise.resolve({ data: null }),
     booker ? service.from('stay_contacts').select('phone').eq('person_id', booker.id).maybeSingle() : Promise.resolve({ data: null }),
     service.from('stay_payments').select('*').eq('stay_id', stayId).order('created_at'),
+    service.from('stay_charges').select('kind, amount, note').eq('stay_id', stayId).order('created_at'),
   ])
   const s = stay as StayRow
   const others = (people ?? []).filter(p => !p.is_booker)
@@ -84,6 +87,7 @@ export async function privateView(service: SupabaseClient, stayId: string, perso
     // Only the booker sees the number they gave
     phone: (me as StayPersonRow).is_booker ? contact?.phone ?? null : null,
     payments: (payments ?? []) as StayPaymentRow[], values,
+    charges: ((charges ?? []) as PrivateView['charges']).map(c => ({ ...c, amount: Number(c.amount) })),
   }
 }
 
@@ -107,7 +111,8 @@ export async function finishExtras(service: SupabaseClient, v: PrivateView): Pro
     agreements,
     values: (values ?? []).map(x => ({ title: x.title as string, description: (x.description as string | null) ?? null })),
     hasAccount,
-    due: balanceDue(v.stay.total_amount, v.payments) ?? 0,
+    due: balanceDue(v.stay.total_amount, v.payments, v.charges) ?? 0,
+    extras: chargesTotal(v.charges),
     waiting: v.payments.some(p => p.claimed_at && !p.checked_at),
   }
 }

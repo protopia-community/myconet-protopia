@@ -42,18 +42,19 @@
   // "Coming to Protopia", step 2 (Sonia, 2026-11-28). Diet and allergies are read only by the person, admins, the
   // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
   "hostingQuestions": true,
-  // Who sees each section of a profile, chosen per section with an eye on Edit profile (Sonia, 28 Nov 2026). OFF until
-  // Sonia says go: apply core migration 20270111000000_profile_visibility.sql, then `update public.community_settings
-  // set section_visibility = true where id;` and true here, then deploy. To turn it off: both back to false.
-  "sectionVisibility": false,
+  // Who sees each section of a profile, chosen per section with an eye on Edit profile (Sonia, 28 Nov 2026; on in the
+  // code 29 Nov, decision #134). Migration 20270111000000_profile_visibility.sql is applied; the database switch goes with
+  // the deploy: `update public.community_settings set section_visibility = true where id;`. Off: both back to false.
+  "sectionVisibility": true,
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
   // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
   // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
   // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
   "joinAtOnce": true,
-  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). Off until Sonia has tried it;
-  // turn on with community_settings.member_tiers (instance/migrations/20270108900000_protopia_member_tiers.sql)
-  "tiers": false,
+  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). ON since 29 Nov, when Sonia said
+  // go. Goes with community_settings.member_tiers = true (instance/migrations/20270108900000_protopia_member_tiers.sql).
+  // To turn it off: false here AND `update public.community_settings set member_tiers = false where id;`, then deploy.
+  "tiers": true,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql
@@ -104,6 +105,9 @@
     "food": { "perDay": 20, "fromHours": 20 },
     // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
     "sheetName": "Alban's sheet",
+    // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks
+    // after a stay ends (Sonia, 29 Nov: "leave a review after stay should be high on the list"). Empty = never asked
+    "reviewUrl": "",
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",
@@ -114,7 +118,10 @@
     // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
     // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
     // hospitality lead(s), as before
-    "teamEmail": "protopiaregenhood@gmail.com"
+    "teamEmail": "protopiaregenhood@gmail.com",
+    // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
+    // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
+    "dailyHour": 6
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the

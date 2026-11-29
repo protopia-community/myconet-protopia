@@ -1,4 +1,5 @@
 'use client'
+import { sectionUrl } from '@/core/lib/section-return'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { isMenuActive, menuGroups } from '@/core/lib/nav'
@@ -163,7 +164,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     if (visited.length > 1) { router.back(); return }
     const section = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))
     const inner = section && pathname !== section.href || (typeof window !== 'undefined' && window.location.search.length > 1)
-    router.push(inner && section ? section.href : '/dashboard')
+    // A section page with filters comes back with them (core/lib/section-return)
+    router.push(inner && section ? sectionUrl(section.href) : '/dashboard')
   }
 
   function toggleTheme() {

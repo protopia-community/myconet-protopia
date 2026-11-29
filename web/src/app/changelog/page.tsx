@@ -4,6 +4,54 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.159.0',
+    date: '2026-11-29',
+    title: 'Report a bug, with a picture of the screen',
+    items: ['"Report a bug" in the menu under your name: say what went wrong, or ask for a feature, and a picture of your screen goes with it so the team sees what you mean. You see the picture first and can leave it out.', 'Admins find them in Admin › Reports, with a line in the bell while one is new.'],
+  },
+  {
+    version: 'v4.158.1',
+    date: '2026-11-29',
+    title: 'One word per idea on every screen',
+    items: ['Screens, emails and the second brain say "the {community} Portal" instead of MyCoNet, "a steward" for who reads a join application, "the assistant" instead of "the agent", and "Proposed" for an offer waiting for an answer.'],
+  },
+  {
+    version: 'v4.158.0',
+    date: '2026-11-29',
+    title: 'Stays: extra charges for food, laundry and more, counted in what\'s still to pay',
+    items: ['A stay\'s Deal and payment has Extra charges - food, laundry or other, each with an amount and a note - counted in Still to pay.', 'Food is one tap at the community\'s rate - a day, a week or the whole stay.', 'The guest\'s private page counts them in Pay the rest and says what they\'re for.'],
+  },
+  {
+    version: 'v4.157.0',
+    date: '2026-11-29',
+    title: 'Every circle field shows the circles\' seals',
+    items: ['Choosing a circle (for a task, a meeting, an event or a place on the map) shows each circle with its seal, the same everywhere.'],
+  },
+  {
+    version: 'v4.156.0',
+    date: '2026-11-29',
+    title: 'Operations board review: a window for every task, focus mode, tags, avatars and who added it',
+    items: ['A task with subtasks opens in a window over the board too, with its subtasks at the bottom and Open full page.', 'Change a task\'s status in its window and the card moves on the board straight away.', 'Focus mode shows only To do, In progress, Review and Done.', 'Tags on tasks (e.g. Shopping list, Research), shown on the cards, with an All tags filter.', 'The back arrow from a task\'s page brings back the board\'s filters.', 'Assigned to shows each person with a round avatar and their full name, with a search.', 'Circle in a task\'s window shows each circle with its own icon.', 'Tags have delicate colours, one per tag.', 'Each task says who added it: a member, or the assistant from a meeting.'],
+  },
+  {
+    version: 'v4.155.2',
+    date: '2026-11-29',
+    title: 'Dropdown arrows stay inside their frame',
+    items: ['Every dropdown\'s arrow now sits inside its frame instead of being cut off at the edge.'],
+  },
+  {
+    version: 'v4.155.1',
+    date: '2026-11-29',
+    title: 'The migration check catches two files with the same number',
+    items: ['Updates check that no two database changes share a number, so none is skipped by mistake.'],
+  },
+  {
+    version: 'v4.155.0',
+    date: '2026-11-29',
+    title: 'Stays, member tiers and who sees each part of a profile (communities that turn them on)',
+    items: ['Nothing changes unless your community turns these on.', 'Stays (a new module, M20): book a stay from a public link with no account, place first and then the dates, and follow it on a private page; the team runs every request in Admin › People (a CRM with one next action per person) and every bed in Admin › Bookings (a calendar by bed); Finish booking takes the agreements, the deposit and "I paid"; emails for the guest and the team.', 'Member tiers: who is on site now, extended community, guest or explorer, read from stays and room bookings and corrected by the team.', 'Each person chooses who sees each part of their profile, with an eye on every Edit profile tab.', 'Stay with us, Join the portal and Your stay show as buttons on the Welcome, the Dashboard and the menu once Stays is on.'],
+  },
+  {
     version: 'v4.154.1',
     date: '2026-11-28',
     title: 'Rename a bigger task, and change its description',

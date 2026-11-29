@@ -9,6 +9,7 @@ import { COMMUNITY_NAME, DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance
 import { VERSION } from '@/core/lib/version'
 import type { MenuState } from '@/core/lib/menu-server'
 import { Icon } from '@/core/components/v4'
+import { colorForId, initialForName } from '@/core/lib/format'
 // Design review: the join path's marks and the locked items' note (rules under html[data-review])
 import './menu-review.css'
 
@@ -43,7 +44,13 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
   const showJourney = !DESIGN_REVIEW && (state.journey === 0 || state.journey === 1)
   return (
     <div className="mv4-nextwrap">
-      <Link href={n.href} onClick={onClose} className="mv4-next">
+      <Link href={n.href} onClick={onClose} className="mv4-next" title={`${n.title} · ${n.line}`} {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        {n.who && (
+          // The person waiting on you (Sonia, 29 Nov: "give the name of the person and ideally avatar")
+          n.who.avatar
+            ? <img className="mv4-next__who" src={n.who.avatar} alt="" />
+            : <span className="mv4-next__who" style={{ background: colorForId(n.who.id) }} aria-hidden="true">{initialForName(n.who.name)}</span>
+        )}
         <span className="mv4-next__txt">
           <small>Your next step</small>
           <b>{n.title}</b>
@@ -213,7 +220,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
           {BRAND_MARK
             ? <img className="mv4-mark mv4-mark--img" src={BRAND_MARK} alt="" aria-hidden="true" />
             : <span className="mv4-mark" aria-hidden="true">{COMMUNITY_NAME.slice(0, 1).toUpperCase()}</span>}
-          <span className="mv4-brand__txt"><b>{COMMUNITY_NAME}</b><small>on MyCoNet</small></span>
+          <span className="mv4-brand__txt"><b>{COMMUNITY_NAME}</b><small>Portal</small></span>
         </Link>
         {!rail && toggle}
         <button ref={closeRef} type="button" className="mv4-close" onClick={onClose} aria-label="Close the menu"><Icon name="x" size={16} /></button>

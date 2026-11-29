@@ -22,5 +22,7 @@ export default async function PrivateStayPage({ params }: { params: Promise<{ to
   // Who's looking, for the page's next step: a visitor, someone signed in who is on this stay (their Dashboard leads
   // back here), or someone else signed in
   const viewer = !user ? 'visitor' : user.id === v.me.profile_id || user.id === v.stay.booker_id ? 'mine' : 'signed-in'
-  return <PrivateStay v={v} token={token} book={book} x={x} viewer={viewer} />
+  const page = <PrivateStay v={v} token={token} book={book} x={x} viewer={viewer} />
+  // Signed in, the page sits inside the portal's shell (AppShell), which scrolls: the same column as on its own
+  return viewer === 'visitor' ? page : <div className="sx-main sx-main--shell">{page}</div>
 }

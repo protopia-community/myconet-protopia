@@ -14,7 +14,7 @@ again and core releases stop conflicting with Protopia. Every part is **off by d
 
 - **Stays (M20, `web/src/modules/m20-stays/`, README is the spec):** on only with `"stays": { "requests": true }` in
   `instance/config.jsonc`; otherwise its pages answer 404 and nothing in the menu mentions it. Public booking link
-  (`/book`, Cloudflare Turnstile), a private link per request (`/stay/<token>`), Admin › **People** (applications to
+  (`/book`, Cloudflare Turnstile), a private link per request (`/stay/<token>`, inside the portal's menu when signed in), Admin › **People** (applications to
   review, contacts as a grid with a side panel, Pipeline, Payments, Log, Months, Roles) and Admin › **Bookings**
   (Calendar by bed, Arriving & leaving, Work-trade, Manage places), the stay page in sections, Finish booking
   (agreements read from the second brain with a saved copy, deposit, "I paid", "You're coming!"), work-trade pricing

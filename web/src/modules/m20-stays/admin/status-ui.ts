@@ -32,3 +32,29 @@ export const actionRank = (s: Status | null | undefined) => (s ? ACTION_ORDER.in
 /** A row's status for the chips, the order and Group by: its stay's, or On site for someone the team marked On site
  *  who has no stay (who lives here, like the team); null = no stay */
 export const rowStatus = (r: Pick<ContactRow, 'stay' | 'presence'>): Status | null => r.stay?.status ?? (r.presence?.kind === 'on_site' ? 'on_site' : null)
+
+/** Booked statuses whose guest is on site once the dates cover today (the dashboard's rule) */
+const HELD: Status[] = ['confirmed', 'deposit_paid', 'fully_paid', 'booked_before', 'arriving', 'on_site']
+
+/**
+ * The dashboard's "On site now" (private.on_site_now) counts by dates: everyone on a booked stay whose nights cover
+ * today, companions too, and the team's word (presence) adds or takes away. People's On site chip counts stays by their
+ * status. Where they differ, People says who and why (Sonia's test pass, 29 Nov: "On site now 11" against On site 9),
+ * so the team can press Arrived or Departed, or leave it.
+ */
+export function onSiteByDates(rows: ContactRow[], today: string) {
+  const covers = (r: ContactRow) => !!r.stay?.checkIn && !!r.stay.checkOut && r.stay.checkIn <= today && r.stay.checkOut > today
+  const counted = (r: ContactRow) => r.presence?.kind === 'on_site'
+    || (r.presence?.kind !== 'away' && r.presence?.kind !== 'test' && !!r.stay && HELD.includes(r.stay.status) && covers(r))
+  const here = rows.filter(counted)
+  const total = here.reduce((n, r) => n + (covers(r) ? Math.max(1, r.stay?.people ?? 1) : 1), 0)
+  const extra = here.filter(r => rowStatus(r) !== 'on_site').map(r => ({
+    row: r,
+    why: r.presence?.kind === 'on_site' && !covers(r) ? 'marked On site by the team' : 'not marked arrived yet',
+  }))
+  const missing = rows.filter(r => rowStatus(r) === 'on_site' && !counted(r)).map(r => ({
+    row: r,
+    why: r.presence?.kind === 'away' ? 'marked Away by the team' : r.stay?.checkOut && r.stay.checkOut <= today ? 'their last night has passed' : 'outside their dates',
+  }))
+  return { total, extra, missing }
+}

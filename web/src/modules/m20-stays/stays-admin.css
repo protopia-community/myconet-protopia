@@ -49,7 +49,17 @@ button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inher
   .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .cg-arrived { height: 44px; }
   .cg-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Room under the last row, so the floating assistant button never sits on its WhatsApp button */
+  .sty-today { padding-bottom: 84px; }
+  /* Left of the assistant button, above the tab bar */
+  .cg-undo { left: 16px; transform: none; max-width: calc(100vw - 104px); }
+  [data-design="v4"] .cg-undo { bottom: calc(16px + var(--tabbar-h, 0px)); }
 }
+/* After Arrived: a few seconds to take it back */
+.cg-undo { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+.cg-undo b { font-weight: 700; }
+.cg-undo__btn { background: none; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; color: #fff; text-decoration: underline; cursor: pointer; }
+.cg-undo__btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .sty-late { color: var(--red-ink, #a3321f) !important; }
 .sty-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 

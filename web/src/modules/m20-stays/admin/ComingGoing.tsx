@@ -66,7 +66,8 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   const row = (s: StayRow, date: string, leaver: boolean): DayRow => {
     const people = peopleOf.get(s.id) ?? []
     const booker = people.find(p => p.is_booker) ?? people[0]
-    const due = ['confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage) ? balanceDue(s.total_amount, paysOf.get(s.id) ?? [], chargesOf.get(s.id)) : null
+    // Booked before: the money is in the team's sheet, so nothing to pay shows here
+    const due = !s.booked_before && ['confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage) ? balanceDue(s.total_amount, paysOf.get(s.id) ?? [], chargesOf.get(s.id)) : null
     return {
       stayId: s.id,
       name: partyName(people) || s.ref,
@@ -112,7 +113,7 @@ function Row({ r, leaver, today }: { r: DayRow; leaver: boolean; today: string }
         </small>
         {(r.due || r.turnover !== undefined || r.food.length > 0) && (
           <span className="cg-tags">
-            {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
+            {r.due && <Result tone="attention" icon={null}>{r.due} still to pay{leaver ? ' before they leave' : ''}</Result>}
             {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
             {r.turnover === false && r.room && <Tag icon="bed">Free after</Tag>}
             {r.food.map((f, i) => (

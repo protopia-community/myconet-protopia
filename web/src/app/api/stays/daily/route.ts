@@ -142,5 +142,5 @@ export async function POST(req: NextRequest) {
 
 /** No money goes through Stays for this one: booked before Stays (imported from room bookings), or no total yet */
 function noMoneyHere(s: StayRow): boolean {
-  return s.total_amount == null || s.source_channel === 'bookings' || (s.stage as string) === 'booked_before'
+  return s.total_amount == null || s.source_channel === 'bookings' || !!s.booked_before
 }

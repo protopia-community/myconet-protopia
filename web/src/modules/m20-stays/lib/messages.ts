@@ -282,6 +282,18 @@ export const toGuest = {
 
 /* ── To admins and the hospitality lead ───────────────────────────────────── */
 
+/**
+ * Where they heard of us, for a subject line (Sonia's QA pass, 29 Nov: subjects read "from Not known" and "from Asked:
+ * QA test"): nothing when nobody knows, their own words in quotes, a known channel as is.
+ */
+export function sourceForSubject(source: string): string | null {
+  const t = source.trim()
+  if (!t || /^(not known|they didn't say)$/i.test(t)) return null
+  const asked = /^Asked: (.+)$/.exec(t)
+  if (asked) return `heard via “${asked[1].trim()}”`
+  return `via ${t.replace(/ \(they said\)$/, '').replace(/^The /, 'the ')}`
+}
+
 const teamMsg = (f: StayFacts, m: Omit<StayMessage, 'reach' | 'why' | 'subject'> & { subject: string }): StayMessage =>
   ({ links: reachLinks(f, f.ref), ...m, subject: withRef(m.subject, f), cardFirst: true, reach: TEAM_REACH, why: TEAM_WHY })
 
@@ -296,7 +308,7 @@ export const toTeam = {
     const card = teamCard(f, s, { place, full: true })
     if (!f.ref) card.rows.push({ label: 'Hours a week', value: hours ? `${hours} h` : '' }, { label: 'Found us', value: source })
     return teamMsg(f, {
-      subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing available', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
+      subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing available', hours ? `${hours} h a week` : null, sourceForSubject(source)].filter(Boolean).join(', ')}`,
       headline: `New stay request from ${fullName}`,
       // The card says it all (who, when, where): no sentence repeating it
       lines: [],

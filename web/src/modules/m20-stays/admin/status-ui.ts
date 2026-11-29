@@ -9,7 +9,7 @@ import type { ContactRow } from './contacts-server'
 
 export const PHASES: { key: string; label: string; statuses: Status[] }[] = [
   { key: 'asking', label: 'Asking', statuses: ['lead', 'new', 'talking', 'call_booked', 'waiting_list'] },
-  { key: 'booked', label: 'Booked', statuses: ['confirmed', 'deposit_paid', 'fully_paid', 'arriving'] },
+  { key: 'booked', label: 'Booked', statuses: ['confirmed', 'deposit_paid', 'fully_paid', 'booked_before', 'arriving'] },
   { key: 'here', label: 'On site', statuses: ['on_site'] },
   { key: 'done', label: 'Done', statuses: ['left', 'not_coming', 'declined'] },
 ]
@@ -23,7 +23,7 @@ export const stc = (s: Status) => `stc stc--${s}`
  * arrive, then who is here, then the closed ones. Group by status uses it too.
  */
 export const ACTION_ORDER: Status[] = [
-  'new', 'talking', 'call_booked', 'lead', 'confirmed', 'deposit_paid', 'waiting_list', 'fully_paid', 'arriving',
+  'new', 'talking', 'call_booked', 'lead', 'confirmed', 'deposit_paid', 'waiting_list', 'fully_paid', 'booked_before', 'arriving',
   'on_site', 'left', 'not_coming', 'declined',
 ]
 /** Where a row's status sits in ACTION_ORDER (no stay goes last) */

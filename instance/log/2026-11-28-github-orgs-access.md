@@ -1,0 +1,25 @@
+# 2026-11-28 — GitHub: Actions paused and repos hidden; Oscar removed from the orgs (no code, no deploy)
+
+Who: Sonia, with a Claude session. GitHub settings only: no code, migration, deploy or secret.
+
+- **What happened:** GitHub stopped starting workflow runs on both orgs, at 18:32 UTC on `regen-Tribe/myconet` and
+  19:38 UTC on `protopia-community/myconet-protopia`. Pushes to `main` after that got no checks. Both orgs and their
+  repos also showed 404 to anyone not signed in, although they are set to public. Both orgs changed at the same
+  second (20:25:54 UTC), and the workflows were still switched on.
+- **Fix:** Sonia removed Oscar (`brucester`) from both orgs and every repo he was on (23:22 UTC). By 23:37, both orgs
+  and repos loaded publicly again and Actions ran again on Protopia (Lint, Skills and Change notes green on `main` and on
+  two PRs; Core drift red as before, for the known core exceptions). Core has had no push since 20:24, so its Actions
+  haven't been seen running yet.
+- **Not a billing problem:** public repos run standard GitHub-hosted runners for free. The secret scan of all 11,533
+  commits (gitleaks) found only Supabase anon keys, which are public by design: no service-role key and no `.env`.
+- **Now:** Sonia is the only owner of `regen-Tribe` and the only maintainer who ships core. `protopia-community`:
+  Sonia (owner), Max (member), one outside collaborator.
+
+Open:
+- Core releases v4.152.3 to v4.154.1 (pushed 19:24–20:24) never got their CI runs. They're live through the normal
+  release; the next core push will show whether core's Actions run.
+- Oscar's open core PR regen-Tribe/myconet#185 waits on Sonia. `CLAUDE.md` still names him as a maintainer (a core file:
+  change it in core if this lasts).
+- Secret scanning and push protection are off on both repos (free for public repos): waiting on Sonia's OK.
+- Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
+  upstream (handover workstream E).

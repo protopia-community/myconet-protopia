@@ -8,5 +8,5 @@
 - Checked: lint (0 errors), type check, icon-check, skills check; the new queries against the live API (the joins
   resolve). Not checked: how it looks signed in (the local app reads the live database, so no screenshots of real
   members).
-- Core files changed (`core/lib/menu-server.ts`, the menu card, My dashboard): to go upstream to core once Sonia agrees.
+- Core files changed (`core/lib/menu-server.ts`, the menu card, My dashboard): Protopia only for now (Sonia), logged as a core exception in `instance/LOCAL-CHANGES.md`.
 - Waiting on: Sonia to review, set the review link, merge and deploy.

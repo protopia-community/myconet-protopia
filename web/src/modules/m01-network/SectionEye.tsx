@@ -15,7 +15,8 @@ export function EyeButton({ level, fixed = false, open, onToggle }: { level: Lev
   return (
     <button type="button" className={`se-eye${open ? ' se-eye--open' : ''}`} aria-expanded={open} onClick={onToggle}
       aria-label={`Who sees this: ${fixed ? 'you and the team' : l?.label ?? 'Members'}`}>
-      <Icon name="eye" size={16} />{word}
+      <Icon name={fixed || level === 'only_me' ? 'lock' : 'eye'} size={16} />
+      <span className="se-eye__who">Who sees this:</span>{word}<Icon name={open ? 'up' : 'down'} size={14} />
     </button>
   )
 }

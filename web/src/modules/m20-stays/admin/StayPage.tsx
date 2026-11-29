@@ -50,7 +50,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const phone = booker ? d.contacts.find(c => c.person_id === booker.id)?.phone ?? null : null
   const room = d.rooms.find(r => r.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
-  // Same place and nights, not a room they share on purpose (lib/clash.ts: PROTO-3535 and PROTO-4752 share a room)
+  // Same place and nights, not a room they share on purpose (lib/clash.ts: STAY-3535 and STAY-4752 share a room)
   const clash = clashesWith(stay, d.sameRoom)
   const closed = ['left', 'not_coming'].includes(stay.stage)
 

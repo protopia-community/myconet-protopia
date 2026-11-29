@@ -72,9 +72,9 @@ export interface ContactRow {
     paid: number; toBePaid: number | null
     /** Booked before: the money is in the team's sheet, so Paid and To be paid stay blank (lib/money.ts) */
     elsewhere: boolean
-    /** To be paid is the price list's estimate (no total yet): "About $304 · incl. 13% VAT", whole dollars, as on the stay page */
+    /** To be paid is the price list's estimate (no total yet): "About $304 · incl. 10% VAT", whole dollars, as on the stay page */
     estimate: boolean
-    /** "incl. 13% VAT" for an estimate, else '' */
+    /** "incl. 10% VAT" for an estimate, else '' */
     vat: string
     /** The kind of place ("Female dorm", "Glass house"), the team sheet's "accommodation" */
     roomType: string | null
@@ -203,7 +203,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       if (booker && !phoneOf.get(booker.id)) missing.push(s.answers?.no_whatsapp ? 'phone number' : 'WhatsApp')
     }
     if (missing.length) needs.push('missing')
-    // Approved but no deposit yet, and they arrive within 3 days (the coordinator's re-test: PROTO-8665 arrived the next
+    // Approved but no deposit yet, and they arrive within 3 days (the coordinator's re-test: STAY-8665 arrived the next
     // day with the deposit unpaid and wasn't under Needs action)
     if (s.stage === 'confirmed' && !s.booked_before && s.check_in && s.check_in <= addDays(today, 3) && s.check_out && s.check_out >= today) needs.push('deposit')
     if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')

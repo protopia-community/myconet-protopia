@@ -1,5 +1,5 @@
 /**
- * A stay's money in one breakdown, the same wherever the team reads it (Sonia's QA pass, 29 Nov: PROTO-3535 showed
+ * A stay's money in one breakdown, the same wherever the team reads it (Sonia's QA pass, 29 Nov: STAY-3535 showed
  * To be paid $1,165 and, a line lower, "about $1,165 (work-trade: $756 off…)", while its log said "full work exchange
  * for the room; food not included"). First match wins:
  *   1. Booked before (stays.booked_before): the money is in the team's sheet; no figure at all.
@@ -15,13 +15,13 @@ import { STAY_SETTINGS } from './config'
 import { balanceDue, chargesTotal } from './deal'
 import type { StayPrice } from './work-trade'
 
-/** "Money in Alban's sheet": what shows where an amount would be for a stay booked before Stays */
+/** "Money in the team's sheet": what shows where an amount would be for a stay booked before Stays */
 export const moneyElsewhere = (sheet = STAY_SETTINGS?.sheetName) => `Money in ${sheet || "the team's sheet"}`
 
-/** "incl. 13% VAT", or '' when the community charges none */
+/** "incl. 10% VAT", or '' when the community charges none */
 export const inclVat = (percent = STAY_RULES.vatPercent) => (percent > 0 ? `incl. ${percent}% VAT` : '')
 
-/** What a guest's total says about VAT, as the booking wizard says it: "incl. 13% VAT", except when the total is only
+/** What a guest's total says about VAT, as the booking wizard says it: "incl. 10% VAT", except when the total is only
  *  food (a dorm bed on work-trade: no place is charged), or there is no VAT */
 export const vatSay = (est: StayPrice | null) => (est?.workTrade?.dorm ? '' : inclVat())
 

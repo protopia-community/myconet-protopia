@@ -57,13 +57,13 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
   beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
-  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 13% VAT" and every total
-  "incl. 13% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
+  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 10% VAT" and every total
+  "incl. 10% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
   so it says nothing about VAT.
 - **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
   is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
   Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
-  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
+  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore <community>.
 - **Booking re-test** (29 Nov, decision #145): the bar and "Step x of 9" count the same screens (Where to help stays,
   marked skipped); a card's marks sit on its photo from 640px; Back and Continue keep one width on every step; Check and
   send shows the long answers whole; More about it opens on the first available month; place photos come resized from
@@ -275,7 +275,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 else. First match: **Booked before** (`stays.booked_before`: "Money in <stays.sheetName>", no figure, no reminder) ·
 the **deal** (a total the team set: Total, Deposit, Extras, Paid, Still to pay) · a **deal note with no total** (the note
 and "set the total"; no estimate that would contradict it) · the **estimate** (the place incl. VAT, what work-trade takes
-off, food: "About $X, incl. 13% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
+off, food: "About $X, incl. 10% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
 approving again (`/api/stays/admin/<id>/money`: no email, the room stays, logged; on a Booked before stay it ends Booked
 before). Cancelled shows what was paid and that the portal refunds nothing. **Copy their private link**
 (`/api/stays/admin/<id>/link`) makes a fresh link to send by WhatsApp when email fails; the log says one was made, never

@@ -4,7 +4,7 @@
  *   · both still count: asking (Lead … Call booked, Waitlist) or booked (Approved … On site, Booked before);
  *   · same place, and their nights overlap ([check-in, check-out): leaving the day someone arrives is fine);
  *   · not a room they share on purpose: stays on the same room booking (a private room booked for two, like
- *     PROTO-3535 and PROTO-4752, one leaving earlier) never clash with each other.
+ *     STAY-3535 and STAY-4752, one leaving earlier) never clash with each other.
  * So an applicant who wants the Glass house an Approved stay holds is flagged, and two people sharing a room aren't.
  * Requests vs requests, requests vs booked and booked vs booked all count; `holds` says whether the other one has the
  * place (an admin said yes), which is what makes Approve impossible.
@@ -47,7 +47,7 @@ export function clashMap(stays: ClashStay[]): Map<string, Clash[]> {
   return out
 }
 
-/** One line for a card or the side panel: "Already booked 30 Nov – 4 Dec by PROTO-1007" / "Also wanted by PROTO-1234, PROTO-5678" */
+/** One line for a card or the side panel: "Already booked 30 Nov – 4 Dec by STAY-1007" / "Also wanted by STAY-1234, STAY-5678" */
 export function clashLine(c: Clash[], range: (checkIn: string, checkOut: string) => string): string {
   if (!c.length) return ''
   const held = c.filter(x => x.holds)

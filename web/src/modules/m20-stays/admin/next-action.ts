@@ -44,7 +44,7 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
     // Not opened, not agreed: the link is what's missing
     if (!s.agreed && !s.linkOpened && r.email) return { key: 'link', label: 'Send the Finish booking link', now: soon }
     // They opened it (or agreed) but the deposit isn't in: ask them, not the link again (the coordinator's re-test:
-    // PROTO-8665 had agreed and opened its link and still showed "Send the Finish booking link")
+    // STAY-8665 had agreed and opened its link and still showed "Send the Finish booking link")
     if (r.phone) return { key: talk, label: by('Ask about the deposit on WhatsApp', 'Call about the deposit'), now: soon }
     if (r.email) return { key: 'link', label: 'Remind about the deposit', now: soon }
   }

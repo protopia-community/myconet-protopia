@@ -111,7 +111,7 @@ function logWhen(iso: string): string {
 }
 
 /** Another stay wants this place on some of the same nights (lib/clash.ts, the stay page's rule): "Already booked 30 Nov –
- *  4 Dec by PROTO-1007" / "Also wanted by …"; with `taken`, a room booking holds it too (admin-server.ts › bedTaken:
+ *  4 Dec by STAY-1007" / "Also wanted by …"; with `taken`, a room booking holds it too (admin-server.ts › bedTaken:
  *  bookings made in Bookings, which the stays don't cover), so Approve would be refused */
 export function ClashLine({ clash, taken }: { clash: Clash[]; taken?: string[] | null }) {
   const line = clashLine(clash, dates)
@@ -240,7 +240,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
   const room = d.rooms.find(x => x.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
   // One breakdown of the money, the stay page's (lib/money.ts): Booked before has none, a deal (or a deal note) beats
-  // the estimate, the estimate is "About $X · incl. 13% VAT"
+  // the estimate, the estimate is "About $X · incl. 10% VAT"
   const m = stayMoney(stay, d.payments, d.charges ?? [], stayEstimate(d), x => money(x, stay.currency))
   const toCheck = d.payments.filter(p => !p.checked_at && (p.claimed_at || p.wise_seen)).length
   const wt = workTradeOf(stay.hours_per_week, n)
@@ -270,7 +270,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
         {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? null : quiet(' · worked out from nights and hours')}</dd></>}
         {stay.hours_per_week ? <>
           <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
-          {/* The rule in words, as the stay page says it; a deal the team made beats the rule (PROTO-3535's "full work
+          {/* The rule in words, as the stay page says it; a deal the team made beats the rule (STAY-3535's "full work
               exchange for a private room" showed the dorm-bed rule and $600 of food) */}
           <dt>Bed and food</dt><dd>{m.kind === 'deal' || m.kind === 'note' ? 'As agreed with the team' : m.kind === 'elsewhere' ? m.label
             : wt.covered ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{room && !(d.rooms.find(x => x.id === stay.item_id)?.tags ?? []).includes('dorm-bed') ? quiet(' · this place costs the difference') : null}{r.sheet?.foodCharged ? quiet(' · food is in the extra charges instead') : null}</>

@@ -40,12 +40,17 @@ export function splitPhone(v: string): [string, string] {
   return code ? [code, digits.slice(code.length)] : [DEFAULT, d]
 }
 
-/** "+50688887777" → "+506 8888 7777", for reading back */
+/**
+ * "+50688887777" → "+506 8888 7777", for reading back: 8 digits in fours, 9 in threes ("+351 912 000 001"), 10 as
+ * 3-3-4, anything else in threes (the QA pass, 29 Nov: "+351 9120 0000 1")
+ */
 export function showPhone(v: string): string {
   if (!/^\+\d+$/.test(v)) return v
   const [code, rest] = splitPhone(v)
   if (rest.startsWith('+')) return v
-  return `+${code} ${rest.replace(/(\d{4})(?=\d)/g, '$1 ')}`
+  const groups = rest.length === 8 ? [4, 4] : rest.length === 10 ? [3, 3, 4] : null
+  if (groups) { let at = 0; return `+${code} ${groups.map(n => rest.slice(at, at += n)).join(' ')}` }
+  return `+${code} ${rest.replace(/(\d{3})(?=\d)/g, '$1 ')}`
 }
 
 /** The code and the number, as one "+…" string; a number with its own "+" or "00" keeps it */

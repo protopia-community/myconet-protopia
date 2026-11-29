@@ -99,5 +99,5 @@ export async function POST(req: NextRequest) {
       sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
-  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, link: user ? `/stay/${stay.token}` : null })
+  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, ref: stay.ref, link: user ? `/stay/${stay.token}` : null })
 }

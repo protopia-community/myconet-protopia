@@ -8,7 +8,7 @@ public:
   - "Copy their private link" makes a fresh link to send on WhatsApp when email fails.
   - The More menu offers only what fits (someone on site: Departed), Cancelled asks first, and a cancelled stay says what was paid.
 ---
-Sonia's booking and CRM QA pass (29 Nov). Decision #139.
+Sonia's booking and CRM QA pass (29 Nov). Decision #140.
 - **Migration `20270119000000_stays_booked_before.sql`**: `stays.booked_before` (a flag, not a stage: the stay keeps
   Fully paid → Ready to arrive → On site, holds its bed, counts for presence and the tiers, and the daily job moves it
   as before). `private.stay_from_booking` marks the stays it brings in ahead of today and no longer writes "Booked

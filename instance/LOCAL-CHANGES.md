@@ -13,6 +13,27 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Booking QA pass: VAT said, Change back to the summary, work-trade words, done screen (Claude, for Sonia) · **core exception**
+- What: the coordinator's QA findings on the booking wizard: "incl. 13% VAT" / "plus 13% VAT" on prices; the red line
+  clears once answered; Change returns to the summary; finished steps tappable; work-trade words right for any place;
+  done screen with reference, send again and Explore; P3 fixes (card names, marks key, step count, phone groups,
+  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #139.
+- Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,PhoneField.tsx}`, `web/src/modules/m20-stays/{book.css,README.md}`,
+  `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m15-bookings/StayCalendar.tsx`,
+  `web/src/app/api/stays/request/route.ts`, `design/decisions.md`, `changes/booking-qa-pass.md`.
+
+## 2026-11-29 — People on a phone; side panel in the stay page's order; test accounts out of every count (Claude, for Sonia) · **core exception**
+- What: phone grid pins only Name and Cards is a phone's default; cards open the side panel; Needs action is its own
+  filter; the panel follows the stay page (About them first, actions under Next step) and shows a room clash, also on
+  review cards; "Marked on site" tag; test accounts out of every People list and count and the menu's
+  (`lib/test-accounts.ts`, `?tests=1`); tab counts mean "needs the team"; the menu's next step puts a stay request first;
+  words (not recorded, Type, 1 stay, Room available after, Imported room booking, the placeholder log line, $, years);
+  grid polish (sticky group labels, no jump, 14px resize, Type on click). Decision #138. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/**` (admin, lib, css), `web/src/core/lib/menu-server.ts`,
+  `web/src/app/admin/people/page.tsx`, `web/src/app/api/stays/admin/[id]/confirm/route.ts`, `LEXICON.md`,
+  `design/decisions.md`, `changes/people-phone-panel.md`.
+
 ## 2026-11-29 — Stays: guests sign their agreements in the portal (Claude, for Sonia) · **core exception**
 - What: Finish booking's "I agree" asks for the full name and a signature drawn with a finger or a mouse; the PNG goes
   to a private bucket, the name and path onto the stay; the team sees both on the stay's page. Behind `"stays"`.
@@ -26,7 +47,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 ## 2026-11-29 — Stays' daily jobs run every morning from the Worker's own Cron Trigger (Claude, for Sonia) · **core exception**
 - What: `"stays": { "dailyHour": 6 }`; a custom Worker entry adds `scheduled`, an hourly cron runs `/api/stays/daily` at
   06:00 Costa Rica time. The route sends the summary once a day, leaves test stays out of team emails and numbers, and
-  sends no payment reminders to stays with no money here. No migration; secret `STAYS_DAILY_SECRET`.
+  sends no payment reminders to stays with no money here. Balance reminders 3 days before arrival and once more a day
+  later (was 14 days; Sonia's rule, 29 Nov). No migration; secret `STAYS_DAILY_SECRET`.
 - Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
 - Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
   `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.
@@ -36,7 +58,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: the stay page says its money once (`lib/money.ts`; a deal beats the estimate, "incl. 13% VAT"); **Booked before**
   for the stays imported ahead of today (`stays.booked_before`, "Money in Alban's sheet"); admins set the money on any
   stay without approving again; Copy their private link; only real actions in More; the cancelled state; clashes skip a
-  shared room (`lib/clash.ts`); team email subjects; the stay page loads in one round. Decision #139.
+  shared room (`lib/clash.ts`); team email subjects; the stay page loads in one round. Decision #140.
 - Migrations: core `supabase/migrations/20270119000000_stays_booked_before.sql`, Protopia
   `instance/migrations/20270119900000_protopia_booked_before.sql` (marks the 11; dry run 29 Nov: 9 Fully paid, 2 Ready
   to arrive). Not applied.
@@ -92,6 +114,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m20-stays/lib/{review-count,config}.ts`,
   `web/scripts/instance.mjs`, `design/decisions.md`, `changes/next-step-relevant.md`; `instance/config.jsonc` (`stays.reviewUrl`).
 - Core later? yes
+
+## 2026-11-29 — Stay emails and screens agree at each step (Claude, for Sonia) · **core exception**
+- What: the request emails ask to open the private link and choose a password (as #289's done screen); the footer
+  says to reply to the email until the team has written; the arrival promise matches a team next action; the payment
+  reference is the full name everywhere; two team-email wording fixes. No migration. Send upstream with the next batch.
+- Files: `web/src/modules/m20-stays/lib/messages.ts`, `web/src/modules/m20-stays/book/{StayStatus,FinishFlow}.tsx`,
+  `web/src/modules/m20-stays/admin/next-action.ts`, `web/src/app/api/stays/daily/route.ts`, `changes/journey-pass.md`.
 
 ## 2026-11-29 — Core exceptions are in core v4.155.0 (Claude, for Sonia)
 - What: Stays, member tiers, the profile eyes and everything else listed here as **core exception** up to #284

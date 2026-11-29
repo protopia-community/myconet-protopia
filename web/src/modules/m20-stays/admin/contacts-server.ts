@@ -14,6 +14,7 @@ import { kindOf } from '../book/kinds'
 import { stayPrice, workTradeOf, type PricedRoom } from '../lib/work-trade'
 import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
 import { EVENT_LABEL } from '../lib/event-words'
+import { requestClashes } from '../lib/overlaps'
 import { statusOf, type Stage, type Status } from '../lib/stages'
 import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
@@ -45,6 +46,8 @@ export interface ContactRow {
     holdUntil: string | null
     /** What's still to pay after checked payments */
     due: number | null
+    /** Other open requests that want the same room on some of the same nights (their codes); only one can be approved */
+    clash?: string[]
   }
   stays: number
   nextStep: string | null
@@ -92,6 +95,7 @@ const OPEN: Stage[] = ['new', 'talking', 'call_booked', 'waiting_list', 'confirm
 export async function loadContacts(supabase: SupabaseClient, data: StaysData, everyone: boolean): Promise<ContactRow[]> {
   const today = todayKey()
   const stayIds = data.stays.map(s => s.id)
+  const clashes = requestClashes(data.stays)
   const bookerIds = data.people.filter(p => p.is_booker).map(p => p.id)
   const [{ data: events }, { data: contacts }] = await Promise.all([
     stayIds.length ? supabase.from('stay_events').select('stay_id, at, kind, body').order('at', { ascending: false }).limit(3000) : Promise.resolve({ data: [] }),
@@ -205,7 +209,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
-        holdUntil: s.hold_until, due,
+        holdUntil: s.hold_until, due, clash: clashes.get(s.id),
       },
       stays: mine.length,
       nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,

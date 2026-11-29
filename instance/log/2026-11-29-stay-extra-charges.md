@@ -12,4 +12,4 @@
   else pending.
 - Merged as 347de954 and deployed with `protopia-deploy` (Cloudflare version 29cb8c24); live reports v4.155.0 at 347de954. The deploy carried all of main at that commit
   (#285 too).
-- Not checked on screen: the live stay page needs an admin sign-in (Sonia to look). Still to do: send it to core (`npm run upstream`) so the Core drift check clears. No secret.
+- Not checked on screen: the live stay page needs an admin sign-in (Sonia to look). Sent to core as regen-Tribe/myconet#199 (open; the Core drift check clears once a core release with it reaches Protopia). No secret.

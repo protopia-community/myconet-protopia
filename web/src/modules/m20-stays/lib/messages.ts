@@ -367,3 +367,23 @@ export const toTeamDaily = {
     reach: TEAM_REACH, why: TEAM_WHY,
   }),
 }
+
+/** The team's emails about the booking itself, not one stay */
+export const toTeamNotice = {
+  /** Finish booking can't read an agreements note from the second brain (lib/agreement-copies.ts): at most once a day */
+  agreementsUnread: (o: { title: string; path: string; why: string; savedOn: string | null; noteUrl: string }): StayMessage => ({
+    subject: `Booking can't read the ${o.title} from the second brain`,
+    headline: `Booking can't read the ${o.title}`,
+    lines: [
+      `Finish booking couldn't read "${o.path}" from the second brain (${o.why}).`,
+      o.savedOn
+        ? `Guests are seeing the saved copy from ${o.savedOn}, and agree to that version.`
+        : `There's no saved copy yet, so guests finishing their booking go without it and agree to "draft".`,
+      "Check the portal's GitHub token (SECOND_BRAIN_GITHUB_TOKEN), and that the note is still at that path.",
+    ],
+    button: { label: 'Open the note', url: o.noteUrl },
+    next: 'This email comes at most once a day for each note, while it keeps failing.',
+    reach: `Sent by the ${PORTAL}.`, why: TEAM_WHY,
+  }),
+}
+

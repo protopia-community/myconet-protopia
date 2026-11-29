@@ -11,11 +11,16 @@ import { addDays, partyName, todayKey } from '@/modules/m20-stays/lib/show'
 import type { StayPaymentRow, StayPersonRow, StayRow } from '@/modules/m20-stays/lib/types'
 
 /**
- * Stays' daily jobs, once a morning (the Worker has no timer: something outside calls this, POST with the
- * x-stays-key header = the STAYS_DAILY_SECRET secret; what calls it is decided at go-live: a GitHub Actions schedule
- * or a Google script). Safe to call twice: each reminder is sent once per stay (the log says so).
+ * Stays' daily jobs, once a morning: POST with the x-stays-key header = the STAYS_DAILY_SECRET secret. The Worker's
+ * own Cron Trigger calls it at "stays.dailyHour" in the community's time zone (web/worker.ts; instance config), and
+ * anyone with the key can call it by hand. Safe to call again the same day: each reminder is sent once per stay and
+ * the morning summary once a day (the log says so), and the stages only move forward.
+ * Test stays (someone on them is a test account: public.presence = 'test') still get the guest's emails, so the
+ * journey can be tried, but never the team's emails and never a number in the summary.
+ * Stays with no money here (booked before Stays, imported from room bookings, no total) never get a payment reminder.
  *   1. Holds: a day before a confirmed stay's hold ends, remind the guest; once it has ended with no "I paid", let
- *      the room go (the booking is cancelled, the stay goes back to Talking) and tell the team.
+ *      the room go (the booking is cancelled, the stay goes back to Talking) and tell the team. Not when the guest
+ *      arrives today or is already here: the summary asks the team instead.
  *   2. The balance: 14 days before arrival, remind a guest whose deposit is checked of what's still to pay.
  *   3. Stages that follow the calendar: paid stays arriving within 2 days become Arriving; stays on site whose
  *      departure has passed become Left. (On site stays the team's tap: the welcome.)
@@ -45,15 +50,25 @@ export async function POST(req: NextRequest) {
   const mark = (stayId: string, job: string) => logStay(service, stayId, 'changed', { body: `Daily: ${job.replace('_', ' ')}`, data: { job } })
   const peopleOf = async (stayId: string) => ((await service.from('stay_people').select('*').eq('stay_id', stayId).order('sort_order')).data ?? []) as StayPersonRow[]
 
+  // Test stays: someone on them is a test account (member tiers' public.presence; none when it isn't there yet)
+  const { data: testers } = await service.from('presence').select('profile_id, ends_on').eq('presence', 'test')
+  const testIds = (testers ?? []).filter(t => !t.ends_on || t.ends_on >= today).map(t => t.profile_id as string)
+  const { data: testPeople } = testIds.length ? await service.from('stay_people').select('stay_id').in('profile_id', testIds) : { data: [] }
+  const testStays = new Set((testPeople ?? []).map(p => p.stay_id as string))
+  const notTest = `(${[...testStays].join(',')})`
+  let holdsToDecide = 0
+
   // 1. Holds
   const { data: held } = await service.from('stays').select('*').eq('stage', 'confirmed').not('hold_until', 'is', null).order('hold_until').limit(40)
   for (const s of (held ?? []) as StayRow[]) {
     const ends = new Date(s.hold_until!)
-    if (ends > now && ends.getTime() - now.getTime() < 26 * 3600e3 && (done.hold_reminder ?? 0) < PER_JOB && !(await sent(s.id, 'hold_reminder'))) {
+    if (ends > now && ends.getTime() - now.getTime() < 26 * 3600e3 && !noMoneyHere(s) && (done.hold_reminder ?? 0) < PER_JOB && !(await sent(s.id, 'hold_reminder'))) {
       await tellBooker(service, s.id, link => toGuest.holdReminder(s, link), { wait: true })
       await mark(s.id, 'hold_reminder'); count('hold_reminder')
     }
     if (ends <= now && (done.hold_ended ?? 0) < PER_JOB) {
+      // No money here, or the guest arrives today or is here already: the team decides, not the clock
+      if (noMoneyHere(s) || (s.check_in && s.check_in <= today)) { if (!testStays.has(s.id)) holdsToDecide++; continue }
       const { data: claims } = await service.from('stay_payments').select('id').eq('stay_id', s.id).not('claimed_at', 'is', null).limit(1)
       if (claims?.length) continue // they say they paid: the team checks first
       // The stay lets go of its bed first, so the bed's cancel doesn't log "no bed" on it
@@ -64,7 +79,7 @@ export async function POST(req: NextRequest) {
         : { count: 0 }
       if (s.booking_id && !sharing) await service.from('bookings').update({ status: 'cancelled' }).eq('id', s.booking_id).in('status', ['pending', 'confirmed'])
       await logStay(service, s.id, 'changed', { body: 'The hold ran out without a payment: the room is available again', data: { job: 'hold_ended' } })
-      await sendStayMessage(service, s.id, 'team', toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team', { wait: true })
+      if (!testStays.has(s.id)) await sendStayMessage(service, s.id, 'team', toTeamDaily.holdEnded(partyName(await peopleOf(s.id)), `${appUrl()}/admin/stays/${s.id}`), 'team', { wait: true })
       count('hold_ended')
     }
   }
@@ -73,6 +88,7 @@ export async function POST(req: NextRequest) {
   const { data: owing } = await service.from('stays').select('*').eq('stage', 'deposit_paid').gte('check_in', today).lte('check_in', addDays(today, 14)).limit(30)
   for (const s of (owing ?? []) as StayRow[]) {
     if ((done.balance_due ?? 0) >= PER_JOB) break
+    if (noMoneyHere(s)) continue
     const { data: pays } = await service.from('stay_payments').select('*').eq('stay_id', s.id)
     // Extra charges (food, laundry) count too; none until the stay_charges migration is applied
     const { data: charges } = await service.from('stay_charges').select('amount').eq('stay_id', s.id)
@@ -92,25 +108,39 @@ export async function POST(req: NextRequest) {
   // 4. Forget what is due
   const { data: forgot } = await service.rpc('stays_forget_due')
 
-  // 5. The morning summary, only when something waits
+  // 5. The morning summary, only when something waits, once a day, test stays left out
+  const tests = testStays.size > 0
   const [{ count: newOnes }, { data: toCheck }, { count: arrivals }, { count: stepsDue }, { count: noStay }] = await Promise.all([
-    service.from('stays').select('id', { count: 'exact', head: true }).eq('stage', 'new'),
-    service.from('stay_payments').select('id').not('claimed_at', 'is', null).is('checked_at', null).limit(50),
-    service.from('stays').select('id', { count: 'exact', head: true }).in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', today).lte('check_in', addDays(today, 2)),
-    service.from('stay_staff').select('stay_id', { count: 'exact', head: true }).lte('next_step_on', today).not('next_step', 'is', null),
+    (q => tests ? q.not('id', 'in', notTest) : q)(service.from('stays').select('id', { count: 'exact', head: true }).eq('stage', 'new')),
+    (q => tests ? q.not('stay_id', 'in', notTest) : q)(service.from('stay_payments').select('id').not('claimed_at', 'is', null).is('checked_at', null).limit(50)),
+    (q => tests ? q.not('id', 'in', notTest) : q)(service.from('stays').select('id', { count: 'exact', head: true }).in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', today).lte('check_in', addDays(today, 2))),
+    (q => tests ? q.not('stay_id', 'in', notTest) : q)(service.from('stay_staff').select('stay_id', { count: 'exact', head: true }).lte('next_step_on', today).not('next_step', 'is', null)),
     service.from('stay_incoming_payments').select('id', { count: 'exact', head: true }).is('stay_id', null).is('set_aside_at', null),
   ])
   const lines = [
     // The statuses' words (Miro's list): Applied, Ready to arrive
     newOnes ? `${newOnes} applied` : '', toCheck?.length ? `${toCheck.length} payments to check` : '', noStay ? `${noStay} money with no stay found` : '',
     arrivals ? `${arrivals} ready to arrive` : '', stepsDue ? `${stepsDue} next steps due` : '',
+    holdsToDecide ? `${holdsToDecide} holds ran out for guests arriving or here: you decide` : '',
   ].filter(Boolean)
-  if (lines.length) {
+  // Once a day: a second run the same day finds today's summary in the log
+  let summary = lines.length ? 'already sent today' : 'nothing waits'
+  const { count: summaryToday } = await service.from('stay_events').select('id', { count: 'exact', head: true }).eq('data->>job', 'summary').eq('data->>day', today)
+  if (lines.length && !summaryToday) {
     // The summary has no stay of its own: it's logged on the oldest new request, or the first stay with something waiting
-    const { data: anchor } = await service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving']).order('created_at').limit(1)
-    if (anchor?.[0]) await sendStayMessage(service, anchor[0].id, 'team', toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true, wait: true })
-    count('summary')
+    const anchorQ = service.from('stays').select('id').in('stage', [...EARLY, 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'])
+    const { data: anchor } = await (tests ? anchorQ.not('id', 'in', notTest) : anchorQ).order('created_at').limit(1)
+    if (anchor?.[0]) {
+      await sendStayMessage(service, anchor[0].id, 'team', toTeamDaily.morning(lines, `${appUrl()}/admin/people`), 'team', { keepStayPeople: true, wait: true })
+      await logStay(service, anchor[0].id, 'changed', { body: 'Daily: the morning summary went to the team', data: { job: 'summary', day: today } })
+      count('summary'); summary = 'sent'
+    }
   }
 
-  return NextResponse.json({ ok: true, done, forgot })
+  return NextResponse.json({ ok: true, day: today, done, summary, forgot })
+}
+
+/** No money goes through Stays for this one: booked before Stays (imported from room bookings), or no total yet */
+function noMoneyHere(s: StayRow): boolean {
+  return s.total_amount == null || s.source_channel === 'bookings' || (s.stage as string) === 'booked_before'
 }

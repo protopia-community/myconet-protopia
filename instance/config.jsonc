@@ -118,7 +118,10 @@
     // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
     // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
     // hospitality lead(s), as before
-    "teamEmail": "protopiaregenhood@gmail.com"
+    "teamEmail": "protopiaregenhood@gmail.com",
+    // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
+    // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
+    "dailyHour": 6
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the

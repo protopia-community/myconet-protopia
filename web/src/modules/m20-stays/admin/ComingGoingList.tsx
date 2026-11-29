@@ -41,7 +41,7 @@ function Row({ r, leaver, today, canOpen, onOpen, onArrived, busy }: {
         </small>
         {(r.due || r.turnover !== undefined || r.stillShared || r.food.length > 0) && (
           <span className="cg-tags">
-            {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
+            {r.due && <Result tone="attention" icon={null}>{r.due} still to pay{leaver ? ' before they leave' : ''}</Result>}
             {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
             {r.turnover === false && r.room && <Tag icon="bed">Room available after</Tag>}
             {r.stillShared && <Tag icon="bed">Shared: the other guest stays on</Tag>}

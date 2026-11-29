@@ -155,7 +155,8 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true, day: today, done, summary, forgot })
 }
 
-/** No money goes through Stays for this one: booked before Stays (imported from room bookings), or no total yet */
+/** No money goes through Stays for this one: Booked before (stays.booked_before: the money is in the team's sheet), or no
+ *  total yet. An imported stay whose money the team now keeps here (Set the money clears the flag) gets reminders */
 function noMoneyHere(s: StayRow): boolean {
-  return s.total_amount == null || s.source_channel === 'bookings' || (s.stage as string) === 'booked_before'
+  return s.total_amount == null || !!s.booked_before
 }

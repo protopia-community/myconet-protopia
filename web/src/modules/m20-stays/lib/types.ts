@@ -27,6 +27,9 @@ export interface StayRow {
   deposit_amount: number | null
   currency: string
   deal_note: string | null
+  /** Booked before the community used Stays: the money is in the team's sheet (stays.sheetName), left out of every money
+   *  figure. Undefined until migration 20270119000000 is applied */
+  booked_before?: boolean
   /** The Wise payment links an admin made for this stay (deposit or whole stay; balance) */
   pay_link: string | null
   balance_link: string | null

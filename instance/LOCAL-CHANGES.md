@@ -62,6 +62,19 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.
 - Core later? yes: `npm run upstream` after merge.
 
+## 2026-11-29 — Stays: one money breakdown, Booked before, money without approving again (Claude, for Sonia) · **core exception**
+- What: the stay page says its money once (`lib/money.ts`; a deal beats the estimate, "incl. 13% VAT"); **Booked before**
+  for the stays imported ahead of today (`stays.booked_before`, "Money in Alban's sheet"); admins set the money on any
+  stay without approving again; Copy their private link; only real actions in More; the cancelled state; clashes skip a
+  shared room (`lib/clash.ts`); team email subjects; the stay page loads in one round. Decision #141.
+- Migrations: core `supabase/migrations/20270119000000_stays_booked_before.sql`, Protopia
+  `instance/migrations/20270119900000_protopia_booked_before.sql` (marks the 11; dry run 29 Nov: 9 Fully paid, 2 Ready
+  to arrive). Not applied.
+- Files: `web/src/modules/m20-stays/{admin/StayPage.tsx,admin/admin-server.ts,admin/contacts-server.ts,admin/ComingGoing.tsx,admin/SheetViews.tsx,admin/status-ui.ts,lib/money.ts,lib/clash.ts,lib/stages.ts,lib/types.ts,lib/messages.ts,status.css,stays-admin.css,README.md}`,
+  `web/src/app/api/stays/admin/[id]/{money,link}/route.ts`, `supabase/tests/tiers-boundary.sql`, `LEXICON.md`,
+  `design/decisions.md`, `changes/stay-page-money.md`.
+- Core later? yes, with the Stays upstream.
+
 ## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
 - What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
   **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note

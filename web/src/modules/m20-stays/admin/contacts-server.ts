@@ -7,6 +7,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue, chargesTotal } from '../lib/deal'
+import { moneyElsewhere } from '../lib/money'
 import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
 import { kindOf } from '../book/kinds'
@@ -168,9 +169,11 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     const prof = pid ? profile.get(pid) : undefined
     const pays = payOf.get(s.id) ?? []
     const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
-    const due = balanceDue(s.total_amount, pays, chargesOf.get(s.id))
+    // Booked before: the money is in the team's sheet, so no figure here (no due, no Paid, no Balance due)
+    const due = s.booked_before ? null : balanceDue(s.total_amount, pays, chargesOf.get(s.id))
     let money: ContactRow['money'] = null
-    if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
+    if (s.booked_before && !pending) money = { label: moneyElsewhere(), tone: 'neutral' }
+    else if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
     else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
     else if (['deposit_paid', 'arriving', 'on_site'].includes(s.stage) && due && due > 0) money = { label: `Balance due ${fmt(due, s.currency)}`, tone: 'neutral' }
     else if (['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && s.total_amount !== null && due === 0) money = { label: 'Paid', tone: 'good' }
@@ -184,7 +187,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     // The Miro board's "Missing items" before arrival: a flag on Ready to arrive
     const missing: string[] = []
     if (s.stage === 'arriving') {
-      if (!s.agreed_at) missing.push('agreements')
+      // Booked before: agreed outside the portal, before Finish booking existed
+      if (!s.agreed_at && !s.booked_before) missing.push('agreements')
       if (due && due > 0) missing.push('balance')
       if (booker && !arrivalOf.get(booker.id)) missing.push('arrival time')
       if (booker && !phoneOf.get(booker.id)) missing.push(s.answers?.no_whatsapp ? 'phone number' : 'WhatsApp')
@@ -201,7 +205,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       noWhatsapp: s.answers?.no_whatsapp === true,
       profileId: pid,
       stay: {
-        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as, s.booked_before), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
@@ -260,22 +264,24 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   const foodCharged = charges.some(c => c.kind === 'food')
   const autoFood = price?.workTrade ? price.workTrade.food : wt.food
   const wtTotal = autoTotal === null || !foodCharged ? autoTotal : Math.max(0, autoTotal - (autoFood ?? 0))
-  const owed = total ?? wtTotal
+  // A deal the team wrote down beats the estimate (lib/money.ts): with a deal note and no total, no estimate here either
+  const byNote = total === null && !!s.deal_note?.trim()
+  const owed = total ?? (byNote ? null : wtTotal)
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
   return {
     guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
     nights, days: nights === null ? null : nights + 1,
     // His To be paid: what's owed (the total, or work-trade's food / difference before a deal) plus extra charges
     // (food, laundry), less what's checked
-    paid, toBePaid: owed === null && !charges.length ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
+    paid, toBePaid: s.booked_before || (owed === null && !charges.length) ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, owedNote: total === null && autoTotal !== null
+    covered: wt.covered, food: wt.food, owedNote: total === null && !byNote && autoTotal !== null
       ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
       : null,
     foodCharged,
-    noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
+    noAmount: !s.booked_before && total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }
 }

@@ -362,7 +362,7 @@ export default function ProjectDetailClient({
       circle: editCircle || null,
       team_id: editTeam || null,
       deadline: editDeadline || null,
-      tags: editTags,
+      ...(project.tags != null || editTags.length ? { tags: editTags } : {}),
     }).eq('id', project.id).select('id')
     setSavingSettings(false)
     if (error || !data?.length) {

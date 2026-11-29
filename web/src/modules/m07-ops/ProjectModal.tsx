@@ -98,7 +98,8 @@ export function ProjectModal({ project, subtasks, userId, userRole, leadCircles,
     setSaving(true); setError('')
     const changes = {
       title: title.trim().slice(0, 300), description: description.trim() || null, status,
-      deadline: deadline || null, circle: circle || null, team_id: teamId || null, tags,
+      deadline: deadline || null, circle: circle || null, team_id: teamId || null,
+      ...(project.tags != null || tags.length ? { tags } : {}),
     }
     // RLS rejects silently (0 rows, no error), so ask for the row back to tell
     const { data, error: e } = await supabase.from('projects').update(changes).eq('id', project.id).select('id')

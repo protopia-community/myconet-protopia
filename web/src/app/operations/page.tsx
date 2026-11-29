@@ -65,6 +65,8 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
     needs_review: !!d.needs_review,
     status: (d.status as string) ?? 'backlog',
     progress: d.progress as number | null,
+    tags: (d.tags ?? []) as string[],
+    created_at: (d.created_at ?? null) as string | null,
     assignee_username: d.user_profiles?.username ?? null,
   }))
 

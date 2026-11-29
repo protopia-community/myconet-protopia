@@ -84,9 +84,12 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
-- **Choose a password** (decision #135): every booker gets an account. Without one, the private page's first card, in
-  every state and for anyone on the stay with an email, asks for a password (`AccountBox first`, `/account`); then it
-  says to sign in next time. The booking's done screen and Who sees you say the link is where they choose it.
+- **Your account** (decisions #136, #140, `lib/account.ts`): the booking's **Your account** screen offers **Create
+  account** (the email from Your details and a password) or **Continue as a guest**, with why and what members see.
+  Create account makes the account with the request, its email not confirmed (Supabase signs in no unconfirmed
+  email), and the stay isn't joined to it; opening the private link confirms it, for that request only. An email
+  with an account already is left alone. Without an account, the private page's first card asks for a password
+  (`AccountBox first`, `/account`; closed for a guest); with one, it says Sign in. Both end in `finishAccount`.
 
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 

@@ -83,6 +83,7 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (str(a.heard_from, 200)) answers.heard_from = str(a.heard_from, 200)
   if (typeof a.show_profile === 'boolean') answers.show_profile = a.show_profile
   if (typeof a.no_whatsapp === 'boolean') answers.no_whatsapp = a.no_whatsapp
+  if (a.account === 'join' || a.account === 'guest') answers.account = a.account
 
   // A new request answers both questions about them (Sonia, 28 Nov); changes to an older request don't need them
   if (opts.needAbout && (answers.about ?? '').length < 3) return { ok: false, error: 'Tell us what you\'re up to in this world: a line or two is plenty.' }

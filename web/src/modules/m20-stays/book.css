@@ -276,6 +276,17 @@
 .sb-sees small { font-size: 13px; color: var(--ink-3); }
 .sb-sees i { grid-column: 2; font-style: normal; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .sb-hide { margin: 4px 2px 0; }
+/* Your account (Sonia, 29 Nov): Create account or Continue as a guest, the email and a password, why, what members see */
+.sb-share > .sb-label { margin: 8px 2px -2px; }
+.sb-note--top { margin: -4px 2px 0; }
+.sb-acct { margin-top: 0; gap: 8px; }
+.sb-acct input[readonly] { color: var(--ink-2); }
+.sb-acct small { font-size: 13px; color: var(--ink-3); }
+.sb-acct__pass { position: relative; display: block; }
+.sb-acct__pass input { width: 100%; padding-right: 72px; }
+.sb-acct__see { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 0; padding: 6px 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.sb-acct__see:focus-visible { outline: 2px solid var(--blue-ink, #2350b0); outline-offset: 1px; }
+.sb-why li { align-items: start; }
 .sb-switch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 20px; background: var(--surface, #fff); font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
 .sb-switch__track { flex: none; width: 52px; height: 32px; border-radius: 999px; background: var(--ink-4, #9aa0ad); padding: 3px; box-sizing: border-box; transition: background .15s; }
 .sb-switch__track i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; }

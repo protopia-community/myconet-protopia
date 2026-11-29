@@ -19,8 +19,10 @@ export function KeepPosted({ token, initial }: { token: string; initial: boolean
  * "Create your Protopia Portal account", or keep visiting as a guest. Name and email are already there: only a
  * password. Never pushed: closed until they open it (or ticked it earlier on Finish booking).
  */
-export function AccountBox({ token, email, open: startOpen = false, first = false }: {
+export function AccountBox({ token, email, open: startOpen = false, first = false, ready = false }: {
   token: string; email: string | null; open?: boolean
+  /** They have their account already (made with the booking, then confirmed by opening the link): the card says sign in */
+  ready?: boolean
   /** The private page's first card, in every state (Sonia, 29 Nov: "we have no way of people coming back to their
    *  request because they never set a password"): open, with why, never behind "Keep visiting as a guest" */
   first?: boolean
@@ -29,7 +31,7 @@ export function AccountBox({ token, email, open: startOpen = false, first = fals
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState<'' | 'made' | 'exists'>('')
+  const [done, setDone] = useState<'' | 'made' | 'exists'>(ready ? 'made' : '')
   async function make() {
     if (password.length < 8) return setError('At least 8 characters.')
     setBusy(true); setError('')

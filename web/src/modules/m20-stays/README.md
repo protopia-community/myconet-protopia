@@ -127,7 +127,7 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `web/worker.ts` (OpenNext's handler plus `scheduled`) and adds an hourly Cron Trigger; the job runs at that hour in
   `timeZone`, tried up to three times. Left out, nothing calls it (anyone with the key still can). The jobs: the hold
   reminder a day before, a hold that ran out without "I paid" lets the room go (back to Talking, the team told; not
-  when the guest arrives today or is here: the summary asks the team), the balance reminder 14 days before arrival,
+  when the guest arrives today or is here: the summary asks the team), the balance reminder 3 days before arrival and once more a day later if still unpaid (never on the day: the team checks in person; not for test stays),
   Arriving and Left by the calendar, forgetting what's due (`stays_forget_due`, migration
   `20270105000100_stays_daily.sql`), and the morning summary to the team when something waits. Each reminder once per
   stay and the summary once a day, so a second run does nothing twice. Test stays (someone on them has

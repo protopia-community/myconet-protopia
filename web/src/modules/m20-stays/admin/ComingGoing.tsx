@@ -38,6 +38,8 @@ export interface DayRow {
   turnover?: boolean
   /** Leavers only: the room is shared and the other guest stays on, so it isn't free after */
   stillShared?: boolean
+  /** In both lists this week (arrives and leaves within 7 days): the other day, so the two rows read as one person */
+  alsoOn?: string
   food: { who: string | null; diet: string; allergies: string | null }[]
 }
 
@@ -54,7 +56,7 @@ export async function loadDayContacts(supabase: SupabaseClient, personIds: strin
 export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose }: {
   data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string>; food: Food
   contacts: Map<string, { phone: string | null; time: string | null }>; loose: LooseBooking[]
-}): { arriving: DayRow[]; leaving: DayRow[]; people: { arriving: number; leaving: number } } {
+}): { arriving: DayRow[]; leaving: DayRow[]; people: { arriving: number; leaving: number; total: number } } {
   const booked = data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage))
   const arriving = booked.filter(s => isArriving(s, today)).sort((a, b) => a.check_in!.localeCompare(b.check_in!))
   const leaving = booked.filter(s => isLeaving(s, today)).sort((a, b) => a.check_out!.localeCompare(b.check_out!))
@@ -92,6 +94,7 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
       noWhatsapp: s.answers?.no_whatsapp === true,
       turnover: leaver && !staysOn(s) ? takenAgain(s) : undefined,
       stillShared: leaver && staysOn(s) ? true : undefined,
+      alsoOn: leaver ? (arriving.includes(s) ? s.check_in! : undefined) : (leaving.includes(s) ? s.check_out! : undefined),
       food: people.flatMap(p => {
         const f = p.profile_id ? food[p.profile_id] : undefined
         const diet = f ? [...f.diet.filter(d => d !== 'none'), f.diet_other].filter(Boolean).join(', ') : ''
@@ -101,12 +104,18 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
       }),
     }
   }
-  const count = (list: StayRow[]) => list.reduce((n, s) => n + (peopleOf.get(s.id)?.length ?? 0), 0)
+  const count = (list: StayRow[]) => list.reduce((n, s) => n + Math.max(1, peopleOf.get(s.id)?.length ?? 0), 0)
   return {
     arriving: arriving.map(s => row(s, s.check_in!, false)),
     leaving: leaving.map(s => row(s, s.check_out!, true)),
-    people: { arriving: count(arriving), leaving: count(leaving) },
+    people: { arriving: count(arriving), leaving: count(leaving), total: count([...new Set([...arriving, ...leaving])]) },
   }
+}
+
+/** The tab's number: the people arriving or leaving this week, each counted once (someone who comes and goes within
+ *  the week is in both lists) */
+export function comingGoingCount(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, today: string) {
+  return data.stays.filter(s => isArriving(s, today) || isLeaving(s, today)).reduce((n, s) => n + Math.max(1, peopleOf.get(s.id)?.length ?? 0), 0)
 }
 
 /** Arriving this week, or due already and not marked On site yet (so Arrived can still be pressed the day after) */

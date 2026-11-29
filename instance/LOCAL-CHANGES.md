@@ -59,8 +59,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   later (was 14 days; Sonia's rule, 29 Nov). No migration; secret `STAYS_DAILY_SECRET`.
 - Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
 - Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
-  `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.
-- Core later? yes: `npm run upstream` after merge.
+  `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-balance-3-days.md`.
+- Core later? sent: the timed run in regen-Tribe/myconet#201, the balance reminders in regen-Tribe/myconet#202 (stacked
+  on #201). The exception ends when a core release with both is taken.
 
 ## 2026-11-29 — Stays: one money breakdown, Booked before, money without approving again (Claude, for Sonia) · **core exception**
 - What: the stay page says its money once (`lib/money.ts`; a deal beats the estimate, "incl. 13% VAT"); **Booked before**

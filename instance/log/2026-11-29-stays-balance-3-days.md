@@ -11,4 +11,7 @@
   contains the #303 merge.
 - **Checked live (29 Nov, 14:45 CR):** Cron Trigger `0 * * * *` still on the Worker; `STAYS_DAILY_SECRET` present
   (name only). One stay arrives in the next 4 days and it has no total, so tomorrow's run sends no balance email.
-- **Open:** first automatic run 30 Nov 06:00 CR (Cloudflare cron events, `stay_events`). Upstream of #303.
+- **Core:** sent as regen-Tribe/myconet#202, stacked on #201 (which adds the timed run and the route it changes):
+  only #303's core files, not `npm run upstream` (that would have sent all of Protopia's drift from the core tag).
+- **Open:** first automatic run 30 Nov 06:00 CR (Cloudflare cron events, `stay_events`). Core #201, then #202, to merge
+  and release (maintainer).

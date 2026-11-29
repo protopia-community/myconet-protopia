@@ -59,8 +59,25 @@ export async function finishChosenAccount(service: SupabaseClient, stay: StayRow
 }
 
 /**
- * The account becomes theirs: email confirmed, no longer a placeholder (with the password, when it's set now), member
- * once the deposit is checked (stays_promote), their "Who sees you" choice, and the booking's photo as their profile
+ * A later opening of the booker's link: is the password chosen on this request settled (made into their account, or
+ * never chosen here)? Waits up to about 5 seconds for a first opening that is still at work. False: still waiting
+ * after that, so the caller finishes it.
+ */
+export async function chosenAccountSettled(service: SupabaseClient, stay: StayRow, person: StayPersonRow): Promise<boolean> {
+  if (!person.email) return true
+  const found = await profileByEmail(service, person.email.toLowerCase())
+  if (!found?.placeholder) return true
+  for (let i = 0; i < 10; i++) {
+    const { data } = await service.auth.admin.getUserById(found.id)
+    if (data.user?.user_metadata?.password_for_stay !== stay.id) return true
+    await new Promise(r => setTimeout(r, 500))
+  }
+  return false
+}
+
+/**
+ * The account becomes theirs: email confirmed, no longer a placeholder (with the password, when it's set now): they can
+ * sign in at once. Member, and in Members, once the deposit is checked (stays_promote, showInMembers), their "Who sees you" choice, and the booking's photo as their profile
  * photo when they have none. Throws when the account can't be saved; the rest only logs.
  */
 export async function finishAccount(service: SupabaseClient, user: User, person: StayPersonRow, stay: StayRow, password?: string) {
@@ -70,6 +87,9 @@ export async function finishAccount(service: SupabaseClient, user: User, person:
   })
   if (error) throw new Error(error.message)
   await service.rpc('stays_promote', { p_profile: user.id })
+  // In Members only once a deposit is checked (Sonia, 29 Nov: they can sign in at once, but appear in Members after
+  // the deposit): already checked, so now (lib/account.ts › showInMembers; the Checked route does it otherwise)
+  if (await paidStayOf(service, user.id)) await service.from('user_profiles').update({ approved: true }).eq('id', user.id)
   // Who sees you, as the booker chose it in the booking (shared unless they made it private): their own switch, now
   // that the account is theirs (Sonia, 28 Nov: "the show my profile should be another slide … default is it is shared")
   if (person.is_booker && typeof stay.answers?.show_profile === 'boolean') {
@@ -86,4 +106,36 @@ export async function finishAccount(service: SupabaseClient, user: User, person:
     }
   }
   await logStay(service, stay.id, 'changed', { body: `${person.first_name} made their ${COMMUNITY_NAME} Portal account`, data: { person: person.id } })
+}
+
+/** The stages where a deposit has been checked (as stays_promote and stay_payment_check count them) */
+const PAID = ['deposit_paid', 'fully_paid', 'arriving', 'on_site']
+
+/** One of this profile's stays with its deposit checked, or null */
+async function paidStayOf(service: SupabaseClient, profileId: string): Promise<string | null> {
+  const { data: mine } = await service.from('stay_people').select('stay_id').eq('profile_id', profileId)
+  const ids = (mine ?? []).map(m => m.stay_id as string)
+  if (!ids.length) return null
+  const { data } = await service.from('stays').select('id').in('id', ids).in('stage', PAID).limit(1)
+  return (data?.[0]?.id as string | undefined) ?? null
+}
+
+/**
+ * The deposit is checked: everyone on the stay whose account is their own (a confirmed email, not a placeholder)
+ * appears in Members (`approved`), as their own "Show me to other members" says (Sonia, 29 Nov: "appears in Members
+ * only after the deposit is checked"). stays_make_members makes them members; it doesn't touch `approved`.
+ * Placeholders stay out. Never throws.
+ */
+export async function showInMembers(service: SupabaseClient, stayId: string) {
+  const { data: people } = await service.from('stay_people').select('profile_id').eq('stay_id', stayId).not('profile_id', 'is', null)
+  for (const p of people ?? []) {
+    try {
+      const { data } = await service.auth.admin.getUserById(p.profile_id as string)
+      const u = data.user
+      if (!u?.email_confirmed_at || u.user_metadata?.placeholder) continue
+      await service.from('user_profiles').update({ approved: true }).eq('id', u.id).eq('approved', false)
+    } catch (e) {
+      await logStay(service, stayId, 'warning', { body: `Not shown in Members yet: ${e instanceof Error ? e.message : e}` })
+    }
+  }
 }

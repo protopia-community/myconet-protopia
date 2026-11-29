@@ -207,7 +207,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{phone}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
                 : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
-              <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
+              <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
               {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
               {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
             </dl>

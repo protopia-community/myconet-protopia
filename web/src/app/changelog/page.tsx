@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.161.3',
+    date: '2026-11-29',
+    title: 'Balance reminders 3 days before arrival, then once more',
+    items: ['Guests are reminded of what\'s still to pay 3 days before they arrive, and once more a day later if it\'s still unpaid.'],
+  },
+  {
     version: 'v4.161.2',
     date: '2026-11-29',
     title: 'Arrived can be undone, and the on-site numbers explain themselves',

@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.161.3 — 2026-11-29 — Balance reminders 3 days before arrival, then once more
+
+Protopia (Sonia, 29 Nov: "3 days before you arrive we sent email with a reminder if it wasnt paid - then we remind
+them one day after, then when they arrive we make sure in pern"). Stays' daily job (`/api/stays/daily`) sent one
+balance reminder 14 days before arrival. Now: the first 3 days before, a second a day later if still unpaid
+(`data.job = 'balance_due_again'`, normally 2 days before), none on the day itself (the team checks in person).
+Each once, however often the job runs (logged with its day). Stays already at Ready to arrive count too. Not for
+test stays (`presence = 'test'`) or stays with no money here. Files: `web/src/app/api/stays/daily/route.ts`, the
+stays README. No migration.
+
 ## v4.161.2 — 2026-11-29 — Arrived can be undone, and the on-site numbers explain themselves
 
 From the re-test of v4.160.0 (booking flow and CRM test pass, 29 Nov).

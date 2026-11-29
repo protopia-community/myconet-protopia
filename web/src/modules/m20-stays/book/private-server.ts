@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { appUrl, sendStayMessage } from '../lib/mail'
 import { toGuest } from '../lib/messages'
 import { claimOnFirstOpen, issueLink, logStay, openByToken } from '../lib/server'
-import { finishChosenAccount } from '../lib/account'
+import { chosenAccountSettled, finishChosenAccount } from '../lib/account'
 import { stayLink } from '../lib/tokens'
 import type { StayChargeRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import { STAY_SETTINGS } from '../lib/config'
@@ -44,6 +44,17 @@ export async function openPrivate(service: SupabaseClient, token: string): Promi
     }
     // Companions' invites go out only now, so the form can't be used to email strangers
     if (person.is_booker) await inviteCompanions(service, stay, person)
+  } else if (person.is_booker && stay.answers?.account === 'join') {
+    // Two openings at once (a browser loading the page ahead as the link is pasted, an email scanner, a double tap):
+    // the first one may still be making the account. Wait for it a few seconds, so this page doesn't say "Choose a
+    // password"; if it never finishes (it failed), finish it here
+    try {
+      if (!await chosenAccountSettled(service, stay, person)) {
+        await finishChosenAccount(service, stay, person, person.profile_id ?? await claimOnFirstOpen(service, stay, person))
+      }
+    } catch (e) {
+      await logStay(service, stay.id, 'warning', { body: `Account not finished yet: ${e instanceof Error ? e.message : e}` })
+    }
   }
   return privateView(service, stay.id, person.id)
 }

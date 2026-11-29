@@ -26,8 +26,20 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/scripts/instance.mjs` (passes `food.everyHours` / `offPerMonth` to the app; it dropped unknown keys),
   `supabase/migrations/20270121000000_stays_booked_before_on_site.sql`, `supabase/tests/tiers-boundary.sql`,
   `instance/config.jsonc`, `instance/migrations/20270121900000_protopia_booked_before_on_site.sql`,
-  `design/decisions.md`, `changes/stay-money-2.md`.
+  `design/decisions.md`, `changes/stay-money-2.md`, screenshots in `instance/design/screenshots/stay-money-2-2026-11-29/`.
 - Core later? yes, with the rest of Stays (`npm run upstream`).
+
+## 2026-11-29 — Your account fixes on the stay page (Claude, for Sonia) · **core exception**
+- What: after Create account, the private link's first opening says "Your account is ready" (the service client no
+  longer memoizes reads, so a read after its own write sees it; one first opening only; a later one waits for it);
+  Admin's Account reads the account, not `approved`; in Members (`approved`) once the deposit is checked (Sonia, 29
+  Nov), set by the Checked route; Sign in instead of Join the
+  portal with an account; "Send it again" / Get a new link say when the limits stopped the email. No migration.
+- Why: the coordinator's re-test of #306, 29 Nov (P2, P2, P3).
+- Files: `web/src/core/lib/supabase/service.ts`, `web/src/app/api/stays/{lost-link,admin/[id]/check}/route.ts`, `web/src/modules/m20-stays/admin/{admin-server.ts,PersonPanel.tsx,StayPage.tsx}`,
+  `web/src/modules/m20-stays/lib/{account,server}.ts`, `web/src/modules/m20-stays/book/{private-server.ts,StayStatus,BookFlow,LostLink}.tsx`,
+  `changes/account-fixes.md`, screenshots in `instance/design/screenshots/account-fixes-2026-11-29/`.
+- Core later? yes, with the next Stays batch (`npm run upstream`).
 
 ## 2026-11-29 — Booking leftovers: steady step count, whole prices, Continue in one place, small photos (Claude, for Sonia) · **core exception**
 - What: the coordinator's re-test of the booking wizard after #299: the bar and "Step x of 9" count the same screens

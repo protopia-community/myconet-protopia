@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.161.2',
+    date: '2026-11-29',
+    title: 'Arrived can be undone, and the on-site numbers explain themselves',
+    items: ['After Arrived in Bookings › Arriving & leaving, Undo shows for a few seconds; later, the stay page\'s More has "Not arrived yet", which puts back the status it had.', 'Arriving & leaving\'s tab counts each person once; someone who comes and goes within the week says so in both lists.', 'People says why the dashboard\'s "On site now" differs from the On site chip (it counts by dates), naming who makes the difference.', 'Beds sort 1, 2 … 10 on Manage places\' Map too, and on a phone the assistant button no longer covers the last leaver, nor the More menu the screen\'s edge.'],
+  },
+  {
     version: 'v4.161.1',
     date: '2026-11-29',
     title: 'Agreements\' filters use the same words as the cards',

@@ -644,7 +644,7 @@ function BookingsCalendar({ vm }: { vm: BookingsV4Model }) {
 function MapEditor({ vm }: { vm: BookingsV4Model }) {
   const [placingId, setPlacingId] = useState<string | null>(null)
   const mine = vm.scopeItems.filter(i => i.is_active && vm.canManage(i))
-    .sort((a, b) => Number(a.map_x != null) - Number(b.map_x != null) || a.name.localeCompare(b.name))
+    .sort((a, b) => Number(a.map_x != null) - Number(b.map_x != null) || a.name.localeCompare(b.name, undefined, { numeric: true }))
   const placing = mine.find(i => i.id === placingId) ?? null
   const upload = (
     <label className="v4-btn v4-btn--secondary v4-btn--sm">

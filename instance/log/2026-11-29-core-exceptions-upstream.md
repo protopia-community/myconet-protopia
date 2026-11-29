@@ -1,4 +1,4 @@
-# 2026-11-29 — Core exceptions sent to core (PRs open, for Sonia)
+# 2026-11-29 — Core exceptions sent to core, released as v4.155.0 (for Sonia)
 - Branch `claude/upstream-stays-core` (on core v4.154.1, from main 5426f277: #281–#284 and the v4.154.1 core update #288): Stays, member tiers, the profile eyes,
   the Stay with us / Join buttons, place-first booking, shared beds and work-trade, made general for core and sent
   with `npm run upstream` as core PR regen-Tribe/myconet#195 (Protopia PR #287), with one note (`changes/stays-tiers-profile-eyes.md`).
@@ -15,3 +15,8 @@
   (#278 extra charges, and anything new) still edit core files and need their own upstream, or drift stays red.
 - Core PR regen-Tribe/myconet#185 (migrations:check catches same-number files) is still open.
 - Merged the v4.154.1 core update (#288) into main, as start-work asked; the Change notes check needed it.
+- Sonia, 29 Nov: "No, my OK is enough" (no need to wait for Oscar). #287 merged into main (5bd99963); `npm run ship --
+  195 --no-deploy` released core **v4.155.0** (7ef16ab). The Core update workflow stopped on `design/decisions.md`
+  (#132, No Alumni, landed after #287), so the update was merged by hand as #291 (#132 kept).
+- Then: Protopia's core files match v4.155.0 except decision #132's line, sent to core with a `PROTO-4821` example
+  that slipped into core's decisions.md (made `STAY-4821`). The 62 core-exception entries left LOCAL-CHANGES.

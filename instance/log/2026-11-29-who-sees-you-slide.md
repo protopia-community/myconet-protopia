@@ -7,5 +7,6 @@
   unticked (shared by default, as before).
 - Checked locally signed out (Turnstile test keys, a made-up person, nothing sent) at 1440x800 and 375. No migration,
   no secret. Not merged, not deployed.
-- Open for Sonia: should every booker get an account (password) whatever they choose here? Today it's optional, on the
-  private page.
+- Sonia, via the booking-wizard session: "let's go with the proposal" → every booker gets an account (decision #133):
+  the private link opens on Choose a password in every state; done screen and Who sees you say so. Checked on a
+  temporary local page (removed), 1440 and 375; not tried against a real stay link. Still not merged or deployed.

@@ -90,6 +90,15 @@
 .sb-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sb-account { display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }
 .sb-account b { color: var(--ink); font-weight: 600; }
+/* The private page's first card: Choose a password (every booker gets an account) */
+.sb-pass { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px; margin-bottom: 12px; border-radius: 20px; background: var(--surface, #fff); }
+.sb-pass__txt { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.sb-pass__txt b { font-size: 17px; font-weight: 600; color: var(--ink); }
+.sb-pass__txt small { font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+.sb-pass__mail { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.sb-pass__row { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
+.sb-pass__row .v4-input { flex: 1; min-width: 0; }
+.sb-pass__row .sb-go { flex: none; }
 
 /* The room step, one row per kind; the bed or room itself only if it matters to them */
 .sb-kind { display: grid; gap: 8px; }

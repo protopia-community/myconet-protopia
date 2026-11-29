@@ -426,7 +426,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                   <i>Seen only by the team</i></li>
               </ul>
               <label className="sb-tick sb-hide"><input type="checkbox" checked={!v.showProfile} onChange={e => set('showProfile', !e.target.checked)} /> Do not show my profile to other members</label>
-              <p className="sb-note">Your private link, sent by email, lets you make your {COMMUNITY_NAME} Portal account with a password: that&apos;s where your profile lives, and where you change this any time.</p>
+              <p className="sb-note">Next, open the link we email you and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your profile lives and where you change this any time.</p>
             </div>
           )}
 
@@ -500,7 +500,7 @@ function Sent({ sent }: { sent: { email: string; link: string | null; waiting: b
         <h1 className="sb-title">{sent.waiting ? "You're on our waiting list" : 'We got your request'}</h1>
         {sent.link
           ? <p className="sb-help">It's on your private page, where you can change it until we answer.</p>
-          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it to confirm your email and see your request.</p>}
+          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your stay and your profile live.</p>}
         <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>
       <div className="sb-bar">

@@ -18,7 +18,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   edge when more is below; Who sees you shows the photo, a profile preview, who sees each part, and "Do not show my
   profile to other members" unticked by default. Behind `"stays"`; no migration.
 - Why: Sonia, 29 Nov: "3rd question is hidden", "already show my photo", "this whole slide can be much better and descriptive".
-- Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book.css,README.md}`, `changes/who-sees-you-slide.md`.
+- Also: every booker gets an account: the private link opens on "Choose a password" in every state (decision #133).
+- Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book/AccountBox.tsx,book/StayStatus.tsx,book.css,README.md}`,
+  `design/decisions.md`, `changes/who-sees-you-slide.md`.
 
 ## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
 - What: everything below marked **core exception** up to main 5426f277 (#284) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one

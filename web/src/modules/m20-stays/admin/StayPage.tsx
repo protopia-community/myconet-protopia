@@ -220,6 +220,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 <dt>Still to pay</dt><dd>{money(due, stay.currency)}</dd>
                 {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
                 <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
+                {stay.agreed_at && <><dt>Signed</dt><dd><SignatureView name={stay.signed_name} path={stay.signature_path} /></dd></>}
               </dl>
             )}
             {canDecide && (deciding
@@ -534,3 +535,22 @@ function Log({ d, busy, run, error }: { d: StayDetail; busy: string; run: Run; e
   )
 }
 const LOG_FIRST = 5
+
+/** The booker's signature on the agreements (Finish booking): the name they typed and their drawing, read by a signed
+ *  link from the private stay-signatures bucket. Stays agreed before signatures came in say so. */
+function SignatureView({ name, path }: { name: string | null; path: string | null }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    if (!path) return
+    let live = true
+    void createClient().storage.from('stay-signatures').createSignedUrl(path, 3600).then(({ data }) => { if (live && data?.signedUrl) setUrl(data.signedUrl) })
+    return () => { live = false }
+  }, [path])
+  if (!path) return <span className="sty-quiet">{name ?? 'Agreed before signatures'}</span>
+  return (
+    <span className="sty-sig">
+      {url ? <img src={url} alt={`Signature of ${name ?? 'the booker'}`} /> : <span className="sty-quiet">Loading…</span>}
+      {name && <small>{name}</small>}
+    </span>
+  )
+}

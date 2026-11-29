@@ -56,8 +56,14 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
-  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the team "Female dorm
-  bed" or "Private room, any one".
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
+  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 13% VAT" and every total
+  "incl. 13% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
+  so it says nothing about VAT.
+- **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
+  is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
+  Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
+  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
@@ -78,7 +84,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
-- **Your account** (decisions #136, #139, `lib/account.ts`): the booking's **Your account** screen offers **Create
+- **Your account** (decisions #136, #140, `lib/account.ts`): the booking's **Your account** screen offers **Create
   account** (the email from Your details and a password) or **Continue as a guest**, with why and what members see.
   Create account makes the account with the request, its email not confirmed (Supabase signs in no unconfirmed
   email), and the stay isn't joined to it; opening the private link confirms it, for that request only. An email
@@ -130,7 +136,7 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `web/worker.ts` (OpenNext's handler plus `scheduled`) and adds an hourly Cron Trigger; the job runs at that hour in
   `timeZone`, tried up to three times. Left out, nothing calls it (anyone with the key still can). The jobs: the hold
   reminder a day before, a hold that ran out without "I paid" lets the room go (back to Talking, the team told; not
-  when the guest arrives today or is here: the summary asks the team), the balance reminder 14 days before arrival,
+  when the guest arrives today or is here: the summary asks the team), the balance reminder 3 days before arrival and once more a day later if still unpaid (never on the day: the team checks in person; not for test stays),
   Arriving and Left by the calendar, forgetting what's due (`stays_forget_due`, migration
   `20270105000100_stays_daily.sql`), and the morning summary to the team when something waits. Each reminder once per
   stay and the summary once a day, so a second run does nothing twice. Test stays (someone on them has

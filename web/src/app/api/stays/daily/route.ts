@@ -21,7 +21,10 @@ import type { StayPaymentRow, StayPersonRow, StayRow } from '@/modules/m20-stays
  *   1. Holds: a day before a confirmed stay's hold ends, remind the guest; once it has ended with no "I paid", let
  *      the room go (the booking is cancelled, the stay goes back to Talking) and tell the team. Not when the guest
  *      arrives today or is already here: the summary asks the team instead.
- *   2. The balance: 14 days before arrival, remind a guest whose deposit is checked of what's still to pay.
+ *   2. The balance (Sonia, 29 Nov: "3 days before you arrive we sent email with a reminder if it wasnt paid - then we
+ *      remind them one day after, then when they arrive we make sure in pern"): 3 days before arrival, remind a guest
+ *      whose deposit is checked of what's still to pay; if it's still unpaid a day later (2 days before), remind once
+ *      more. Nothing after that and nothing on the day: the team checks in person. Not for test stays.
  *   3. Stages that follow the calendar: paid stays arriving within 2 days become Arriving; stays on site whose
  *      departure has passed become Left. (On site stays the team's tap: the welcome.)
  *   4. Forget what is due (stays_forget_due).
@@ -47,7 +50,13 @@ export async function POST(req: NextRequest) {
     const { count: n } = await service.from('stay_events').select('id', { count: 'exact', head: true }).eq('stay_id', stayId).eq('data->>job', job)
     return (n ?? 0) > 0
   }
-  const mark = (stayId: string, job: string) => logStay(service, stayId, 'changed', { body: `Daily: ${job.replace('_', ' ')}`, data: { job } })
+  const mark = (stayId: string, job: string) => logStay(service, stayId, 'changed', { body: `Daily: ${job.replaceAll('_', ' ')}`, data: { job, day: today } })
+  // The day (community time) a reminder was first sent, or null
+  const sentOn = async (stayId: string, job: string): Promise<string | null> => {
+    const { data } = await service.from('stay_events').select('data, at').eq('stay_id', stayId).eq('data->>job', job).order('at').limit(1)
+    const e = data?.[0] as { data: { day?: string }; at: string } | undefined
+    return e ? (e.data?.day ?? todayKey(undefined, new Date(e.at))) : null
+  }
   const peopleOf = async (stayId: string) => ((await service.from('stay_people').select('*').eq('stay_id', stayId).order('sort_order')).data ?? []) as StayPersonRow[]
 
   // Test stays: someone on them is a test account (member tiers' public.presence; none when it isn't there yet)
@@ -84,19 +93,25 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // 2. The balance, 14 days before arrival
-  const { data: owing } = await service.from('stays').select('*').eq('stage', 'deposit_paid').gte('check_in', today).lte('check_in', addDays(today, 14)).limit(30)
+  // 2. The balance: 3 days before arrival, then once more a day later if it's still unpaid (never on the day itself).
+  // Ready to arrive too: a stay becomes it 2 days before, after the first reminder
+  const { data: owing } = await service.from('stays').select('*').in('stage', ['deposit_paid', 'arriving']).gte('check_in', addDays(today, 1)).lte('check_in', addDays(today, 3)).limit(30)
   for (const s of (owing ?? []) as StayRow[]) {
-    if ((done.balance_due ?? 0) >= PER_JOB) break
-    if (noMoneyHere(s)) continue
+    if ((done.balance_due ?? 0) + (done.balance_due_again ?? 0) >= PER_JOB) break
+    if (noMoneyHere(s) || testStays.has(s.id)) continue
     const { data: pays } = await service.from('stay_payments').select('*').eq('stay_id', s.id)
     // Extra charges (food, laundry) count too; none until the stay_charges migration is applied
     const { data: charges } = await service.from('stay_charges').select('amount').eq('stay_id', s.id)
     const due = balanceDue(s.total_amount, (pays ?? []) as StayPaymentRow[], charges ?? []) ?? 0
     const claimed = ((pays ?? []) as StayPaymentRow[]).some(p => p.kind === 'balance' && p.claimed_at && !p.checked_at)
-    if (due <= 0 || claimed || await sent(s.id, 'balance_due')) continue
+    if (due <= 0 || claimed) continue
+    // Which reminder: the first, or the second a day after it (only if the first went on an earlier day, and only 2 or 1
+    // days before arrival); each once, however often the job runs
+    const first = await sentOn(s.id, 'balance_due')
+    const job = !first ? 'balance_due' : first < today && s.check_in! <= addDays(today, 2) ? 'balance_due_again' : null
+    if (!job || (job === 'balance_due_again' && await sent(s.id, job))) continue
     await tellBooker(service, s.id, link => toGuest.balanceDue(s, due, s.check_in!, link), { wait: true })
-    await mark(s.id, 'balance_due'); count('balance_due')
+    await mark(s.id, job); count(job)
   }
 
   // 3. Stages that follow the calendar

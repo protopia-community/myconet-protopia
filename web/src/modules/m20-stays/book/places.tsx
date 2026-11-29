@@ -144,7 +144,8 @@ const AHEAD = 11
  */
 function Availability({ k, today }: { k: KindInfo; today: string }) {
   const now = today.slice(0, 7)
-  const [month, setMonth] = useState(now)
+  // With under a week of this month left, open on the next one (the arrow still goes back)
+  const [month, setMonth] = useState(() => monthNights([], now, today).nights.filter(n => !n.past).length < 7 ? addMonth(now, 1) : now)
   const { lead, nights } = monthNights(k.rooms, month, today)
   const many = k.rooms.length > 1
   const stretches = freeStretches(nights, dayMonth)

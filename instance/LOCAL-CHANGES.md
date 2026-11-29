@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Booking: More about it month by month; "available", never "free" (Claude, for Sonia) · **core exception**
+- What: the calendar under a place goes month by month (a year ahead); places and tools say "available" (and
+  "booked") instead of "free"/"taken" on the stays screens, emails, Admin and Resources' badges; LEXICON says so.
+  No migration. Decision #124.
+- Files: `LEXICON.md`, `web/src/modules/m20-stays/book/{places.tsx,kinds.ts,BookFlow.tsx,StayStatus.tsx}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `web/src/modules/m20-stays/lib/{messages.ts,input.ts}`,
+  `web/src/modules/m20-stays/admin/{CalendarBoard,StayPage,StaysAdminPage,PersonPanel,ContactsTable,AddStay}.tsx`,
+  `web/src/app/api/stays/daily/route.ts`, `web/src/modules/m15-bookings/{StayCalendar,BookingsV4,BookingsClient,ItemModal}.tsx`,
+  `design/decisions.md`, `design/screenshots/available-months-2026-11-28/`, `changes/available-months.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

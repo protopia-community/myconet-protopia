@@ -20,7 +20,7 @@ Open:
   release; the next core push will show whether core's Actions run.
 - Oscar's open core PR regen-Tribe/myconet#185 waits on Sonia. `CLAUDE.md` still names him as a maintainer (a core file:
   change it in core if this lasts).
-- ~~Secret scanning and push protection off~~: switched on for both repos with Sonia's OK (same evening). A push that
-  contains a recognised secret is now refused. `regen-Tribe/myconet-rtrn` (also public) is not done yet.
+- ~~Secret scanning and push protection off~~: switched on with Sonia's OK (same evening) for both repos and for
+  `regen-Tribe/myconet-rtrn`, the third public repo. A push that contains a recognised secret is now refused.
 - Core drift fails on every push and the daily Core update fails on `AppShell.tsx`, until the core exceptions go
   upstream (handover workstream E).

@@ -21,5 +21,5 @@ agents notes? … MyCoNet should remain as simple as possible".
   `operations/reports`, new key) so agents can pick it up, updated in place when marked done. The note has the words
   and the page, never the picture or the person's name (a picture can show members' personal data): it links to
   Admin › Reports.
-- **Migration** `20270117000000_bug_reports.sql`: the `bug_reports` table (send your own; admins read and update) and
+- **Migration** `20270120000000_bug_reports.sql`: the `bug_reports` table (send your own; admins read and update) and
   the private `bug-reports` bucket (admins read; only the server writes).

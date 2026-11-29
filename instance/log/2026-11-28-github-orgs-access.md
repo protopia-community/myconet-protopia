@@ -28,7 +28,8 @@ Open:
   second brain is cut off too if its Worker uses it.
   - **Protopia fixed (29 Nov, ~01:40 UTC):** new fine-grained token on Sonia's account (`wensonia`; resource owner
     protopia-community, only `protopia-second-brain`, Contents read/write, expires 2027-11-29), in Bitwarden as
-    "GitHub — Protopia second brain (MyCoNet)". Secret (name only) `SECOND_BRAIN_GITHUB_TOKEN` replaced on the Worker
+    "GitHub — Protopia second brain (MyCoNet)", in the Regen Tribe org's "Regen Tribe — shared" collection (Sonia and
+    Oscar can both open it). Secret (name only) `SECOND_BRAIN_GITHUB_TOKEN` replaced on the Worker
     `myconet-protopia` with `wrangler secret put` (no code deploy). Checked with the token: both agreement notes and the
     meetings folder answer 200. Not yet seen: a Finish booking and a meeting note end to end on the live portal.
   - **RTRN not done:** its Worker (`myconet`) is on Oscar's Cloudflare account, so a new token can't be put in from

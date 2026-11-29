@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Pay with your name in the reference (Claude, for Sonia) · **core exception**
+- What: Finish booking asks guests to write their full name in Wise's reference (Copy gives `PROTO-4821 Maya Rivers`);
+  the payments reader matches a payment with no code by the guest's name and the amount, and the team's email says so.
+  Behind `"stays"`; no migration. Decision #130.
+- Why: Sonia, 29 Nov: about 20 people a month, so make it accessible; a name is remembered, a code has to be copied.
+- Files: `web/src/modules/m20-stays/{lib/incoming.ts,lib/messages.ts,book/FinishFlow.tsx,README.md}`, `design/decisions.md`, `changes/pay-by-name.md`.
+
 ## 2026-11-29 — Bookings' Calendar scrolls sideways to later dates (Claude, for Sonia) · **core exception**
 - What: the Calendar shows three months from the chosen one at a fixed width per night, scrolls sideways with the
   room names pinned, and opens on today; later months are marked in the header. Behind `"stays"`; no migration.

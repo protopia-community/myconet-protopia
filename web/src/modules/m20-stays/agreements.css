@@ -6,6 +6,16 @@
 .ag-value { background: var(--surface, #fff); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
 .ag-value b { font-size: 14px; font-weight: 600; color: var(--ink); }
 .ag-value span { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.ag-value__more { display: none; }
+@media (max-width: 479px) {
+  .ag-values { grid-template-columns: minmax(0, 1fr); }
+  .ag-value { padding: 12px 14px; gap: 4px; }
+  .ag-value b { font-size: 15px; }
+  .ag-value span { font-size: 14px; line-height: 1.45; }
+  .ag-value:not(.open) .ag-value__rest { display: none; }
+  .ag-value__more { display: inline; border: 0; background: none; font: inherit; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; margin: 0; line-height: inherit; vertical-align: baseline; }
+  .ag-value:has(.ag-value__more) { cursor: pointer; }
+}
 
 .ag-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; color: var(--ink-2); margin: 10px 0 0; }
 .ag-head b { font-weight: 600; color: var(--ink); }

@@ -19,6 +19,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   Stayed before is a normal row. Behind `"stays"`; no migration; the shell's button is unchanged.
 - Files: `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m20-stays/stays-admin.css`,
   `changes/stay-page-mobile.md`.
+## 2026-11-28 — Finish booking on a phone: values in one column, WhatsApp like the booking form (Claude, for Sonia) · **core exception**
+- What: under 480px the values in How we live here are one column, title and first sentence with More for the rest.
+  Check your answers uses the wizard's country-code picker and "I don't have WhatsApp" box (saved as
+  `answers.no_whatsapp`). Behind `"stays"`; no migration. Decision #123.
+- Files: `web/src/modules/m20-stays/book/{AgreementText.tsx,FinishFlow.tsx}`, `web/src/modules/m20-stays/agreements.css`,
+  `web/src/app/api/stays/link/[token]/finish/route.ts`, `design/decisions.md`,
+  `design/screenshots/finish-mobile-2026-11-28/`, `changes/finish-mobile.md`.
 
 ## 2026-11-28 — Stay emails reach the inbox again (Claude, for Sonia) · **core exception**
 - What: the guest's "Confirmed: … Finish booking" email in the new layout (#262) went to Gmail's Spam. The layout no

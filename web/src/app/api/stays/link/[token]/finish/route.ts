@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const opened = await openByToken(service, token)
   if (!opened || !opened.person.is_booker) return NextResponse.json({ error: 'Only the person who booked can do this.' }, { status: 403 })
   const { stay, person } = opened
-  const b = await req.json().catch(() => ({})) as { action?: string; ok?: boolean; note?: string; about?: string; whatBrings?: string; phone?: string; wantAccount?: boolean; on?: boolean }
+  const b = await req.json().catch(() => ({})) as { action?: string; ok?: boolean; note?: string; about?: string; whatBrings?: string; phone?: string; noWhatsapp?: boolean; wantAccount?: boolean; on?: boolean }
   const now = new Date().toISOString()
   const answers: StayAnswers = { ...stay.answers, finish: { ...(stay.answers.finish ?? {}) } }
   const note = typeof b.note === 'string' ? b.note.trim().slice(0, 500) : ''
@@ -43,10 +43,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
       if (typeof b.about === 'string') answers.about = b.about.trim().slice(0, 1000)
       if (typeof b.whatBrings === 'string') answers.what_brings_you = b.whatBrings.trim().slice(0, 1000)
       answers.want_account = !!b.wantAccount
+      if (typeof b.noWhatsapp === 'boolean') answers.no_whatsapp = b.noWhatsapp
       answers.finish!.answers_at = now
       if (typeof b.phone === 'string' && b.phone.trim()) {
         const phone = cleanPhone(b.phone)
-        if (!phone) return NextResponse.json({ error: 'Your WhatsApp number needs its country code, like +506 8888 7777.' }, { status: 400 })
+        if (!phone) return NextResponse.json({ error: `Your ${b.noWhatsapp ? 'phone' : 'WhatsApp'} number needs its country code, like +506 8888 7777.` }, { status: 400 })
         await service.from('stay_contacts').upsert({ person_id: person.id, phone })
       }
       break

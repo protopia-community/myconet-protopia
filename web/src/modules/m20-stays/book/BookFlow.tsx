@@ -40,12 +40,16 @@ export interface BookValues {
   photo?: string
   /** Shown to other members: on unless they make it private (Sonia, 28 Nov: "shared by default, click to make private") */
   about: string; whatBrings: string; heardFrom: string; showProfile: boolean
+  /** Your account: create it with the request (the default), or continue as a guest. The password is never kept here */
+  account?: 'join' | 'guest'
 }
 type StepKey = 'dates' | 'room' | 'who' | 'time' | 'help' | 'contact' | 'about' | 'share' | 'check'
 
 const blankPerson = (isChild = false): Person => ({ firstName: '', lastName: '', email: '', isChild, age: '' })
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+[1-9]\d{6,14}$/
+/** As the server checks it (lib/account.ts): 8 to 72 characters */
+const goodPassword = (p: string) => p.length >= 8 && p.length <= 72
 /** "Yes: two months on a farm in Portugal", "Yes" or "No", in the field the profile uses (exchange_experience) */
 export const experienceText = (x: BookValues['exchange'], note = '') => (x === 'yes' ? (note.trim() ? `Yes: ${note.trim()}` : 'Yes') : x === 'no' ? 'No' : '')
 const cleanPhone = (v: string) => v.replace(/[\s().-]/g, '').replace(/^00/, '+')
@@ -77,8 +81,11 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   const set = <K extends keyof BookValues>(k: K, val: BookValues[K]) => setV(o => ({ ...o, [k]: val }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } | null>(null)
+  const [sent, setSent] = useState<{ email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean; guest?: boolean } | null>(null)
   const [turnstile, setTurnstile] = useState('')
+  // The password lives only here: never in the answers kept for a reload (sessionStorage), so a reload asks for it again
+  const [password, setPassword] = useState('')
+  const [seePassword, setSeePassword] = useState(false)
 
   // What's known is skipped: signed in, the details screen asks only for a missing WhatsApp, or one saved without its
   // country code (an older contact: skipping the screen left no box, and Send request said the number was missing)
@@ -89,7 +96,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (v.contribute) s.push('help')
     if (!signedIn || !knownPhone || mode === 'edit') s.push('contact')
     if (!signedIn || (data.known?.about ?? '').trim().length < 3 || (data.known?.whatBrings ?? '').trim().length < 3 || mode === 'edit') s.push('about')
-    // Who sees you, its own screen; signed in, they chose it when they joined
+    // Your account, its own screen; signed in, they have one and chose who sees them when they joined
     if (!signedIn) s.push('share')
     s.push('check')
     return s
@@ -166,6 +173,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     // made before keeps working when it's changed from the private link
     if (k === 'about' && mode === 'new' && v.about.trim().length < 3) return 'Tell us what you\'re up to in this world: a line or two is plenty.'
     if (k === 'about' && mode === 'new' && v.whatBrings.trim().length < 3) return `Tell us what brings you to ${COMMUNITY_NAME}: a line or two is plenty.`
+    const joining = mode === 'new' && !signedIn && v.account !== 'guest'
+    if (k === 'share' && joining && !goodPassword(password)) return 'Choose a password of 8 characters or more, or continue as a guest.'
+    if (k === 'check' && joining && !goodPassword(password)) return 'Choose your password again (the page forgot it), or continue as a guest.'
     if (k === 'check' && siteKey && mode === 'new' && !turnstile) return 'One moment: checking you are not a robot.'
     return ''
   }
@@ -176,6 +186,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       setError(p)
       // The field that needs an answer gets the focus
       if (step === 'about') document.getElementById(v.about.trim().length < 3 ? 'sb-about' : 'sb-brings')?.focus()
+      if (step === 'share') document.getElementById('sb-acct-pass')?.focus()
+      if (step === 'check' && steps.includes('share') && !p.startsWith('One moment')) setI(steps.indexOf('share'))
       return
     }
     setError('')
@@ -187,9 +199,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
       phone: cleanPhone(v.phone), contribute: !!v.contribute, hoursPerWeek: v.contribute ? v.hoursPerWeek : null, skills: v.contribute ? v.skills : [],
       answers: {
         about: v.about, what_brings_you: v.whatBrings, daily_work: v.contribute ? v.dailyWork : '', exchange_experience: v.contribute ? experienceText(v.exchange, v.exchangeNote) : '',
-        heard_from: v.heardFrom, ...(signedIn ? {} : { show_profile: v.showProfile }), no_whatsapp: !!v.noWhatsapp,
+        heard_from: v.heardFrom, no_whatsapp: !!v.noWhatsapp,
+        // A guest's profile isn't shown to members; on site, people see their name and photo
+        ...(signedIn ? {} : mode === 'new' ? { show_profile: v.account === 'guest' ? false : v.showProfile, account: v.account === 'guest' ? 'guest' : 'join' } : { show_profile: v.showProfile }),
       },
       via: data.via.note, turnstile, ...(mode === 'new' && v.photo ? { photo: v.photo } : {}),
+      ...(mode === 'new' && !signedIn && v.account !== 'guest' ? { password } : {}),
     }
     const res = await fetch(mode === 'edit' ? `/api/stays/link/${token}/update` : '/api/stays/request', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -204,7 +219,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     if (mode === 'edit') { onDone?.(); router.refresh(); return }
     try { sessionStorage.removeItem(saveKey.current) } catch { /* nothing kept */ }
     saveKey.current = ''
-    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp })
+    setPassword('')
+    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp, guest: v.account === 'guest' })
   }
 
   if (sent) return <Sent sent={sent} />
@@ -217,13 +233,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     help: 'Where would you like to help?',
     contact: signedIn ? (v.noWhatsapp ? 'Your phone' : 'Your WhatsApp') : 'Your details',
     about: 'Tell us about yourself',
-    share: 'Who sees you',
+    share: mode === 'edit' ? 'Who sees you' : 'Your account',
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
   /** The short names on the desktop's progress bar (the coordinator's audit, 28 Nov: not only segments) */
   const stepName: Record<StepKey, string> = {
     room: 'Place', dates: 'Dates', who: "Who's coming", time: 'Time', help: 'Where to help',
-    contact: signedIn ? (v.noWhatsapp ? 'Phone' : 'WhatsApp') : 'Your details', about: 'About you', share: 'Who sees you',
+    contact: signedIn ? (v.noWhatsapp ? 'Phone' : 'WhatsApp') : 'Your details', about: 'About you', share: mode === 'edit' ? 'Who sees you' : 'Your account',
     check: mode === 'edit' ? 'Check' : 'Check and send',
   }
   const help: Record<StepKey, string> = {
@@ -234,7 +250,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
-    share: WHO_SEES_LINE,
+    share: mode === 'edit' ? WHO_SEES_LINE : `Create your ${COMMUNITY_NAME} Portal account with this request, or continue as a guest.`,
     check: "A request, not a commitment: you'll read and accept the agreements before paying.",
   }
   const go = (k: StepKey) => { setError(''); setI(steps.indexOf(k)) }
@@ -402,31 +418,72 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
           )}
 
           {step === 'share' && (
-            // Who sees you, said plainly (Sonia, 29 Nov: "this whole slide can be much better and descriptive"): a preview of
-            // the profile, who sees what, and "Do not show my profile", unticked, so it's shared unless they tick it
+            // Your account (Sonia, 29 Nov: "it is not clear whether they actually join … one screen: sign in, their email
+            // prefilled and set password, and then option to continue as guest … and some note about why it makes sense
+            // to join"). Create account is the default; what members see is said plainly, with who members are
             <div className="sb-share">
-              <div className="sb-prof">
-                <span className="sb-av sb-av--lg">{myPhoto ? <img src={myPhoto} alt="" /> : (v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
-                <span className="sb-prof__txt">
-                  <small>{v.showProfile ? 'As members see it' : 'Only the team sees it'}</small>
-                  <b>{fullName || 'Your name'}</b>
-                  {v.about.trim() && <em>{v.about.trim()}</em>}
-                </span>
-                <span className={`sb-prof__tag sb-prof__tag--${v.showProfile ? 'on' : 'off'}`}><Icon name={v.showProfile ? 'eye' : 'lock'} size={14} /> {v.showProfile ? 'Shared' : 'Private'}</span>
-              </div>
-              <ul className="sb-sees">
-                <li><span className="sb-badge sb-badge--yellow"><Icon name="user" size={18} /></span>
-                  <span><b>Your name</b><small>Always shown, so people here know who you are</small></span>
-                  <i>Seen by people staying here while you are</i></li>
-                <li className={v.showProfile ? '' : 'is-off'}><span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={18} /></span>
-                  <span><b>Your profile</b><small>{myPhoto ? 'Photo, what you’re up to, what brings you' : 'What you’re up to, what brings you'}</small></span>
-                  <i>{v.showProfile ? `Seen by every member of ${COMMUNITY_NAME}, here or away` : 'Seen only by the team'}</i></li>
-                <li><span className="sb-badge"><Icon name="shield" size={18} /></span>
-                  <span><b>Your email, WhatsApp and stay</b><small>Never shown to members</small></span>
-                  <i>Seen only by the team</i></li>
-              </ul>
-              <label className="sb-tick sb-hide"><input type="checkbox" checked={!v.showProfile} onChange={e => set('showProfile', !e.target.checked)} /> Do not show my profile to other members</label>
-              <p className="sb-note">Next, open the link we email you and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your profile lives and where you change this any time.</p>
+              {mode === 'new' && <>
+                <div className="sb-tiles" role="radiogroup" aria-label="Your account">
+                  <Tile on={v.account !== 'guest'} icon="key" tint="blue" title="Create account" line="Your email and a password" onClick={() => set('account', 'join')} />
+                  <Tile on={v.account === 'guest'} icon="user" tint="yellow" title="Continue as a guest" line="No password: just your link" onClick={() => set('account', 'guest')} />
+                </div>
+                {v.account !== 'guest' ? <>
+                  <div className="sb-panel sb-acct">
+                    <label htmlFor="sb-acct-mail">Email</label>
+                    <input id="sb-acct-mail" className="v4-input" type="email" value={v.booker.email} readOnly aria-readonly="true" autoComplete="username" />
+                    <label htmlFor="sb-acct-pass">Password</label>
+                    <span className="sb-acct__pass">
+                      <input id="sb-acct-pass" className="v4-input" type={seePassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
+                        autoComplete="new-password" placeholder="8 characters or more" aria-invalid={!!error && !goodPassword(password)} />
+                      <button type="button" className="sb-acct__see no-min-height" aria-pressed={seePassword} onClick={() => setSeePassword(x => !x)}>{seePassword ? 'Hide' : 'Show'}</button>
+                    </span>
+                    <small>Your account starts when you open the link we email you, so we know it&apos;s you. From then on, sign in with your email and this password.</small>
+                  </div>
+                  <p className="sb-label">Why create an account</p>
+                  <ul className="sb-sees sb-why">
+                    <li><span className="sb-badge sb-badge--blue"><Icon name="key" size={18} /></span>
+                      <span><b>Come back any time</b><small>Your stay, the agreements and your payments, on any device, without looking for the email.</small></span></li>
+                    <li><span className="sb-badge sb-badge--green"><Icon name="users" size={18} /></span>
+                      <span><b>Meet the community before you arrive</b><small>Once your deposit is in, you&apos;re a member: see who&apos;s here and what&apos;s going on.</small></span></li>
+                    <li><span className="sb-badge sb-badge--violet"><Icon name="spark" size={18} /></span>
+                      <span><b>Quicker next time</b><small>Your profile fills in your next booking.</small></span></li>
+                  </ul>
+                </> : <>
+                  <p className="sb-label">As a guest</p>
+                  <ul className="sb-sees sb-why">
+                    <li><span className="sb-badge sb-badge--blue"><Icon name="link" size={18} /></span>
+                      <span><b>Your link is how you come back</b><small>Keep the email we send you: its private link opens your stay.</small></span></li>
+                    <li><span className="sb-badge sb-badge--yellow"><Icon name="user" size={18} /></span>
+                      <span><b>On site, people see who you are</b><small>Once you&apos;re here, the people staying at {COMMUNITY_NAME} see your name and photo. Nothing else is shown to members.</small></span></li>
+                    <li><span className="sb-badge sb-badge--violet"><Icon name="key" size={18} /></span>
+                      <span><b>Create your account later</b><small>From your link, any time: just a password.</small></span></li>
+                  </ul>
+                </>}
+              </>}
+              {(mode === 'edit' || v.account !== 'guest') && <>
+                <p className="sb-label">What members see</p>
+                <p className="sb-note sb-note--top">Members are the people who live at {COMMUNITY_NAME} and everyone who has joined its portal. They find each other in Members.</p>
+                <div className="sb-prof">
+                  <span className="sb-av sb-av--lg">{myPhoto ? <img src={myPhoto} alt="" /> : (v.booker.firstName || 'Y').slice(0, 1).toUpperCase()}</span>
+                  <span className="sb-prof__txt">
+                    <small>{v.showProfile ? 'As members see it' : 'Only the team sees it'}</small>
+                    <b>{fullName || 'Your name'}</b>
+                    {v.about.trim() && <em>{v.about.trim()}</em>}
+                  </span>
+                  <span className={`sb-prof__tag sb-prof__tag--${v.showProfile ? 'on' : 'off'}`}><Icon name={v.showProfile ? 'eye' : 'lock'} size={14} /> {v.showProfile ? 'Shared' : 'Private'}</span>
+                </div>
+                <ul className="sb-sees">
+                  <li className={v.showProfile ? '' : 'is-off'}><span className={`sb-badge sb-badge--${v.showProfile ? 'green' : 'violet'}`}><Icon name={v.showProfile ? 'users' : 'lock'} size={18} /></span>
+                    <span><b>{v.showProfile ? 'Your profile' : 'Your name, while you’re here'}</b>
+                      <small>{v.showProfile ? `${myPhoto ? 'Your photo, name' : 'Your name'}, what you’re up to and what brings you` : 'Your profile stays with the team'}</small></span>
+                    <i>{v.showProfile ? `Every member of ${COMMUNITY_NAME}, here or away` : 'Only people on site while you are'}</i></li>
+                  <li><span className="sb-badge"><Icon name="shield" size={18} /></span>
+                    <span><b>Your email, WhatsApp and stay</b><small>Never shown to members</small></span>
+                    <i>Only the team</i></li>
+                </ul>
+                <label className="sb-tick sb-hide"><input type="checkbox" checked={!v.showProfile} onChange={e => set('showProfile', !e.target.checked)} /> Do not show my profile to other members</label>
+                {mode === 'new' && <p className="sb-note">You can change this any time on your profile.</p>}
+              </>}
             </div>
           )}
 
@@ -441,7 +498,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 { icon: 'hand', label: 'Work-trade', value: v.contribute ? [`${v.hoursPerWeek} hours a week`, v.skills.join(', ')].filter(Boolean).join(': ') : 'Not this time', onEdit: () => go('time') },
                 ...(steps.includes('contact') ? [{ icon: 'phone' as const, label: v.noWhatsapp ? 'You · phone (no WhatsApp)' : 'You', value: [fullName, showPhone(cleanPhone(v.phone)), signedIn ? null : v.booker.email].filter(Boolean).join(' · '), onEdit: () => go('contact') }] : []),
                 ...(steps.includes('about') ? [{ icon: 'chat' as const, label: 'About you', value: [v.about, v.whatBrings].filter(Boolean).join(' · ') || 'Nothing yet', onEdit: () => go('about') }] : []),
-                ...(steps.includes('share') ? [{ icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share') }] : []),
+                ...(steps.includes('share') ? [mode === 'new'
+                  ? { icon: (v.account === 'guest' ? 'user' : 'key') as IconName, label: 'Your account', value: v.account === 'guest' ? 'Continue as a guest: your name and photo, on site only' : `Create account: ${v.booker.email} · ${v.showProfile ? 'profile shared with members' : 'profile private'}`, onEdit: () => go('share') }
+                  : { icon: (v.showProfile ? 'users' : 'lock') as IconName, label: 'Who sees you', value: v.showProfile ? 'Shared with members' : 'Private: your name, on site only', onEdit: () => go('share') }] : []),
               ]}>
               {siteKey && mode === 'new' && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
             </SummaryCard>
@@ -471,7 +530,7 @@ type Tint = 'blue' | 'violet' | 'yellow' | 'green'
 const LOOK: Record<StepKey, { icon: IconName; tint: Tint }> = {
   room: { icon: 'bed', tint: 'blue' }, dates: { icon: 'calendar', tint: 'violet' }, who: { icon: 'users', tint: 'yellow' },
   time: { icon: 'hand', tint: 'green' }, help: { icon: 'sprout', tint: 'green' }, contact: { icon: 'phone', tint: 'blue' },
-  about: { icon: 'chat', tint: 'violet' }, share: { icon: 'eye', tint: 'yellow' }, check: { icon: 'check', tint: 'green' },
+  about: { icon: 'chat', tint: 'violet' }, share: { icon: 'key', tint: 'blue' }, check: { icon: 'check', tint: 'green' },
 }
 
 function Tile({ on, icon, tint, title, line, onClick }: { on: boolean; icon: IconName; tint: Tint; title: string; line: string; onClick: () => void }) {
@@ -492,7 +551,7 @@ function Seg<K extends string>({ value, options, onPick, label }: { value: K | '
   )
 }
 
-function Sent({ sent }: { sent: { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean } }) {
+function Sent({ sent }: { sent: { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean; guest?: boolean } }) {
   return (
     <div className="sb">
       <div className="sb-body sb-done">
@@ -500,7 +559,9 @@ function Sent({ sent }: { sent: { email: string; link: string | null; waiting: b
         <h1 className="sb-title">{sent.waiting ? "You're on our waiting list" : 'We got your request'}</h1>
         {sent.link
           ? <p className="sb-help">It's on your private page, where you can change it until we answer.</p>
-          : <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Open it and choose a password: that&apos;s your {COMMUNITY_NAME} Portal account, where your stay and your profile live.</p>}
+          : sent.guest
+            ? <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Keep that email: the link is how you come back to your stay, and where you can create your {COMMUNITY_NAME} Portal account later.</p>
+            : <p className="sb-help">We sent a link to <b>{sent.email}</b>. Open it to confirm it&apos;s you: that starts your {COMMUNITY_NAME} Portal account. From then on, sign in with your email and your password.</p>}
         <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>
       <div className="sb-bar">

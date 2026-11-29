@@ -62,6 +62,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/scripts/instance.mjs`, `design/decisions.md`, `changes/next-step-relevant.md`; `instance/config.jsonc` (`stays.reviewUrl`).
 - Core later? yes
 
+## 2026-11-29 — Your account in the booking (Claude, for Sonia) · **core exception**
+- What: the booking's Who sees you becomes Your account: Create account (email and a password, made with the request
+  but unconfirmed until the private link is opened) or Continue as a guest, with why and what members see. Decision
+  #136. No migration. Send upstream with the next batch.
+- Files: `web/src/modules/m20-stays/lib/{account,server,input,types,messages}.ts`, `web/src/modules/m20-stays/book/{BookFlow,AccountBox,StayStatus}.tsx`,
+  `web/src/modules/m20-stays/book/private-server.ts`, `web/src/modules/m20-stays/book.css`, `web/src/app/api/stays/request/route.ts`,
+  `web/src/app/api/stays/link/[token]/account/route.ts`, `design/decisions.md`, `changes/journey-pass.md`.
+
 ## 2026-11-29 — Stay emails and screens agree at each step (Claude, for Sonia) · **core exception**
 - What: the request emails ask to open the private link and choose a password (as #289's done screen); the footer
   says to reply to the email until the team has written; the arrival promise matches a team next action; the payment

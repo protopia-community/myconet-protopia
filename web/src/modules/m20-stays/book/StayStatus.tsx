@@ -138,7 +138,11 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
         <div className="sb-content">
           {/* Choose a password first, in every state, for anyone on the stay with an email (decision: every booker gets an
               account; Sonia, 29 Nov: "let's go with the proposal") */}
-          {viewer === 'visitor' && !x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} first />}
+          {/* A guest (the booking's "Continue as a guest") sees it closed: "Keep visiting as a guest, or Create your account".
+              With their account (Create account in the booking, confirmed by opening this link): sign in */}
+          {viewer === 'visitor' && v.me.email && (x.hasAccount
+            ? <AccountBox token={token} email={v.me.email} first ready />
+            : <AccountBox token={token} email={v.me.email} first={!(v.me.is_booker && s.answers.account === 'guest')} />)}
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}

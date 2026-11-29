@@ -47,7 +47,7 @@ export async function ensurePlaceholder(admin: SupabaseClient, person: { email: 
   return { id: data.user.id, created: true, placeholder: true }
 }
 
-async function profileByEmail(admin: SupabaseClient, email: string): Promise<{ id: string; placeholder: boolean } | null> {
+export async function profileByEmail(admin: SupabaseClient, email: string): Promise<{ id: string; placeholder: boolean } | null> {
   const { data, error } = await admin.rpc('stays_profile_by_email', { p_email: email })
   if (error) throw new Error(`Could not look up the email (${error.message})`)
   const row = (data as { id: string; placeholder: boolean }[] | null)?.[0]

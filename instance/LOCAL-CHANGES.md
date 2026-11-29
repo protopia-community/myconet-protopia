@@ -20,6 +20,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why: Sonia, 29 Nov: about 20 people a month, so make it accessible; a name is remembered, a code has to be copied.
 - Files: `web/src/modules/m20-stays/{lib/incoming.ts,lib/messages.ts,book/FinishFlow.tsx,README.md}`, `changes/pay-by-name.md`.
 
+## 2026-11-28 — Work-trade in the price: 20 h a week = a dorm bed, food $20 a day (Claude, for Sonia) · **core exception**
+- What: the estimate everywhere (wizard, private page, Admin's stay page, emails) takes a dorm bed off for 20+ hours a
+  week and adds food at $20 a day; a dorm bed costs only the food. The stays notes say so. No migration. Decision #128.
+- Files: `web/src/modules/m20-stays/lib/{work-trade.ts,email-facts.ts}`, `web/src/modules/m20-stays/book/{BookFlow,StayStatus}.tsx`,
+  `web/src/modules/m20-stays/admin/StayPage.tsx`, `instance/config.jsonc`, `design/decisions.md`, `changes/work-trade-price.md`.
+
 ## 2026-11-28 — Stay emails: logo and place photo back, buttons answer at once (Claude, for Sonia) · **core exception**
 - What: the emails' images come through the portal's own `/email-img/…` (only the mark and places' photos from the
   `branding` bucket); the stay routes send their emails after the response, so I paid and Checked answer at once.

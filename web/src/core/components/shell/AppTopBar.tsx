@@ -12,6 +12,7 @@ import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
+import ReportDialog, { Capturing, captureScreen } from '@/core/components/shell/ReportDialog'
 import { profileDetailsOf } from '@/core/lib/public-profile'
 
 // Design review (#70): the pages visited in this tab, so ‹ Back goes to the last one. document.referrer can't tell:
@@ -61,6 +62,9 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   const [username, setUsername] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
+  // Report a bug: the picture of the screen taken when it was clicked (undefined = the dialog is closed)
+  const [report, setReport] = useState<{ screenshot: string | null } | undefined>(undefined)
+  const [capturing, setCapturing] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -177,6 +181,16 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     router.refresh()
   }
 
+  // Report a bug: close the menu, take the picture of the page as they see it, then open the dialog over it
+  async function reportBug() {
+    setMenuOpen(false)
+    setCapturing(true)
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const screenshot = await captureScreen()
+    setCapturing(false)
+    setReport({ screenshot })
+  }
+
   function openMenu() {
     if (closeTimer.current) clearTimeout(closeTimer.current)
     setMenuOpen(true)
@@ -198,6 +212,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     { label: 'Edit profile', href: '/profile/edit', icon: '' },
     { label: 'Change password', href: '/account/password', icon: '' },
     { label: 'Achievements', href: '/achievements', icon: '' },
+    { label: 'Report a bug', action: reportBug, icon: '' },
     'divider',
     { label: 'Sign out', action: signOut, icon: '', danger: true },
   ].filter(Boolean) as (string | { label: string; href?: string; action?: () => void; icon: IconName | ''; danger?: boolean })[] : [
@@ -213,6 +228,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     { label: 'Accommodation', href: '/accommodation', icon: 'bed' },
     { label: 'Resources', href: '/resources', icon: 'key' },
     'divider',
+    { label: 'Report a bug', action: reportBug, icon: 'flag' },
     { label: isDark ? 'Light mode' : 'Dark mode', action: toggleTheme, icon: isDark ? 'sun' : 'moon' },
     'divider',
     { label: 'Sign out', action: signOut, icon: 'logout', danger: true },
@@ -441,6 +457,9 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
         )}
       </div>
       </div>
+
+      {report && <ReportDialog screenshot={report.screenshot} onClose={() => setReport(undefined)} />}
+      {capturing && <Capturing />}
 
       {/* Profile completion bar */}
       {showBar && (

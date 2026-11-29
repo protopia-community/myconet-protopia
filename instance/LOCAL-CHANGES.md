@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
+- What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
+  **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note
+  asks for the full name in the payment's reference. Behind `"stays"`; no
+  migration.
+- Files: `web/src/modules/m20-stays/book/{StayStatus,SummaryCard}.tsx`, `web/src/modules/m20-stays/book.css`,
+  `changes/stay-progress-deal.md`.
+
 ## 2026-11-29 — Booking: About you fits the screen; Who sees you shows the profile and who sees what (Claude, for Sonia) · **core exception**
 - What: the About you step fits a laptop screen (the third question hid under Continue) and the pinned bar casts an
   edge when more is below; Who sees you shows the photo, a profile preview, who sees each part, and "Do not show my

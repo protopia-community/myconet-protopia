@@ -70,7 +70,7 @@
     "vatPercent": 13,
     "longStay": [{ "months": 2, "percent": 10 }, { "months": 3, "percent": 20 }, { "months": 4, "percent": 25 }],
     "notes": [
-      "Guests who help with shared chores 5 hours a week get 10% off.",
+      "Work-trade under 20 hours a week: USD 150 off a month for every 5 hours a week (5 hours: USD 150, 10 hours: USD 300, 15 hours: USD 450).",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is paid before you arrive: we remind you 3 days before.",
       "From 20 hours a week of work-trade, a dorm bed is yours in exchange: you pay only USD 20 a day for food.",
       "Apprentices contribute differently: ask the team."
@@ -102,7 +102,10 @@
     // Work-trade (Sonia, 28 Nov: "20 usd a day for volunteers for now everywhere for 20h of work for food (full dorm bed
     // exchange)"; to align with Alban): from fromHours a week the hours pay for a dorm bed, the person pays perDay for food.
     // Another place costs its price less a dorm bed's, plus the food (web/src/modules/m20-stays/lib/work-trade.ts)
-    "food": { "perDay": 20, "fromHours": 20 },
+    // Under fromHours (Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h =
+    // 300usd"): every full everyHours a week take offPerMonth off the price, pro rata by nights (a month = 30 nights).
+    // 5–9 hours: USD 150 off a month, 10–14: 300, 15–19: 450; from 20 the dorm bed rule above
+    "food": { "perDay": 20, "fromHours": 20, "everyHours": 5, "offPerMonth": 150 },
     // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
     "sheetName": "Alban's sheet",
     // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks

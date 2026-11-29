@@ -6,9 +6,9 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
-import { workTradeOf } from '../lib/work-trade'
+import { hoursOff, workTradeOf } from '../lib/work-trade'
 import { stayEstimate } from './estimate'
-import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
+import { inclVat, moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
 import { clashesWith } from '../lib/clash'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
@@ -261,7 +261,13 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                   if (m.kind === 'elsewhere') return <>{m.label}</>
                   return wt.covered
                     ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{roomRow && !(roomRow.tags ?? []).includes('dorm-bed') ? '. This place costs the difference from a dorm bed' : ''}</>
-                    : <>They pay for the place ({wt.fromHours}+ hours a week cover a dorm bed)</>
+                    : (() => {
+                      // Under 20 hours: every 5 hours a week take USD 150 off a month (lib/work-trade.ts › hoursOff)
+                      const off = hoursOff(stay.hours_per_week, 30)
+                      return off
+                        ? <>They pay for the place, {money(off.perMonth, stay.currency)} off a month for {off.hours} hours a week ({wt.fromHours}+ hours cover a dorm bed)</>
+                        : <>They pay for the place ({wt.fromHours}+ hours a week cover a dorm bed)</>
+                    })()
                 })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>the money</a></>}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
@@ -367,12 +373,12 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
       )}
       {plan?.kind === 'estimate' && suggest !== null && (
         <div className="sty-suggest">
-          <p className="sty-quiet">The estimate{wt ? `, with ${s.hours_per_week} hours a week of work-trade` : ''}: {plan.lines.map(l => `${l.minus ? '− ' : ''}${money(Math.round(l.amount), s.currency)} ${l.label.charAt(0).toLowerCase()}${l.label.slice(1)}`).join(', ')} = <b>{money(suggest, s.currency)}</b>{plan.vat ? `, ${plan.vat}` : ''}.</p>
-          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note && wt) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(suggest, s.currency)}</Button>}
+          <p className="sty-quiet">The estimate{wt || est?.hoursOff ? `, with ${s.hours_per_week} hours a week of work-trade` : ''}: {plan.lines.map(l => `${l.minus ? '− ' : ''}${money(Math.round(l.amount), s.currency)} ${l.label.charAt(0).toLowerCase()}${l.label.slice(1)}`).join(', ')} = <b>{money(suggest, s.currency)}</b>{plan.vat ? `, ${plan.vat}` : ''}.</p>
+          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note && wt) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`); else if (!note && est?.hoursOff) setNote(`${est.hoursOff.hours} hours a week of work-trade: ${money(est.hoursOff.perMonth, s.currency)} off a month`) }}>Use {money(suggest, s.currency)}</Button>}
         </div>
       )}
       <div className="sty-form">
-        <label>Total<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>
+        <label>{totalLabel()}<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>
         <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? String(defaultDeposit(t)) : ''} /></label>
         <label>Hold, days<input className="v4-input" inputMode="numeric" value={hold} onChange={e => setHold(e.target.value)} /></label>
         <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 25 hours a week of work-trade; food $20 a day" /></label>
@@ -436,6 +442,8 @@ function Payments({ d, access, busy, run, error }: { d: StayDetail; access: Stay
     const { data } = await supabase.storage.from('stay-payments').createSignedUrl(path, 300)
     if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
   }
+  // Cancelled or declined with nothing paid: Deal and payment already says so, once
+  if (d.stay.stage === 'not_coming' && d.payments.length === 0) return null
   return (
     <section className="v4-card sty-block">
       <h2 className="sty-h2">Payments</h2>
@@ -619,6 +627,9 @@ function SignatureView({ name, path }: { name: string | null; path: string | nul
 const estimateOf = (d: StayDetail) => stayEstimate(d)
 
 /** Today in the community's zone, YYYY-MM-DD (On site is offered only once they can have arrived) */
+/** "Total, incl. 13% VAT": a total the team types is what they pay in all (the estimate's "Use $X" is too) */
+const totalLabel = (currency?: string) => `Total${currency ? ` (${currency})` : ''}${inclVat() ? `, ${inclVat()}` : ''}`
+
 const today = () => {
   try { return new Intl.DateTimeFormat('en-CA', { timeZone: process.env.NEXT_PUBLIC_COMMUNITY_TIME_ZONE || 'UTC' }).format(new Date()) } catch { return new Date().toISOString().slice(0, 10) }
 }
@@ -667,7 +678,7 @@ function MoneyView({ m, stay, payments }: { m: StayMoney; stay: StayDetail['stay
   }
   if (m.kind === 'deal') return (
     <dl className="sty-dl sty-money">
-      <dt>Total</dt><dd><b>{$(m.total)}</b>{m.note && <span className="sty-quiet"> · {m.note}</span>}</dd>
+      <dt>Total</dt><dd><b>{$(m.total)}</b>{inclVat() && <span className="sty-quiet"> {inclVat()}</span>}{m.note && <span className="sty-quiet"> · {m.note}</span>}</dd>
       {m.deposit !== null && <><dt>Deposit</dt><dd>{$(m.deposit)}</dd></>}
       {m.extras > 0 && <><dt>Extras</dt><dd>{$(m.extras)}</dd></>}
       {paidLine}
@@ -719,7 +730,7 @@ function MoneyForm({ d, m, busy, run, error }: { d: StayDetail; m: StayMoney; bu
   return (
     <div className="sty-form sty-money-form">
       {s.booked_before && <p className="sty-quiet sty-wide">From now on the portal keeps this stay&apos;s money: Booked before ends, and Still to pay shows everywhere. Record what they&apos;ve already paid in Payments.</p>}
-      <label>Total ({s.currency})<input className="v4-input" inputMode="decimal" value={total} onChange={e => setTotal(e.target.value)} placeholder="e.g. 600" /></label>
+      <label>{totalLabel(s.currency)}<input className="v4-input" inputMode="decimal" value={total} onChange={e => setTotal(e.target.value)} placeholder="e.g. 600" /></label>
       <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder="None" /></label>
       <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} maxLength={500} onChange={e => setNote(e.target.value)} placeholder="e.g. 25 hours a week of work-trade; food $20 a day" /></label>
       <p className="sty-quiet sty-wide">No email is sent and the room stays as it is.</p>

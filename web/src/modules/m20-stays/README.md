@@ -57,13 +57,13 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
   beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
-  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 10% VAT" and every total
-  "incl. 10% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
+  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 13% VAT" and every total
+  "incl. 13% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
   so it says nothing about VAT.
 - **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
   is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
   Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
-  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore <community>.
+  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
 - **Booking re-test** (29 Nov, decision #145): the bar and "Step x of 9" count the same screens (Where to help stays,
   marked skipped); a card's marks sit on its photo from 640px; Back and Continue keep one width on every step; Check and
   send shows the long answers whole; More about it opens on the first available month; place photos come resized from
@@ -123,7 +123,9 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `(draft)`, `*(new)*`, **To fill** and **To decide** lines, italic notes). The stay agreement's `{{placeholders}}`
   come from the stay (`stayValues`: reference, people, kind of stay, dates, place, room price, hours, food, total,
   deposit, balance); an empty table row or `{{#if key}}…{{/if}}` block is left out. **Food** (`stays.food`: USD 20 a
-  day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Without the notes:
+  day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Under 20 hours every
+  full 5 hours a week take USD 150 off a month, pro rata (`food.everyHours`, `food.offPerMonth`; `lib/work-trade.ts ›
+  hoursOff`, decision #146). Without the notes:
   the values and `agreements.url`, one "I agree", as before.
 - **The agreements' saved copy** (`lib/agreement-copies.ts`, table `stay_agreement_copies`; 28 Nov, after the token
   lost access and guests agreed to "draft"): every read that works saves the note's text, version and read time when
@@ -267,7 +269,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | View | What | File |
 |---|---|---|
 | **Pipeline** (`/admin/people?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
-| **Arriving & leaving** (`/admin/bookings?view=arrivals`) | Who arrives and leaves in the next seven days (and arrivals not marked yet, as Due), a row per stay whose name opens the person's side panel, with **Arrived** (sets On site, logged; admins only, as the database allows) once the day has come (decision #137), then **Undo** for 8 seconds (back to the status it had; later, the stay page's More has **Not arrived yet**, decision #138). Someone who arrives and leaves within the week is in both lists, each row saying the other day, and the tab counts people once (`comingGoingCount`). In order of value: the date and **arrival time** (the booker's `stay_contacts.arrival.time`; nothing asks for it yet, so it shows only once something saves it), room, nights, **still to pay** (`balanceDue` after checked payments: to collect on arrival, still to pay on leaving), **WhatsApp** (Call for someone without WhatsApp), and for a leaver **Next guest the same day** or **Free after** (another booked stay or a room booking starts in that room that day), or **Shared: the other guest stays on**. Test accounts are left out of every Bookings view and count (`admin/test-accounts.ts`). Diet and allergies (step 2's `user_food`) only when given, as tags. Admins and the hospitality lead only, the people who read phones in Contacts | `ComingGoing.tsx`, `ComingGoingList.tsx` |
+| **Arriving & leaving** (`/admin/bookings?view=arrivals`) | Who arrives and leaves in the next seven days (and arrivals not marked yet, as Due), a row per stay whose name opens the person's side panel, with **Arrived** (sets On site, logged; admins only, as the database allows) once the day has come (decision #137), then **Undo** for 8 seconds (back to the status it had; later, the stay page's More has **Not arrived yet**, decision #138). Someone who arrives and leaves within the week is in both lists, each row saying the other day, and the tab counts people once (`comingGoingCount`). In order of value: the date and **arrival time** (the booker's `stay_contacts.arrival.time`; nothing asks for it yet, so it shows only once something saves it), room, nights, **still to pay** (`balanceDue` after checked payments: "still to pay", and "still to pay before they leave" for a leaver), **WhatsApp** (Call for someone without WhatsApp), and for a leaver **Next guest the same day** or **Free after** (another booked stay or a room booking starts in that room that day), or **Shared: the other guest stays on**. Test accounts are left out of every Bookings view and count (`admin/test-accounts.ts`). Diet and allergies (step 2's `user_food`) only when given, as tags. Admins and the hospitality lead only, the people who read phones in Contacts | `ComingGoing.tsx`, `ComingGoingList.tsx` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
@@ -275,7 +277,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 else. First match: **Booked before** (`stays.booked_before`: "Money in <stays.sheetName>", no figure, no reminder) ·
 the **deal** (a total the team set: Total, Deposit, Extras, Paid, Still to pay) · a **deal note with no total** (the note
 and "set the total"; no estimate that would contradict it) · the **estimate** (the place incl. VAT, what work-trade takes
-off, food: "About $X, incl. 10% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
+off, food: "About $X, incl. 13% VAT"; under 20 hours, "Their 10 hours a week ($300 off a month)", decision #146) · nothing. Admins **Set / Change the money** on any stay past Approve without
 approving again (`/api/stays/admin/<id>/money`: no email, the room stays, logged; on a Booked before stay it ends Booked
 before). Cancelled shows what was paid and that the portal refunds nothing. **Copy their private link**
 (`/api/stays/admin/<id>/link`) makes a fresh link to send by WhatsApp when email fails; the log says one was made, never

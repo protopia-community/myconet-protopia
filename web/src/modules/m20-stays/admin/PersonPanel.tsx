@@ -163,7 +163,7 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       <Sec icon="handshake" title="Work-trade">
         {row(COL_LABEL.type, x ? <>{x.guestTypeLabel}{x.guestTypeSet ? '' : quiet(' · worked out from nights and hours')}</> : null)}
         {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
-        {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the place' : null)}
+        {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hoursOff ? `Pays for the place, ${usd(x.hoursOff.perMonth)} off a month for ${x.hoursOff.hours} hours a week` : x?.hours ? 'Pays for the place' : null)}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
         {x?.elsewhere ? row('Money', moneyElsewhere()) : <>

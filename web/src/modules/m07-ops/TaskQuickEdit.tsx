@@ -192,7 +192,7 @@ export function TaskQuickEdit({ task, people, projectOptions, teams: teamsIn, on
         <label style={field}><span style={label}>Person</span>
           <select value={person} onChange={e => change(e.target.value === NAME_TAG ? {} : { assignee_id: e.target.value || null, assignee_name: null })} disabled={asking || busy} style={{ ...pick, ...mark('assignee_id'), ...mark('assignee_name') }}>
             <option value="">Nobody yet</option>
-            {t.assignee_name && <option value={NAME_TAG}>{t.assignee_name} (not on MyCoNet yet)</option>}
+            {t.assignee_name && <option value={NAME_TAG}>{t.assignee_name} (not on the portal yet)</option>}
             {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>

@@ -62,13 +62,17 @@ export async function logStay(admin: SupabaseClient, stayId: string, kind: StayE
   if (error) console.error('stay log', kind, error.message)
 }
 
-/** A new private link for this person (each email carries its own; older ones keep working). Returns the token, shown once */
-export async function issueLink(admin: SupabaseClient, personId: string): Promise<string> {
+/**
+ * A new private link for this person (each email carries its own; older ones keep working). Returns the token, shown
+ * once. `link_sent_at` says a link reached them: set here only when it's `handed` over directly (copied by the team,
+ * opened from their own Dashboard); an email sets it once it's really sent (mail.ts › sendStayMessage). Admin's "Sent,
+ * not opened yet" showed for emails that never went out (QA, 29 Nov)
+ */
+export async function issueLink(admin: SupabaseClient, personId: string, opts: { handed?: boolean } = {}): Promise<string> {
   const token = newToken()
   const { error } = await admin.from('stay_links').insert({ hash: await hashToken(token), person_id: personId })
   if (error) throw new Error(`Could not make a private link (${error.message})`)
-  const { data: p } = await admin.from('stay_people').select('link_sent_at').eq('id', personId).maybeSingle()
-  if (p && !p.link_sent_at) await admin.from('stay_people').update({ link_sent_at: new Date().toISOString() }).eq('id', personId)
+  if (opts.handed) await admin.from('stay_people').update({ link_sent_at: new Date().toISOString() }).eq('id', personId).is('link_sent_at', null)
   return token
 }
 

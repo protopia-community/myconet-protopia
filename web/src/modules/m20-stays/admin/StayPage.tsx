@@ -1,5 +1,6 @@
 'use client'
 
+import { linkStatus } from './link-status'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -209,7 +210,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{showPhone(phone)}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
               <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
-              {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
+              {booker && !booker.is_child && <><dt>Private link</dt><dd>{linkStatus(booker, d.events)}</dd></>}
               {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
             </dl>
             {d.emergency.length > 0 && <p className="sty-quiet">Emergency: {d.emergency.map(em => [em.name, em.relation, em.phone && showPhone(em.phone)].filter(Boolean).join(' · ')).join('; ')}</p>}

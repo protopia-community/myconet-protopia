@@ -107,12 +107,13 @@ export async function POST(req: NextRequest) {
   const s = { check_in: input.checkIn, check_out: input.checkOut }
   const waiting = input.nothingFree && !input.itemId
   const account = user ? 'mine' as const : input.answers.account
-  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link, account) : toGuest.requestSent(s, link, account), 'guest')
+  // Waited for (one email), so the screen says whether the link went out; the team's goes after the response
+  const sent = await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link, account) : toGuest.requestSent(s, link, account), 'guest', { wait: true })
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
   await sendStayMessage(service, stay.id, 'team',
     toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
       sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
-  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, ref: stay.ref, link: user ? `/stay/${stay.token}` : null })
+  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, ref: stay.ref, emailed: sent === 'sent', link: user ? `/stay/${stay.token}` : null })
 }

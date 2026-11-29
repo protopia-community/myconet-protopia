@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     personId = booker?.id ?? null
   }
   if (!personId) return NextResponse.redirect(new URL('/book', req.url))
-  const token = await issueLink(service, personId)
+  const token = await issueLink(service, personId, { handed: true })
   const res = NextResponse.redirect(new URL(`/stay/${token}`, req.url))
   res.headers.set('Referrer-Policy', 'no-referrer')
   res.headers.set('Cache-Control', 'no-store')

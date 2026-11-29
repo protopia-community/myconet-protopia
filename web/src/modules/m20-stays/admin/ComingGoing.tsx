@@ -1,12 +1,13 @@
-import Link from 'next/link'
-import { Icon, Result, Tag } from '@/core/components/v4'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { BOOKED } from '../lib/stages'
-import { addDays, day, fullName, money, partyName, telLink, whatsappLink } from '../lib/show'
+import { BOOKED, type Stage } from '../lib/stages'
+import { addDays, fullName, money, partyName } from '../lib/show'
 import { balanceDue, nights } from '../lib/deal'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
 import type { LooseBooking } from './SheetViews'
+import type { ContactRow } from './contacts-server'
+import type { Ctx } from './ContactsTable'
+import { ComingGoingList } from './ComingGoingList'
 
 /**
  * Bookings › Arriving & leaving (decision #125; was "Arrivals" for both lists): who comes and goes in the next seven
@@ -19,7 +20,12 @@ import type { LooseBooking } from './SheetViews'
 export interface DayRow {
   stayId: string
   name: string
+  /** The booker's key in People (contacts-server), so the name opens their side panel */
+  rowKey: string | null
+  stage: Stage
   date: string
+  /** Arrivals only: the day has passed and the stay isn't On site yet (nobody pressed Arrived) */
+  late?: boolean
   /** Arrivals only: stay_contacts.arrival.time of the booker. Nothing asks for it yet, so it's empty today */
   time: string | null
   room: string | null
@@ -30,6 +36,8 @@ export interface DayRow {
   noWhatsapp: boolean
   /** Leavers only: someone else's stay or booking starts in the same room that day */
   turnover?: boolean
+  /** Leavers only: the room is shared and the other guest stays on, so it isn't free after */
+  stillShared?: boolean
   food: { who: string | null; diet: string; allergies: string | null }[]
 }
 
@@ -47,10 +55,9 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   data: StaysData; today: string; peopleOf: Map<string, StayPersonRow[]>; roomName: Map<string, string>; food: Food
   contacts: Map<string, { phone: string | null; time: string | null }>; loose: LooseBooking[]
 }): { arriving: DayRow[]; leaving: DayRow[]; people: { arriving: number; leaving: number } } {
-  const end = addDays(today, 7)
   const booked = data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage))
-  const arriving = booked.filter(s => s.check_in && s.check_in >= today && s.check_in < end).sort((a, b) => a.check_in!.localeCompare(b.check_in!))
-  const leaving = booked.filter(s => s.check_out && s.check_out >= today && s.check_out < end).sort((a, b) => a.check_out!.localeCompare(b.check_out!))
+  const arriving = booked.filter(s => isArriving(s, today)).sort((a, b) => a.check_in!.localeCompare(b.check_in!))
+  const leaving = booked.filter(s => isLeaving(s, today)).sort((a, b) => a.check_out!.localeCompare(b.check_out!))
   const paysOf = new Map<string, StaysData['payments']>()
   for (const p of data.payments) paysOf.set(p.stay_id, [...(paysOf.get(p.stay_id) ?? []), p])
   const chargesOf = new Map<string, StaysData['charges']>()
@@ -62,6 +69,9 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   for (const s of data.stays) if (BOOKED.includes(s.stage) && s.item_id && s.check_in) starting(s.item_id, s.check_in, s.id)
   for (const b of loose) starting(b.item_id, b.starts_at.slice(0, 10), '')
   const takenAgain = (s: StayRow) => !!s.item_id && (starts.get(`${s.item_id}|${s.check_out}`) ?? []).some(id => id !== s.id)
+  // A shared room (a bed for 2): another booked stay in the same room goes on past this one's last night
+  const staysOn = (s: StayRow) => !!s.item_id && !!s.check_out && data.stays.some(o => o.id !== s.id && o.item_id === s.item_id && BOOKED.includes(o.stage)
+    && !!o.check_in && !!o.check_out && o.check_in < s.check_out! && o.check_out > s.check_out!)
 
   const row = (s: StayRow, date: string, leaver: boolean): DayRow => {
     const people = peopleOf.get(s.id) ?? []
@@ -70,14 +80,18 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
     return {
       stayId: s.id,
       name: partyName(people) || s.ref,
+      rowKey: booker ? booker.profile_id ?? (booker.email ? `e:${booker.email}` : `p:${booker.id}`) : null,
+      stage: s.stage,
       date,
+      late: !leaver && date < today ? true : undefined,
       time: !leaver && booker ? contacts.get(booker.id)?.time ?? null : null,
       room: s.item_id ? roomName.get(s.item_id) ?? null : null,
       nights: nights(s.check_in, s.check_out),
       due: due && due > 0 ? money(due, s.currency) : null,
       phone: (booker && contacts.get(booker.id)?.phone) || people.map(p => contacts.get(p.id)?.phone).find(Boolean) || null,
       noWhatsapp: s.answers?.no_whatsapp === true,
-      turnover: leaver ? takenAgain(s) : undefined,
+      turnover: leaver && !staysOn(s) ? takenAgain(s) : undefined,
+      stillShared: leaver && staysOn(s) ? true : undefined,
       food: people.flatMap(p => {
         const f = p.profile_id ? food[p.profile_id] : undefined
         const diet = f ? [...f.diet.filter(d => d !== 'none'), f.diet_other].filter(Boolean).join(', ') : ''
@@ -95,58 +109,17 @@ export function dayRows({ data, today, peopleOf, roomName, food, contacts, loose
   }
 }
 
-const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const weekday = (d: string) => WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]
-
-function Row({ r, leaver, today }: { r: DayRow; leaver: boolean; today: string }) {
-  const wa = r.noWhatsapp ? telLink(r.phone) : whatsappLink(r.phone)
-  const when = r.date === today ? 'Today' : r.date === addDays(today, 1) ? 'Tomorrow' : weekday(r.date)
-  return (
-    <li className="cg-row">
-      <span className="cg-day"><small>{when}</small><b>{day(r.date)}</b></span>
-      <span className="cg-main">
-        <Link className="cg-open no-min-height" href={`/admin/stays/${r.stayId}`}>{r.name}</Link>
-        <small className="cg-meta">
-          {r.time && <><b>Arrives {r.time}</b> · </>}
-          {[r.room ?? 'No room', r.nights ? `${r.nights} ${r.nights === 1 ? 'night' : 'nights'}` : null].filter(Boolean).join(' · ')}
-        </small>
-        {(r.due || r.turnover !== undefined || r.food.length > 0) && (
-          <span className="cg-tags">
-            {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
-            {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
-            {r.turnover === false && r.room && <Tag icon="bed">Free after</Tag>}
-            {r.food.map((f, i) => (
-              <span key={i} className="cg-food">
-                {f.diet && <Tag icon="bowl">{f.who ? `${f.who}: ` : ''}{f.diet}</Tag>}
-                {f.allergies && <Result tone="attention">{f.who && !f.diet ? `${f.who}: ` : ''}{f.allergies}</Result>}
-              </span>
-            ))}
-          </span>
-        )}
-      </span>
-      {wa && (
-        <a className="v4-btn v4-btn--secondary v4-btn--sm cg-wa" href={wa} target={r.noWhatsapp ? undefined : '_blank'} rel="noopener">
-          <Icon name={r.noWhatsapp ? 'phone' : 'chat'} size={14} /><span>{r.noWhatsapp ? 'Call' : 'WhatsApp'}</span>
-        </a>
-      )}
-    </li>
-  )
+/** Arriving this week, or due already and not marked On site yet (so Arrived can still be pressed the day after) */
+export function isArriving(s: StayRow, today: string) {
+  if (!s.check_in || (!BOOKED.includes(s.stage) && s.stage !== 'left')) return false
+  if (s.check_in >= today) return s.check_in < addDays(today, 7)
+  return s.stage !== 'on_site' && s.stage !== 'left' && !!s.check_out && s.check_out > today
+}
+export function isLeaving(s: StayRow, today: string) {
+  return !!s.check_out && (BOOKED.includes(s.stage) || s.stage === 'left') && s.check_out >= today && s.check_out < addDays(today, 7)
 }
 
-export function ComingGoing({ rows, ready, today }: { rows: ReturnType<typeof dayRows>; ready: boolean; today: string }) {
-  const block = (title: string, list: DayRow[], n: number, leaver: boolean) => (
-    <section className="sty-group">
-      <h2 className="sty-h2">{title} <span className="sty-n">{n}</span></h2>
-      {list.length === 0 ? <p className="sty-quiet">Nobody this week.</p> : (
-        <ul className="cg-list">{list.map(r => <Row key={`${title}-${r.stayId}`} r={r} leaver={leaver} today={today} />)}</ul>
-      )}
-    </section>
-  )
-  return (
-    <div className="sty-today">
-      {!ready && <p className="sty-quiet"><Icon name="info" size={14} /> Diet and allergies show here once Edit profile asks for them.</p>}
-      {block('Arriving this week', rows.arriving, rows.people.arriving, false)}
-      {block('Leaving this week', rows.leaving, rows.people.leaving, true)}
-    </div>
-  )
+export function ComingGoing({ rows, ready, today, people, ctx }: { rows: ReturnType<typeof dayRows>; ready: boolean; today: string; people: ContactRow[]; ctx: Ctx }) {
+  const keys = new Set([...rows.arriving, ...rows.leaving].map(r => r.rowKey).filter(Boolean))
+  return <ComingGoingList rows={rows} ready={ready} today={today} people={people.filter(p => keys.has(p.key))} ctx={ctx} />
 }

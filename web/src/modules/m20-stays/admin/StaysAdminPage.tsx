@@ -16,7 +16,8 @@ import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
 import { LogList, type LogRow } from './LogList'
 import { WorkTrade, type WorkTradeRow, type WorkTradeCandidate } from './WorkTrade'
-import { ComingGoing, dayRows, loadDayContacts } from './ComingGoing'
+import { ComingGoing, dayRows, isArriving, isLeaving, loadDayContacts } from './ComingGoing'
+import { loadTestProfiles, withoutTests } from './test-accounts'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import '../stays-admin.css'
@@ -154,28 +155,33 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
 export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
-  const data = await loadStays(gate.supabase)
+  // Test accounts are left out of every Bookings view and count, as People leaves them out (presence = test)
+  const [all, tests] = await Promise.all([loadStays(gate.supabase), loadTestProfiles(gate.supabase)])
+  const data = withoutTests(all, tests)
   const today = todayKey()
   const peopleOf = groupPeople(data.people)
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
-  const weekEnd = addDays(today, 7)
   const workTrade = workTradeRows(data, peopleOf, roomName, today)
   const workTradeOthers = view === 'work-trade' ? workTradeCandidates(data, peopleOf, today) : []
   const counts: Partial<Record<BookingsView, number>> = {
-    arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
+    arrivals: data.stays.filter(s => isArriving(s, today) || isLeaving(s, today)).length,
     'work-trade': workTrade.length,
   }
-  const loose = view === 'calendar' || view === 'arrivals' ? await looseBookings(gate.supabase, data) : []
+  const daily = view === 'calendar' || view === 'arrivals'
+  // The room bookings with no stay and the people for the side panel don't depend on each other: read them together
+  const [loose, people] = daily ? await Promise.all([looseBookings(gate.supabase, all, tests), loadContacts(gate.supabase, data, false)]) : [[], []]
   const shownMonth = opts.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(opts.month) ? opts.month : monthKey(today)
+  const ctx = { access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }
   return (
     <div className="v4-page sty">
       <BookingsHead on={view} counts={counts} />
-      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today}
-        rows={await loadContacts(gate.supabase, data, false)} ctx={{ access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }} />}
+      {view === 'calendar' && <MonthGrid data={data} peopleOf={peopleOf} loose={loose} month={shownMonth} today={today} rows={people} ctx={ctx} />}
       {view === 'arrivals' && await (async () => {
-        const { ready, food } = await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])
-        const contacts = await loadDayContacts(gate.supabase, data.people.map(p => p.id))
-        return <ComingGoing ready={ready} today={today} rows={dayRows({ data, today, peopleOf, roomName, food, contacts, loose })} />
+        const [{ ready, food }, contacts] = await Promise.all([
+          loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[]),
+          loadDayContacts(gate.supabase, data.people.map(p => p.id)),
+        ])
+        return <ComingGoing ready={ready} today={today} rows={dayRows({ data, today, peopleOf, roomName, food, contacts, loose })} people={people} ctx={ctx} />
       })()}
       {view === 'work-trade' && <WorkTrade rows={workTrade} others={workTradeOthers} canSet={gate.access.admin || gate.access.host} canSetHours={gate.access.admin} />}
       {/* The places to stay (the Bookings inventory, accommodation only) and the tools and spaces, each in its own tab */}
@@ -210,13 +216,14 @@ export function JoinApplications({ rows }: { rows: { id: string; name: string; s
 }
 
 /** Room bookings with no stay (made in Rooms, or brought in from the Availability sheet), so the month shows them */
-async function looseBookings(supabase: SupabaseClient, data: StaysData): Promise<LooseBooking[]> {
+async function looseBookings(supabase: SupabaseClient, data: StaysData, tests?: Set<string>): Promise<LooseBooking[]> {
   const ids = data.rooms.map(r => r.id)
   if (!ids.length) return []
+  // Every stay's bed, test stays' too (pass the data before withoutTests), so a test stay's bed isn't drawn as a booking with no stay
   const linked = new Set(data.stays.map(s => s.booking_id).filter(Boolean))
   const { data: rows } = await supabase.from('bookings').select('id, item_id, starts_at, ends_at, status, user_id')
     .in('item_id', ids).in('status', ['pending', 'confirmed']).limit(3000)
-  const loose = (rows ?? []).filter(b => !linked.has(b.id))
+  const loose = (rows ?? []).filter(b => !linked.has(b.id) && !(b.user_id && tests?.has(b.user_id)))
   const users = [...new Set(loose.map(b => b.user_id).filter(Boolean))] as string[]
   const { data: profs } = users.length ? await supabase.from('user_profiles').select('id, first_name, last_name').in('id', users) : { data: [] }
   const name = new Map((profs ?? []).map(p => [p.id as string, [p.first_name, p.last_name].filter(Boolean).join(' ')]))

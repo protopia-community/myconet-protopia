@@ -11,7 +11,8 @@
 import { useState } from 'react'
 import { Icon, type IconName } from '@/core/components/v4'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
-import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
+import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
+import { stayPrice } from '../lib/work-trade'
 import { dates, day, fullName, money } from '../lib/show'
 import { EARLY } from '../lib/stages'
 import { AccountBox, KeepPosted } from './AccountBox'
@@ -49,7 +50,8 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
   const card = room ? cardOf(kindInfos(book.rooms), room.id) : undefined
   const photo = (card as { photo?: string | null } | undefined)?.photo ?? room?.photo ?? null
   const adults = v.people.filter(p => !p.is_child).length || 1
-  const est = room && s.check_in && s.check_out ? estimateStay(ratesFor(room.prices, adults), new Date(`${s.check_in}T00:00`), new Date(`${s.check_out}T00:00`)) : null
+  // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts)
+  const est = stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week)
   const nights = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00Z`) - Date.parse(`${s.check_in}T00:00Z`)) / 86400000) : 0
   const nightsWord = `${nights} ${nights === 1 ? 'night' : 'nights'}`
 
@@ -130,7 +132,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay, before you arrive. Use the reference {s.ref}.</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
-            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord} · an estimate` : null}
+            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
             rows={rows} />
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && (booker || (!x.hasAccount && v.me.email)) && (
             <div className="rs-extra">

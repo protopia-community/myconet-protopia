@@ -5,7 +5,8 @@
  * throws: what it can't read stays empty and the email says less.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { estimateStay, ratesFor, toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { stayPrice } from './work-trade'
 import { chosenLabel } from '../book/kinds'
 import { sourceLabel } from './show'
 import type { Stage } from './stages'
@@ -62,16 +63,19 @@ export async function loadStayFacts(service: SupabaseClient, stayId: string): Pr
     const nights = checkIn && checkOut ? Math.max(0, Math.round((Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`)) / 86400000)) : 0
 
     let place: string | null = null
+    let allRooms: { tags: string[]; prices: ReturnType<typeof toStayPrices> }[] = []
     if (item) {
-      const { data: all } = await service.from('booking_items').select('name, tags').eq('category', 'accommodation').eq('is_active', true)
+      const { data: all } = await service.from('booking_items').select('name, tags, stay_prices').eq('category', 'accommodation').eq('is_active', true)
+      allRooms = (all ?? []).map(x => ({ tags: (x.tags as string[] | null) ?? [], prices: toStayPrices(x.stay_prices) }))
       place = chosenLabel({ name: item.name as string, tags: (item.tags as string[] | null) ?? [], capacity: item.capacity as number | null },
         (all ?? []).map(x => ({ name: x.name as string, tags: (x.tags as string[] | null) ?? [] })))
     }
 
     const adults = people.filter(p => !p.is_child).length || 1
     const quote = stay.total_amount === null || stay.total_amount === undefined ? null : Number(stay.total_amount)
-    const est = quote === null && item && checkIn && checkOut
-      ? estimateStay(ratesFor(toStayPrices(item.stay_prices), adults), new Date(`${checkIn}T00:00`), new Date(`${checkOut}T00:00`))
+    // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts), as the guest's page says
+    const est = quote === null && item
+      ? stayPrice({ tags: (item.tags as string[] | null) ?? [], prices: toStayPrices(item.stay_prices) }, allRooms, adults, checkIn, checkOut, (stay.hours_per_week as number | null) ?? 0)
       : null
     const answers = (stay.answers ?? {}) as StayAnswers & { no_whatsapp?: boolean }
 

@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
-import { estimateStay, ratesFor, toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
+import { stayPrice } from '../lib/work-trade'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, chargesTotal, defaultDeposit, nights } from '../lib/deal'
@@ -96,7 +97,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
   const roomRow = d.rooms.find(r => r.id === stay.item_id)
   const adults = d.people.filter(p => !p.is_child).length || 1
-  const est = stay.check_in && stay.check_out && roomRow ? estimateStay(ratesFor(toStayPrices(roomRow.stay_prices), adults), new Date(`${stay.check_in}T00:00`), new Date(`${stay.check_out}T00:00`)) : null
+  // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts), as the guest's page says
+  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
+  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), adults, stay.check_in, stay.check_out, stay.hours_per_week) : null
   const a = stay.answers ?? {}
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
 
@@ -167,7 +170,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
                 <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}</b>
-                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}` : ''}</small>
+                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}${est.workTrade ? ` (work-trade: ${est.workTrade.dorm ? 'dorm bed for the hours' : `${money(Math.round(est.workTrade.credit), stay.currency)} off for the hours`}, food ${money(est.workTrade.perDay, stay.currency)} a day)` : ''}` : ''}</small>
                 {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
               </span>
             </div>

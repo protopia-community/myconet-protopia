@@ -242,6 +242,18 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 
+**The stay page's money** (`lib/money.ts`, Sonia's QA pass of 29 Nov): one breakdown in Deal and payment, nowhere
+else. First match: **Booked before** (`stays.booked_before`: "Money in <stays.sheetName>", no figure, no reminder) ·
+the **deal** (a total the team set: Total, Deposit, Extras, Paid, Still to pay) · a **deal note with no total** (the note
+and "set the total"; no estimate that would contradict it) · the **estimate** (the place incl. VAT, what work-trade takes
+off, food: "About $X, incl. 13% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
+approving again (`/api/stays/admin/<id>/money`: no email, the room stays, logged; on a Booked before stay it ends Booked
+before). Cancelled shows what was paid and that the portal refunds nothing. **Copy their private link**
+(`/api/stays/admin/<id>/link`) makes a fresh link to send by WhatsApp when email fails; the log says one was made, never
+the link. **Clashes** (`lib/clash.ts`): the same place on overlapping nights, both asking or booked, unless they share one
+room booking (a room booked for two). The More menu offers only the status changes that fit (someone on site: Departed);
+Cancelled asks first; Escape closes it.
+
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
 decline and add go through `/api/stays/admin/…` because they may need a placeholder profile (service role) first.
 Join applications waiting show at the top of People; Admin › Applications still opens them.

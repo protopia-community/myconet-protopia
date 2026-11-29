@@ -8,6 +8,7 @@
 .stc--waiting_list { --st-bg: #ffe4cc; --st-ink: #8a4b12; --st-dot: #e8873a; }
 .stc--deposit_paid { --st-bg: #e6f5c9; --st-ink: #4d6b12; --st-dot: #8bbf2a; }
 .stc--fully_paid { --st-bg: #d3f1dc; --st-ink: #2e7a4a; --st-dot: #3bab68; }
+.stc--booked_before { --st-bg: #e3efe6; --st-ink: #3f6b4f; --st-dot: #7fae8f; }
 .stc--arriving { --st-bg: #ccefe8; --st-ink: #1d6b5c; --st-dot: #2aa58e; }
 .stc--on_site { --st-bg: #7c4ddb; --st-ink: #ffffff; --st-dot: #7c4ddb; }
 .stc--left { --st-bg: #ebeef7; --st-ink: #5d6380; --st-dot: #9aa0b8; }

@@ -46,3 +46,11 @@ export function clashMap(stays: ClashStay[]): Map<string, Clash[]> {
   }
   return out
 }
+
+/** One line for a card or the side panel: "Already booked 30 Nov – 4 Dec by PROTO-1007" / "Also wanted by PROTO-1234, PROTO-5678" */
+export function clashLine(c: Clash[], range: (checkIn: string, checkOut: string) => string): string {
+  if (!c.length) return ''
+  const held = c.filter(x => x.holds)
+  if (held.length) return `Already booked ${range(held[0].check_in, held[0].check_out)} by ${held.map(x => x.ref).join(', ')}`
+  return `Also wanted by ${c.map(x => x.ref).join(', ')}`
+}

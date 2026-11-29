@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.155.2',
+    date: '2026-11-29',
+    title: 'Dropdown arrows stay inside their frame',
+    items: ['Every dropdown\'s arrow now sits inside its frame instead of being cut off at the edge.'],
+  },
+  {
     version: 'v4.155.1',
     date: '2026-11-29',
     title: 'The migration check catches two files with the same number',

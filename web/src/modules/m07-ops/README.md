@@ -27,7 +27,7 @@ Ideas  →  Backlog  →  In progress  →  Review  →  Done
 | `TaskModal.tsx` | A task's window (a task of its own or a subtask): fields, tags, "Added by", subtasks, watch. Every save or delete is announced on the page (`emitTaskChange` / `onTaskChange`), so the board, the List and the Drafts panel all move the card at once. A subtask's window has **Open full page**. |
 | `ProjectModal.tsx` | A task with subtasks, in a window over the board (clicking its card): its fields, tags, "Added by", its subtasks at the bottom (open, tick done, add), and **Open full page**. ⌘/Ctrl-click on the card still opens the page. |
 | `PersonPicker.tsx` | **Assigned to**: a list with round avatars (photo or initials), full names and a search box. |
-| `CirclePicker.tsx` | **Circle** in the task windows: a list with each circle's seal (a native select can't show them). |
+| `CirclePicker.tsx` | Re-exports the shared v4 `CirclePicker` (`@/core/components/v4/CirclePicker`): every circle field shows the seals. |
 | `TagPicker.tsx` | Tags (`tags text[]` on `projects` and `deliverables`, migration `20270115000000_task_tags.sql`): pick or type, pills in a delicate tint per tag (decision #133) on cards, the board's **All tags** filter. |
 | `types.ts` | Shared types — `Project`, `ProjectSummary`, `Deliverable`, `ProjectUpdate`, `CollaborationAgreement`, `MyProposal`. |
 

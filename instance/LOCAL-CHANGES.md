@@ -13,6 +13,17 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — People on a phone; side panel in the stay page's order; test accounts out of every count (Claude, for Sonia) · **core exception**
+- What: phone grid pins only Name and Cards is a phone's default; cards open the side panel; Needs action is its own
+  filter; the panel follows the stay page (About them first, actions under Next step) and shows a room clash, also on
+  review cards; "Marked on site" tag; test accounts out of every People list and count and the menu's
+  (`lib/test-accounts.ts`, `?tests=1`); tab counts mean "needs the team"; the menu's next step puts a stay request first;
+  words (not recorded, Type, 1 stay, Room available after, Imported room booking, the placeholder log line, $, years);
+  grid polish (sticky group labels, no jump, 14px resize, Type on click). Decision #137. Behind `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/**` (admin, lib, css), `web/src/core/lib/menu-server.ts`,
+  `web/src/app/admin/people/page.tsx`, `web/src/app/api/stays/admin/[id]/confirm/route.ts`, `LEXICON.md`,
+  `design/decisions.md`, `changes/people-phone-panel.md`.
+
 ## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
 - What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
   **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note

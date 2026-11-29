@@ -115,7 +115,7 @@ export function MonthsTable({ data, peopleOf, loose, today }: { data: StaysData;
   })
   return (
     <div className="mt">
-      <p className="sty-quiet">Like the Monthly Arrivals and Monthly Totals tabs: booked and confirmed stays (requests hold nothing). Nights sold count every bed-night; the money is for stays arriving that month; occupancy is nights sold over {rooms.length} beds × the days.</p>
+      <p className="sty-quiet">Like the Monthly Arrivals and Monthly Totals tabs: approved and booked stays (requests hold nothing). Nights sold count every bed-night; the money is for stays arriving that month; occupancy is nights sold over {rooms.length} beds × the days.</p>
       <div className="sh-scroll">
         <table className="sh-table mt-table">
           <thead><tr><th>Month</th><th>Arrivals</th><th className="num">Nights sold</th><th className="num">Total</th><th className="num">Paid</th><th className="num">To be paid</th><th className="num">Occupancy</th></tr></thead>

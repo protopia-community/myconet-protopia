@@ -161,7 +161,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
               <h2 id="nc-check-h" className="nc-h">{communityName}’s portal</h2>
               <p className="nc-sub">One place where the people of {communityName} meet, plan and decide together.</p>
               <ul className="nc-here" aria-label="What you’ll find here">
-                <li><a href="/members"><IconTile name="users" tone="grey" /><b>Members</b><small>Who’s here and what they offer</small></a></li>
+                <li><a href="/members"><IconTile name="users" tone="grey" /><b>Members</b><small>Who they are and what they offer</small></a></li>
                 <li><a href="/calendar"><IconTile name="calendar" tone="grey" /><b>Calendar</b><small>Events, and who’s staying</small></a></li>
                 <li><a href="/amenities"><IconTile name="home" tone="grey" /><b>The space</b><small>Where people live and work</small></a></li>
                 <li className="off"><span><IconTile name="handshake" tone="grey" off /><b>Work together</b><small>Tasks and decisions, once you’ve joined</small></span></li>

@@ -75,7 +75,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
     const waiting = app?.status === 'pending' || app?.status === 'reviewing'
     return {
       next: waiting
-        ? { title: 'Your application is in', line: 'A circle lead reads it and answers you.', href: '/join' }
+        ? { title: DESIGN_REVIEW ? 'You’ve asked to join' : 'Your application is in', line: `${cap(JOIN_REVIEWER)} reads it and answers you.`, href: '/join' }
         : { title: 'Start joining', line: 'Joining lets you offer help on tasks and ask to join a circle.', href: '/join' },
       journey: 0,
       counts,

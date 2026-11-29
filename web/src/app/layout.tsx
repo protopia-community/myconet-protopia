@@ -28,7 +28,7 @@ const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tig
 
 // With joining at once, people read "<community> Portal", never MyCoNet (LEXICON.md › Joining; Sonia, 28 Nov): the tab,
 // and the link preview an invite link shows on WhatsApp
-const TITLE = JOIN_AT_ONCE ? `${COMMUNITY_NAME} Portal` : `${COMMUNITY_NAME} · MyCoNet`
+const TITLE = `${COMMUNITY_NAME} Portal`
 const DESCRIPTION = JOIN_AT_ONCE
   ? `The ${COMMUNITY_NAME} Portal: where the people of ${COMMUNITY_NAME} meet, plan and decide together.`
   : `The member portal for ${COMMUNITY_NAME}, a regenerative neighborhood. Connect, plan, and build together.`

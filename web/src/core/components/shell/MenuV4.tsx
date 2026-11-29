@@ -213,7 +213,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
           {BRAND_MARK
             ? <img className="mv4-mark mv4-mark--img" src={BRAND_MARK} alt="" aria-hidden="true" />
             : <span className="mv4-mark" aria-hidden="true">{COMMUNITY_NAME.slice(0, 1).toUpperCase()}</span>}
-          <span className="mv4-brand__txt"><b>{COMMUNITY_NAME}</b><small>on MyCoNet</small></span>
+          <span className="mv4-brand__txt"><b>{COMMUNITY_NAME}</b><small>Portal</small></span>
         </Link>
         {!rail && toggle}
         <button ref={closeRef} type="button" className="mv4-close" onClick={onClose} aria-label="Close the menu"><Icon name="x" size={16} /></button>

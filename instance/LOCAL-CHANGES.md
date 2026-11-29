@@ -18,9 +18,20 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   edge when more is below; Who sees you shows the photo, a profile preview, who sees each part, and "Do not show my
   profile to other members" unticked by default. Behind `"stays"`; no migration.
 - Why: Sonia, 29 Nov: "3rd question is hidden", "already show my photo", "this whole slide can be much better and descriptive".
-- Also: every booker gets an account: the private link opens on "Choose a password" in every state (decision #134).
+- Also: every booker gets an account: the private link opens on "Choose a password" in every state (decision #135).
 - Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book/AccountBox.tsx,book/StayStatus.tsx,book.css,README.md}`,
   `design/decisions.md`, `changes/who-sees-you-slide.md`.
+=======
+
+## 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (Claude, for Sonia) · **core exception**
+- What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
+  hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests
+  and travel plans are one pale card each. The section eye says "Who sees this: Members ▾". Your own profile page
+  shows what members see first, then "Just for you" (Only me sections, what's missing, You and Protopia). `"sectionVisibility": true`.
+  Decision #134. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
+- Files: `web/src/app/profile/edit/page.tsx`, `web/src/modules/m01-network/{profile-review.css,section-eye.css,SectionEye.tsx,ProfileReview.tsx}`,
+  `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
+- Core later? yes, with the profile visibility upstream (workstream E).
 
 ## 2026-11-29 — The next step shows only what's yours (Claude, for Sonia) · **core exception**
 - What: for everyone joined, the menu's and My dashboard's next step is, first match wins: a person waiting on you

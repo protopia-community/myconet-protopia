@@ -78,7 +78,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
-- **Choose a password** (decision #134): every booker gets an account. Without one, the private page's first card, in
+- **Choose a password** (decision #135): every booker gets an account. Without one, the private page's first card, in
   every state and for anyone on the stay with an email, asks for a password (`AccountBox first`, `/account`); then it
   says to sign in next time. The booking's done screen and Who sees you say the link is where they choose it.
 

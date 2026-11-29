@@ -17,7 +17,7 @@ show me' unclicked, and this whole slide can be much better and descriptive".
   and stay) each saying who sees it; **Do not show my profile to other members**, unticked by default (same
   `answers.show_profile`, still shared unless ticked); and a line that the private link is where they make the
   account with a password.
-- **Choose a password** (decision #134; Sonia: "let's go with the proposal"): `book/AccountBox.tsx` gets a `first`
+- **Choose a password** (decision #135; Sonia: "let's go with the proposal"): `book/AccountBox.tsx` gets a `first`
   card (key badge, why, the email, one password field, Save; then "Sign in next time"). `book/StayStatus.tsx` shows it
   first for a visitor without an account who has an email, in every state; the old collapsed box after booking is gone
   (Finish booking keeps its own). The done screen: "Open it and choose a password: that's your Protopia Portal

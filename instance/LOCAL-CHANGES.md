@@ -45,6 +45,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/book/page.tsx`, `web/src/app/api/stays/link/[token]/account/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `design/screenshots/people-hours-food-2026-11-29/`, `changes/people-work-trade-words.md`.
 
+## 2026-11-29 — Your stay keeps the portal's menu when signed in; its progress bar colours again (Claude, for Sonia) · **core exception**
+- What: signed in, `/stay/<token>` renders inside AppShell instead of the bare StaysShell; `/book`, `/stay/lost` and
+  visitors keep the bare layout. The private page's finished bars are dark again (a CSS rule lost with the step names).
+  Behind `"stays"`; no migration. Decision #131.
+- Files: `web/src/core/components/shell/AppShell.tsx`, `web/src/app/stay/[token]/page.tsx`,
+  `web/src/modules/m20-stays/book/PrivateStay.tsx`, `web/src/modules/m20-stays/book.css`, `design/decisions.md`,
+  `changes/stay-page-menu.md`.
+
 ## 2026-11-28 — Work-trade in the price: 20 h a week = a dorm bed, food $20 a day (Claude, for Sonia) · **core exception**
 - What: the estimate everywhere (wizard, private page, Admin's stay page, emails) takes a dorm bed off for 20+ hours a
   week and adds food at $20 a day; a dorm bed costs only the food. The stays notes say so. No migration. Decision #128.

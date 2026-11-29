@@ -16,7 +16,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 ## 2026-11-29 — Stays' daily jobs run every morning from the Worker's own Cron Trigger (Claude, for Sonia) · **core exception**
 - What: `"stays": { "dailyHour": 6 }`; a custom Worker entry adds `scheduled`, an hourly cron runs `/api/stays/daily` at
   06:00 Costa Rica time. The route sends the summary once a day, leaves test stays out of team emails and numbers, and
-  sends no payment reminders to stays with no money here. No migration; secret `STAYS_DAILY_SECRET`.
+  sends no payment reminders to stays with no money here. Balance reminders 3 days before arrival and once more a day
+  later (was 14 days; Sonia's rule, 29 Nov). No migration; secret `STAYS_DAILY_SECRET`.
 - Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
 - Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
   `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.

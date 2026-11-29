@@ -23,9 +23,9 @@ extensively both mobile and desktop"):
 6. **The balance wording.** Sonia's answer, 29 Nov, word for word: *"3 days before you arrive we sent email with a
    reminder if it wasnt paid - then we remind them one day after, then when they arrive we make sure in pern"*.
    So every screen says the rest is paid **before you arrive** (we remind 3 days before), not "due when you arrive"
-   (today in `FinishFlow.tsx` and `instance/config.jsonc` stays notes). The daily job (`api/stays/daily/route.ts`)
-   reminds **14 days** before arrival today: change it to 3 days before, then a second reminder one day later
-   (read as 2 days before arrival; confirm with Sonia in the PR), then in person on arrival (the team's next step).
+   (today in `FinishFlow.tsx` and `instance/config.jsonc` stays notes). **Done in the daily job** (stays-daily-cron
+   session, PR `claude/stays-balance-3-days`): it reminds 3 days before arrival, again a day later if still unpaid,
+   nothing on the day. Left for you: the screens' and notes' wording.
    The agreement text lives in the second brain (`hospitality/stay-agreement.md`): its wording must match too.
 7. The cancel confirmation is tiny and doesn't say what happens to a paid deposit.
 8. "I agree" button plus a separate checkbox gives "Tick 'I agree'": make it one control (check how #297's signature

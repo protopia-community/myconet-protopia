@@ -19,6 +19,10 @@ moved to Ready to arrive and run-out holds never let their rooms go. Now the Wor
   no team email and no number in the summary. Stays with no money here (imported from room bookings, no total) never
   get a hold or balance reminder, and a hold that ran out is not released when the guest arrives today or is already
   here: the summary asks the team instead.
+- **Balance reminders, as the community does it** (Sonia, 29 Nov: "3 days before you arrive we sent email with a
+  reminder if it wasnt paid - then we remind them one day after, then when they arrive we make sure in pern"): the
+  first 3 days before arrival (was 14), a second a day later if still unpaid (`data.job = 'balance_due_again'`), none
+  on the day itself. Each once; not for test stays or stays with no money here.
 - Files: `web/worker.ts` (new), `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
   `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`. No migration. Secret: `STAYS_DAILY_SECRET`
   (already needed by the route).

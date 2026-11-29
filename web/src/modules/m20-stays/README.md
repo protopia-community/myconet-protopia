@@ -219,8 +219,8 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 
 One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
-widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: stay, actions, where they
-are, log). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: **Open stay page** first, then the stay
+page's sections, compact, read from `GET /api/stays/admin/<id>`; then actions, where they are, the last 10 log lines). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
 `set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
 

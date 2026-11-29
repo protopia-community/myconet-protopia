@@ -42,6 +42,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `supabase/migrations/20270116000000_stays_agreement_copies.sql`, `supabase/tests/agreement-copies-boundary.sql`,
   `web/src/modules/m20-stays/lib/{agreement-copies.ts,agreements.ts,mail.ts,messages.ts}`,
   `web/src/modules/m20-stays/README.md`, `changes/agreements-saved-copy.md`.
+## 2026-11-29 — People's side panel in the stay page's sections (Claude, for Sonia) · **core exception**
+- What: `PersonPanel` shows Open stay page first, then About them · Contact · Accommodation · Volunteering · Deal and
+  payment · Next step, compact, read from the stay page's own API; the row's short facts while it loads. Behind
+  `"stays"`; no migration.
+- Files: `web/src/modules/m20-stays/admin/PersonPanel.tsx`, `web/src/modules/m20-stays/panel.css`,
+  `web/src/modules/m20-stays/README.md`, `changes/person-panel-sections.md`.
 
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all

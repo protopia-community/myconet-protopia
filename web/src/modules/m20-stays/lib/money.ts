@@ -21,6 +21,10 @@ export const moneyElsewhere = (sheet = STAY_SETTINGS?.sheetName) => `Money in ${
 /** "incl. 13% VAT", or '' when the community charges none */
 export const inclVat = (percent = STAY_RULES.vatPercent) => (percent > 0 ? `incl. ${percent}% VAT` : '')
 
+/** What a guest's total says about VAT, as the booking wizard says it: "incl. 13% VAT", except when the total is only
+ *  food (a dorm bed on work-trade: no place is charged), or there is no VAT */
+export const vatSay = (est: StayPrice | null) => (est?.workTrade?.dorm ? '' : inclVat())
+
 export interface MoneyLine { label: string; amount: number; minus?: boolean }
 
 export type StayMoney =

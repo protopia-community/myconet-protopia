@@ -11,11 +11,14 @@
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
-import { balanceDue, chargesTotal, nights } from '../lib/deal'
+import { nights } from '../lib/deal'
+import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
+import { clashLine, clashesWith, type Clash } from '../lib/clash'
+import { stayEstimate } from './estimate'
 import { STAGE_LABEL } from '../lib/stages'
 import type { StayDetail } from './admin-server'
 import type { ContactRow } from './contacts-server'
@@ -107,24 +110,26 @@ function logWhen(iso: string): string {
   return t.toLocaleString('en-GB', { day: 'numeric', month: 'short', ...(other ? { year: 'numeric' } : {}), hour: '2-digit', minute: '2-digit' })
 }
 
-/** Another open request wants this room on some of the same nights (the row: lib/overlaps.ts); with `taken`, the room
- *  is already booked on some of them (the stay page's own check, admin-server.ts › bedTaken), so Approve would fail */
-export function ClashLine({ refs, taken }: { refs: string[]; taken?: string[] | null }) {
+/** Another stay wants this place on some of the same nights (lib/clash.ts, the stay page's rule): "Already booked 30 Nov –
+ *  4 Dec by PROTO-1007" / "Also wanted by …"; with `taken`, a room booking holds it too (admin-server.ts › bedTaken:
+ *  bookings made in Bookings, which the stays don't cover), so Approve would be refused */
+export function ClashLine({ clash, taken }: { clash: Clash[]; taken?: string[] | null }) {
+  const line = clashLine(clash, dates)
   return (
     <p className="pp-clash" role="note"><Icon name="alert" size={14} />
-      <span>{taken ? <>Room already booked on some of these nights{taken.length ? ` (${taken.join(', ')})` : ' (in Bookings)'}: Approve would be refused. </> : null}
-        {refs.length ? <>Same room, same nights as {refs.join(', ')}: only one can be approved.</> : null}</span>
+      <span>{line ? <>{line}{clash.some(c => c.holds) ? ': Approve would be refused.' : ': only one can be approved.'} </> : null}
+        {taken && !clash.some(c => c.holds) ? <>Room already booked on some of these nights{taken.length ? ` (${taken.join(', ')})` : ' (in Bookings)'}: Approve would be refused.</> : null}</span>
     </p>
   )
 }
 
-/** The panel's clash line: the stay page's checks once the stay has loaded, the row's until then */
-function PanelClash({ d, rowClash }: { d: StayDetail | null; rowClash?: string[] }) {
-  const open = (st: string) => ['lead', 'new', 'talking', 'call_booked', 'waiting_list'].includes(st)
-  const refs = d ? d.sameRoom.filter(o => open(o.stage) && open(d.stay.stage)).map(o => o.ref) : rowClash ?? []
-  const taken = d && open(d.stay.stage) ? d.bedTaken?.refs ?? null : null
-  if (!refs.length && !taken) return null
-  return <ClashLine refs={refs} taken={taken} />
+/** The panel's clash line: the stay page's check once the stay has loaded, the row's until then; not on a closed stay */
+function PanelClash({ d, rowClash }: { d: StayDetail | null; rowClash?: Clash[] }) {
+  const closed = d && ['left', 'not_coming'].includes(d.stay.stage)
+  const clash = d ? clashesWith(d.stay, d.sameRoom) : rowClash ?? []
+  const taken = d && !closed && ['lead', 'new', 'talking', 'call_booked', 'waiting_list'].includes(d.stay.stage) ? d.bedTaken?.refs ?? null : null
+  if (closed || (!clash.length && !taken)) return null
+  return <ClashLine clash={clash} taken={taken} />
 }
 
 /**
@@ -158,14 +163,19 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       <Sec icon="handshake" title="Work-trade">
         {row(COL_LABEL.type, x ? <>{x.guestTypeLabel}{x.guestTypeSet ? '' : quiet(' · worked out from nights and hours')}</> : null)}
         {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
-        {row('Bed and food', x?.covered ? `Their hours pay for a dorm bed · food ${usd(x.food) ?? `${usd(foodPerDay())} a day`}${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the room' : null)}
+        {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the place' : null)}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
-        {row(COL_LABEL.total, s.total !== null ? usd(s.total) : x?.noAmount ? unknown : 'Set when an admin approves')}
-        {row(COL_LABEL.paid, x?.noAmount ? unknown : usd(x?.paid))}
-        {row(COL_LABEL.toBePaid, x?.noAmount ? unknown : x?.toBePaid !== null && x?.toBePaid !== undefined ? <>{usd(x.toBePaid)}{x.owedNote ? quiet(` · ${x.owedNote}`) : null}</> : null)}
-        {r.money && row('Money', <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>)}
-        {row(COL_LABEL.payMethod, v('payMethod'))}
+        {x?.elsewhere ? row('Money', moneyElsewhere()) : <>
+          {/* The same words as the stay page (lib/money.ts): a total, else "About" the price list's estimate */}
+          {s.total !== null ? row(COL_LABEL.total, usd(s.total))
+            : x?.estimate && x.toBePaid !== null ? row('About', <>{usd(x.toBePaid)}{x.vat ? quiet(` · ${x.vat}`) : null}</>)
+            : row(COL_LABEL.total, x?.noAmount ? unknown : quiet('No total yet'))}
+          {row(COL_LABEL.paid, x?.noAmount ? unknown : usd(x?.paid))}
+          {s.total !== null && row('Still to pay', x?.noAmount ? unknown : usd(x?.toBePaid))}
+          {r.money && row('Money', <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>)}
+          {row(COL_LABEL.payMethod, v('payMethod'))}
+        </>}
       </Sec>
       <NextStep text={r.nextStep} on={r.nextStepOn} actions={actions} />
     </>
@@ -229,8 +239,9 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
   const room = d.rooms.find(x => x.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
-  const due = balanceDue(stay.total_amount, d.payments, d.charges ?? [])
-  const extras = chargesTotal(d.charges ?? [])
+  // One breakdown of the money, the stay page's (lib/money.ts): Booked before has none, a deal (or a deal note) beats
+  // the estimate, the estimate is "About $X · incl. 13% VAT"
+  const m = stayMoney(stay, d.payments, d.charges ?? [], stayEstimate(d), x => money(x, stay.currency))
   const toCheck = d.payments.filter(p => !p.checked_at && (p.claimed_at || p.wise_seen)).length
   const wt = workTradeOf(stay.hours_per_week, n)
   const quiet = (t: string) => <span className="sty-quiet">{t}</span>
@@ -259,22 +270,18 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
         {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? null : quiet(' · worked out from nights and hours')}</dd></>}
         {stay.hours_per_week ? <>
           <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
-          <dt>Bed and food</dt><dd>{wt.covered ? <>Their hours pay for a dorm bed · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)})` : ''}{r.sheet?.owedNote === 'difference + food' || r.sheet?.owedNote === 'difference' ? quiet(' · this place costs the difference') : null}{r.sheet?.foodCharged ? quiet(' · food is in the extra charges instead') : null}</> : `Pays for the room (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
+          {/* The rule in words, as the stay page says it; a deal the team made beats the rule (PROTO-3535's "full work
+              exchange for a private room" showed the dorm-bed rule and $600 of food) */}
+          <dt>Bed and food</dt><dd>{m.kind === 'deal' || m.kind === 'note' ? 'As agreed with the team' : m.kind === 'elsewhere' ? m.label
+            : wt.covered ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{room && !(d.rooms.find(x => x.id === stay.item_id)?.tags ?? []).includes('dorm-bed') ? quiet(' · this place costs the difference') : null}{r.sheet?.foodCharged ? quiet(' · food is in the extra charges instead') : null}</>
+            : `They pay for the place (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Daily work for their own projects</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
         </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not recorded</span> : quiet('No work-trade this stay')}</dd></>}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
-        {stay.total_amount === null ? <>
-          <dt>Total</dt><dd>{r.sheet?.noAmount ? <span className="pp-unknown">not recorded</span> : quiet('Set when an admin approves')}</dd>
-          {r.sheet?.owedNote && r.sheet.toBePaid !== null && <><dt>Still to pay</dt><dd>{money(r.sheet.toBePaid, stay.currency)}{quiet(` · ${r.sheet.owedNote}`)}</dd></>}
-        </> : <>
-          <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}{stay.deposit_amount !== null ? quiet(` · deposit ${money(stay.deposit_amount, stay.currency)}`) : null}</dd>
-          {extras > 0 && <><dt>Extras</dt><dd>{money(extras, stay.currency)}</dd></>}
-          <dt>Still to pay</dt><dd>{due ? money(due, stay.currency) : <Result tone="good">Paid</Result>}{toCheck ? <> <Result tone="attention">{toCheck} to check</Result></> : null}</dd>
-          {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
-          <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)}` : quiet('Not yet')}</dd>
-        </>}
+        <PanelMoney m={m} stay={stay} toCheck={toCheck} />
+        {stay.stage !== 'not_coming' && !stay.booked_before && <><dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)}` : quiet('Not yet')}</dd></>}
       </Sec>
       <NextStep text={d.staff?.next_step ?? null} on={d.staff?.next_step_on ?? null} actions={actions} />
     </>
@@ -288,4 +295,37 @@ function Sec({ icon, title, children }: { icon: 'user' | 'chat' | 'bed' | 'hands
       <dl className="pp-dl">{children}</dl>
     </section>
   )
+}
+
+/** Deal and payment, compact: the stay page's breakdown (StayPage › MoneyView) as rows of the panel's list */
+function PanelMoney({ m, stay, toCheck }: { m: StayMoney; stay: StayDetail['stay']; toCheck: number }) {
+  const $ = (n: number) => money(n, stay.currency)
+  const quiet = (t: string) => <span className="sty-quiet">{t}</span>
+  const check = toCheck ? <> <Result tone="attention">{toCheck} to check</Result></> : null
+  if (m.kind === 'elsewhere') return <><dt>Money</dt><dd>{m.label}</dd></>
+  const paid = m.paid > 0 ? <><dt>Paid</dt><dd>{$(m.paid)}{check}</dd></> : null
+  const extras = m.extras > 0 ? <><dt>Extras</dt><dd>{$(m.extras)}</dd></> : null
+  if (stay.stage === 'not_coming') return <><dt>Paid</dt><dd>{m.paid > 0 ? $(m.paid) : quiet('Nothing')}{quiet(stay.closed_as === 'declined' ? ' · declined' : ' · cancelled')}</dd></>
+  if (m.kind === 'deal') return <>
+    <dt>Total</dt><dd><b>{$(m.total)}</b>{m.note ? quiet(` · ${m.note}`) : null}</dd>
+    {m.deposit !== null && <><dt>Deposit</dt><dd>{$(m.deposit)}</dd></>}
+    {extras}{paid}
+    <dt>Still to pay</dt><dd>{m.due > 0 ? <b>{$(m.due)}</b> : <Result tone="good">Paid</Result>}{!paid && check}</dd>
+  </>
+  if (m.kind === 'note') return <>
+    <dt>Deal</dt><dd>{m.note}</dd>
+    <dt>Total</dt><dd>{quiet('Not set yet: set it on the stay page so what they pay shows everywhere')}</dd>
+    {extras}{paid}
+    {m.due !== null && m.due > 0 && <><dt>Still to pay</dt><dd><b>{$(m.due)}</b>{quiet(' (the extras)')}</dd></>}
+  </>
+  if (m.kind === 'estimate') return <>
+    <dt>Deal</dt><dd>{quiet('No deal yet. By the price list:')}</dd>
+    {m.lines.map(l => <Fragment key={l.label}><dt>{l.label}</dt><dd>{l.minus ? '− ' : ''}{$(Math.round(l.amount))}</dd></Fragment>)}
+    <dt>About</dt><dd><b>{$(Math.round(m.total))}</b>{m.vat ? quiet(` · ${m.vat}`) : null}</dd>
+    {extras}{paid}
+  </>
+  return <>
+    <dt>Total</dt><dd>{quiet(`No total yet${stay.item_id ? '' : ': pick a place and dates for an estimate'}`)}</dd>
+    {extras}{paid}
+  </>
 }

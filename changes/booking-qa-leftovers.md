@@ -9,7 +9,7 @@ public:
   - A place's calendar opens on its first month with an available night.
   - Place photos load as small copies, so the cards and the summary appear right away.
 ---
-The coordinator's re-test of the booking wizard after the QA pass (29 Nov), the seven leftovers. Decision #143.
+The coordinator's re-test of the booking wizard after the QA pass (29 Nov), the seven leftovers. Decision #144.
 - **Step count**: the bar and "Step 4 of 9" count the same screens (`shownSteps` in `BookFlow.tsx`). Where to help keeps
   its place after Time; after "Not this time" it's a dashed, struck-out segment ("skipped"), so the total no longer
   drops from 9 to 8, and a phone's bar no longer shows 8 segments under "of 9".

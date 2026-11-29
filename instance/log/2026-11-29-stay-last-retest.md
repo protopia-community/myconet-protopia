@@ -1,4 +1,4 @@
-# 2026-11-29 — Stays: the last re-test items (PR open)
+# 2026-11-29 — Stays: the last re-test items (PR #326, open)
 - From the review session's final re-test after v4.162.0: "Yes, cancel" busy with "Cancelling…"; a cancelled paid
   stay says what was paid and the stay agreement's credit lines; no Create your account on a cancelled stay; one account
   prompt per page; Whole stay pays with both Wise links, then I paid; VAT once on Your stay and on You paid.

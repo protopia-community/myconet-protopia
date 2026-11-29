@@ -162,8 +162,16 @@
    #117): a mark per screen, a stepped track, big tiles for a choice, a segmented control for a short one, cards for
    people, Check and send as a summary card. Still one phone screen per step (#102). */
 .sb-progress--steps { height: auto; background: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.sb-progress--steps > span { display: grid; gap: 6px; min-width: 0; height: auto; align-content: start; background: none; transition: none; }
 .sb-progress--steps i { height: 4px; border-radius: 4px; background: var(--ctl, #e3e8f4); }
-.sb-progress--steps i.on { background: var(--ink); }
+.sb-progress--steps .on > i { background: var(--ink); }
+.sb-progress__name { display: none; }
+@media (min-width: 1024px) {
+  .sb-progress__name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink-4); text-align: left; }
+  .sb-progress--steps button.sb-progress__name { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 500; color: var(--ink-3); cursor: pointer; }
+  .sb-progress--steps button.sb-progress__name:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+  .sb-progress--steps [aria-current='step'] .sb-progress__name { color: var(--ink); font-weight: 600; }
+}
 .sb-head { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
 .sb-step { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
 .sb-badge { width: 40px; height: 40px; border-radius: 999px; flex: none; display: grid; place-items: center; color: var(--ink); background: var(--blue, #d6e4ff); }
@@ -219,16 +227,6 @@
 .sb-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sb-add button { height: 48px; border: 1.5px dashed var(--rule, rgba(17,19,23,.18)); border-radius: 16px; background: none; font: inherit; font-size: 15px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 
-/* WhatsApp: the country's code (the v4 ComboBox, with flags) joined to the number in one field */
-.sb-phone { display: flex; align-items: stretch; border-radius: 12px; background: var(--ctl, #e3e8f4); }
-.sb-phone:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
-.sb-phone__cc { flex: none; }
-.sb-phone__cc .cb-field { background: none; padding: 0 8px 0 12px; gap: 6px; border-radius: 12px 0 0 12px; }
-.sb-phone__cc .cb-field b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.sb-phone__num { flex: 1; min-width: 0; min-height: 48px; border: 0; border-left: 1px solid var(--rule, rgba(17,19,23,.14)); background: none; padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
-.sb-flag { font-size: 20px; line-height: 1; width: 24px; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-.sb-nowa { display: flex; align-items: flex-start; gap: 10px; margin-top: 2px; font-size: 15px; color: var(--ink-2); cursor: pointer; }
-.sb-nowa input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
 
 /* A question above its field */
 .sb-q { display: grid; gap: 6px; }

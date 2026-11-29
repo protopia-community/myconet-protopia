@@ -217,6 +217,12 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     share: 'Who sees you',
     check: mode === 'edit' ? 'Check your changes' : 'Check and send',
   }
+  /** The short names on the desktop's progress bar (the coordinator's audit, 28 Nov: not only segments) */
+  const stepName: Record<StepKey, string> = {
+    room: 'Place', dates: 'Dates', who: "Who's coming", time: 'Time', help: 'Where to help',
+    contact: signedIn ? (v.noWhatsapp ? 'Phone' : 'WhatsApp') : 'Your details', about: 'About you', share: 'Who sees you',
+    check: mode === 'edit' ? 'Check' : 'Check and send',
+  }
   const help: Record<StepKey, string> = {
     dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is free. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: 'Tap a place to choose it, or More about it for photos, prices and where it is.',
@@ -237,7 +243,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     // Phone: one column as before. Desktop (1024+): the place step is a gallery under its title; every other step puts
     // the question on the left and the answers, then Back and Continue, on the right (decision #118)
     <div className={`sb sb--flow ${step === 'room' ? 'sb--gallery' : 'sb--split'}`}>
-      <div className="sb-progress sb-progress--steps" aria-hidden="true">{steps.map((s, j) => <i key={s} className={j <= i ? 'on' : undefined} />)}</div>
+      {/* A segment per screen; on a desktop each with its name, the ones done a way back to them */}
+      <nav className="sb-progress sb-progress--steps" aria-label="Steps">{steps.map((s, j) => (
+        <span key={s} className={j <= i ? 'on' : undefined} aria-current={j === i ? 'step' : undefined}>
+          <i />
+          {j < i ? <button type="button" className="sb-progress__name" onClick={() => go(s)}>{stepName[s]}</button> : <b className="sb-progress__name">{stepName[s]}</b>}
+        </span>
+      ))}</nav>
       <div className="sb-body" ref={top}>
         <div className="sb-intro">
           <div className="sb-head">
@@ -392,7 +404,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 <span className="sb-card__txt"><b>{SHOW_ME_LABEL}</b><small>{v.showProfile ? SHOWN_LINE : PRIVATE_LINE}</small></span>
                 <i className="sb-switch__track"><i /></i>
               </button>
-              <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} You can change it any time from your profile.</p>
+              <p className="sb-note">{v.showProfile ? 'Tap to make it private.' : 'Tap to share it again.'} Once you&apos;ve made your account, change it and choose what&apos;s shared from your profile.</p>
             </div>
           )}
 

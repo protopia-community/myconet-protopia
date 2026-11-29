@@ -12,16 +12,23 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/core/components/v4'
 import { PhotoStrip } from '@/core/components/PhotoStrip'
-import { estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
+import { STAY_RULES, estimateStay, fmtMoney, ratesFor } from '@/modules/m15-bookings/lib/pricing'
 import { addMonth, freeFor, freeStretches, included, monthNights, shareOf, type KindInfo } from './kinds'
 
 const firstLine = (s: string | null) => (s ? s.split(/(?<=[.!?])\s|\n/)[0].trim() : '')
+/**
+ * Tax is added on top of the places' prices (stays.vatPercent, 13 in Protopia), so every price says so (the QA pass,
+ * 29 Nov: "13% VAT is added silently"): a place's rate "+ 13% VAT", a total "incl. 13% VAT"
+ */
+const VAT = STAY_RULES.vatPercent
+export const PLUS_VAT = VAT > 0 ? ` + ${VAT}% VAT` : ''
+export const INCL_VAT = VAT > 0 ? `incl. ${VAT}% VAT` : ''
 export const fromNight = (k: KindInfo) => {
   const p = k.prices
   if (!p) return 'Price on request'
-  if (p.night !== undefined) return `from ${fmtMoney(p.night)} a night`
-  if (p.week !== undefined) return `from ${fmtMoney(p.week)} a week`
-  return p.month !== undefined ? `from ${fmtMoney(p.month)} a month` : 'Price on request'
+  if (p.night !== undefined) return `from ${fmtMoney(p.night)} a night${PLUS_VAT}`
+  if (p.week !== undefined) return `from ${fmtMoney(p.week)} a week${PLUS_VAT}`
+  return p.month !== undefined ? `from ${fmtMoney(p.month)} a month${PLUS_VAT}` : 'Price on request'
 }
 
 export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
@@ -33,12 +40,13 @@ export function PlaceCards({ kinds, chosen, onChoose, onMore }: {
         const on = k.name === chosen
         return (
           <div key={k.name} className={`pl-card${on ? ' on' : ''}`}>
-            <button type="button" className="pl-card__pick" aria-pressed={on} onClick={() => onChoose(k)}>
+            <button type="button" className="pl-card__pick" aria-pressed={on} aria-label={`${k.label}, ${fromNight(k)}${marksSay(k).length ? `, ${marksSay(k).join(', ').toLowerCase()}` : ''}`} onClick={() => onChoose(k)}>
               {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={24} /></span>}
               <span className="pl-card__txt">
-                <span className="pl-card__name"><b>{k.label}</b><Marks k={k} /></span>
+                <span className="pl-card__name"><b>{k.label}</b></span>
                 {k.description && <small className="pl-card__line">{firstLine(k.description)}</small>}
                 <small className="pl-card__price">{fromNight(k)}</small>
+                <Marks k={k} />
               </span>
               {on && <span className="pl-card__on"><Icon name="check" size={16} /></span>}
             </button>
@@ -79,6 +87,7 @@ export function PlacePop({ k, siteMapUrl, today, onChoose, onClose }: { k: KindI
                 <thead><tr><th /><th>Night</th><th>Week</th><th>Month</th></tr></thead>
                 <tbody>{row(p.two ? 'One person' : 'Price', p)}{p.two && row('Two people', p.two)}</tbody>
               </table>
+              {VAT > 0 && <p className="pl-pop__vat">Prices before {VAT}% VAT, which is added to the total.</p>}
             </>}
             {siteMapUrl && k.pin && <>
               <h3>Where it is</h3>
@@ -113,7 +122,7 @@ export function NotFree({ kind, kinds, checkIn, checkOut, adults, nothingFree, w
             return (
               <button key={k.name} type="button" className="pl-nf__alt" onClick={() => onSwitch(k, rooms[0].id)}>
                 {k.photo ? <img src={k.photo} alt="" /> : <span className="pl-card__ph"><Icon name="bed" size={18} /></span>}
-                <span><b>{k.label}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all` : fromNight(k)}</small></span>
+                <span><b>{k.label}</b><small>{e ? `About ${fmtMoney(Math.round(e.total))} in all${INCL_VAT ? `, ${INCL_VAT}` : ''}` : fromNight(k)}</small></span>
                 <Icon name="right" size={16} />
               </button>
             )
@@ -148,7 +157,10 @@ function Availability({ k, today }: { k: KindInfo; today: string }) {
   const [month, setMonth] = useState(() => monthNights([], now, today).nights.filter(n => !n.past).length < 7 ? addMonth(now, 1) : now)
   const { lead, nights } = monthNights(k.rooms, month, today)
   const many = k.rooms.length > 1
-  const stretches = freeStretches(nights, dayMonth)
+  // Opened on next month (under a week of this one left): the words still count this month's last nights, so it never
+  // says "from 1 Dec" when 29 and 30 Nov are open (the QA pass, 29 Nov)
+  const before = month === addMonth(now, 1) ? monthNights(k.rooms, now, today).nights : []
+  const stretches = freeStretches([...before, ...nights], dayMonth)
   const name = `${MONTH[Number(month.slice(5, 7)) - 1]}${month.slice(0, 4) === today.slice(0, 4) ? '' : ` ${month.slice(0, 4)}`}`
   return (
     <div className="pl-av">
@@ -176,17 +188,20 @@ function Availability({ k, today }: { k: KindInfo; today: string }) {
   )
 }
 
-/** Small marks on a card: a desk, a private bathroom; faint when only some of its places have it */
+const MARKS = [['desk', 'laptop', 'a desk', 'Desk'], ['private-bathroom', 'drop', 'a private bathroom', 'Own bathroom']] as const
+const marksOf = (k: KindInfo) => MARKS.map(([tag, icon, what, word]) => {
+  const share = shareOf(k, tag)
+  return { icon, word: share === 'some' ? `Some: ${word.toLowerCase()}` : word, share, say: share === 'all' ? (k.rooms.length > 1 ? `Each has ${what}` : `With ${what}`) : `Some have ${what}` }
+}).filter(m => m.share !== 'none')
+const marksSay = (k: KindInfo) => marksOf(k).map(m => m.say)
+
+/** Small marks on a card: a desk, a private bathroom, each with its word (not only on hover); faint when only some have it */
 function Marks({ k }: { k: KindInfo }) {
-  const marks = ([['desk', 'laptop', 'a desk'], ['private-bathroom', 'drop', 'a private bathroom']] as const)
-    .map(([tag, icon, what]) => ({ icon, what, share: shareOf(k, tag) })).filter(m => m.share !== 'none')
+  const marks = marksOf(k)
   if (!marks.length) return null
   return (
-    <span className="pl-marks">
-      {marks.map(m => {
-        const say = m.share === 'all' ? (k.rooms.length > 1 ? `Each has ${m.what}` : `With ${m.what}`) : `Some have ${m.what}`
-        return <span key={m.icon} className={`pl-mark${m.share === 'some' ? ' pl-mark--some' : ''}`} title={say}><Icon name={m.icon} size={14} label={say} /></span>
-      })}
+    <span className="pl-marks" aria-hidden="true">
+      {marks.map(m => <span key={m.icon} className={`pl-mark${m.share === 'some' ? ' pl-mark--some' : ''}`} title={m.say}><Icon name={m.icon} size={13} />{m.word}</span>)}
     </span>
   )
 }

@@ -8,6 +8,7 @@ const V4 = (process.env.NEXT_PUBLIC_DESIGN ?? instance.design ?? '') === 'v4'
 const STAYS = instance.stays?.requests === true
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ['127.0.0.1'], // TEMP local test, revert
   // Also set here so `next dev` shows the right name without a generated env file
   env: { NEXT_PUBLIC_COMMUNITY_NAME: instance.displayName },
   images: {

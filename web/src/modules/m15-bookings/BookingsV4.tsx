@@ -9,7 +9,7 @@ import {
   type IconName, type Status,
 } from '@/core/components/v4'
 import type { Booking, BookingCategory, BookingItem, BookingsTab, AroundPlace } from './types'
-import { CATEGORY_META, STATUS_META, canManageItem, fmtBookingRange, personName, type BookingScope } from './lib/inventory'
+import { CATEGORY_META, STATUS_META, canManageItem, fmtBookingRange, personFullName, personName, type BookingScope } from './lib/inventory'
 import AmenitiesMap from './AmenitiesMap'
 import { KIND_META, isKind } from '@/modules/m19-map/lib/places'
 import { SpaceTabs } from '@/core/components/SpaceTabs'
@@ -80,7 +80,11 @@ export type BookingsV4Model = {
 }
 
 export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals: React.ReactNode }) {
-  const [adminView, setAdminView] = useState<'calendar' | 'requests' | 'inventory' | 'map'>(vm.pending.length ? 'requests' : 'calendar')
+  // With Stays on, Manage places manages places only: who stays in which room is the Bookings calendar, from the stays
+  // (a room's calendar here read the room bookings, named each bar after whoever made the booking and missed a second
+  // guest sharing a room, so the two calendars disagreed). Tools and spaces keep their calendar
+  const roomsWithStays = STAYS_ON && vm.scope === 'stays'
+  const [adminView, setAdminView] = useState<'calendar' | 'requests' | 'inventory' | 'map'>(vm.pending.length ? 'requests' : roomsWithStays ? 'inventory' : 'calendar')
   const counts = vm.categories.map(c => `${vm.activeItems.filter(i => i.category === c).length} ${CATEGORY_META[c].label.toLowerCase()}`).join(' · ')
   // The design review (decision #23): heading "The space", one toolbar row, kinds and tags inside Filter
   if (DESIGN_REVIEW && !vm.admin) return <SpaceReviewPage vm={vm} modals={modals} />
@@ -111,13 +115,14 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
       {vm.admin ? (
         <>
           <ChipRow>
-            <Chip on={adminView === 'calendar'} onClick={() => setAdminView('calendar')}>Calendar</Chip>
+            {!roomsWithStays && <Chip on={adminView === 'calendar'} onClick={() => setAdminView('calendar')}>Calendar</Chip>}
             <Chip on={adminView === 'requests'} onClick={() => setAdminView('requests')} count={vm.pending.length || undefined}>Requests</Chip>
             <Chip on={adminView === 'inventory'} onClick={() => setAdminView('inventory')}>Inventory</Chip>
             <Chip on={adminView === 'map'} onClick={() => setAdminView('map')}>Map</Chip>
-            {vm.embedded && vm.isManager && <Button size="sm" icon="plus" variant="secondary" onClick={vm.add}>Add a room</Button>}
+            {vm.embedded && vm.isManager && <Button size="sm" icon="plus" variant="secondary" onClick={vm.add}>{vm.scope === 'resources' ? 'Add a tool or space' : 'Add a room'}</Button>}
           </ChipRow>
-          {adminView === 'calendar' && <BookingsCalendar vm={vm} />}
+          {roomsWithStays && <p className="v4-muted">Who stays where, night by night, is on the <Link href="/admin/bookings">Bookings calendar</Link>.</p>}
+          {adminView === 'calendar' && !roomsWithStays && <BookingsCalendar vm={vm} />}
           {adminView === 'requests' && <Requests vm={vm} />}
           {adminView === 'inventory' && <Inventory vm={vm} />}
           {adminView === 'map' && <MapEditor vm={vm} />}
@@ -481,7 +486,7 @@ function Requests({ vm }: { vm: BookingsV4Model }) {
 function Inventory({ vm }: { vm: BookingsV4Model }) {
   const mine = vm.scopeItems
     .filter(i => canManageItem(i, vm.userId, vm.role, vm.leadCircles))
-    .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name))
+    .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }))
   return (
     <>
       <SectionHead title="Inventory you can manage" />
@@ -530,11 +535,13 @@ function BookingsCalendar({ vm }: { vm: BookingsV4Model }) {
     if (!el || !day || !name) return null
     return { el, w: day.offsetWidth, nameW: name.offsetWidth }
   }
+  // The heading names the days on screen, past the sticky names column (a day cut by a few pixels still counts)
   const sync = () => {
     const m = measure()
     if (!m || !m.w) return
-    const first = Math.round(m.el.scrollLeft / m.w)
-    const count = Math.max(1, Math.floor((m.el.clientWidth - m.nameW) / m.w))
+    const shown = m.el.clientWidth - m.nameW
+    const first = Math.ceil(m.el.scrollLeft / m.w - 0.05)
+    const count = Math.max(1, Math.floor((m.el.scrollLeft + shown) / m.w + 0.05) - first)
     setView(v => (v.first === first && v.count === count ? v : { first, count }))
   }
   const goTo = (idx: number, smooth = true) => {
@@ -564,14 +571,19 @@ function BookingsCalendar({ vm }: { vm: BookingsV4Model }) {
   // Rooms first (who stays where), then any tool or space booked in these days
   const rows = vm.scopeItems
     .filter(i => i.is_active && (i.category === 'accommodation' || inWindow.some(b => b.item_id === i.id)))
-    .sort((a, b) => Number(b.category === 'accommodation') - Number(a.category === 'accommodation') || a.name.localeCompare(b.name))
+    // Beds in number order: bed 1, 2 … 10, not 1, 10, 2
+    .sort((a, b) => Number(b.category === 'accommodation') - Number(a.category === 'accommodation') || a.name.localeCompare(b.name, undefined, { numeric: true }))
   const col = (iso: string, end: boolean) => {
     const t = new Date(iso).getTime() - from.getTime()
     const idx = end ? Math.ceil(t / DAY) : Math.floor(t / DAY)
     return Math.min(DAYS, Math.max(0, idx)) + 1
   }
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', o)
-  const staying = inWindow.filter(b => vm.itemById.get(b.item_id)?.category === 'accommodation' && new Date(b.starts_at) <= vm.now! && new Date(b.ends_at) > vm.now!)
+  const now = vm.now
+  const staying = inWindow.filter(b => vm.itemById.get(b.item_id)?.category === 'accommodation' && new Date(b.starts_at) <= now && new Date(b.ends_at) > now)
+  // Tools and spaces: what's in use today (the rooms' "staying tonight" means nothing there)
+  const dayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+  const inUse = inWindow.filter(b => vm.itemById.get(b.item_id)?.category !== 'accommodation' && new Date(b.starts_at) < dayEnd && new Date(b.ends_at) > today)
   const first = Math.min(view.first, DAYS - 1)
   const last = Math.min(first + view.count - 1, DAYS - 1)
   const onToday = first <= DAYS_BACK && last >= DAYS_BACK
@@ -579,7 +591,7 @@ function BookingsCalendar({ vm }: { vm: BookingsV4Model }) {
   return (
     <>
       <div className="v4-sec">
-        <h2>{fmt(days[first], { day: 'numeric', month: 'short' })} – {fmt(days[last], { day: 'numeric', month: 'short' })} · {staying.length} staying tonight</h2>
+        <h2>{fmt(days[first], { day: 'numeric', month: 'short' })} – {fmt(days[last], { day: 'numeric', month: 'short' })} · {vm.scope === 'resources' ? `${inUse.length} booked today` : `${staying.length} staying tonight`}</h2>
         <span className="v4-ph__actions">
           <Button size="sm" variant="secondary" icon="left" disabled={first === 0} onClick={() => goTo(first - 7)}>Earlier</Button>
           {!onToday && <Button size="sm" variant="secondary" onClick={() => goTo(DAYS_BACK)}>Today</Button>}
@@ -613,8 +625,8 @@ function BookingsCalendar({ vm }: { vm: BookingsV4Model }) {
                   {inWindow.filter(b => b.item_id === item.id).map(b => (
                     <span key={b.id} className={`v4-cal__bar v4-cal__bar--${b.status}`}
                       style={{ gridColumn: `${col(b.starts_at, false)} / ${col(b.ends_at, true)}` }}
-                      title={`${personName(b.person)} · ${fmtBookingRange(b, item.category)} · ${STATUS_META[b.status].label}`}>
-                      <span>{personName(b.person)}{b.status === 'pending' ? ' · waiting' : ''}</span>
+                      title={`${personFullName(b.person)} · ${fmtBookingRange(b, item.category)} · ${b.status === 'pending' ? 'Waiting for approval' : 'Booked'}`}>
+                      <span>{personFullName(b.person)}{b.status === 'pending' ? ' · waiting' : ''}</span>
                     </span>
                   ))}
                 </div>

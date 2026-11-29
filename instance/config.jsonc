@@ -43,7 +43,7 @@
   // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
   "hostingQuestions": true,
   // Who sees each section of a profile, chosen per section with an eye on Edit profile (Sonia, 28 Nov 2026; on in the
-  // code 29 Nov, decision #132). Migration 20270111000000_profile_visibility.sql is applied; the database switch goes with
+  // code 29 Nov, decision #134). Migration 20270111000000_profile_visibility.sql is applied; the database switch goes with
   // the deploy: `update public.community_settings set section_visibility = true where id;`. Off: both back to false.
   "sectionVisibility": true,
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;

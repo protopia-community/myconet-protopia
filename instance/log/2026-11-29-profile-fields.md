@@ -3,7 +3,7 @@
 - **What:** Sonia: "the formatting is not uniform. also spaces to add information are not appealing … still missing
   the eyeball icon and visibility settings for each one". She chose one eye per section (built in #243, switch was off).
   Every field is now label → hint → box with one box style; tabs' parts have headings; offers, requests and travel plans
-  are cards; the eye says "Who sees this". Decision #132.
+  are cards; the eye says "Who sees this". Decision #134.
 - **Switch:** `"sectionVisibility": true` in `instance/config.jsonc`. Still needed at go-live:
   `update public.community_settings set section_visibility = true where id;` on the live database (asked Sonia).
 - **Checked:** lint (0 errors), type check, icon check; screenshots at 1280 and 375 px from the local app against an

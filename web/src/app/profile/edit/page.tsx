@@ -326,7 +326,7 @@ function ValueChips({ value, onChange }: { value: string[]; onChange: (v: string
   )
 }
 
-/** One field, laid out the same way everywhere (decision #132): its label, a hint under the label when it needs one,
+/** One field, laid out the same way everywhere (decision #134): its label, a hint under the label when it needs one,
  *  then the box to fill in. `id` is where "Still to add" scrolls to. */
 function Field({ label, hint, id, children }: { label: React.ReactNode; hint?: React.ReactNode; id?: string; children: React.ReactNode }) {
   return (

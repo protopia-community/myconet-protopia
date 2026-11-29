@@ -17,7 +17,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
   hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests
   and travel plans are one pale card each. The section eye says "Who sees this: Members ▾". `"sectionVisibility": true`.
-  Decision #132. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
+  Decision #134. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
 - Files: `web/src/app/profile/edit/page.tsx`, `web/src/modules/m01-network/{profile-review.css,section-eye.css,SectionEye.tsx}`,
   `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
 - Core later? yes, with the profile visibility upstream (workstream E).

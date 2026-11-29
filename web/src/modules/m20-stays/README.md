@@ -57,7 +57,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
-  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is free"; to the team "Female dorm
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the team "Female dorm
   bed" or "Private room, any one".
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
@@ -235,7 +235,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 
 | Table | Holds | Who reads |
 |---|---|---|
-| `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is free" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
+| `stays` | Who booked (`booker_id`), dates, the room wanted (`item_id`) or "nothing I want is available" (`nothing_free`, `wish`), hours a week and skills, the answers as typed (`answers`), where it came from (`source_channel`, `source_by`, `source_note`: from the link, never asked), the stage, the deal (`total_amount`, `deposit_amount`, `hold_until`), the agreements' version, the room booking once confirmed (`booking_id`) | the people on it, admins, the hospitality lead |
 | `stay_people` | Everyone coming, the booker first: name, email, child and age, their profile (placeholder or account), when their private link was first sent and first opened | the people on that stay, admins, the hospitality lead |
 | `stay_links` | The private links' **hashes** (several per person: each email carries one) | the server only |
 | `stay_request_log` | The booking link's limits per email and per address (hashed, 30 days) | the server only |

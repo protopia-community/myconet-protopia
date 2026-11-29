@@ -110,7 +110,7 @@ export default function BookingsClient({
       return { text: `In use until ${new Date(current.ends_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, color: '#b45309' }
     }
     if (holding.length) return { text: `Free now · next booking ${new Date(holding[0].starts_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`, color: '#16a34a' }
-    return { text: 'Free now', color: '#16a34a' }
+    return { text: 'Available now', color: '#16a34a' }
   }
 
   async function book(item: BookingItem, startsAt: Date, endsAt: Date, note: string, guests = 1): Promise<string | null> {

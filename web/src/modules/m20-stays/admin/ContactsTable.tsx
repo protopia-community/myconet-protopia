@@ -300,7 +300,7 @@ export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; 
       <span role="cell" className="ct-c ct-stage" data-label="Status">
         <StatusPill status={s?.status ?? null} missing={s?.missing} />{r.stays > 1 && <small>{r.stays} stays</small>}
       </span>
-      <span role="cell" className="ct-c" data-label="Stay">{s ? <>{dates(s.checkIn, s.checkOut)}<small>{s.room ?? (s.nothingFree ? 'Nothing free' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}{s.stage === 'confirmed' && s.holdUntil ? ` · held to ${day(s.holdUntil)}` : ''}</small></> : ''}</span>
+      <span role="cell" className="ct-c" data-label="Stay">{s ? <>{dates(s.checkIn, s.checkOut)}<small>{s.room ?? (s.nothingFree ? 'Nothing available' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}{s.stage === 'confirmed' && s.holdUntil ? ` · held to ${day(s.holdUntil)}` : ''}</small></> : ''}</span>
       <span role="cell" className="ct-c" data-label="Next step">{r.nextStep ? <>{r.nextStep}{r.nextStepOn && <small className={late ? 'ct-late' : undefined}>{late ? 'Late · ' : ''}{day(r.nextStepOn)}</small>}</> : ''}</span>
       <span role="cell" className="ct-c" data-label="Money">{r.money && <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>}</span>
       <span role="cell" className="ct-c ct-wide-only" data-label="Came from">{r.cameFrom ?? ''}</span>

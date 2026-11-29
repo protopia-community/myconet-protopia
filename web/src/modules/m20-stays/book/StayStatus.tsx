@@ -129,16 +129,16 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           )}
         </div>
         <div className="sb-content">
+          {/* Choose a password first, in every state, for anyone on the stay with an email (decision: every booker gets an
+              account; Sonia, 29 Nov: "let's go with the proposal") */}
+          {viewer === 'visitor' && !x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} first />}
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. Use the reference {s.ref}.</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
             sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : ''} · an estimate` : null}
             rows={rows} />
-          {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && (booker || (!x.hasAccount && v.me.email)) && (
-            <div className="rs-extra">
-              {booker && <KeepPosted token={token} initial={!!s.answers.keep_posted} />}
-              {!x.hasAccount && v.me.email && <AccountBox token={token} email={v.me.email} open={!!s.answers.want_account && booker} />}
-            </div>
+          {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
+            <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>
           )}
           {/* Nothing to do now: where to go next (Sonia, 28 Nov: "how do i explore the portal") */}
           {!mustAct && (viewer === 'visitor' ? (
@@ -147,7 +147,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
                 <a className="sb-go" href="/about" target="_blank" rel="noopener"><Icon name="compass" size={16} /> Explore the portal</a>
                 <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>
               </div>
-              <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay.</p>
+              {x.hasAccount
+                ? <p className="rs-go__line"><Icon name="key" size={14} /> Sign in to come back to your stay, or keep this link.</p>
+                : <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay until you choose a password.</p>}
             </div>
           ) : (
             <div className="rs-go">

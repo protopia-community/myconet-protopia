@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Stays: the last re-test items (Claude, for Sonia) · **core exception**
+- What: "Yes, cancel" busy with "Cancelling…"; a cancelled paid stay shows what was paid and the stay agreement's lines on
+  cancelling and credit; no account card on a cancelled stay and one account prompt per page; Whole stay pays with the
+  deposit's and the balance's Wise links, then I paid; VAT once on Finish booking's Your stay and on You paid.
+- Why: the review session's final re-test after v4.162.0 (29 Nov).
+- Files: `web/src/modules/m20-stays/book/{PrivateStay.tsx,StayStatus.tsx,FinishFlow.tsx}`, `web/src/modules/m20-stays/book.css`,
+  `changes/stay-last-retest.md`, screenshots in `instance/design/screenshots/stay-last-retest-2026-11-29/`.
+
 ## 2026-11-29 — Work-trade under 20 hours, on-site imports Booked before (Claude, for Sonia) · **core exception**
 - What: under 20 hours a week, USD 150 off a month for every full 5 hours (`stays.food.everyHours: 5`,
   `offPerMonth: 150` in `instance/config.jsonc`; `lib/work-trade.ts › hoursOff`), shown wherever the price shows; the

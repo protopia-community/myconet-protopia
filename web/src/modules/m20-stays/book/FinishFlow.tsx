@@ -79,12 +79,15 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
   // The Wise link an admin made for this payment (a link carries its amount): the deposit's, or the balance's.
   // The whole stay, or a balance with no link of its own, is paid with the account details
   const wiseLink = (kind === 'deposit' ? s.pay_link : kind === 'balance' ? s.balance_link : null) || ''
+  // The whole stay with both links: the deposit's, then the balance's, then one "I paid" (QA re-test, 29 Nov: Whole stay
+  // only said "We'll send details on WhatsApp")
+  const wiseBoth = kind === 'full' && s.pay_link && s.balance_link ? [s.pay_link, s.balance_link] : null
   const [file, setFile] = useState<File | null>(null)
   const [copied, setCopied] = useState('')
   const ready = !!x.settings?.wise.details.some(d => d.value.trim())
   const [opened, setOpened] = useState(false)
   // No Wise link and no account details: nothing to pay with yet, so no "I paid" (the team sends the details)
-  const canPay = !!wiseLink || ready
+  const canPay = !!wiseLink || !!wiseBoth || ready
   // Each step starts at its top (the reading screens are long)
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => { body.current?.scrollTo(0, 0) }, [i])
@@ -135,7 +138,8 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
   }
   const help: Record<Step, string> = {
     answers: 'Is this still right? Change anything that has moved on.',
-    stay: 'What we said yes to. If something is off, tell us before you go on.',
+    // VAT once for the whole table, not on every line (QA re-test, 29 Nov)
+    stay: `What we said yes to${x.vat ? `; all amounts ${x.vat}` : ''}. If something is off, tell us before you go on.`,
     live: contract ? 'Our values and the Community Agreements. Read them once for this stay.' : 'Read them once for this stay, then agree.',
     terms: 'The terms of your stay. Then sign once for both.',
     pay: 'In the payment\'s reference, write your full name, so we can find it.',
@@ -193,7 +197,7 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
               : <div className="sb-check">
                   <Fact label="Room" value={v.roomName ?? 'To be agreed'} /><Fact label="Dates" value={dates(s.check_in, s.check_out)} />
                   {!!s.hours_per_week && <Fact label="Hours" value={`${s.hours_per_week} a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}`} />}
-                  <Fact label="Total" value={`${money(s.total_amount, s.currency)}${x.vat ? `, ${x.vat}` : ''}`} />
+                  <Fact label="Total" value={money(s.total_amount, s.currency)} />
                 </div>}
             {s.deal_note && <div className="sb-check"><Fact label="What follows" value={s.deal_note} /></div>}
             {told ? <p className="sb-note"><Icon name="check" size={14} /> Sent. The team will write to you on WhatsApp; your room stays held.</p>
@@ -248,9 +252,14 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
               {/* VAT said as the booking wizard says it; the copied amount stays a plain figure */}
               <CopyLine label={x.vat ? `Amount, ${x.vat}` : 'Amount'} value={money(amount, s.currency)} copied={copied} onCopy={copy} />
               <CopyLine label="Reference" value={payRef} copied={copied} onCopy={copy} />
-              {!wiseLink && ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
+              {!wiseLink && !wiseBoth && ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
             </div>
-            {wiseLink
+            {wiseBoth && <div className="sb-wise2">
+              <p className="sb-note">Two Wise payments: the deposit, then the rest. Then tap &quot;I paid&quot;.</p>
+              <a className="sb-doc" href={wiseBoth[0]} target="_blank" rel="noopener"><Icon name="external" size={16} /> 1 · Pay the deposit, {money(deposit, s.currency)}</a>
+              <a className="sb-doc" href={wiseBoth[1]} target="_blank" rel="noopener"><Icon name="external" size={16} /> 2 · Pay the rest, {money(total - deposit, s.currency)}</a>
+            </div>}
+            {wiseBoth ? null : wiseLink
               ? opened && <>
                   <p className="sb-note">Paid in Wise? Tap &quot;I paid&quot;.</p>
                   {/* Wise stays at hand after the first tap (a closed tab, a payment that didn't go through) */}
@@ -263,7 +272,7 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
 
         {step === 'paid' && (
           <div className="sb-fields">
-            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)} with the reference ${payRef}`} wrap /></div>
+            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)}${x.vat ? ` (${x.vat})` : ''} with the reference ${payRef}`} wrap /></div>
             <label className="sb-file">
               <Icon name="image" size={18} /> {file ? file.name : 'Add a screenshot (optional)'}
               <input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />

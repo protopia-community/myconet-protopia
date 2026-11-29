@@ -1,4 +1,4 @@
-# 2026-11-29 — People: hours and food, every field, one word per idea (PR open, not merged, not deployed)
+# 2026-11-29 — People: hours and food, every field, one word per idea (#279 live, see `2026-11-29-pr-279-people-hours-food-live.md`)
 - Sonia's review of the live People grid (28 Nov): who volunteers and how many hours; volunteers who don't pay a bed
   must pay food; every button and pill clear; Alban's fields; "on-site" vs "staying"; fields unreadable with the side
   panel open; Alban (On site, no stay) missing from the list.
@@ -17,6 +17,6 @@
   screen, steward vs circle lead, agreements' Pending words) is a separate change across modules.
 - Overlap: `claude/bookings-work-trade` (another session) also edits LEXICON.md, StayPage.tsx, messages.ts and
   sheets.css; whichever ships second merges main first.
-- Core part of the wording review: regen-Tribe/myconet#194 (ready for review, not merged): "{community} Portal"
+- Core part of the wording review: regen-Tribe/myconet#194 (live as v4.158.1, see `2026-11-29-core-194-one-word-live.md`): "{community} Portal"
   instead of MyCoNet on screens, emails and second-brain notes; "a steward" for join applications; "the assistant";
   "Proposed" for agreements; Members' card. Files that #193 edits wait for it.

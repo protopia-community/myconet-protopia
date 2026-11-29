@@ -6,8 +6,8 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
-import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
-import { stayPrice, workTradeOf } from '../lib/work-trade'
+import { workTradeOf } from '../lib/work-trade'
+import { stayEstimate } from './estimate'
 import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
 import { clashesWith } from '../lib/clash'
 import { StatusPill } from './StatusPill'
@@ -609,13 +609,8 @@ function SignatureView({ name, path }: { name: string | null; path: string | nul
   )
 }
 
-/** What a stay would cost by the price list (lib/work-trade.ts › stayPrice: the place, work-trade, food), or null */
-function estimateOf(d: StayDetail) {
-  const roomRow = d.rooms.find(r => r.id === d.stay.item_id)
-  if (!roomRow) return null
-  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
-  return stayPrice(priced(roomRow), d.rooms.map(priced), d.people.filter(p => !p.is_child).length || 1, d.stay.check_in, d.stay.check_out, d.stay.hours_per_week)
-}
+/** What a stay would cost by the price list: shared with the People side panel (estimate.ts) */
+const estimateOf = (d: StayDetail) => stayEstimate(d)
 
 /** Today in the community's zone, YYYY-MM-DD (On site is offered only once they can have arrived) */
 const today = () => {

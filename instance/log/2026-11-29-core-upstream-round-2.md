@@ -9,3 +9,7 @@
   v4.157.0 (#302). Checked: tsc clean, lint 0 errors, boundary tests 0 failures on a local Postgres.
 - Not shipped yet: the dry run passes once `modern-screenshot@4.7.0` (core #197's new package) is in node_modules
   (installed with --no-save in the main checkout); waiting on Sonia's OK to merge and release #201.
+- Sonia: "Yes, ship it". #201 needed core main merged in by hand (decisions #135 and #136 filled core's gap; #286's
+  entry left out), then shipped as **v4.161.0**. Core v4.161.1 (#203) followed; the Core update stopped on 9 files,
+  merged by hand as PR #313 with Protopia's newer side kept (#299, #300, #303, #306, #309 came after #201 was cut).
+  LOCAL-CHANGES: six entries now in core removed. The coordinator merges and deploys #313.

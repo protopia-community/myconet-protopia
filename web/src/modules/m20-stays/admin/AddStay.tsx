@@ -58,7 +58,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
           <label>Arrives<input className="v4-input" type="date" value={f.checkIn} onChange={set('checkIn')} /></label>
           <label>Leaves<input className="v4-input" type="date" value={f.checkOut} onChange={set('checkOut')} /></label>
           <label className="sty-wide">Room<select className="v4-select" value={f.itemId} onChange={set('itemId')} disabled={f.nothingFree}><option value="">Pick a room</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-          <label className="sty-check sty-wide"><input type="checkbox" checked={f.nothingFree} onChange={set('nothingFree')} /> Nothing they want is free (waiting list)</label>
+          <label className="sty-check sty-wide"><input type="checkbox" checked={f.nothingFree} onChange={set('nothingFree')} /> Nothing they want is free (Waitlist)</label>
           {f.nothingFree && <label className="sty-wide">What they'd like<input className="v4-input" value={f.wish} onChange={set('wish')} placeholder="Kind of room, budget, flexible dates" /></label>}
         </div>
       </section>

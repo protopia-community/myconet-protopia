@@ -11,18 +11,17 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
-import { dates, day } from '../lib/show'
+import { day, money } from '../lib/show'
 import type { ContactRow } from './contacts-server'
 import { Row, type Ctx } from './ContactsTable'
 import { StatusPill } from './StatusPill'
 import '../panel.css'
 
 import { PRESENCE, PresenceBadge } from './PresenceBadge'
-const EVENT: Record<string, string> = {
-  created: 'Request', stage: 'Status', note: 'Note', whatsapp: 'WhatsApp', call: 'Call', next_step: 'Next step', email: 'Email',
-  email_not_sent: 'Email not sent', link_sent: 'Link sent', link_opened: 'Opened their link', changed: 'Changed', confirmed: 'Approved',
-  declined: 'Declined', cancelled: 'Cancelled', agreed: 'Agreed', paid: 'Says they paid', wise: 'Wise', checked: 'Payment checked', deal: 'Deal', warning: 'Warning',
-}
+import { EVENT_LABEL } from '../lib/event-words'
+import { COL_LABEL, cell, type Col } from './SheetTable'
+import { rowStatus } from './status-ui'
+const EVENT = EVENT_LABEL
 
 export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: Ctx; stayId?: string; onClose: () => void }) {
   const s = r.stay
@@ -47,21 +46,11 @@ export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: C
       <aside className="pp-sheet">
         <header className="pp-head">
           {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
-          <span className="pp-who"><b>{r.name}</b><span className="pp-tags"><StatusPill status={s?.status ?? null} missing={s?.missing} /><PresenceBadge p={r.presence} /></span></span>
+          <span className="pp-who"><b>{r.name}</b><span className="pp-tags"><StatusPill status={rowStatus(r)} missing={s?.missing} /><PresenceBadge p={r.presence} /></span></span>
           <button type="button" className="pp-x" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button>
         </header>
         <div className="pp-body">
-          {s && (
-            <dl className="pp-facts">
-              <dt>Stay</dt><dd>{s.ref} · {s.checkIn ? dates(s.checkIn, s.checkOut) : 'No dates yet'}</dd>
-              <dt>Room</dt><dd>{s.room ?? (s.nothingFree ? 'Nothing free (waitlist)' : 'No room yet')}{s.people > 1 ? ` · ${s.people} people` : ''}</dd>
-              {r.money && <><dt>Money</dt><dd><Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result></dd></>}
-              {r.nextStep && <><dt>Next step</dt><dd>{r.nextStep}{r.nextStepOn ? ` · ${day(r.nextStepOn)}` : ''}</dd></>}
-              {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.hours ? ` · ${r.sheet.hours} h a week` : ''}</dd></>}
-              {r.cameFrom && <><dt>Came from</dt><dd>{r.cameFrom}</dd></>}
-              <dt>Contact</dt><dd>{[r.email, r.phone].filter(Boolean).join(' · ') || 'No contact details'}</dd>
-            </dl>
-          )}
+          {s && <Facts r={r} />}
           {!s && <p className="sty-quiet">{r.email ?? 'No email'}{r.phone ? ` · ${r.phone}` : ''}. No stay yet.</p>}
 
           <section className="pp-sec"><h3>Actions</h3><Row r={r} ctx={ctx} actionsOnly /></section>
@@ -83,6 +72,49 @@ export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: C
         {openId && <footer className="pp-foot"><Link className="v4-btn v4-btn--secondary v4-btn--sm" href={`/admin/stays/${openId}`}><span>Open full page</span></Link></footer>}
       </aside>
     </div>
+  )
+}
+
+/**
+ * Every field of the row, grouped (Sonia, 28 Nov: "the table view doesn't show all fields when the side panel opens
+ * up - some fields are not readable at all"): the stay, work-trade and money, contact. A value nobody recorded says so.
+ */
+function Facts({ r }: { r: ContactRow }) {
+  const s = r.stay!, x = r.sheet
+  const v = (c: Col) => cell(r, c) || null
+  const unknown = <span className="pp-unknown">not recorded</span>
+  const row = (label: string, value: React.ReactNode) => <><dt>{label}</dt><dd>{value ?? <span className="sty-quiet">–</span>}</dd></>
+  const usd = (n: number | null | undefined) => (n === null || n === undefined ? null : money(n, s.currency))
+  return (
+    <>
+      <dl className="pp-facts">
+        {row('Code', s.ref)}
+        {row('Arrival', s.checkIn ? day(s.checkIn) : 'No dates yet')}
+        {row('Departure', s.checkOut ? day(s.checkOut) : null)}
+        {row('Nights', x?.nights ?? null)}
+        {row('Room', <>{s.room ?? (s.nothingFree ? 'Nothing free (Waitlist)' : 'No room yet')}{x?.roomType && s.room !== x.roomType ? <span className="sty-quiet"> · {x.roomType}</span> : null}{s.people > 1 ? ` · ${s.people} people` : ''}</>)}
+        {row('Type', x ? <>{x.guestTypeLabel}{x.guestTypeSet ? '' : <span className="sty-quiet"> · worked out from nights and hours</span>}</> : null)}
+        {x?.gender && row('Gender', x.gender)}
+        {r.nextStep && row('Next step', <>{r.nextStep}{r.nextStepOn ? ` · ${day(r.nextStepOn)}` : ''}</>)}
+      </dl>
+      <h3 className="pp-sub">Work-trade and money</h3>
+      <dl className="pp-facts">
+        {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
+        {row('Bed and food', x?.covered ? `Bed covered by their hours · food ${usd(x.food) ?? '$20 a day'}` : x?.hours ? 'Pays for the room' : null)}
+        {row(COL_LABEL.total, s.total !== null ? usd(s.total) : x?.noAmount ? unknown : 'Set when an admin approves')}
+        {row(COL_LABEL.paid, x?.noAmount ? unknown : usd(x?.paid))}
+        {row(COL_LABEL.toBePaid, x?.noAmount ? unknown : x?.toBePaid !== null && x?.toBePaid !== undefined ? <>{usd(x.toBePaid)}{x.toBePaidIsFood ? <span className="sty-quiet"> · food only</span> : null}</> : null)}
+        {r.money && row('Money', <Result tone={r.money.tone} icon={r.money.tone === 'neutral' ? null : undefined}>{r.money.label}</Result>)}
+        {row(COL_LABEL.payMethod, v('payMethod'))}
+      </dl>
+      <h3 className="pp-sub">Contact</h3>
+      <dl className="pp-facts">
+        {row(COL_LABEL.email, r.email)}
+        {row(COL_LABEL.phone, r.phone ? <>{r.phone}{r.noWhatsapp ? <span className="sty-quiet"> · no WhatsApp</span> : null}</> : null)}
+        {row(COL_LABEL.source, r.cameFrom)}
+        {r.lastTouch && row('Last touch', `${r.lastTouch.what} · ${day(r.lastTouch.at.slice(0, 10))}`)}
+      </dl>
+    </>
   )
 }
 

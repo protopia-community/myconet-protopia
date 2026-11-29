@@ -1,7 +1,8 @@
 /**
  * Where a stay is: one list of statuses, from the Miro board's CRM sketch (Sonia, 28 Nov), in this order:
  * Lead · Applied · In review · Call booked · Approved · Waitlist · Declined · Deposit paid · Fully paid · Cancelled ·
- * Ready to arrive · Staying · Departed.
+ * Ready to arrive · On site · Departed. (On site was Staying until 28 Nov: one word for being here, as the member
+ * tiers and presence say.)
  * The database keeps its keys (public.stays.stage); Declined is "not coming" when an admin declined (closed_as).
  * Screens, emails to the team and the second brain say the labels; guests get their own words (StayStatus).
  */
@@ -23,7 +24,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
   fully_paid: 'Fully paid',
   not_coming: 'Cancelled',
   arriving: 'Ready to arrive',
-  on_site: 'Staying',
+  on_site: 'On site',
   left: 'Departed',
 }
 

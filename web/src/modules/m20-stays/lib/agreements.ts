@@ -15,6 +15,7 @@
 import { secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
 import { STAY_SETTINGS } from './config'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from './guest-type'
+import { workTradeOf } from './work-trade'
 import { fullName, money } from './show'
 import type { StayPersonRow, StayRow } from './types'
 
@@ -111,17 +112,17 @@ function longDay(d: string | null | undefined): string {
 type Person = Pick<StayPersonRow, 'first_name' | 'last_name' | 'is_booker' | 'is_child' | 'age' | 'email'>
 
 /**
- * The stay agreement's placeholders, from the stay as the team confirmed it. Food ($20 a day, "for people who don't
- * pay for accommodation": Sonia, 28 Nov) applies from `stays.food.fromHours` hours a week, apprentices aside (their
- * $500 a month is still an open question for Alban).
+ * The stay agreement's placeholders, from the stay as the team confirmed it. Work-trade (lib/work-trade.ts): from
+ * `stays.food.fromHours` hours a week (20) the bed is covered and food is $20 a day (Sonia, 28 Nov: "20 h a week or
+ * more then they get full bed exchange and pay for food 20 usd"), apprentices included.
  */
 export function stayValues(s: StayRow, people: Person[], roomName: string | null, communityVersion = ''): Record<string, string> {
   const booker = people.find(p => p.is_booker) ?? people[0]
   const nights = nightsBetween(s.check_in, s.check_out)
   const hours = s.hours_per_week ?? 0
   const type = guestTypeOf(nights, hours).type
-  const food = STAY_SETTINGS?.food
-  const paysFood = !!food && food.perDay > 0 && hours >= food.fromHours && type !== 'apprentice' && !!nights
+  const wt = workTradeOf(hours, nights)
+  const paysFood = wt.food !== null
   const total = s.total_amount === null ? null : Number(s.total_amount)
   const deposit = s.deposit_amount === null ? null : Number(s.deposit_amount)
   return {
@@ -136,7 +137,7 @@ export function stayValues(s: StayRow, people: Person[], roomName: string | null
     place: roomName ?? 'To be agreed with the team',
     room_price: paysFood ? 'In exchange for your hours' : '',
     hours_per_week: hours ? String(hours) : '',
-    food: paysFood ? `${money(food!.perDay * nights!, s.currency)} (${money(food!.perDay, s.currency)} a day)` : '',
+    food: paysFood ? `${money(wt.food, s.currency)} (${money(wt.perDay, s.currency)} a day)` : '',
     total: money(total, s.currency),
     deposit: money(deposit, s.currency),
     deposit_due: longDay(s.hold_until),

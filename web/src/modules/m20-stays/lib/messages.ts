@@ -134,7 +134,7 @@ function teamCard(f: StayFacts, s?: S, o: { place?: string | null; full?: boolea
 const GUEST_REACH = 'Questions? Reply to this email, or write to us on WhatsApp.'
 const GUEST_WHY = `You got this because you asked to stay at ${COMMUNITY_NAME}.`
 const TEAM_REACH = `Sent by the ${PORTAL}. Reply to the guest from the stay's page, not to this email.`
-const TEAM_WHY = 'You get this because you are an admin or lead the hosting circle.'
+const TEAM_WHY = 'You get this because you are an admin or the hospitality lead.'
 
 /* ── To the guest ─────────────────────────────────────────────────────────── */
 
@@ -303,8 +303,8 @@ export const toTeam = {
       card,
       button: { label: 'Open the stay', url },
       next: f.noWhatsapp
-        ? "They don't use WhatsApp: call or text them within 48 hours (we promised them that), then confirm or decline on the stay's page."
-        : "Say hello on WhatsApp within 48 hours (we promised them that), then confirm or decline on the stay's page.",
+        ? "They don't use WhatsApp: call or text them within 48 hours (we promised them that), then approve or decline on the stay's page."
+        : "Say hello on WhatsApp within 48 hours (we promised them that), then approve or decline on the stay's page.",
     })
   },
   wantsChanges: (name: string, what: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
@@ -349,10 +349,10 @@ export const toTeamDaily = {
   holdEnded: (name: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
     subject: `${name}'s room hold ran out: the room is free again`,
     headline: `${name}'s room hold ran out`,
-    lines: ["They didn't finish booking in time, so the room is free again. The stay is back in Talking."],
+    lines: ["They didn't finish booking in time, so the room is free again. The stay is back In review."],
     card: teamCard(f, undefined, { extra: [{ label: 'Hold', value: 'Ran out: the room is free again', strong: true }] }),
     button: { label: 'Open the stay', url },
-    next: 'Ask them if they still want to come; confirm the stay again to hold a room.',
+    next: 'Ask them if they still want to come; approve the stay again to hold a room.',
   }),
   /** The morning summary, only when there's something to do (not about one stay: no card, no reference) */
   morning: (lines: string[], url: string): StayMessage => ({

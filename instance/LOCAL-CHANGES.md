@@ -13,6 +13,18 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — People: hours and food, every field in the side panel, one word per idea (Claude, for Sonia) · **core exception**
+- What: Hours a week and Food in People's grid (20+ hours cover the bed, food $20 a day, in To be paid until a total
+  is set); Team view and Alban's sheet; Name and Status pinned; the action only when there is one; "not recorded"
+  instead of 0; someone marked On site with no stay is listed; the side panel lists every field. Words: Staying → On
+  site, the team's Confirm → Approve, Status not Stage, one list of log labels; LEXICON updated. Behind `"stays"`; no
+  migration. Decision #126.
+- Files: `web/src/modules/m20-stays/{lib/work-trade.ts,lib/event-words.ts,lib/agreements.ts,lib/stages.ts,lib/messages.ts,lib/my-stay.ts,lib/server.ts}`,
+  `web/src/modules/m20-stays/admin/{SheetTable.tsx,ContactsTable.tsx,PersonPanel.tsx,StayPage.tsx,contacts-server.ts,status-ui.ts,next-action.ts,LogList.tsx,PipelineBoard.tsx,SheetViews.tsx,AddStay.tsx}`,
+  `web/src/modules/m20-stays/book/{BookFlow.tsx,FinishFlow.tsx,StayStatus.tsx}`, `web/src/modules/m20-stays/{sheets.css,panel.css,README.md}`,
+  `web/src/app/book/page.tsx`, `web/src/app/api/stays/link/[token]/account/route.ts`, `LEXICON.md`, `design/decisions.md`,
+  `design/screenshots/people-hours-food-2026-11-29/`, `changes/people-work-trade-words.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

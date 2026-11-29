@@ -18,8 +18,8 @@
 .sty-charge-form .sty-row { margin-top: 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
-/* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the stay page (the name's link
-   covers it), WhatsApp sits above that link so it opens on its own */
+/* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the person's side panel (the
+   name's button covers it), Arrived and WhatsApp sit above it so each works on its own */
 .cg-list { list-style: none; margin: 0; padding: 6px; background: var(--surface, #fff); border-radius: 20px; box-shadow: 0 0 0 1px var(--rule-soft, rgba(17,19,23,.10)); }
 .cg-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px; border-radius: 12px; }
 .cg-row + .cg-row { box-shadow: 0 -1px 0 var(--rule-soft, rgba(17,19,23,.10)); }
@@ -36,12 +36,18 @@
 .cg-meta b { color: var(--ink); font-weight: 600; }
 .cg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .cg-food { display: contents; }
-.cg-wa { position: relative; z-index: 1; flex: none; align-self: center; }
+button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; color: inherit; }
+/* Arrived and WhatsApp sit above the row's cover, so each works on its own */
+.cg-acts { position: relative; z-index: 1; flex: none; align-self: center; display: flex; gap: 6px; align-items: center; }
+.cg-wa { flex: none; }
+.cg-row--late .cg-day small { color: var(--red-ink, #a3321f); font-weight: 600; }
 /* On a phone WhatsApp is a round icon button, so the room and nights keep the width */
 @media (max-width: 639px) {
   .cg-row { gap: 8px; padding: 12px 4px; }
   .cg-day { width: 58px; }
-  .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; align-self: flex-start; }
+  .cg-acts { align-self: flex-start; }
+  .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .cg-arrived { height: 44px; }
   .cg-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .sty-late { color: var(--red-ink, #a3321f) !important; }

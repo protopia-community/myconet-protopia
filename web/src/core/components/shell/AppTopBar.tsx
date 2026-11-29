@@ -42,9 +42,13 @@ function computeCompletion(
   return Math.round(checks.filter(Boolean).length / checks.length * 100)
 }
 
-export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed, role }: {
+export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed, role, signedIn = false, me = null }: {
   /** The viewer's role from layout.tsx (the bell shows what fits it) */
   role?: string
+  /** What the server already knows (layout.tsx), so the bar is right from the first paint: no "Sign in" on a phone or
+   *  "? Member" on a computer for a second while the browser asks Supabase (Sonia's QA, 29 Nov) */
+  signedIn?: boolean
+  me?: { name: string; avatar: string | null; username: string | null } | null
   onMobileNavToggle?: () => void
   mobileNavOpen?: boolean
   onDesktopNavToggle?: () => void
@@ -58,9 +62,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   const titleRef = useRef<HTMLSpanElement>(null)
   const { logo_url } = useBranding()
   const [user, setUser] = useState<User | null>(null)
-  const [displayName, setDisplayName] = useState('')
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [username, setUsername] = useState<string | null>(null)
+  // Until the browser's own check answers, trust the server's
+  const [authKnown, setAuthKnown] = useState(false)
+  const [displayName, setDisplayName] = useState(me?.name ?? '')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(me?.avatar ?? null)
+  const [username, setUsername] = useState<string | null>(me?.username ?? null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
   // Report a bug: the picture of the screen taken when it was clicked (undefined = the dialog is closed)
@@ -81,6 +87,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     const supabase = createClient()
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user)
+      setAuthKnown(true)
       if (data.user) {
         Promise.all([
           supabase.from('user_profiles')
@@ -115,6 +122,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null)
+      setAuthKnown(true)
       if (!session?.user) { setDisplayName(''); setAvatarUrl(null); setUsername(null); setProfilePct(null) }
     })
     return () => subscription.unsubscribe()
@@ -202,6 +210,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     closeTimer.current = setTimeout(() => setMenuOpen(false), 120)
   }
 
+  const isIn = authKnown ? !!user : signedIn
   const initials = displayName.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?'
 
   // Design review: the profile bar isn't on every page; finishing your profile is the menu's next step when it matters
@@ -357,7 +366,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
         {user && role && <BellPanel userId={user.id} role={role} />}
 
         {/* User pill + dropdown */}
-        {user ? (
+        {isIn ? (
           <div
             ref={menuRef}
             onMouseEnter={openMenu}

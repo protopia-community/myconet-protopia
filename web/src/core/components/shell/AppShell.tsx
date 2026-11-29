@@ -82,6 +82,8 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
       <div className={`app-shell-layout${navCollapsed ? ' nav-collapsed' : ''}${menu ? ' shell-v4' : ''}`}>
         <AppTopBar
           role={isLoggedIn ? role : undefined}
+          signedIn={isLoggedIn}
+          me={menu?.me ?? null}
           onMobileNavToggle={() => setMobileNavOpen(o => !o)}
           mobileNavOpen={mobileNavOpen}
           onDesktopNavToggle={toggleDesktopNav}

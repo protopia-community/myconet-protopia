@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — No name flash in the top bar (Claude, for Sonia) · **core exception**
+- What: the top bar starts from the server's `isLoggedIn` and `me`, so a signed-in person no longer sees "? Member" /
+  "Sign in" for 1–3 s. The "Protopia Portal" name in the menu and footer came with core v4.158.1 (#194), so this
+  change dropped its own `PORTAL_NAME`. No migration.
+- Why: the CRM QA pass of 29 Nov.
+- Files: `web/src/core/components/shell/{AppShell,AppTopBar}.tsx`, `changes/portal-name-shell.md`.
+- Core later? yes (`npm run upstream`).
+
 ## 2026-11-29 — Booking QA pass: VAT said, Change back to the summary, work-trade words, done screen (Claude, for Sonia) · **core exception**
 - What: the coordinator's QA findings on the booking wizard: "incl. 13% VAT" / "plus 13% VAT" on prices; the red line
   clears once answered; Change returns to the summary; finished steps tappable; work-trade words right for any place;

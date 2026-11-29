@@ -64,6 +64,10 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
   Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
   "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
+- **Booking re-test** (29 Nov, decision #143): the bar and "Step x of 9" count the same screens (Where to help stays,
+  marked skipped); a card's marks sit on its photo from 640px; Back and Continue keep one width on every step; Check and
+  send shows the long answers whole; More about it opens on the first available month; place photos come resized from
+  `/_next/image` (`book/Thumb.tsx`, the IMAGES binding); Turnstile is loaded once, light theme.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers

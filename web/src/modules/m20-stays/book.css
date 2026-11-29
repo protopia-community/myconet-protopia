@@ -187,6 +187,10 @@
 /* The private page's bars are bare <i> (no step names under them): a finished one is dark too */
 .sb-progress--steps > i.on { background: var(--ink); }
 .sb-progress__name { display: none; }
+/* Where to help after "Not this time": still a segment, dashed, so the count stays the same (the re-test, 29 Nov) */
+.sb-progress--steps > .sb-progress__skip > i { background: repeating-linear-gradient(90deg, var(--ctl, #e3e8f4) 0 5px, transparent 5px 8px); }
+.sb-progress--steps > .sb-progress__skip.on > i { background: repeating-linear-gradient(90deg, var(--ink-3) 0 5px, transparent 5px 8px); }
+.sb-progress__skip .sb-progress__name { text-decoration: line-through; }
 @media (min-width: 1024px) {
   /* Names wrap to a second line rather than being cut ("Who's c…": the QA pass at 1280) */
   .sb-progress__name { display: block; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; font-size: 12px; font-weight: 500; color: var(--ink-4); text-align: left; }
@@ -375,7 +379,9 @@
      screen: a shorter screen gets smaller cards, never flatter photos (Sonia: "we dont want them horizontal") */
   /* A photo's height: what's left for two rows of cards (343px: the top bar, the title and its two-line help, Continue and the marks key; 131px:
      a card's text, price and More about it, measured), at most 230px; the width follows at 16:10 */
-  .sx-main:has(.sb--gallery) { --pl-h: clamp(90px, calc((100dvh - 343px) / 2 - 131px), 230px); max-width: min(1080px, calc(3 * (var(--pl-h) * 1.6 + 16px) + 28px + 96px)); }
+  /* Only the title and cards take that width, centred; the steps track and Back and Continue keep the width of every other
+     step, so Continue doesn't jump sideways after step 1 (the re-test, 29 Nov: about 220px at 1280) */
+  .sx-main:has(.sb--gallery) { --pl-h: clamp(90px, calc((100dvh - 343px) / 2 - 131px), 230px); --pl-w: calc(3 * (var(--pl-h) * 1.6 + 16px) + 28px); }
   /* The private page: the steps' column holds the reference and what happens next */
   .rs .sb-content { padding-top: 72px; }
   /* The page scrolls, never a box inside it (Sonia, 28 Nov: "i cannot scroll down"; decision #119): the step grows with
@@ -413,11 +419,14 @@
   .sb--gallery .sb-help { grid-column: 2; grid-row: 3; margin: 4px 0 0; }
   .sb--gallery .sb-content { grid-column: 1; grid-row: 3; }
   .sb--gallery .sb-error { grid-column: 1; grid-row: 5; }
-  .sb--gallery .sb-bar { grid-column: 1; grid-row: 6; justify-content: space-between; }
+  .sb--gallery .sb-bar { grid-column: 1; grid-row: 6; }
+  .sb--gallery :is(.sb-intro, .sb-content, .sb-error) { width: 100%; max-width: var(--pl-w); justify-self: center; }
   .sb--gallery .pl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .sb--gallery .pl-card__pick { gap: 10px; padding: 8px 8px 10px; }
   .sb--gallery .pl-card__pick img, .sb--gallery .pl-card__ph { width: 100%; height: auto; aspect-ratio: 16 / 10; }
-  .sb--gallery .pl-card__txt { padding: 0 4px 0 6px; }
+  /* A little more room for the name ("Female dorm bed" was 1px short at 1024: the re-test, 29 Nov) */
+  .sb--gallery .pl-card__txt { padding: 0 2px 0 4px; }
+  .sb--gallery .pl-card__txt b { font-size: 15px; }
   /* A laptop's short screen: the card's one-line description goes, so the photos stay a good size */
   @media (max-height: 760px) {
     .sx-main:has(.sb--gallery) { --pl-h: clamp(90px, calc((100dvh - 343px) / 2 - 114px), 230px); }
@@ -456,6 +465,8 @@
   .sb--split .sb-sum__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding: 4px 18px 8px; }
   .sb--split .sb-sum .sb-line { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); padding: 10px 0; }
   .sb--split .sb-sum .sb-line:nth-child(-n+2) { border-top: 0; }
+  /* Only Dates and Coming share a row; the longer answers take the card's width, so none is cut off and no cell is left
+     empty (the re-test, 29 Nov) */
   .sb--split .sb-sum .sb-line--full { grid-column: 1 / -1; }
   .sb--split .sb-sum .sb-turnstile { margin: 4px 18px 14px; }
 }
@@ -487,6 +498,15 @@
 .pl-card__row .pl-mark { width: 20px; height: 20px; }
 .pl-card__row .pl-marks { gap: 2px; }
 .pl-marks { display: inline-flex; gap: 4px; flex: none; }
+/* The photo and, from 640px, the marks on its bottom-left corner (the re-test, 29 Nov: they pushed the price into "…") */
+.pl-card__pic { position: relative; display: block; line-height: 0; min-width: 0; }
+.pl-card__pic > .pl-marks { display: none; }
+@media (min-width: 640px) {
+  .pl-card__row > .pl-marks { display: none; }
+  .pl-card__pic > .pl-marks { display: inline-flex; position: absolute; left: 8px; bottom: 8px; gap: 4px; }
+  .pl-card__pic .pl-mark { width: 26px; height: 26px; background: rgba(255, 255, 255, .94); box-shadow: 0 1px 3px rgba(17, 19, 23, .18); }
+  .pl-card__pic .pl-mark--some { background: rgba(255, 255, 255, .86); color: var(--ink-4); box-shadow: inset 0 0 0 1.5px rgba(17, 19, 23, .28), 0 1px 3px rgba(17, 19, 23, .18); }
+}
 .pl-mark { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: var(--blue, #d6e4ff); color: var(--ink); flex: none; }
 .pl-mark--some { background: none; box-shadow: inset 0 0 0 1px var(--rule, rgba(17,19,23,.18)); color: var(--ink-3); }
 /* What the marks mean, under the cards (the QA pass, 29 Nov: they explained themselves only on hover) */

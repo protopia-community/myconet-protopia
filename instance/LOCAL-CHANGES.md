@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Booking leftovers: steady step count, whole prices, Continue in one place, small photos (Claude, for Sonia) · **core exception**
+- What: the coordinator's re-test of the booking wizard after #299: the bar and "Step x of 9" count the same screens
+  (Where to help shown skipped); the marks on the photo so the price isn't cut; Back and Continue keep one width on every
+  step; Check and send shows About and Account whole, no empty cell; More about it opens on the first available month;
+  place photos resized through `/_next/image` (the IMAGES binding); Turnstile loaded once, light theme. Behind `"stays"`;
+  no migration. Decision #143.
+- Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
+- Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,SummaryCard.tsx,Thumb.tsx}`,
+  `web/src/modules/m20-stays/{book.css,README.md}`, `design/decisions.md`, `changes/booking-qa-leftovers.md`.
+
 ## 2026-11-29 — No name flash in the top bar (Claude, for Sonia) · **core exception**
 - What: the top bar starts from the server's `isLoggedIn` and `me`, so a signed-in person no longer sees "? Member" /
   "Sign in" for 1–3 s. The "Protopia Portal" name in the menu and footer came with core v4.158.1 (#194), so this

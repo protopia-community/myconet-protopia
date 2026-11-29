@@ -13,6 +13,13 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Booking: About you fits the screen; Who sees you shows the profile and who sees what (Claude, for Sonia) · **core exception**
+- What: the About you step fits a laptop screen (the third question hid under Continue) and the pinned bar casts an
+  edge when more is below; Who sees you shows the photo, a profile preview, who sees each part, and "Do not show my
+  profile to other members" unticked by default. Behind `"stays"`; no migration.
+- Why: Sonia, 29 Nov: "3rd question is hidden", "already show my photo", "this whole slide can be much better and descriptive".
+- Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book.css,README.md}`, `changes/who-sees-you-slide.md`.
+
 ## 2026-11-29 — Pay with your name in the reference (Claude, for Sonia) · **core exception**
 - What: Finish booking asks guests to write their full name in Wise's reference (Copy gives `PROTO-4821 Maya Rivers`);
   the payments reader matches a payment with no code by the guest's name and the amount, and the team's email says so.

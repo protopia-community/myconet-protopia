@@ -26,6 +26,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m20-stays/admin/{CalendarBoard,StayPage,StaysAdminPage,PersonPanel,ContactsTable,AddStay}.tsx`,
   `web/src/app/api/stays/daily/route.ts`, `web/src/modules/m15-bookings/{StayCalendar,BookingsV4,BookingsClient,ItemModal}.tsx`,
   `design/decisions.md`, `design/screenshots/available-months-2026-11-28/`, `changes/available-months.md`.
+## 2026-11-29 — Bookings: work-trade, Arriving & leaving, rows with what the day needs (Claude, for Sonia) · **core exception**
+- What: Sonia's review of Admin › Bookings (decision #124, LEXICON). Contributions is **Work-trade** (tab, empty state,
+  the stay page's section, the team email's row; `?view=contributions` still works); the Arrivals tab is **Arriving &
+  leaving** (`?view=arrivals`), one row per stay with date and arrival time, room, nights, still to pay, WhatsApp, and
+  for leavers whether the next guest arrives the same day; diet only when given. Behind `"stays"`; no migration.
+- Files: `LEXICON.md`, `design/decisions.md`, `web/src/modules/m20-stays/admin/{ComingGoing,WorkTrade,StaysAdminPage,StayPage}.tsx`,
+  `web/src/modules/m20-stays/{stays-admin,sheets}.css`, `web/src/modules/m20-stays/lib/messages.ts`,
+  `web/src/modules/m20-stays/README.md`, `web/src/app/admin/{bookings,stays}/page.tsx`, `changes/bookings-work-trade.md`.
 
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all

@@ -120,7 +120,7 @@ function teamCard(f: StayFacts, s?: S, o: { place?: string | null; full?: boolea
       { label: 'When', value: d.checkIn || d.checkOut ? `${dates(d.checkIn, d.checkOut)}${f.nights ? ` (${plural(f.nights, 'night')})` : ''}` : '' },
       { label: 'Where', value: where ?? (f.wish ? `Nothing available. They wished for: ${f.wish}` : 'Nothing they wanted was available') },
       ...(o.full ? [
-        { label: 'Hours a week', value: f.hours ? `${f.hours} h` : '' },
+        { label: 'Work-trade', value: f.hours ? `${f.hours} hours a week` : '' },
         { label: 'Skills', value: f.skills.join(', ') },
         { label: 'Found us', value: f.source === 'Not known' ? '' : f.source },
       ] : []),

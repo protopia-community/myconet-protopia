@@ -168,7 +168,8 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   columns with a status pill and the next action; **Cards** has every action in the row). Tabs: Contacts · Pipeline ·
   Payments · Log · Months · **Roles** (`/admin/people/roles`, the old Permissions: roles, lead circles, join questions).
 - **Bookings** (`/admin/bookings`, his Availability and Occupancy sheet): **Calendar** (default, a month by bed) ·
-  Arrivals · Contributions · **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`).
+  **Arriving & leaving** (`?view=arrivals`) · **Work-trade** (`?view=work-trade`; the old `?view=contributions` opens it) ·
+  **Rooms** (`/admin/bookings/rooms`) · **Tools & spaces** (`/admin/bookings/tools`). Words: decision #124.
 - **Statuses** (`lib/stages.ts`), one list from the Miro board: Lead · Applied · In review · Call booked · Approved ·
   Waitlist · Declined · Deposit paid · Fully paid · Cancelled · Ready to arrive · Staying · Departed. The database keeps
   its stage values; `lead` is new (migration 20270110000000: someone added by hand from a DM, no request yet; the
@@ -182,7 +183,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   and exports his Contacts tab column for column (CSV, or tab-separated for Google Sheets). **Calendar** is a month with a
   row per bed (`admin/SheetViews.tsx › MonthGrid`, `?month=YYYY-MM`), requests as "?Name", free beds and "free if requests
   book" per night, room bookings with no stay included. **Months** (arrivals, nights sold, money, occupancy),
-  **Contributions** (hours, role) and **Log** (every event across stays). The **type** of a stay is worked out
+  **Work-trade** (`admin/WorkTrade.tsx`: his Contributions tab, hours and role) and **Log** (every event across stays). The **type** of a stay is worked out
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`. Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:
@@ -223,7 +224,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | View | What | File |
 |---|---|---|
 | **Pipeline** (`/admin/people?view=pipeline`) | A column per stage; on a phone one stage at a time, picked from a row of stages. Waiting list and Not coming folded | `PipelineBoard.tsx` |
-| **Arrivals** (`/admin/bookings?view=arrivals`) | Who arrives and leaves this week, with diet and allergies from the profile (step 2's `user_food`), never phone or email | `StaysAdminPage.tsx › Arrivals` |
+| **Arriving & leaving** (`/admin/bookings?view=arrivals`) | Who arrives and leaves in the next seven days, a row per stay that opens its page, in order of value: the date and **arrival time** (the booker's `stay_contacts.arrival.time`; nothing asks for it yet, so it shows only once something saves it), room, nights, **still to pay** (`balanceDue` after checked payments: to collect on arrival, still to pay on leaving), **WhatsApp** (Call for someone without WhatsApp), and for a leaver **Next guest the same day** or **Free after** (another booked stay or a room booking starts in that room that day). Diet and allergies (step 2's `user_food`) only when given, as tags. Admins and the hospitality lead only, the people who read phones in Contacts | `ComingGoing.tsx` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
 

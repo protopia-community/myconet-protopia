@@ -17,7 +17,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: the coordinator's QA findings on the booking wizard: "incl. 13% VAT" / "plus 13% VAT" on prices; the red line
   clears once answered; Change returns to the summary; finished steps tappable; work-trade words right for any place;
   done screen with reference, send again and Explore; P3 fixes (card names, marks key, step count, phone groups,
-  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #137.
+  "Private room" not "any one", calendar "available"). Behind `"stays"`; no migration. Decision #138.
 - Why: Sonia, 29 Nov (to the coordinator): "polish and test the whole booking flow and crm extensively both mobile and desktop".
 - Files: `web/src/modules/m20-stays/book/{BookFlow.tsx,places.tsx,kinds.ts,PhoneField.tsx}`, `web/src/modules/m20-stays/{book.css,README.md}`,
   `web/src/modules/m20-stays/admin/StayPage.tsx`, `web/src/modules/m15-bookings/StayCalendar.tsx`,

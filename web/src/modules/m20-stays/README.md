@@ -62,7 +62,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   so it says nothing about VAT.
 - **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
   is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
-  Back and Continue stay at the bottom of the screen on a desktop (decision #137); the done screen shows the reference,
+  Back and Continue stay at the bottom of the screen on a desktop (decision #138); the done screen shows the reference,
   "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore Protopia.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.

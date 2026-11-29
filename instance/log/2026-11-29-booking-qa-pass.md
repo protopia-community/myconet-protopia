@@ -1,6 +1,6 @@
 # 2026-11-29 — Booking QA pass (PR #299 open, not merged)
 - From the coordinator's QA findings on the booking wizard (P2 and P3), for Sonia's "polish and test the whole booking
-  flow… both mobile and desktop". Details: `changes/booking-qa-pass.md`; decision #137 (Back and Continue pinned at the
+  flow… both mobile and desktop". Details: `changes/booking-qa-pass.md`; decision #138 (Back and Continue pinned at the
   bottom on a desktop).
 - Checked locally signed out at 1280×800 and 375×812 with a made-up guest (Maya Rivers, example.com): every step,
   Change back to the summary, the progress buttons, the red line clearing, the done screen. The request and "Send it

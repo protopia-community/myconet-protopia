@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Edit profile: one field layout, nicer boxes, the eye on every tab (Claude, for Sonia) · **core exception**
+- What: every field is label → hint → box (a `Field` part), sentence-case labels, one 48px box with a pale fill and
+  hairline, a green ring while typing; parts of a tab get a heading (Signs, What can you offer?…); offers, requests
+  and travel plans are one pale card each. The section eye says "Who sees this: Members ▾". `"sectionVisibility": true`.
+  Decision #131. No migration (20270111000000 is already applied); the database switch is flipped with the deploy.
+- Files: `web/src/app/profile/edit/page.tsx`, `web/src/modules/m01-network/{profile-review.css,section-eye.css,SectionEye.tsx}`,
+  `instance/config.jsonc`, `design/decisions.md`, `instance/design/screenshots/2026-11-28-profile-fields/`.
+- Core later? yes, with the profile visibility upstream (workstream E).
+
 ## 2026-11-29 — Work-trade lists who's here and coming with their hours; the side panel says Work-trade (Claude, for Sonia) · **core exception**
 - What: Bookings › Work-trade grouped Here now · Coming · Asking with hours a week; admins set hours in the row or add
   a booked stay with none (`stays.hours_per_week`, logged). The side panel's section is Work-trade. Behind `"stays"`;

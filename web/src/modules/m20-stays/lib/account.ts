@@ -59,6 +59,23 @@ export async function finishChosenAccount(service: SupabaseClient, stay: StayRow
 }
 
 /**
+ * A later opening of the booker's link: is the password chosen on this request settled (made into their account, or
+ * never chosen here)? Waits up to about 5 seconds for a first opening that is still at work. False: still waiting
+ * after that, so the caller finishes it.
+ */
+export async function chosenAccountSettled(service: SupabaseClient, stay: StayRow, person: StayPersonRow): Promise<boolean> {
+  if (!person.email) return true
+  const found = await profileByEmail(service, person.email.toLowerCase())
+  if (!found?.placeholder) return true
+  for (let i = 0; i < 10; i++) {
+    const { data } = await service.auth.admin.getUserById(found.id)
+    if (data.user?.user_metadata?.password_for_stay !== stay.id) return true
+    await new Promise(r => setTimeout(r, 500))
+  }
+  return false
+}
+
+/**
  * The account becomes theirs: email confirmed, no longer a placeholder (with the password, when it's set now), member
  * once the deposit is checked (stays_promote), their "Who sees you" choice, and the booking's photo as their profile
  * photo when they have none. Throws when the account can't be saved; the rest only logs.
@@ -70,12 +87,14 @@ export async function finishAccount(service: SupabaseClient, user: User, person:
   })
   if (error) throw new Error(error.message)
   await service.rpc('stays_promote', { p_profile: user.id })
+  // No longer a placeholder: `approved` back to true, like anyone who signed up (Members then shows them as their own
+  // "Show me to other members" says; the booking tells them members "find each other in Members"). Admin's Account
+  // said "Placeholder profile" after the account was made (QA, 29 Nov).
   // Who sees you, as the booker chose it in the booking (shared unless they made it private): their own switch, now
   // that the account is theirs (Sonia, 28 Nov: "the show my profile should be another slide … default is it is shared")
-  if (person.is_booker && typeof stay.answers?.show_profile === 'boolean') {
-    const { error: shown } = await service.from('user_profiles').update({ show_to_members: stay.answers.show_profile }).eq('id', user.id)
-    if (shown) await logStay(service, stay.id, 'warning', { body: `Couldn't keep their "Show me to other members" choice: ${shown.message}` })
-  }
+  const shownChoice = person.is_booker && typeof stay.answers?.show_profile === 'boolean' ? { show_to_members: stay.answers.show_profile } : {}
+  const { error: shown } = await service.from('user_profiles').update({ approved: true, ...shownChoice }).eq('id', user.id)
+  if (shown) await logStay(service, stay.id, 'warning', { body: `Account made, but the profile wasn't updated (out of placeholder, "Show me to other members"): ${shown.message}` })
   const { data: mine } = await service.from('stay_people').select('photo_path').eq('id', person.id).maybeSingle()
   const path = (mine as { photo_path?: string | null } | null)?.photo_path
   if (path) {

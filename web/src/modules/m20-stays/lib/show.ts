@@ -120,3 +120,10 @@ export function when(iso: string | null | undefined): string {
   if (Number.isNaN(t.getTime())) return ''
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: COMMUNITY_TZ }).format(t)
 }
+
+/** "8 Mar", with the year when it isn't this year ("8 Mar 2027"): for a single date shown on its own */
+export function dayY(d: string | null | undefined, now = new Date()): string {
+  if (!d) return ''
+  const y = Number(d.slice(0, 4))
+  return y && y !== now.getFullYear() ? `${day(d)} ${y}` : day(d)
+}

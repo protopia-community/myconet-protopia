@@ -13,7 +13,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
-import { useStored } from '../lib/stored'
+import { useHydrated, useMedia, useStored } from '../lib/stored'
 import { EmptyState, Icon, Result, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
@@ -39,8 +39,10 @@ export interface Ctx { access: StayAccess; today: string; meetLink: string; hold
 
 export interface JoinApp { id: string; name: string; status: string; at: string }
 
-export function ContactsTable({ rows: all, access, today, everyone, meetLink, holdDays, review = [], joins = [] }: {
+export function ContactsTable({ rows: all, access, today, everyone, meetLink, holdDays, review = [], joins = [], tests = 0, showTests = false }: {
   rows: ContactRow[]; access: StayAccess; today: string; everyone: boolean; meetLink: string; holdDays: number
+  /** People marked Test account (left out of every list and count on the server unless showTests) */
+  tests?: number; showTests?: boolean
   /** Applications to review (stay requests before a yes whose action is due), shown as a strip on top */
   review?: ContactRow[]
   /** Join applications waiting for a steward */
@@ -48,22 +50,25 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
 }) {
   const [q, setQ] = useState('')
   const [stage, setStage] = useState<Status | 'none' | ''>('')
-  const [needsOnly, setNeedsOnly] = useState(all.some(r => r.needs.length > 0))
+  // Off until asked for, in both views (switching to Cards used to turn it on silently while All stayed highlighted)
+  const [needsOnly, setNeedsOnly] = useState(false)
   const [sort, setSort] = useState<Sort>('action')
   const [type, setType] = useState<GuestType | ''>('')
   const [month, setMonth] = useState('')
-  const [showTest, setShowTest] = useState(false)
   const [openKey, setOpenKey] = useState('')
-  // The grid (the team's sheet's columns) is the default; Cards has every action in the row. Both remembered on this device
+  // The grid (the team's sheet's columns) is the default on a computer, Cards on a phone (the grid needs width);
+  // Cards has every action in the row. The choice is remembered on this device
   const [sheetStored, storeSheet] = useStored('stays-sheet')
-  const sheet = sheetStored !== '0'
-  const setSheet = (on: boolean) => { storeSheet(on ? '1' : '0'); if (on) setNeedsOnly(false) }
+  const phone = useMedia('(max-width: 600px)')
+  const hydrated = useHydrated()
+  const sheet = sheetStored === null ? !phone : sheetStored !== '0'
+  const setSheet = (on: boolean) => storeSheet(on ? '1' : '0')
   const [groupStored, storeGroup] = useStored('stays-group-by')
   const groupBy = (['status', 'type', 'month'].includes(groupStored ?? '') ? groupStored : '') as GroupBy
 
-  // Test accounts (member tiers' override) are left out of every list and count, unless asked for
-  const tests = all.filter(r => r.presence?.kind === 'test').length
-  const rows = useMemo(() => (showTest ? all : all.filter(r => r.presence?.kind !== 'test')), [all, showTest])
+  // Test accounts (member tiers' override) are left out on the server, of every list and count, unless asked for
+  const rows = all
+  const query = (p: Record<string, boolean>) => { const q = new URLSearchParams(); if (p.everyone) q.set('everyone', '1'); if (p.tests) q.set('tests', '1'); const t = q.toString(); return `/admin/people${t ? `?${t}` : ''}` }
   const counts = useMemo(() => {
     const c = new Map<string, number>()
     for (const r of rows) { const k = rowStatus(r) ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
@@ -75,7 +80,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase()
     const list = rows.filter(r =>
-      (!needsOnly || sheet || r.needs.length > 0)
+      (!needsOnly || r.needs.length > 0)
       && (!stage || (stage === 'none' ? !rowStatus(r) : rowStatus(r) === stage))
       && (!type || r.sheet?.guestType === type)
       && (!month || r.stay?.checkIn?.slice(0, 7) === month)
@@ -92,7 +97,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return [...list].sort(by[sort])
-  }, [rows, q, stage, needsOnly, sheet, sort, type, month, access, today])
+  }, [rows, q, stage, needsOnly, sort, type, month, access, today])
 
   const ctx: Ctx = { access, today, meetLink, holdDays }
   const open = all.find(r => r.key === openKey) ?? review.find(r => r.key === openKey) ?? null
@@ -107,9 +112,9 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
       <h2 className="sty-h2">Contacts</h2>
       <div className="ct-tools">
         <label className="ct-search"><Icon name="search" size={16} /><input className="v4-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email, reference" aria-label="Search contacts" /></label>
-        <button type="button" className={`ct-chip${needsOnly && !sheet ? ' on' : ''}`} aria-pressed={needsOnly && !sheet} onClick={() => { if (sheet) { setSheet(false); setNeedsOnly(true) } else setNeedsOnly(v => !v) }}>Needs action <span>{needing}</span></button>
-        <Link className={`ct-chip${everyone ? ' on' : ''}`} href={everyone ? '/admin/people' : '/admin/people?everyone=1'} aria-pressed={everyone}>Everyone</Link>
-        {tests > 0 && <button type="button" className={`ct-chip${showTest ? ' on' : ''}`} aria-pressed={showTest} onClick={() => setShowTest(v => !v)}>Test accounts <span>{tests}</span></button>}
+        <button type="button" className={`ct-chip${needsOnly ? ' on' : ''}`} aria-pressed={needsOnly} onClick={() => setNeedsOnly(v => !v)}>Needs action <span>{needing}</span></button>
+        <Link className={`ct-chip${everyone ? ' on' : ''}`} href={query({ everyone: !everyone, tests: showTests })} aria-pressed={everyone}>Everyone</Link>
+        {(tests > 0 || showTests) && <Link className={`ct-chip${showTests ? ' on' : ''}`} href={query({ everyone, tests: !showTests })} aria-pressed={showTests} title="Test accounts are left out of every list and count unless shown here">Test accounts <span>{tests}</span></Link>}
         <span className="ct-seg" role="group" aria-label="Show as">
           <button type="button" className={`ct-chip${sheet ? ' on' : ''}`} aria-pressed={sheet} onClick={() => setSheet(true)}><Icon name="list" size={14} />Grid</button>
           <button type="button" className={`ct-chip${!sheet ? ' on' : ''}`} aria-pressed={!sheet} onClick={() => setSheet(false)}><Icon name="board" size={14} />Cards</button>
@@ -118,7 +123,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
 
       {/* The status chips are the legend: one colour per status, grouped by phase */}
       <div className="phs" role="group" aria-label="Status">
-        <button type="button" className={`ct-chip${!stage ? ' on' : ''}`} onClick={() => setStage('')}>All <span>{rows.length}</span></button>
+        <button type="button" className={`ct-chip${!stage && !needsOnly ? ' on' : ''}`} aria-pressed={!stage && !needsOnly} onClick={() => { setStage(''); setNeedsOnly(false) }}>All <span>{rows.length}</span></button>
         {PHASES.map(ph => {
           const here = ph.statuses.filter(st => counts.get(st))
           if (!here.length) return null
@@ -152,18 +157,18 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
         {filtered && <button type="button" className="ct-clear" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear</button>}
       </div>
 
-      {shown.length === 0 ? (
-        needsOnly && !sheet ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
+      {!hydrated ? <div className="ct-wait" aria-hidden="true" /> : shown.length === 0 ? (
+        needsOnly ? <EmptyState icon="check" title="Nothing needs action" text="New requests, payments to check, late next steps and unopened links show here." />
           : <p className="ct-empty">Nobody matches. <button type="button" onClick={() => { setQ(''); setStage(''); setType(''); setMonth('') }}>Clear the filters</button></p>
       ) : sheet ? <SheetTable rows={shown} canSet={access.admin || access.host} access={access} today={today} onOpen={r => setOpenKey(r.key)} groupBy={groupBy} /> : (
         <div className="ct-table" role="table" aria-label="Contacts">
           <div className="ct-head" role="row">
             {['Name', 'Status', 'Stay', 'Next step', 'Money', 'Came from', 'Account', 'Last touch'].map((h, i) => <span key={i} role="columnheader">{h}</span>)}
           </div>
-          {shown.map(r => <Row key={r.key} r={r} ctx={ctx} />)}
+          {shown.map(r => <Row key={r.key} r={r} ctx={ctx} onOpen={() => setOpenKey(r.key)} />)}
         </div>
       )}
-      {needsOnly && !sheet && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone with a stay</button></p>}
+      {needsOnly && shown.length > 0 && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone</button></p>}
       {open && <PersonPanel r={open} ctx={ctx} onClose={() => setOpenKey('')} />}
     </div>
   )
@@ -224,7 +229,7 @@ export function ActionList({ rows, access, today, meetLink, holdDays, title, emp
 }
 
 /** One person's row (Cards) and, with `actionsOnly`, just their actions and panels (the side panel) */
-export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean }) {
+export function Row({ r, ctx, actionsOnly = false, onOpen }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean; onOpen?: () => void }) {
   const router = useRouter()
   const supabase = createClient()
   const { access, today, meetLink, holdDays } = ctx
@@ -289,7 +294,9 @@ export function Row({ r, ctx, actionsOnly = false }: { r: ContactRow; ctx: Ctx; 
   )
   if (actionsOnly) return <div className="ct-row ct-row--actions">{actionsCell}{panel && s && panelBox()}</div>
   return (
-    <div className={`ct-row${r.needs.length ? ' ct-row--needs' : ''}`} role="row">
+    // Tapping the card (not a button, link or form) opens the person in the side panel, like a grid row or a strip card
+    <div className={`ct-row${r.needs.length ? ' ct-row--needs' : ''}${onOpen ? ' ct-row--open' : ''}`} role="row"
+      onClick={e => { if (onOpen && !(e.target as HTMLElement).closest('a, button, input, select, textarea, label, .ct-panel')) onOpen() }}>
       <span className="ct-name" role="cell">
         {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
         <span><b>{r.name}</b>

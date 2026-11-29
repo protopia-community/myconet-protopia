@@ -183,3 +183,17 @@ html[data-review] .pfr-edit { width: fit-content; color: var(--ink, #111317); fo
 
 /* Your own profile, with each person's own eyes (SECTION_VISIBILITY): who sees this tab, above it */
 html[data-review] .pfr-eye { display: flex; flex-wrap: wrap; margin: 0 0 10px; }
+
+/* Your own profile (decision #134): first what members see, as they see it; then "Just for you" (sections set to Only
+   me, what isn't on the profile yet, You and the community), set apart by a line and a heading */
+html[data-review] .pfr-asothers { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .pfr-mine { display: grid; gap: 14px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule, #dfe3eb); }
+html[data-review] .pfr-mine__top h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--ink, #111317); }
+html[data-review] .pfr-mine__top p { margin: 4px 0 0; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .pfr-mine__part { display: grid; gap: 10px; }
+html[data-review] .pfr-mine__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+html[data-review] .pfr-mine__head b { font-size: 15px; font-weight: 600; }
+html[data-review] .pfr-mine__head span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .pfr-mine__head a { color: var(--ink, #111317); font-weight: 600; }
+html[data-review] .pfr-mine .v4-list { background: var(--surface, #fff); border-radius: 20px; }
+html[data-review] .pfr-mine__you { background: var(--surface, #fff); border-radius: 20px; }

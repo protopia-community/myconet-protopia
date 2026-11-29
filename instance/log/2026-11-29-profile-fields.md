@@ -4,6 +4,10 @@
   the eyeball icon and visibility settings for each one". She chose one eye per section (built in #243, switch was off).
   Every field is now label → hint → box with one box style; tabs' parts have headings; offers, requests and travel plans
   are cards; the eye says "Who sees this". Decision #134.
+- **Added the same day:** Sonia: "user profile before it open for edits should show up almost as if it was other members
+  looking at your profile, then more deep info". Your own profile (`/u/<you>`, where the menus already go) now shows
+  what members see first, then "Just for you": the next step, sections set to Only me, what's not on it yet, You and
+  Protopia.
 - **Switch:** `"sectionVisibility": true` in `instance/config.jsonc`. Still needed at go-live:
   `update public.community_settings set section_visibility = true where id;` on the live database (asked Sonia).
 - **Checked:** lint (0 errors), type check, icon check; screenshots at 1280 and 375 px from the local app against an

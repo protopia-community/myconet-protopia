@@ -122,11 +122,17 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `/api/stays/admin/<id>/check` (Checked, or record money received and check it: source `manual`; sends "You're
   coming!" the first time). **Payment is tracked by hand**: an admin taps Checked. The Wise email reader comes later
   and adds its payments with source `wise-email` (and `wise_seen`); Checked stays the admin's.
-- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret; the Worker has no
-  timer, so something outside calls it each morning): the hold reminder a day before, a hold that ran out without
-  "I paid" lets the room go (back to Talking, the team told), the balance reminder 14 days before arrival, Arriving
-  and Left by the calendar, forgetting what's due (`stays_forget_due`, migration `20270105000100_stays_daily.sql`),
-  and the morning summary to the team when something waits. Each reminder once per stay; safe to call twice.
+- **Daily jobs** (`/api/stays/daily`, POST with `x-stays-key` = the `STAYS_DAILY_SECRET` secret). With
+  `"stays": { "dailyHour": 6 }` in instance config the Worker calls it itself: `scripts/instance.mjs` points wrangler at
+  `web/worker.ts` (OpenNext's handler plus `scheduled`) and adds an hourly Cron Trigger; the job runs at that hour in
+  `timeZone`, tried up to three times. Left out, nothing calls it (anyone with the key still can). The jobs: the hold
+  reminder a day before, a hold that ran out without "I paid" lets the room go (back to Talking, the team told; not
+  when the guest arrives today or is here: the summary asks the team), the balance reminder 14 days before arrival,
+  Arriving and Left by the calendar, forgetting what's due (`stays_forget_due`, migration
+  `20270105000100_stays_daily.sql`), and the morning summary to the team when something waits. Each reminder once per
+  stay and the summary once a day, so a second run does nothing twice. Test stays (someone on them has
+  `presence = 'test'`) get the guest's emails but no team email and no number in the summary; stays with no money here
+  (imported from room bookings, no total) never get a payment reminder.
 - **Members** (`20270105000000_stays_members.sql`): when an admin checks a stay's deposit, everyone on it with an
   account (a confirmed email) who is an explorer or joining member becomes a member; a guest who makes their account
   later is promoted then. Without an account they stay a guest. Nobody is moved down.

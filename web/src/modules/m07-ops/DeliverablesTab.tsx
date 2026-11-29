@@ -11,7 +11,7 @@ import { fmtTaskWhen, isTaskOverdue } from '@/core/lib/tasks'
 import type { Deliverable, ProjectSummary } from './types'
 import { NameTag } from './NameTag'
 import { PriorityBadge } from './Priority'
-import { taskHref, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
+import { emitTaskChange, taskHref, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { partOfChoices, placeChange } from './lib/task-edit'
 
 const STATUS_PILL: Record<string, { label: string; color: string; bg: string }> = {
@@ -70,6 +70,8 @@ export function DeliverablesTab({ deliverables: all, projects, draftsOnly = fals
     if (e || !data?.length) { setError({ id: d.id, msg: e?.message ?? 'The database didn’t allow this change for your account.' }); return }
     keep(d.id)
     setPatch(prev => ({ ...prev, [d.id]: { ...prev[d.id], ...data[0] } }))
+    // The board (and any other list of this task) moves the card at once
+    emitTaskChange({ kind: 'saved', task: { ...d, ...patch[d.id], ...data[0] } as Deliverable })
   }
   // The same rules as the task pop-up (lib/task-edit.ts), shared with the project manager and the meetings page
   const pickCircle = (d: Deliverable, c: string) => change(d, placeChange(d, 'circle', c, projectOptions, teams))

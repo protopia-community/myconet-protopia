@@ -23,6 +23,15 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m20-stays/lib/types.ts`, `web/src/modules/m20-stays/{agreements.css,stays-admin.css,README.md}`,
   `changes/stay-signature.md`.
 
+## 2026-11-29 — Stays' daily jobs run every morning from the Worker's own Cron Trigger (Claude, for Sonia) · **core exception**
+- What: `"stays": { "dailyHour": 6 }`; a custom Worker entry adds `scheduled`, an hourly cron runs `/api/stays/daily` at
+  06:00 Costa Rica time. The route sends the summary once a day, leaves test stays out of team emails and numbers, and
+  sends no payment reminders to stays with no money here. No migration; secret `STAYS_DAILY_SECRET`.
+- Why: Sonia, 29 Nov: "Yes, set it up" (the job had never run).
+- Files: `web/worker.ts`, `web/scripts/instance.mjs`, `web/src/app/api/stays/daily/route.ts`,
+  `instance.example/config.jsonc`, `web/src/modules/m20-stays/README.md`, `changes/stays-daily-cron.md`.
+- Core later? yes: `npm run upstream` after merge.
+
 ## 2026-11-29 — Your stay: full progress bar on site, the team's deal instead of the estimate (Claude, for Sonia) · **core exception**
 - What: the private page's bars are all filled while someone is on site; a stay with a deal note and no total shows
   **Your deal** (whole, across the card) and the room's name instead of the list-price estimate; the "still to pay" note

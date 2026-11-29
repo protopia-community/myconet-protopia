@@ -37,7 +37,7 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Send the link again', now: true }
   if (s.missing.length) return r.phone ? { key: talk, label: `Ask for the ${s.missing[0]}`, now: true } : { key: 'open', label: `Missing: ${s.missing.join(', ')}`, now: true }
   if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}`, now: true }
-  if (EARLY.includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Confirm', now: true }
+  if (EARLY.includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Approve', now: true }
   if (s.stage === 'confirmed' && r.email && s.isBooker) {
     return { key: 'link', label: 'Send the Finish booking link', now: !!s.holdUntil && s.holdUntil.slice(0, 10) <= addDays(today, 1) }
   }

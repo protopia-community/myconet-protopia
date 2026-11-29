@@ -7,22 +7,18 @@ import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
-import { stayPrice } from '../lib/work-trade'
+import { stayPrice, workTradeOf } from '../lib/work-trade'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
 import { balanceDue, defaultDeposit, nights } from '../lib/deal'
 import { paymentReady } from '../lib/config'
+import { EVENT_LABEL } from '../lib/event-words'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
 import type { StayAccess, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 
-const EVENT_WORDS: Record<string, string> = {
-  created: 'Request came in', stage: 'Stage', note: 'Note', whatsapp: 'WhatsApp', call: 'Call', next_step: 'Next step',
-  email: 'Email sent', email_not_sent: 'Email not sent', link_sent: 'Private link sent', link_opened: 'Private link opened',
-  changed: 'Changed', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', deal: 'Deal', agreed: 'Agreed',
-  paid: 'Says they paid', wise: 'Wise reported', checked: 'Payment checked', matched: 'Matched', warning: 'Warning',
-}
+const EVENT_WORDS = EVENT_LABEL
 const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', full_time: 'Yes, full-time' }
 
 function eventLine(e: StayEventRow): string {
@@ -92,7 +88,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
     : stay.stage === 'new' && noWa && phone ? { label: 'Call them (no WhatsApp)', icon: 'phone', href: telLink(phone)!, onClick: logCall }
-    : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Confirm', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
+    : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Approve', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
     : stay.stage === 'confirmed' && booker?.email ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
   const roomRow = d.rooms.find(r => r.id === stay.item_id)
@@ -158,7 +154,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{phone}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
                 : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
-              <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Guest profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
+              <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
               {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
               {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
             </dl>
@@ -182,7 +178,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 const c = d.contacts.find(x => x.person_id === p.id)
                 return (
                   <li key={p.id}>
-                    <b>{fullName(p)}{p.is_child ? `, ${p.age} (child)` : ''}</b>{p.is_booker && <Tag>Booked</Tag>}
+                    <b>{fullName(p)}{p.is_child ? `, ${p.age} (child)` : ''}</b>{p.is_booker && <Tag>Booker</Tag>}
                     {!p.is_booker && <small>{[p.email, c?.phone].filter(Boolean).join(' · ')}</small>}
                   </li>
                 )
@@ -196,6 +192,15 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             {stay.hours_per_week ? (
               <dl className="sty-dl">
                 <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
+                <dt>Bed and food</dt><dd>{(() => {
+                  const wt = workTradeOf(stay.hours_per_week, n), w = est?.workTrade
+                  if (w) return w.dorm
+                    ? <>Dorm bed covered by their hours · food {money(w.perDay, stay.currency)} a day ({money(w.food, stay.currency)})</>
+                    : <>Their hours pay for a dorm bed: this place costs the difference, {money(est!.total - w.food, stay.currency)}, plus food {money(w.food, stay.currency)} = {money(est!.total, stay.currency)}</>
+                  return wt.covered
+                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}</>
+                    : <>Pays for the room ({wt.fromHours}+ hours a week cover a dorm bed)</>
+                })()}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
@@ -207,7 +212,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
         <aside className="sty-side">
           <section id="sty-deal" className="v4-card sty-block">
             <h2 className="sty-h2 sty-sec-h"><Icon name="briefcase" size={18} /> Deal and payment</h2>
-            {stay.total_amount === null ? <p className="sty-quiet">Set when an admin confirms.</p> : (
+            {stay.total_amount === null ? <p className="sty-quiet">Set when an admin approves.</p> : (
               <dl className="sty-dl">
                 <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}</dd>
                 <dt>Deposit</dt><dd>{money(stay.deposit_amount, stay.currency)}</dd>
@@ -219,7 +224,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             {canDecide && (deciding
               ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} error={error}
                   changeRoom={() => { setEditingRoom(true); setTimeout(() => go('sty-room'), 50) }} />
-              : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Confirm or decline'}</Button>)}
+              : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</Button>)}
           </section>
           <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} error={error} /></div>
           <div id="sty-next"><NextStep d={d} busy={busy} run={run} error={error} /></div>
@@ -276,13 +281,20 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
   const [declining, setDeclining] = useState(false)
   const ready = !!s.item_id && !!s.check_in && !!s.check_out
   const t = Number(total)
+  // Work-trade: 20+ hours a week cover the bed, and the stay pays only its food (lib/work-trade.ts)
+  // Work-trade (lib/work-trade.ts, #128): the total stayPrice gives (a dorm bed: food only; a nicer place: the difference plus food)
+  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
+  const roomRow = d.rooms.find(r => r.id === s.item_id)
+  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), d.people.filter(p => !p.is_child).length || 1, s.check_in, s.check_out, s.hours_per_week) : null
+  const wt = est?.workTrade ?? null
+  const suggest = wt ? Math.round(est!.total * 100) / 100 : null
   const confirm = () => run('confirm', () => fetch(`/api/stays/admin/${s.id}/confirm`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays: Number(hold) || holdDays, note: note || null, payLink, balanceLink }),
   }))
   return (
     <section className="v4-card sty-block sty-decide">
-      <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Change the deal' : 'Confirm or decline'}</h2>
+      <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</h2>
       {!ready && <p className="sty-quiet">Pick a room and dates below first.</p>}
       {ready && d.bedTaken && (
         // The calendar would refuse Confirm: say so here, with the way out (the live test, PROTO-3910)
@@ -292,6 +304,10 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
             : 'This room is already booked on some of these nights (in Bookings).'}</Result>
           <Button size="sm" variant="secondary" icon="bed" onClick={changeRoom}>Change room or dates</Button>
         </p>
+      )}
+      {wt && suggest !== null && (
+        <p className="sty-quiet">{s.hours_per_week} hours a week pay for a dorm bed: {wt.dorm ? <>the total is the food, {money(wt.perDay, s.currency)} a day</> : <>this place costs the difference from a dorm bed plus food ({money(wt.perDay, s.currency)} a day)</>} = <b>{money(suggest, s.currency)}</b>.{' '}
+          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(suggest, s.currency)}</Button>}</p>
       )}
       <div className="sty-form">
         <label>Total<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>
@@ -305,7 +321,7 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
           : 'Not set up yet: the config has no Wise account details, so without a link the guest is told you\'ll send them on WhatsApp.'}</p>
       </div>
       <div className="sty-row">
-        <Button disabled={!ready || !!d.bedTaken || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Confirming…' : d.bedTaken ? 'Change the room first' : s.stage === 'confirmed' ? 'Save the deal' : 'Confirm'}</Button>
+        <Button disabled={!ready || !!d.bedTaken || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Approving…' : d.bedTaken ? 'Change the room first' : s.stage === 'confirmed' ? 'Save the deal' : 'Approve'}</Button>
         {s.stage !== 'confirmed' && !declining && <Button variant="secondary" onClick={() => setDeclining(true)}>Decline</Button>}
       </div>
       <Oops error={error} at={['confirm']} />

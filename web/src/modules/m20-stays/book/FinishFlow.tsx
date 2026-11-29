@@ -122,7 +122,7 @@ export function FinishFlow({ v, token, x, balance = false, onClose }: { v: Priva
   }
   const main: Record<Step, string> = {
     answers: 'Continue', stay: change === 'stay' ? 'Send to the team' : 'Yes, that\'s right',
-    live: agreeAt === 'live' ? 'I agree, continue' : 'Next', terms: 'I agree, go to payment', pay: 'I paid', paid: 'Send', almost: 'Done',
+    live: agreeAt === 'live' ? 'I agree, continue' : 'Next', terms: 'I agree, go to payment', pay: 'I paid', paid: 'Send', almost: 'Back to your stay',
   }
 
   return (

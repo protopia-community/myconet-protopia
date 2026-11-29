@@ -45,7 +45,7 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
     supabase.from('stay_people').select('id, stay_id, profile_id, is_booker, first_name, last_name, email, is_child, age, link_sent_at, link_opened_at, sort_order').order('sort_order'),
     supabase.from('stay_staff').select('stay_id, next_step, next_step_on, guest_type, role'),
     supabase.from('stay_payments').select('*').order('created_at'),
-    supabase.from('booking_items').select('id, name, tags, is_active').eq('category', 'accommodation').order('name'),
+    supabase.from('booking_items').select('id, name, tags, is_active, stay_prices').eq('category', 'accommodation').order('name'),
     supabase.from('stay_incoming_payments').select('id, received_at, created_at, amount, currency, sender, reference').is('stay_id', null).is('set_aside_at', null).order('created_at').limit(50),
   ])
   const ids = [...new Set((people.data ?? []).map(p => p.profile_id).filter(Boolean))] as string[]

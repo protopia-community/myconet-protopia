@@ -4,6 +4,7 @@
  * is asking first (an admin, the signed-in booker, or the holder of a private link).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { hashToken, looksLikeToken, newToken } from './tokens'
 import type { StayAccess, StayEventKind, StayPersonRow, StayRow } from './types'
 
@@ -106,7 +107,7 @@ export async function claimOnFirstOpen(admin: SupabaseClient, stay: StayRow, per
     await admin.from('stay_people').update({ profile_id: p.id }).eq('id', person.id)
     if (person.is_booker && !stay.booker_id) await admin.from('stays').update({ booker_id: p.id }).eq('id', stay.id)
     await logStay(admin, stay.id, 'changed', {
-      body: p.created ? 'Placeholder profile made' : p.placeholder ? 'Joined to their earlier placeholder: stayed before' : 'Joined to their Protopia Portal account',
+      body: p.created ? 'Placeholder profile made' : p.placeholder ? 'Joined to their earlier placeholder: stayed before' : `Joined to their ${COMMUNITY_NAME} Portal account`,
       data: { person: person.id, profile: p.id, created: p.created },
     })
   }

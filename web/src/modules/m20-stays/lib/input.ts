@@ -43,7 +43,7 @@ export function parseStayInput(raw: unknown, opts: { needEmail?: boolean; needPh
   if (checkIn && opts.today && checkIn < opts.today) return { ok: false, error: 'Those dates have passed.' }
   const nothingFree = b.nothingFree === true
   const itemId = !nothingFree && UUID.test(str(b.itemId, 36)) ? str(b.itemId, 36) : null
-  if (!itemId && !nothingFree && !opts.lead) return { ok: false, error: 'Pick a room, or tick "Nothing I want is free".' }
+  if (!itemId && !nothingFree && !opts.lead) return { ok: false, error: 'Pick a room, or tick "Nothing I want is available".' }
   if (!checkIn && !nothingFree && !opts.lead) return { ok: false, error: 'Pick your dates on the calendar.' }
 
   const rawPeople = Array.isArray(b.people) ? b.people.slice(0, 12) : []

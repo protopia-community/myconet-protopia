@@ -69,7 +69,7 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
             return (
               <div key={g} className="mg-block">
                 <div className="mg-row mg-row--group">
-                  <span className="mg-room">{g} <small>{list.length} {list.length === 1 ? 'bed' : 'beds'} · free</small></span>
+                  <span className="mg-room">{g} <small>{list.length} {list.length === 1 ? 'bed' : 'beds'} · available</small></span>
                   {days.map((d, i) => { const n = free(list, d, false); return <span key={d} className={`mg-n${n === 0 ? ' full' : ''}`} style={{ gridColumn: i + 2 }}>{n}</span> })}
                 </div>
                 {list.map(r => (
@@ -89,12 +89,12 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
             )
           })}
           <div className="mg-row mg-row--sum">
-            <span className="mg-room">Free beds{group ? `: ${group}` : ''}</span>
+            <span className="mg-room">Available beds{group ? `: ${group}` : ''}</span>
             {days.map((d, i) => <span key={d} className="mg-n" style={{ gridColumn: i + 2 }}>{free(rooms.filter(r => !group || r.group === group), d, false)}</span>)}
           </div>
           {requests && (
             <div className="mg-row mg-row--sum">
-              <span className="mg-room">Free if requests book</span>
+              <span className="mg-room">Available if requests book</span>
               {days.map((d, i) => <span key={d} className="mg-n" style={{ gridColumn: i + 2 }}>{free(rooms.filter(r => !group || r.group === group), d, true)}</span>)}
             </div>
           )}
@@ -104,7 +104,7 @@ export function CalendarBoard({ monthLabel, prev, next, prevLabel, nextLabel, da
       {requests && (
         <section className="ct-sec mg-lose">
           <h3 className="sty-h2">Requests that would lose their bed <span className="sty-n">{losing.length}</span></h3>
-          {losing.length === 0 ? <p className="sty-quiet">None in {monthLabel}: every request&apos;s bed is still free on its nights.</p> : (
+          {losing.length === 0 ? <p className="sty-quiet">None in {monthLabel}: every request&apos;s bed is still available on its nights.</p> : (
             <ul>{losing.map(x => (
               <li key={x.key}>{x.stayId ? <Link href={`/admin/stays/${x.stayId}`}>{x.name}</Link> : x.name} · {x.dates} · {x.room}: the bed is booked on some of those nights. Offer another bed, or other dates.</li>
             ))}</ul>

@@ -58,7 +58,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
     switch (s.stage) {
       case 'lead': case 'new': case 'talking': case 'call_booked':
         return { icon: 'check', tint: 'green', label: 'Request sent', line: `We're reading it and will ${noWa ? 'call or text you' : 'reach out on WhatsApp'} within 48 hours. You can change it until we answer.` }
-      case 'waiting_list': return { icon: 'clock', tint: 'yellow', label: 'On the waiting list', line: "We'll write when something that fits comes free. You can change your request until then." }
+      case 'waiting_list': return { icon: 'clock', tint: 'yellow', label: 'On the waiting list', line: "We'll write when something that fits becomes available. You can change your request until then." }
       case 'confirmed': return x.waiting
         ? { icon: 'check', tint: 'green', label: 'Almost booked', line: "We'll confirm as soon as we see your payment. We're excited to have you." }
         : { icon: 'key', tint: 'blue', label: 'Confirmed', line: `Your room is held until ${day(s.hold_until)}. Check your answers, agree to our agreements and pay ${s.agreed_at ? 'the deposit ' : ''}to keep it: a few minutes.` }
@@ -129,7 +129,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
         <div className="sb-content">
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. Use the reference {s.ref}.</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
-            title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing free: ${s.wish ?? ''}` : 'To be agreed'}
+            title={room ? (s.total_amount !== null ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
             sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord} · an estimate` : null}
             rows={rows} />
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && (booker || (!x.hasAccount && v.me.email)) && (

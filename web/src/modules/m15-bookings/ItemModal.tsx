@@ -153,9 +153,9 @@ export function ItemModal({
             <div>
               <div className="v4-eyebrow">Availability</div>
               {!userId ? (
-                <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see when it’s free and book it.</p>
+                <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see when it’s available and book it.</p>
               ) : !canSee ? (
-                <p className="v4-hint">You’ll see which nights are free once you’ve joined.</p>
+                <p className="v4-hint">You’ll see which nights are available once you’ve joined.</p>
               ) : (
                 <StayCalendar today={now} checkIn={start} checkOut={end}
                   stays={upcoming.map(b => ({ starts_at: b.starts_at, ends_at: b.ends_at, mine: b.user_id === userId }))}
@@ -179,7 +179,7 @@ export function ItemModal({
           <div>
             <div className="v4-eyebrow">Booked times</div>
             {!userId ? (
-              <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see when it’s free and book it.</p>
+              <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see when it’s available and book it.</p>
             ) : !canBook(role) && upcoming.length === 0 ? (
               <p className="v4-hint">The schedule is visible to joining members and above.</p>
             ) : upcoming.length === 0 ? (
@@ -302,7 +302,7 @@ export function ItemModal({
         <div>
           <div style={sectionLabel}>Booked times</div>
           {!userId ? (
-            <div style={{ fontSize: 13, color: 'var(--ink-3)' }}><Link href="/auth/login" style={{ color: 'var(--bk-accent)', fontWeight: 600 }}>Sign in</Link> to see when it’s free and book it.</div>
+            <div style={{ fontSize: 13, color: 'var(--ink-3)' }}><Link href="/auth/login" style={{ color: 'var(--bk-accent)', fontWeight: 600 }}>Sign in</Link> to see when it’s available and book it.</div>
           ) : !canBook(role) && upcoming.length === 0 ? (
             <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>The schedule is visible to joining members and above.</div>
           ) : upcoming.length === 0 ? (

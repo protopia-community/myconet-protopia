@@ -10,7 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from '@/modules/m18-meetings/lib/smtp'
 import { loadStayFacts } from './email-facts'
 import { renderEmail } from './email-layout'
-import { PORTAL, type StayEmail } from './messages'
+import { PORTAL, type StayEmail, type StayMessage } from './messages'
 import { logStay } from './server'
 
 export const mailOn = () => Boolean(process.env.STAYS_EMAIL_FROM && process.env.STAYS_SMTP_HOST && process.env.STAYS_SMTP_PASSWORD)
@@ -72,6 +72,32 @@ export async function teamEmails(service: SupabaseClient): Promise<string[]> {
   const ids = [...new Set([...(admins ?? []), ...(leads ?? [])].map(p => p.id as string))].slice(0, 20)
   const emails = await Promise.all(ids.map(async id => (await service.auth.admin.getUserById(id)).data.user?.email ?? null))
   return emails.filter((e): e is string => !!e)
+}
+
+/**
+ * A team email that isn't about one stay (the agreements can't be read): to teamEmails(), logged to the Worker's logs
+ * instead of a stay's log. Never throws; false when it wasn't sent
+ */
+export async function sendTeamNotice(service: SupabaseClient, msg: StayMessage): Promise<boolean> {
+  try {
+    const list = [...new Set((await teamEmails(service)).map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
+    if (!list.length || !mailOn()) {
+      console.warn(`[stays] team email not sent (${!list.length ? 'no team address' : 'no email sender yet, STAYS_SMTP_PASSWORD'}): ${msg.subject}`)
+      return false
+    }
+    const from = process.env.STAYS_EMAIL_FROM!
+    const mail = renderEmail(msg, PORTAL, appUrl())
+    const errors = await smtpSendAll({
+      host: process.env.STAYS_SMTP_HOST!, port: Number(process.env.STAYS_SMTP_PORT || 465),
+      username: from, password: process.env.STAYS_SMTP_PASSWORD!, from, fromName: PORTAL,
+    }, list.map(t => ({ to: t, ...mail })))
+    const failed = errors.find(Boolean)
+    if (failed) console.warn(`[stays] team email not sent: ${msg.subject} (${failed.slice(0, 200)})`)
+    return !failed
+  } catch (e) {
+    console.warn(`[stays] team email not sent: ${msg.subject} (${e instanceof Error ? e.message : e})`)
+    return false
+  }
 }
 
 export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')

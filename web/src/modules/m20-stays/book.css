@@ -397,8 +397,12 @@
   .sb--split .sb-sum .sb-turnstile { margin: 4px 18px 14px; }
 }
 
-/* More about it: when it's free (Sonia, 28 Nov: "display availability here underneath"), six weeks of nights */
+/* More about it: when it's available (Sonia, 28 Nov: "display availability here underneath"), a month at a time */
 .pl-av { display: grid; gap: 8px; }
+.pl-av__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pl-av__head b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.pl-av__nav { width: 36px; height: 36px; border: 0; border-radius: 999px; display: grid; place-items: center; background: var(--surface, #fff); color: var(--ink); cursor: pointer; }
+.pl-av__nav:disabled { opacity: .35; cursor: default; }
 .pl-av__say { margin: 0; font-size: 15px; color: var(--ink); font-weight: 500; }
 .pl-av__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .pl-av__wd { font-size: 11px; color: var(--ink-4); text-align: center; text-transform: uppercase; letter-spacing: .06em; }

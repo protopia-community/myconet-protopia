@@ -118,9 +118,9 @@ function teamCard(f: StayFacts, s?: S, o: { place?: string | null; full?: boolea
       ...(o.extra ?? []),
       { label: 'Who', value: who(f, true) },
       { label: 'When', value: d.checkIn || d.checkOut ? `${dates(d.checkIn, d.checkOut)}${f.nights ? ` (${plural(f.nights, 'night')})` : ''}` : '' },
-      { label: 'Where', value: where ?? (f.wish ? `Nothing free. They wished for: ${f.wish}` : 'Nothing they wanted was free') },
+      { label: 'Where', value: where ?? (f.wish ? `Nothing available. They wished for: ${f.wish}` : 'Nothing they wanted was available') },
       ...(o.full ? [
-        { label: 'Hours a week', value: f.hours ? `${f.hours} h` : '' },
+        { label: 'Work-trade', value: f.hours ? `${f.hours} hours a week` : '' },
         { label: 'Skills', value: f.skills.join(', ') },
         { label: 'Found us', value: f.source === 'Not known' ? '' : f.source },
       ] : []),
@@ -156,10 +156,10 @@ export const toGuest = {
   waitingList: (s: S, link: string): StayEmail => (f = NO_FACTS) => ({
     subject: withRef(`You're on our waiting list for ${month(when(f, s).checkIn)}`, f),
     headline: `You're on our waiting list${hi(f)}`,
-    lines: ["Thank you! Nothing you wanted was free on those dates, so we'll look for something that fits.", 'Open your private link to confirm your email and see your request.'],
+    lines: ["Thank you! Nothing you wanted was available on those dates, so we'll look for something that fits.", 'Open your private link to confirm your email and see your request.'],
     card: guestCard(f, s, { price: false }),
     button: { label: 'See your request', url: link },
-    next: "We'll write to you as soon as a place that fits comes free. Nothing to pay yet.",
+    next: "We'll write to you as soon as a place that fits becomes available. Nothing to pay yet.",
     reach: GUEST_REACH, why: GUEST_WHY,
   }),
   addedBy: (bookerName: string, s: S, link: string): StayEmail => (f = NO_FACTS) => {
@@ -296,7 +296,7 @@ export const toTeam = {
     const card = teamCard(f, s, { place, full: true })
     if (!f.ref) card.rows.push({ label: 'Hours a week', value: hours ? `${hours} h` : '' }, { label: 'Found us', value: source })
     return teamMsg(f, {
-      subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing free', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
+      subject: `New stay request: ${[name, shortRange(d.checkIn, d.checkOut), place ?? 'nothing available', hours ? `${hours} h a week` : null, `from ${source}`].filter(Boolean).join(', ')}`,
       headline: `New stay request from ${fullName}`,
       // The card says it all (who, when, where): no sentence repeating it
       lines: [],
@@ -347,10 +347,10 @@ export const toTeam = {
 
 export const toTeamDaily = {
   holdEnded: (name: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
-    subject: `${name}'s room hold ran out: the room is free again`,
+    subject: `${name}'s room hold ran out: the room is available again`,
     headline: `${name}'s room hold ran out`,
-    lines: ["They didn't finish booking in time, so the room is free again. The stay is back in Talking."],
-    card: teamCard(f, undefined, { extra: [{ label: 'Hold', value: 'Ran out: the room is free again', strong: true }] }),
+    lines: ["They didn't finish booking in time, so the room is available again. The stay is back in Talking."],
+    card: teamCard(f, undefined, { extra: [{ label: 'Hold', value: 'Ran out: the room is available again', strong: true }] }),
     button: { label: 'Open the stay', url },
     next: 'Ask them if they still want to come; confirm the stay again to hold a room.',
   }),
@@ -367,3 +367,23 @@ export const toTeamDaily = {
     reach: TEAM_REACH, why: TEAM_WHY,
   }),
 }
+
+/** The team's emails about the booking itself, not one stay */
+export const toTeamNotice = {
+  /** Finish booking can't read an agreements note from the second brain (lib/agreement-copies.ts): at most once a day */
+  agreementsUnread: (o: { title: string; path: string; why: string; savedOn: string | null; noteUrl: string }): StayMessage => ({
+    subject: `Booking can't read the ${o.title} from the second brain`,
+    headline: `Booking can't read the ${o.title}`,
+    lines: [
+      `Finish booking couldn't read "${o.path}" from the second brain (${o.why}).`,
+      o.savedOn
+        ? `Guests are seeing the saved copy from ${o.savedOn}, and agree to that version.`
+        : `There's no saved copy yet, so guests finishing their booking go without it and agree to "draft".`,
+      "Check the portal's GitHub token (SECOND_BRAIN_GITHUB_TOKEN), and that the note is still at that path.",
+    ],
+    button: { label: 'Open the note', url: o.noteUrl },
+    next: 'This email comes at most once a day for each note, while it keeps failing.',
+    reach: `Sent by the ${PORTAL}.`, why: TEAM_WHY,
+  }),
+}
+

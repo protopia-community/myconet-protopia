@@ -7,18 +7,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue, chargesTotal } from '../lib/deal'
+import { inclVat, moneyElsewhere } from '../lib/money'
 import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
 import { kindOf } from '../book/kinds'
 import { stayPrice, workTradeOf, type PricedRoom } from '../lib/work-trade'
 import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
 import { EVENT_LABEL } from '../lib/event-words'
+import { clashMap, type Clash } from '../lib/clash'
 import { statusOf, type Stage, type Status } from '../lib/stages'
 import type { StayEventRow, StayPaymentRow, StayRow } from '../lib/types'
 import type { StaysData } from './admin-server'
 
 export type Account = 'guest' | 'account' | 'shown' | 'none'
-export type Needs = 'new' | 'payment' | 'overdue' | 'link' | 'missing'
+export type Needs = 'new' | 'payment' | 'overdue' | 'link' | 'missing' | 'deposit'
 
 export interface ContactRow {
   key: string
@@ -44,6 +46,10 @@ export interface ContactRow {
     holdUntil: string | null
     /** What's still to pay after checked payments */
     due: number | null
+    /** Other stays that want the same place on some of the same nights (lib/clash.ts: the stay page's rule) */
+    clash?: Clash[]
+    /** The booker agreed in Finish booking, or opened their private link: the link is no longer what's missing */
+    agreed: boolean; linkOpened: boolean
   }
   stays: number
   nextStep: string | null
@@ -64,6 +70,12 @@ export interface ContactRow {
     guestType: GuestType; guestTypeLabel: string; guestTypeSet: boolean
     nights: number | null; days: number | null
     paid: number; toBePaid: number | null
+    /** Booked before: the money is in the team's sheet, so Paid and To be paid stay blank (lib/money.ts) */
+    elsewhere: boolean
+    /** To be paid is the price list's estimate (no total yet): "About $304 · incl. 10% VAT", whole dollars, as on the stay page */
+    estimate: boolean
+    /** "incl. 10% VAT" for an estimate, else '' */
+    vat: string
     /** The kind of place ("Female dorm", "Glass house"), the team sheet's "accommodation" */
     roomType: string | null
     /** Only where it was asked: a women's or men's dorm bed */
@@ -91,6 +103,8 @@ const OPEN: Stage[] = ['new', 'talking', 'call_booked', 'waiting_list', 'confirm
 export async function loadContacts(supabase: SupabaseClient, data: StaysData, everyone: boolean): Promise<ContactRow[]> {
   const today = todayKey()
   const stayIds = data.stays.map(s => s.id)
+  // The stay page's rule (lib/clash.ts): same place, same nights, asking or booked, not a room shared on purpose
+  const clashes = clashMap(data.stays)
   const bookerIds = data.people.filter(p => p.is_booker).map(p => p.id)
   const [{ data: events }, { data: contacts }] = await Promise.all([
     stayIds.length ? supabase.from('stay_events').select('stay_id, at, kind, body').order('at', { ascending: false }).limit(3000) : Promise.resolve({ data: [] }),
@@ -164,9 +178,11 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     const prof = pid ? profile.get(pid) : undefined
     const pays = payOf.get(s.id) ?? []
     const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
-    const due = balanceDue(s.total_amount, pays, chargesOf.get(s.id))
+    // Booked before: the money is in the team's sheet, so no figure here (no due, no Paid, no Balance due)
+    const due = s.booked_before ? null : balanceDue(s.total_amount, pays, chargesOf.get(s.id))
     let money: ContactRow['money'] = null
-    if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
+    if (s.booked_before && !pending) money = { label: moneyElsewhere(), tone: 'neutral' }
+    else if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
     else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
     else if (['deposit_paid', 'arriving', 'on_site'].includes(s.stage) && due && due > 0) money = { label: `Balance due ${fmt(due, s.currency)}`, tone: 'neutral' }
     else if (['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && s.total_amount !== null && due === 0) money = { label: 'Paid', tone: 'good' }
@@ -180,12 +196,16 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     // The Miro board's "Missing items" before arrival: a flag on Ready to arrive
     const missing: string[] = []
     if (s.stage === 'arriving') {
-      if (!s.agreed_at) missing.push('agreements')
+      // Booked before: agreed outside the portal, before Finish booking existed
+      if (!s.agreed_at && !s.booked_before) missing.push('agreements')
       if (due && due > 0) missing.push('balance')
       if (booker && !arrivalOf.get(booker.id)) missing.push('arrival time')
       if (booker && !phoneOf.get(booker.id)) missing.push(s.answers?.no_whatsapp ? 'phone number' : 'WhatsApp')
     }
     if (missing.length) needs.push('missing')
+    // Approved but no deposit yet, and they arrive within 3 days (the coordinator's re-test: STAY-8665 arrived the next
+    // day with the deposit unpaid and wasn't under Needs action)
+    if (s.stage === 'confirmed' && !s.booked_before && s.check_in && s.check_in <= addDays(today, 3) && s.check_out && s.check_out >= today) needs.push('deposit')
     if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')
     rows.push({
       key,
@@ -197,11 +217,12 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       noWhatsapp: s.answers?.no_whatsapp === true,
       profileId: pid,
       stay: {
-        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
+        id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as, s.booked_before), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
-        holdUntil: s.hold_until, due,
+        holdUntil: s.hold_until, due, clash: clashes.get(s.id),
+        agreed: !!s.agreed_at, linkOpened: !!booker?.link_opened_at,
       },
       stays: mine.length,
       nextStep: staff?.next_step ?? null, nextStepOn: staff?.next_step_on ?? null,
@@ -256,22 +277,29 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   const foodCharged = charges.some(c => c.kind === 'food')
   const autoFood = price?.workTrade ? price.workTrade.food : wt.food
   const wtTotal = autoTotal === null || !foodCharged ? autoTotal : Math.max(0, autoTotal - (autoFood ?? 0))
-  const owed = total ?? wtTotal
+  // A deal the team wrote down beats the estimate (lib/money.ts): with a deal note and no total, no estimate here either
+  const byNote = total === null && !!s.deal_note?.trim()
+  const owed = total ?? (byNote ? null : wtTotal)
+  // No total yet, so what's owed is the price list's estimate: whole dollars and the VAT said, like the stay page's "About"
+  const estimate = !s.booked_before && total === null && !byNote && wtTotal !== null
+  const vat = estimate && price?.base.vat ? inclVat(price.base.vat.percent) : ''
+  const toBePaid = s.booked_before || (owed === null && !charges.length) ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid)
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
   return {
     guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
     nights, days: nights === null ? null : nights + 1,
     // His To be paid: what's owed (the total, or work-trade's food / difference before a deal) plus extra charges
     // (food, laundry), less what's checked
-    paid, toBePaid: owed === null && !charges.length ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
+    paid, toBePaid: toBePaid !== null && estimate ? Math.round(toBePaid) : toBePaid,
+    elsewhere: !!s.booked_before, estimate, vat,
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, owedNote: total === null && autoTotal !== null
+    covered: wt.covered, food: wt.food, owedNote: total === null && !byNote && autoTotal !== null
       ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
       : null,
     foodCharged,
-    noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
+    noAmount: !s.booked_before && total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }
 }

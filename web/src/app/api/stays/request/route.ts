@@ -11,6 +11,8 @@ import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
 import { sourceLabel, todayKey } from '@/modules/m20-stays/lib/show'
 import { stayLink } from '@/modules/m20-stays/lib/tokens'
 import { keepStayPhoto, readPhoto, setAvatar } from '@/modules/m20-stays/lib/photo'
+import { goodPassword, startAccount } from '@/modules/m20-stays/lib/account'
+import { logStay } from '@/modules/m20-stays/lib/server'
 
 /**
  * A stay request: from the public booking link (no account: Turnstile and limits per email and per address; nothing
@@ -43,6 +45,9 @@ export async function POST(req: NextRequest) {
   const photo = readPhoto(body.photo)
   if (photo && !photo.ok) return NextResponse.json({ error: photo.error }, { status: 400 })
   const input = parsed.value
+  // Your account: a new booker who chose Create account sends a password with the request (lib/account.ts)
+  const joining = !user && input.answers.account === 'join'
+  if (joining && !goodPassword(body.password)) return NextResponse.json({ error: 'Choose a password of 8 characters or more, or continue as a guest.' }, { status: 400 })
   if (!user) {
     const over = await withinLimits(service, 'request', ip, input.people[0].email)
     if (over) return NextResponse.json({ error: over }, { status: 429 })
@@ -89,15 +94,25 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // The account waits, unconfirmed, until they open their link; an email with an account already is left alone
+  if (joining) {
+    try {
+      await startAccount(service, { email: input.people[0].email!, firstName: input.people[0].firstName, lastName: input.people[0].lastName, password: body.password as string, stayId: stay.id })
+    } catch (e) {
+      await logStay(service, stay.id, 'warning', { body: `Their account wasn't made with the request (they can choose a password on their link): ${e instanceof Error ? e.message : e}` })
+    }
+  }
+
   const link = stayLink(appUrl(), stay.token)
   const s = { check_in: input.checkIn, check_out: input.checkOut }
   const waiting = input.nothingFree && !input.itemId
-  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link), 'guest')
+  const account = user ? 'mine' as const : input.answers.account
+  await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link, account) : toGuest.requestSent(s, link, account), 'guest')
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
   await sendStayMessage(service, stay.id, 'team',
     toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
       sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 
   // Signed in, the request is theirs already: they go straight to it. Otherwise only the email holds the link
-  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, link: user ? `/stay/${stay.token}` : null })
+  return NextResponse.json({ ok: true, email: input.people[0].email, waiting, ref: stay.ref, link: user ? `/stay/${stay.token}` : null })
 }

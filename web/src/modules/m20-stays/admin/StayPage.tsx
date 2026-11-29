@@ -2,18 +2,20 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Button, Icon, Result, Tag, type IconName } from '@/core/components/v4'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
-import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
-import { stayPrice, workTradeOf } from '../lib/work-trade'
+import { workTradeOf } from '../lib/work-trade'
+import { stayEstimate } from './estimate'
+import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
+import { clashesWith } from '../lib/clash'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
-import { balanceDue, chargesTotal, defaultDeposit, nights } from '../lib/deal'
+import { defaultDeposit, nights } from '../lib/deal'
 import { paymentReady, STAY_SETTINGS } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
-import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
+import { BOOKED, canMoveStage, EARLY, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
 import type { StayAccess, StayChargeRow, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
@@ -48,8 +50,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const phone = booker ? d.contacts.find(c => c.person_id === booker.id)?.phone ?? null : null
   const room = d.rooms.find(r => r.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
-  const clash = d.sameRoom.filter(s => [...EARLY, 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage))
-  const due = balanceDue(stay.total_amount, d.payments, d.charges)
+  // Same place and nights, not a room they share on purpose (lib/clash.ts: STAY-3535 and STAY-4752 share a room)
+  const clash = clashesWith(stay, d.sameRoom)
+  const closed = ['left', 'not_coming'].includes(stay.stage)
 
   async function run(label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) {
     setBusy(label); setError(null)
@@ -73,12 +76,36 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     }
   }
 
-  const stages = STAGES.filter(s => s === stay.stage || canMoveStage(stay.stage, s, access))
+  // Only the moves that make sense from here (Sonia's QA pass: someone on site was offered all 12). Approved, Deposit
+  // paid and Fully paid come from Approve and from checking payments, never from this list
+  const stages = [stay.stage, ...(NEXT_STAGES[stay.stage] ?? []).filter(s => canMoveStage(stay.stage, s, access) && (s !== 'on_site' || !stay.check_in || stay.check_in <= today()))]
   // On site by mistake (Arrived is one tap on a phone): "Not arrived yet" puts back the status it had before, from the
   // stay's log (Ready to arrive if the log doesn't say)
   const backTo: Stage | null = stay.stage === 'on_site' && canMoveStage('on_site', 'arriving', access)
     ? ((d.events.find(e => e.kind === 'stage' && e.data?.to === 'on_site')?.data?.from as Stage | undefined) ?? 'arriving')
     : null
+  if (backTo && backTo !== 'on_site' && BOOKED.includes(backTo) && !stages.includes(backTo)) stages.push(backTo)
+  const more = useRef<HTMLDetailsElement>(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  useEffect(() => {
+    // The More menu closes on Escape, and on a click outside it
+    if (!moreOpen) return
+    const close = (e: KeyboardEvent | MouseEvent) => {
+      const el = more.current
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !!el && !el.contains(e.target as Node)) {
+        setMoreOpen(false)
+        if (e instanceof KeyboardEvent) el?.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('keydown', close); document.addEventListener('mousedown', close)
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('mousedown', close) }
+  }, [moreOpen])
+  const changeStage = (to: string) => {
+    if (to === stay.stage) return
+    if (to === 'not_coming' && !window.confirm(`Cancel this stay? ${stay.booking_id && BOOKED.includes(stay.stage) ? 'Its bed goes back on the calendar. ' : ''}No email is sent.`)) return
+    setMoreOpen(false)
+    void run('stage', async () => await supabase.from('stays').update({ stage: to }).eq('id', stay.id))
+  }
 
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
   // "I don't have WhatsApp": Call and Text instead of wa.me
@@ -86,21 +113,40 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const wa = noWa ? null : whatsappLink(phone)
   const toCheck = d.payments.find(p => !p.checked_at && (p.claimed_at || p.wise_seen))
   const canDecide = access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage)
+  // Approve emails the Finish booking link: after it, sending it again isn't the next step (unless that email failed)
+  const sinceYes = stay.decided_at ? d.events.filter(e => e.at >= stay.decided_at!) : []
+  const finishSent = sinceYes.some(e => e.kind === 'email' || e.kind === 'link_sent')
+  const finishFailed = !finishSent && sinceYes.some(e => e.kind === 'email_not_sent')
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const logWa = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })
   const logCall = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Called' })
-  const primary: { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock' | 'phone'; href?: string; onClick?: () => void } =
+  const [link, setLink] = useState('')
+  const copyLink = () => run('copy', async () => {
+    setMoreOpen(false)
+    const r = await fetch(`/api/stays/admin/${stay.id}/link`, { method: 'POST' })
+    if (r.ok) {
+      const url = String((await r.clone().json()).link ?? '')
+      setLink(url)
+      try { await navigator.clipboard?.writeText(url) } catch { /* shown in the box to copy by hand */ }
+    }
+    return r
+  })
+  type Primary = { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock' | 'phone' | 'link'; href?: string; onClick?: () => void }
+  const primary: Primary | null =
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
     : stay.stage === 'new' && noWa && phone ? { label: 'Call them (no WhatsApp)', icon: 'phone', href: telLink(phone)!, onClick: logCall }
     : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Approve', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
-    : stay.stage === 'confirmed' && booker?.email ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
+    : stay.stage === 'confirmed' && finishFailed ? { label: 'Copy their private link', icon: 'link', onClick: () => void copyLink() }
+    : stay.stage === 'confirmed' && booker?.email && !finishSent ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
+    : closed ? null
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
+  // The private link by email: while there's still something for them to do on it (not on site, not over)
+  const canSendLink = !!booker?.email && !closed && stay.stage !== 'on_site'
   const roomRow = d.rooms.find(r => r.id === stay.item_id)
-  const adults = d.people.filter(p => !p.is_child).length || 1
-  // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts), as the guest's page says
-  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
-  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), adults, stay.check_in, stay.check_out, stay.hours_per_week) : null
+  const est = estimateOf(d)
+  // One breakdown of the money for the whole page (lib/money.ts): the deal beats the estimate, Booked before has none
+  const m = stayMoney(stay, d.payments, d.charges, est, x => money(x, stay.currency))
   const a = stay.answers ?? {}
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
 
@@ -109,21 +155,22 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
       <header className="sty-head">
         <h1 className="v4-ph__title">{booker ? fullName(booker) : 'A stay'}{d.people.length > 1 ? ` + ${d.people.length - 1}` : ''}</h1>
         <p className="sty-sub">
-          <StatusPill status={statusOf(stay.stage, stay.closed_as)} /> <span>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</span> <span className="sty-ref">{stay.ref}</span>
+          <StatusPill status={statusOf(stay.stage, stay.closed_as, stay.booked_before)} /> <span>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</span> <span className="sty-ref">{stay.ref}</span>
         </p>
         <div className="sty-actions">
-          <Button size="sm" icon={primary.icon} href={primary.href} onClick={primary.onClick} disabled={!!busy}>{primary.label}</Button>
-          {wa && primary.href !== wa && <Button size="sm" variant="secondary" icon="chat" href={wa} onClick={logWa}>WhatsApp</Button>}
-          {noWa && phone && <>{primary.href !== telLink(phone) && <Button size="sm" variant="secondary" icon="phone" href={telLink(phone)!} onClick={logCall}>Call</Button>}<Button size="sm" variant="secondary" icon="chat" href={smsLink(phone)!}>Text</Button></>}
-          <details className="sty-more">
+          {primary && <Button size="sm" icon={primary.icon} href={primary.href} onClick={primary.onClick} disabled={!!busy}>{primary.label}</Button>}
+          {wa && primary?.href !== wa && <Button size="sm" variant={primary ? 'secondary' : 'primary'} icon="chat" href={wa} onClick={logWa}>WhatsApp</Button>}
+          {noWa && phone && <>{primary?.href !== telLink(phone) && <Button size="sm" variant="secondary" icon="phone" href={telLink(phone)!} onClick={logCall}>Call</Button>}<Button size="sm" variant="secondary" icon="chat" href={smsLink(phone)!}>Text</Button></>}
+          <details className="sty-more" ref={more} open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
             <summary className="v4-btn v4-btn--secondary v4-btn--sm"><span>More</span></summary>
             <div className="sty-more__menu">
-              {booker?.email && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker.link_sent_at ? 'Send their link again' : 'Send the private link'}</Button>}
+              {canSendLink && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker!.link_sent_at ? 'Email their link again' : 'Email the private link'}</Button>}
+              {booker && !booker.is_child && stay.stage !== 'left' && primary?.icon !== 'link' && <Button size="sm" variant="secondary" icon="link" disabled={!!busy} onClick={() => void copyLink()}>Copy their private link</Button>}
               {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy the Meet link</Button>}
               {stages.length > 1 && (
                 <label className="sty-stage">
                   <span className="sr-only">Change the status</span>
-                  <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => run('stage', async () => await supabase.from('stays').update({ stage: e.target.value }).eq('id', stay.id))}>
+                  <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => changeStage(e.target.value)}>
                     {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STAGE_LABEL[s]}` : s === backTo ? `Not arrived yet (back to ${STAGE_LABEL[s]})` : `Change to ${STAGE_LABEL[s]}`}</option>)}
                   </select>
                 </label>
@@ -131,7 +178,8 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             </div>
           </details>
         </div>
-        <Oops error={error} at={['link', 'stage']} />
+        {link && <LinkBox link={link} wa={wa} onClose={() => setLink('')} />}
+        <Oops error={error} at={['link', 'stage', 'copy']} />
       </header>
 
       {/* Sections in Sonia's order: About them · Contact · Accommodation · Work-trade · Deal and payment · Next step · Log */}
@@ -145,7 +193,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <dl className="sty-dl">
               <dt>What they&apos;re doing in life</dt><dd>{a.about || <span className="sty-quiet">Not said</span>}</dd>
               <dt>What brings them</dt><dd>{a.what_brings_you || <span className="sty-quiet">Not said</span>}</dd>
-              <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
+              <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' && stay.source_channel !== 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
               <dt>Shown to members</dt><dd>{a.show_profile === true ? 'Yes' : a.show_profile === false ? 'No' : prof ? (prof.approved ? 'In Members' : 'Not yet') : 'No profile yet'}</dd>
               {/* A row like the others (the coordinator's phone check: it was a bigger full-width line) */}
               {d.otherStays.length > 0 && <><dt>Stayed before</dt><dd>{d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((acc, x, i) => (i ? [...acc, ', ', x] : [x]), [])}</dd></>}
@@ -159,7 +207,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{phone}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
                 : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
-              <dt>Account</dt><dd>{prof ? (prof.approved ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
+              <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
               {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
               {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
             </dl>
@@ -171,12 +219,20 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               {roomRow?.photo_url ? <img src={roomRow.photo_url} alt="" /> : <span className="sty-place__ph"><Icon name="bed" size={22} /></span>}
               <span>
                 <b>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}</b>
-                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}{est ? ` · about ${money(Math.round(est.total), stay.currency)}${est.workTrade ? ` (work-trade: ${est.workTrade.dorm ? 'dorm bed for the hours' : `${money(Math.round(est.workTrade.credit), stay.currency)} off for the hours`}, food ${money(est.workTrade.perDay, stay.currency)} a day)` : ''}` : ''}</small>
+                {/* The money is in Deal and payment, once (lib/money.ts): no second figure here */}
+                <small>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</small>
                 {stay.wish && <small>They&apos;d like: {stay.wish}</small>}
               </span>
             </div>
-            {clash.length > 0 && <p><Result tone="attention">Same room and nights as {clash.map(c => c.ref).join(', ')}</Result></p>}
-            {stay.booking_id && <p className="sty-quiet">Booked in the calendar{stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>}
+            {clash.length > 0 && !closed && (
+              <p className="sty-clash"><Result tone="attention">{clash.some(c => c.holds) ? 'Already booked' : 'Also wanted'}</Result>{' '}
+                {'on some of these nights by '}
+                {clash.map((c, i) => <span key={c.id}>{i ? ', ' : ''}<Link href={`/admin/stays/${c.id}`}>{c.ref}</Link> ({STAGE_LABEL[c.stage]}, {dates(c.check_in, c.check_out)})</span>)}
+              </p>
+            )}
+            {stay.booking_id && BOOKED.includes(stay.stage)
+              ? <p className="sty-quiet">Booked in the calendar{stay.stage === 'confirmed' && stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>
+              : stay.stage === 'not_coming' && <p className="sty-quiet">Not booked: {stay.closed_as === 'declined' ? 'declined' : 'cancelled'}, so the bed is back on the calendar.</p>}
             <h3 className="sty-h3">Who&apos;s coming</h3>
             <ul className="sty-people">
               {d.people.map(p => {
@@ -197,15 +253,16 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             {stay.hours_per_week ? (
               <dl className="sty-dl">
                 <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
+                {/* The rule in words; what it comes to is in Deal and payment, once */}
                 <dt>Bed and food</dt><dd>{(() => {
-                  const wt = workTradeOf(stay.hours_per_week, n), w = est?.workTrade
-                  if (w) return w.dorm
-                    ? <>Dorm bed covered by their hours · food {money(w.perDay, stay.currency)} a day ({money(w.food, stay.currency)})</>
-                    : <>Their hours pay for a dorm bed: this place costs the difference, {money(est!.total - w.food, stay.currency)}, plus food {money(w.food, stay.currency)} = {money(est!.total, stay.currency)}</>
+                  const wt = workTradeOf(stay.hours_per_week, n)
+                  // A deal the team made beats the price list's rule: don't restate the rule against it
+                  if (m.kind === 'deal' || m.kind === 'note') return <>As agreed with the team</>
+                  if (m.kind === 'elsewhere') return <>{m.label}</>
                   return wt.covered
-                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}{d.charges.some(c => c.kind === 'food') ? <span className="sty-quiet"> · food is in the extra charges instead</span> : null}</>
-                    : <>Pays for the room ({wt.fromHours}+ hours a week cover a dorm bed)</>
-                })()}</dd>
+                    ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{roomRow && !(roomRow.tags ?? []).includes('dorm-bed') ? '. This place costs the difference from a dorm bed' : ''}</>
+                    : <>They pay for the place ({wt.fromHours}+ hours a week cover a dorm bed)</>
+                })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>the money</a></>}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
@@ -217,22 +274,18 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
         <aside className="sty-side">
           <section id="sty-deal" className="v4-card sty-block">
             <h2 className="sty-h2 sty-sec-h"><Icon name="briefcase" size={18} /> Deal and payment</h2>
-            {stay.total_amount === null ? <p className="sty-quiet">Set when an admin approves.</p> : (
-              <dl className="sty-dl">
-                <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}</dd>
-                <dt>Deposit</dt><dd>{money(stay.deposit_amount, stay.currency)}</dd>
-                {d.charges.length > 0 && <><dt>Extras</dt><dd>{money(chargesTotal(d.charges), stay.currency)}</dd></>}
-                <dt>Still to pay</dt><dd>{money(due, stay.currency)}</dd>
-                {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
-                <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
-                {stay.agreed_at && <><dt>Signed</dt><dd><SignatureView name={stay.signed_name} path={stay.signature_path} /></dd></>}
-              </dl>
+            <MoneyView m={m} stay={stay} payments={d.payments} />
+            {stay.stage !== 'not_coming' && !stay.booked_before && <dl className="sty-dl sty-agreed"><dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>{stay.agreed_at && <><dt>Signed</dt><dd><SignatureView name={stay.signed_name} path={stay.signature_path} /></dd></>}</dl>}
+            {access.admin && !canDecide && !EARLY.includes(stay.stage) && stay.stage !== 'waiting_list' && (
+              <MoneyForm d={d} m={m} busy={busy} run={run} error={error} />
             )}
             {canDecide && (deciding
               ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} error={error}
                   changeRoom={() => { setEditingRoom(true); setTimeout(() => go('sty-room'), 50) }} />
-              : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</Button>)}
-            <Charges d={d} admin={access.admin} busy={busy} run={run} error={error} />
+              : stay.stage === 'confirmed'
+                ? <><MoneyForm d={d} m={m} busy={busy} run={run} error={error} /><Button size="sm" variant="quiet" icon="check" onClick={() => setDeciding(true)}>Approve again (a new room or dates; emails them)</Button></>
+                : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>Approve or decline</Button>)}
+            {!stay.booked_before && <Charges d={d} admin={access.admin && !closed} busy={busy} run={run} error={error} />}
           </section>
           <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} error={error} /></div>
           <div id="sty-next"><NextStep d={d} busy={busy} run={run} error={error} /></div>
@@ -289,13 +342,12 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
   const [declining, setDeclining] = useState(false)
   const ready = !!s.item_id && !!s.check_in && !!s.check_out
   const t = Number(total)
-  // Work-trade: 20+ hours a week cover the bed, and the stay pays only its food (lib/work-trade.ts)
-  // Work-trade (lib/work-trade.ts, #128): the total stayPrice gives (a dorm bed: food only; a nicer place: the difference plus food)
-  const priced = (r: typeof d.rooms[number]) => ({ tags: r.tags ?? [], prices: toStayPrices(r.stay_prices) })
-  const roomRow = d.rooms.find(r => r.id === s.item_id)
-  const est = roomRow ? stayPrice(priced(roomRow), d.rooms.map(priced), d.people.filter(p => !p.is_child).length || 1, s.check_in, s.check_out, s.hours_per_week) : null
+  // The estimate for every stay (Sonia's QA pass: "Use $X" showed only with work-trade): the place's price for these
+  // dates, work-trade's part (lib/work-trade.ts, #128) and food, the same breakdown as Deal and payment (lib/money.ts)
+  const est = estimateOf(d)
   const wt = est?.workTrade ?? null
-  const suggest = wt ? Math.round(est!.total * 100) / 100 : null
+  const suggest = est ? Math.round(est.total) : null
+  const plan = est ? stayMoney({ ...s, total_amount: null, deal_note: null, booked_before: false }, [], [], est, x => money(x, s.currency)) : null
   const confirm = () => run('confirm', () => fetch(`/api/stays/admin/${s.id}/confirm`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays: Number(hold) || holdDays, note: note || null, payLink, balanceLink }),
@@ -313,15 +365,17 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
           <Button size="sm" variant="secondary" icon="bed" onClick={changeRoom}>Change room or dates</Button>
         </p>
       )}
-      {wt && suggest !== null && (
-        <p className="sty-quiet">{s.hours_per_week} hours a week pay for a dorm bed: {wt.dorm ? <>the total is the food, {money(wt.perDay, s.currency)} a day</> : <>this place costs the difference from a dorm bed plus food ({money(wt.perDay, s.currency)} a day)</>} = <b>{money(suggest, s.currency)}</b>.{' '}
-          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(suggest, s.currency)}</Button>}</p>
+      {plan?.kind === 'estimate' && suggest !== null && (
+        <div className="sty-suggest">
+          <p className="sty-quiet">The estimate{wt ? `, with ${s.hours_per_week} hours a week of work-trade` : ''}: {plan.lines.map(l => `${l.minus ? '− ' : ''}${money(Math.round(l.amount), s.currency)} ${l.label.charAt(0).toLowerCase()}${l.label.slice(1)}`).join(', ')} = <b>{money(suggest, s.currency)}</b>{plan.vat ? `, ${plan.vat}` : ''}.</p>
+          {total !== String(suggest) && <Button size="sm" variant="quiet" onClick={() => { setTotal(String(suggest)); setDeposit(''); if (!note && wt) setNote(`${s.hours_per_week} hours a week of work-trade pay for a dorm bed; food ${money(wt.perDay, s.currency)} a day`) }}>Use {money(suggest, s.currency)}</Button>}
+        </div>
       )}
       <div className="sty-form">
         <label>Total<input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="e.g. 1400" /></label>
         <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? String(defaultDeposit(t)) : ''} /></label>
         <label>Hold, days<input className="v4-input" inputMode="numeric" value={hold} onChange={e => setHold(e.target.value)} /></label>
-        <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 10% off for 5 hours a week" /></label>
+        <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 25 hours a week of work-trade; food $20 a day" /></label>
         <label className="sty-wide">Wise payment link for the deposit<input className="v4-input" type="url" value={payLink} onChange={e => setPayLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
         <label className="sty-wide">Wise link for the balance (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder="https://wise.com/pay/…" /></label>
         <p className="sty-quiet sty-wide">In Wise, put <b>{s.ref}</b> in each link&apos;s name, so the payment is easy to find. {paymentReady()
@@ -385,7 +439,7 @@ function Payments({ d, access, busy, run, error }: { d: StayDetail; access: Stay
   return (
     <section className="v4-card sty-block">
       <h2 className="sty-h2">Payments</h2>
-      {d.payments.length === 0 && <p className="sty-quiet">Nothing paid yet.</p>}
+      {d.payments.length === 0 && <p className="sty-quiet">{d.stay.booked_before ? `None recorded here: ${moneyElsewhere().replace(/^Money/, 'the money is')}.` : 'Nothing paid yet.'}</p>}
       <ul className="sty-pays">
         {d.payments.map(p => (
           <li key={p.id}>
@@ -398,7 +452,8 @@ function Payments({ d, access, busy, run, error }: { d: StayDetail; access: Stay
           </li>
         ))}
       </ul>
-      {access.admin && d.stay.total_amount !== null && (
+      {/* Any stay past Approve, imported or on site too; not Booked before (its money is in the team's sheet) */}
+      {access.admin && !d.stay.booked_before && !EARLY.includes(d.stay.stage) && !['waiting_list', 'not_coming'].includes(d.stay.stage) && (
         <div className="sty-row">
           <input className="v4-input sty-input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" />
           <Button size="sm" variant="secondary" disabled={!!busy || !(Number(amount) > 0)} onClick={() => run('pay', async () => {
@@ -557,5 +612,143 @@ function SignatureView({ name, path }: { name: string | null; path: string | nul
       {url ? <img src={url} alt={`Signature of ${name ?? 'the booker'}`} /> : <span className="sty-quiet">Loading…</span>}
       {name && <small>{name}</small>}
     </span>
+  )
+}
+
+/** What a stay would cost by the price list: shared with the People side panel (estimate.ts) */
+const estimateOf = (d: StayDetail) => stayEstimate(d)
+
+/** Today in the community's zone, YYYY-MM-DD (On site is offered only once they can have arrived) */
+const today = () => {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: process.env.NEXT_PUBLIC_COMMUNITY_TIME_ZONE || 'UTC' }).format(new Date()) } catch { return new Date().toISOString().slice(0, 10) }
+}
+
+/**
+ * The status changes the More menu offers from each status (Sonia's QA pass: someone on site was offered all 12).
+ * Approve, Deposit paid and Fully paid aren't here: Approve books the room, and checking a payment moves the money
+ * statuses. Cancelled asks first. The database still decides who may (stays_guard).
+ */
+const NEXT_STAGES: Partial<Record<Stage, Stage[]>> = {
+  lead: ['new', 'talking', 'call_booked', 'waiting_list', 'not_coming'],
+  new: ['talking', 'call_booked', 'waiting_list', 'not_coming'],
+  talking: ['call_booked', 'waiting_list', 'not_coming'],
+  call_booked: ['talking', 'waiting_list', 'not_coming'],
+  waiting_list: ['talking', 'call_booked', 'not_coming'],
+  confirmed: ['talking', 'not_coming'],
+  deposit_paid: ['arriving', 'on_site', 'not_coming'],
+  fully_paid: ['arriving', 'on_site', 'not_coming'],
+  arriving: ['on_site', 'not_coming'],
+  on_site: ['left'],
+  not_coming: ['talking'],
+}
+
+/** The money in Deal and payment: one breakdown (lib/money.ts). Cancelled: what was paid and what happens to it */
+function MoneyView({ m, stay, payments }: { m: StayMoney; stay: StayDetail['stay']; payments: StayDetail['payments'] }) {
+  const $ = (n: number) => money(n, stay.currency)
+  const cancelled = stay.stage === 'not_coming'
+  if (m.kind === 'elsewhere') return (
+    <div className="sty-money">
+      <p className="sty-money__big">{m.label}</p>
+      <p className="sty-quiet">Booked before the portal kept stays: what they pay and have paid is in the sheet, not here. No reminders are sent.</p>
+    </div>
+  )
+  const paidLine = m.paid > 0 && <><dt>Paid</dt><dd>{$(m.paid)}</dd></>
+  if (cancelled) {
+    const kinds = payments.filter(p => p.checked_at).map(p => (p.kind === 'deposit' ? 'deposit' : p.kind === 'balance' ? 'balance' : 'whole stay'))
+    return (
+      <div className="sty-money">
+        {m.paid > 0
+          ? <><p className="sty-money__big">{$(m.paid)} paid{kinds.length ? ` (${[...new Set(kinds)].join(' and ')})` : ''}</p>
+              <p className="sty-quiet">{stay.closed_as === 'declined' ? 'Declined' : 'Cancelled'}: nothing is refunded by the portal. Settle it with them (refund, or keep it for other dates) and write what you agreed in the log.</p></>
+          : <p className="sty-quiet">{stay.closed_as === 'declined' ? 'Declined' : 'Cancelled'}: nothing was paid, nothing to settle.</p>}
+        {m.kind === 'deal' && <p className="sty-quiet">The deal was {$(m.total)}{m.note ? ` (${m.note})` : ''}.</p>}
+      </div>
+    )
+  }
+  if (m.kind === 'deal') return (
+    <dl className="sty-dl sty-money">
+      <dt>Total</dt><dd><b>{$(m.total)}</b>{m.note && <span className="sty-quiet"> · {m.note}</span>}</dd>
+      {m.deposit !== null && <><dt>Deposit</dt><dd>{$(m.deposit)}</dd></>}
+      {m.extras > 0 && <><dt>Extras</dt><dd>{$(m.extras)}</dd></>}
+      {paidLine}
+      <dt>Still to pay</dt><dd>{m.due > 0 ? <b>{$(m.due)}</b> : <Result tone="good">Paid</Result>}</dd>
+    </dl>
+  )
+  if (m.kind === 'note') return (
+    <dl className="sty-dl sty-money">
+      <dt>Deal</dt><dd>{m.note}</dd>
+      <dt>Total</dt><dd><span className="sty-quiet">Not set yet: set it so what they pay shows everywhere.</span></dd>
+      {m.extras > 0 && <><dt>Extras</dt><dd>{$(m.extras)}</dd></>}
+      {paidLine}
+      {m.due !== null && m.due > 0 && <><dt>Still to pay</dt><dd><b>{$(m.due)}</b> <span className="sty-quiet">(the extras)</span></dd></>}
+    </dl>
+  )
+  if (m.kind === 'estimate') return (
+    <div className="sty-money">
+      <p className="sty-quiet">No deal yet. By the price list:</p>
+      <dl className="sty-dl">
+        {m.lines.map(l => <Fragment key={l.label}><dt>{l.label}</dt><dd>{l.minus ? '− ' : ''}{$(Math.round(l.amount))}</dd></Fragment>)}
+        <dt>About</dt><dd><b>{$(Math.round(m.total))}</b>{m.vat && <span className="sty-quiet"> · {m.vat}</span>}</dd>
+        {m.extras > 0 && <><dt>Extras</dt><dd>{$(m.extras)}</dd></>}
+        {paidLine}
+      </dl>
+    </div>
+  )
+  return (
+    <div className="sty-money">
+      <p className="sty-quiet">No total yet{stay.item_id ? '' : ': pick a place and dates for an estimate'}.</p>
+      {(m.extras > 0 || m.paid > 0) && <dl className="sty-dl">{m.extras > 0 && <><dt>Extras</dt><dd>{$(m.extras)}</dd></>}{paidLine}</dl>}
+    </div>
+  )
+}
+
+/**
+ * Admins set or correct the money on any stay past Approve, without approving again (no email, the room stays): an
+ * imported stay, someone on site, a deal agreed on WhatsApp. On a Booked before stay it moves the money into the portal.
+ */
+function MoneyForm({ d, m, busy, run, error }: { d: StayDetail; m: StayMoney; busy: string; run: Run; error: ActionError | null }) {
+  const s = d.stay
+  const [open, setOpen] = useState(false)
+  const [total, setTotal] = useState(s.total_amount?.toString() ?? (m.kind === 'estimate' ? String(Math.round(m.total)) : ''))
+  const [deposit, setDeposit] = useState(s.deposit_amount?.toString() ?? '')
+  const [note, setNote] = useState(s.deal_note ?? '')
+  if (s.stage === 'not_coming') return null
+  const label = s.booked_before ? 'Keep the money here instead' : s.total_amount === null ? 'Set the money' : 'Change the money'
+  if (!open) return <Button size="sm" variant={s.booked_before ? 'quiet' : 'secondary'} icon="pencil" onClick={() => setOpen(true)}>{label}</Button>
+  const t = Number(total)
+  return (
+    <div className="sty-form sty-money-form">
+      {s.booked_before && <p className="sty-quiet sty-wide">From now on the portal keeps this stay&apos;s money: Booked before ends, and Still to pay shows everywhere. Record what they&apos;ve already paid in Payments.</p>}
+      <label>Total ({s.currency})<input className="v4-input" inputMode="decimal" value={total} onChange={e => setTotal(e.target.value)} placeholder="e.g. 600" /></label>
+      <label>Deposit<input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder="None" /></label>
+      <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} maxLength={500} onChange={e => setNote(e.target.value)} placeholder="e.g. 25 hours a week of work-trade; food $20 a day" /></label>
+      <p className="sty-quiet sty-wide">No email is sent and the room stays as it is.</p>
+      <div className="sty-row sty-wide">
+        <Button size="sm" disabled={!!busy || total === '' || !(t >= 0) || (deposit !== '' && !(Number(deposit) >= 0 && Number(deposit) <= t))} onClick={() => void run('money', async () => {
+          const r = await fetch(`/api/stays/admin/${s.id}/money`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ total: t, deposit: deposit === '' ? null : Number(deposit), note }) })
+          if (r.ok) setOpen(false)
+          return r
+        })}>{busy === 'money' ? 'Saving…' : 'Save'}</Button>
+        <Button size="sm" variant="quiet" onClick={() => setOpen(false)}>Cancel</Button>
+      </div>
+      <div className="sty-wide"><Oops error={error} at={['money']} /></div>
+    </div>
+  )
+}
+
+/** A fresh private link, to send by hand (WhatsApp when email fails). Copied already when the browser allows it */
+function LinkBox({ link, wa, onClose }: { link: string; wa: string | null; onClose: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const text = `Here is your private link to your stay: ${link}`
+  return (
+    <div className="sty-linkbox" role="status">
+      <p className="sty-quiet">A new private link (it opens their stay: send it only to them). The log notes that you made one, never the link.</p>
+      <div className="sty-row">
+        <input className="v4-input sty-input" readOnly value={link} aria-label="Their private link" onFocus={e => e.target.select()} />
+        <Button size="sm" variant="secondary" icon="link" onClick={() => { void navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => {}) }}>{copied ? 'Copied' : 'Copy'}</Button>
+        {wa && <Button size="sm" variant="secondary" icon="chat" href={`${wa}${wa.includes('?') ? '&' : '?'}text=${encodeURIComponent(text)}`}>Send on WhatsApp</Button>}
+        <Button size="sm" variant="quiet" onClick={onClose}>Done</Button>
+      </div>
+    </div>
   )
 }

@@ -47,7 +47,7 @@ export async function ensurePlaceholder(admin: SupabaseClient, person: { email: 
   return { id: data.user.id, created: true, placeholder: true }
 }
 
-async function profileByEmail(admin: SupabaseClient, email: string): Promise<{ id: string; placeholder: boolean } | null> {
+export async function profileByEmail(admin: SupabaseClient, email: string): Promise<{ id: string; placeholder: boolean } | null> {
   const { data, error } = await admin.rpc('stays_profile_by_email', { p_email: email })
   if (error) throw new Error(`Could not look up the email (${error.message})`)
   const row = (data as { id: string; placeholder: boolean }[] | null)?.[0]
@@ -83,12 +83,15 @@ export async function openByToken(admin: SupabaseClient, token: string): Promise
   if (!person) return null
   const { data: stay } = await admin.from('stays').select('*').eq('id', person.stay_id).maybeSingle()
   if (!stay) return null
-  const firstOpen = !person.link_opened_at
-  if (firstOpen) {
+  let firstOpen = false
+  if (!person.link_opened_at) {
+    // Only one opening is the first, even when two arrive at once (a browser loading the page ahead, an email scanner):
+    // the one whose update finds link_opened_at still empty. Two "firsts" logged it twice and invited companions twice
     const at = new Date().toISOString()
-    await admin.from('stay_people').update({ link_opened_at: at }).eq('id', person.id)
+    const { data: marked } = await admin.from('stay_people').update({ link_opened_at: at }).eq('id', person.id).is('link_opened_at', null).select('id')
+    firstOpen = !!marked?.length
     person.link_opened_at = at
-    await logStay(admin, stay.id, 'link_opened', { data: { person: person.id } })
+    if (firstOpen) await logStay(admin, stay.id, 'link_opened', { data: { person: person.id } })
   }
   return { person: person as StayPersonRow, stay: stay as StayRow, firstOpen }
 }
@@ -106,8 +109,15 @@ export async function claimOnFirstOpen(admin: SupabaseClient, stay: StayRow, per
     profileId = p.id
     await admin.from('stay_people').update({ profile_id: p.id }).eq('id', person.id)
     if (person.is_booker && !stay.booker_id) await admin.from('stays').update({ booker_id: p.id }).eq('id', stay.id)
+    // The account the booker made with this request (the booking's "Create account") is a placeholder until now, but
+    // they haven't stayed before: say so, not "stayed before" (QA, 29 Nov)
+    let madeHere = false
+    if (p.placeholder && !p.created && person.is_booker && stay.answers?.account === 'join') {
+      const { data } = await admin.auth.admin.getUserById(p.id)
+      madeHere = data.user?.user_metadata?.password_for_stay === stay.id
+    }
     await logStay(admin, stay.id, 'changed', {
-      body: p.created ? 'Placeholder profile made' : p.placeholder ? 'Joined to their earlier placeholder: stayed before' : `Joined to their ${COMMUNITY_NAME} Portal account`,
+      body: p.created ? 'Profile made for them (no account yet: a placeholder profile)' : madeHere ? 'Joined to the account they chose with this request' : p.placeholder ? 'Joined to their earlier placeholder: stayed before' : `Joined to their ${COMMUNITY_NAME} Portal account`,
       data: { person: person.id, profile: p.id, created: p.created },
     })
   }

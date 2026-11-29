@@ -78,10 +78,10 @@ export function WorkTrade({ rows, others, canSet, canSetHours }: { rows: WorkTra
         const total = list.reduce((n, r) => n + (r.hours ?? 0), 0)
         return (
           <section key={g.key} className="cb-group">
-            <h2 className="sty-h2">{g.title} <span className="sty-n">{list.length === 1 ? 'one stay' : `${list.length} stays`} · {total} hours a week</span></h2>
+            <h2 className="sty-h2">{g.title} <span className="sty-n">{list.length === 1 ? '1 stay' : `${list.length} stays`} · {total} hours a week</span></h2>
             <div className="sh-scroll">
               <table className="sh-table">
-                <thead><tr><th>Name</th><th className="num">Hours a week</th><th>Room</th><th>Dates</th><th>Stay option</th><th>Would help with</th><th>Role</th><th>Status</th></tr></thead>
+                <thead><tr><th>Name</th><th className="num">Hours a week</th><th>Room</th><th>Dates</th><th>Type</th><th>Would help with</th><th>Role</th><th>Status</th></tr></thead>
                 <tbody>
                   {list.map(r => (
                     <tr key={r.stayId}>

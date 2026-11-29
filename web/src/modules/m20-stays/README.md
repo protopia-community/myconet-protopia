@@ -56,8 +56,18 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
-  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the team "Female dorm
-  bed" or "Private room, any one".
+  beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
+  bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 10% VAT" and every total
+  "incl. 10% VAT" (`places.tsx › PLUS_VAT`, `INCL_VAT`, from `stays.vatPercent`); a dorm bed on work-trade is only food,
+  so it says nothing about VAT.
+- **Booking QA pass** (29 Nov): Change from Check and send goes back to the summary; a finished step on the progress bar
+  is a button back to it (phone too); the line under the answers says what's still missing and goes once it's answered;
+  Back and Continue stay at the bottom of the screen on a desktop (decision #139); the done screen shows the reference,
+  "Didn't get the email? Send it again" (`/api/stays/lost-link`) and Explore <community>.
+- **Booking re-test** (29 Nov, decision #145): the bar and "Step x of 9" count the same screens (Where to help stays,
+  marked skipped); a card's marks sit on its photo from 640px; Back and Continue keep one width on every step; Check and
+  send shows the long answers whole; More about it opens on the first available month; place photos come resized from
+  `/_next/image` (`book/Thumb.tsx`, the IMAGES binding); Turnstile is loaded once, light theme.
 - **A reload keeps the answers**: the step and answers are kept in `sessionStorage` (this tab only) until sent; the
   private link's edit mode doesn't keep them.
 - **How people find it** (Sonia, 28 Nov): the website links straight to `/book`; the Welcome of joining at once offers
@@ -78,9 +88,15 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
-- **Choose a password** (decision #135): every booker gets an account. Without one, the private page's first card, in
-  every state and for anyone on the stay with an email, asks for a password (`AccountBox first`, `/account`); then it
-  says to sign in next time. The booking's done screen and Who sees you say the link is where they choose it.
+- **Your account** (decisions #136, #140, `lib/account.ts`): the booking's **Your account** screen offers **Create
+  account** (the email from Your details and a password) or **Continue as a guest**, with why and what members see.
+  Create account makes the account with the request, its email not confirmed (Supabase signs in no unconfirmed
+  email), and the stay isn't joined to it; opening the private link confirms it, for that request only. An email
+  with an account already is left alone. Without an account, the private page's first card asks for a password
+  (`AccountBox first`, `/account`; closed for a guest); with one, it says Sign in. Both end in `finishAccount`.
+  They can sign in at once; they appear in Members (`approved`) only once a deposit is checked (Sonia, 29 Nov):
+  the Checked route calls `showInMembers`, and an account made after that is shown at once. Admin's Account reads the
+  account itself (`admin-server.ts › withAccounts`), not `approved`.
 
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 
@@ -235,10 +251,13 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 
 One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
-widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: **Open stay page** first, then the stay
-page's sections, compact, read from `GET /api/stays/admin/<id>`; then actions, where they are, the last 10 log lines). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+widths, Group by, a filter bar; on a phone only Name is pinned) or Cards (a phone's default); a row, a card or a strip card
+opens the side panel (`PersonPanel`: **Open stay page** first, a room clash on top, then the stay page's sections, compact,
+read from `GET /api/stays/admin/<id>`, with the actions under Next step; then where they are, the last 10 log lines; #138). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
-`set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
+`set_presence`): On site, Away, Test account, with a note; beside a name it reads **Marked on site / Marked away** as a
+square tag with a pin. Test accounts and their stays are left out of every People list and count and the menu's
+(`lib/test-accounts.ts`); `/admin/people?tests=1` shows them.
 
 ## The pages (`admin/`)
 
@@ -251,6 +270,18 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 | **Arriving & leaving** (`/admin/bookings?view=arrivals`) | Who arrives and leaves in the next seven days (and arrivals not marked yet, as Due), a row per stay whose name opens the person's side panel, with **Arrived** (sets On site, logged; admins only, as the database allows) once the day has come (decision #137), then **Undo** for 8 seconds (back to the status it had; later, the stay page's More has **Not arrived yet**, decision #138). Someone who arrives and leaves within the week is in both lists, each row saying the other day, and the tab counts people once (`comingGoingCount`). In order of value: the date and **arrival time** (the booker's `stay_contacts.arrival.time`; nothing asks for it yet, so it shows only once something saves it), room, nights, **still to pay** (`balanceDue` after checked payments: to collect on arrival, still to pay on leaving), **WhatsApp** (Call for someone without WhatsApp), and for a leaver **Next guest the same day** or **Free after** (another booked stay or a room booking starts in that room that day), or **Shared: the other guest stays on**. Test accounts are left out of every Bookings view and count (`admin/test-accounts.ts`). Diet and allergies (step 2's `user_food`) only when given, as tags. Admins and the hospitality lead only, the people who read phones in Contacts | `ComingGoing.tsx`, `ComingGoingList.tsx` |
 | **A stay** (`/admin/stays/<id>`) | People (with emergency contacts for admins and the general manager), room and dates, the deal, payments (screenshots by signed link), answers, source, next step, the log; WhatsApp (wa.me) and the Meet link; admins: Confirm (with the Wise payment links they made for this stay, named with its reference), Decline, Checked, change room or dates, record a payment | `StayPage.tsx` |
 | **Add a person** (`/admin/stays/new`) | Admins and the hospitality lead (entering a request or a **lead**, not approving it): the booking's fields by hand (a lead needs no dates or room, only WhatsApp or email), for the old website form or WhatsApp; placeholders for everyone at once | `AddStay.tsx` |
+
+**The stay page's money** (`lib/money.ts`, Sonia's QA pass of 29 Nov): one breakdown in Deal and payment, nowhere
+else. First match: **Booked before** (`stays.booked_before`: "Money in <stays.sheetName>", no figure, no reminder) ·
+the **deal** (a total the team set: Total, Deposit, Extras, Paid, Still to pay) · a **deal note with no total** (the note
+and "set the total"; no estimate that would contradict it) · the **estimate** (the place incl. VAT, what work-trade takes
+off, food: "About $X, incl. 10% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
+approving again (`/api/stays/admin/<id>/money`: no email, the room stays, logged; on a Booked before stay it ends Booked
+before). Cancelled shows what was paid and that the portal refunds nothing. **Copy their private link**
+(`/api/stays/admin/<id>/link`) makes a fresh link to send by WhatsApp when email fails; the log says one was made, never
+the link. **Clashes** (`lib/clash.ts`): the same place on overlapping nights, both asking or booked, unless they share one
+room booking (a room booked for two). The More menu offers only the status changes that fit (someone on site: Departed);
+Cancelled asks first; Escape closes it.
 
 Writes go through the browser client, so the database's rules decide (notes, next step, stage, checked); confirm,
 decline and add go through `/api/stays/admin/…` because they may need a placeholder profile (service role) first.

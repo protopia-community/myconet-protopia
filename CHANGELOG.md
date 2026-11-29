@@ -5,6 +5,26 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.162.0 — 2026-11-29 — Stays: Your account in the booking, one money breakdown, People on a phone, and the booking QA pass
+
+From the Protopia community repo (Protopia PRs #293, #299, #300, #306, #309, #311, #312, #314, #316, #317; 29 Nov
+2026, Sonia), behind the same switches as v4.155.0, **off by default**. Protopia's #286 (the next step) stays a
+Protopia exception and is not here.
+
+- **Your account (#306, #317):** a step in the booking (`book/BookFlow.tsx`, `lib/account.ts`,
+  `api/stays/link/[token]/account`); a guest's account joins Members only once their deposit is checked.
+- **Money (#309, #312):** `lib/money.ts` is the one breakdown (stay page, People's side panel, grid); `lib/clash.ts`
+  finds two requests for the same place and nights; `admin/estimate.ts`; admins change the money with
+  `api/stays/admin/[id]/money`; **Copy their private link** (`api/stays/admin/[id]/link`). Migration
+  `20270119000000_stays_booked_before.sql`: a `booked_before` flag on stays (left out of every money figure); used
+  only by Stays.
+- **Booking QA (#299, #314, #316):** VAT from `stays.vatPercent` on the place step and every total, Change back to the
+  summary, a steady step count, small photo copies (`book/Thumb.tsx`), the done screen with the reference.
+- **People (#311, #312):** phone layout, the side panel in the stay page's order, test accounts
+  (`lib/test-accounts.ts`, `presence = 'test'`) out of every list and count.
+- **Emails and screens (#293)** agree at each step; **the top bar (#300)** renders the signed-in name on the server
+  (`AppShell`, `AppTopBar`), for everyone.
+
 ## v4.161.3 — 2026-11-29 — Balance reminders 3 days before arrival, then once more
 
 Protopia (Sonia, 29 Nov: "3 days before you arrive we sent email with a reminder if it wasnt paid - then we remind

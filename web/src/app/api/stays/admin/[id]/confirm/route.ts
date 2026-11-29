@@ -33,7 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const p = await ensurePlaceholder(service, { email: b.email, firstName: b.first_name, lastName: b.last_name })
       await service.from('stay_people').update({ profile_id: p.id }).eq('id', b.id)
       await service.from('stays').update({ booker_id: p.id }).eq('id', id)
-      await logStay(service, id, 'changed', { by: gate.userId, body: p.created ? 'Placeholder profile made for the booker' : 'Booker joined to their profile', data: { profile: p.id } })
+      await logStay(service, id, 'changed', { by: gate.userId, body: p.created ? 'Profile made for the booker (no account yet: a placeholder profile)' : 'Booker joined to their profile', data: { profile: p.id } })
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
     }

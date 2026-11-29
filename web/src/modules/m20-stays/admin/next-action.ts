@@ -4,7 +4,7 @@
  *
  * The order: Check payment ("I paid" or Wise saw money) · Reply on WhatsApp / by email (a new request) · Send the link
  * again (sent 2+ days ago, not opened) · the late next step · Confirm (admins, Talking / Call booked / Waiting list
- * with a room and dates) · Send the Finish booking link (confirmed) · Remind about the balance · the next step set ·
+ * with a room and dates) · Send the Finish booking link (approved, not opened), else ask about the deposit · Remind about the balance · the next step set ·
  * Set a next step (an open request with none) · Open.
  */
 import { addDays } from '../lib/show'
@@ -38,12 +38,22 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   if (s.missing.length) return r.phone ? { key: talk, label: `Ask for the ${s.missing[0]}`, now: true } : { key: 'open', label: `Missing: ${s.missing.join(', ')}`, now: true }
   if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}`, now: true }
   if (EARLY.includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Approve', now: true }
-  if (s.stage === 'confirmed' && r.email && s.isBooker) {
-    return { key: 'link', label: 'Send the Finish booking link', now: !!s.holdUntil && s.holdUntil.slice(0, 10) <= addDays(today, 1) }
+  if (s.stage === 'confirmed' && s.isBooker) {
+    // Due when the hold runs out tomorrow, or they arrive within 3 days with no deposit yet
+    const soon = (!!s.holdUntil && s.holdUntil.slice(0, 10) <= addDays(today, 1)) || r.needs.includes('deposit')
+    // Not opened, not agreed: the link is what's missing
+    if (!s.agreed && !s.linkOpened && r.email) return { key: 'link', label: 'Send the Finish booking link', now: soon }
+    // They opened it (or agreed) but the deposit isn't in: ask them, not the link again (the coordinator's re-test:
+    // STAY-8665 had agreed and opened its link and still showed "Send the Finish booking link")
+    if (r.phone) return { key: talk, label: by('Ask about the deposit on WhatsApp', 'Call about the deposit'), now: soon }
+    if (r.email) return { key: 'link', label: 'Remind about the deposit', now: soon }
   }
   if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && r.email && s.isBooker) {
     return { key: 'link', label: 'Remind about the balance', now: !!s.checkIn && s.checkIn <= addDays(today, 14) }
   }
+  // The guest's "You're coming!" email promises a message two days before they arrive: the daily job makes the stay
+  // Arriving then, and this asks the team to send it (once a next step is set, that one shows instead)
+  if (s.stage === 'arriving' && !r.nextStep && r.phone) return { key: talk, label: by('Ask about their arrival on WhatsApp', 'Call about their arrival'), now: true }
   if (r.nextStep) return { key: 'next', label: `Next step: ${r.nextStep}`, now: false }
   if (OPEN.includes(s.stage) && (!s.checkOut || s.checkOut >= today)) return { key: 'next', label: 'Set a next step', now: EARLY.includes(s.stage) }
   return { key: 'open', label: 'Open', now: false }

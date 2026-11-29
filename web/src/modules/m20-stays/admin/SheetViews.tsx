@@ -43,7 +43,7 @@ function segments(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, loose
     const booker = (peopleOf.get(s.id) ?? []).find(p => p.is_booker)
     // The same key contacts-server gives the person, so a bar opens their row in the side panel
     const rowKey = booker ? booker.profile_id ?? (booker.email ? `e:${booker.email}` : `p:${booker.id}`) : null
-    const status = statusOf(s.stage, s.closed_as)
+    const status = statusOf(s.stage, s.closed_as, s.booked_before)
     segs.push({ key: s.id, itemId: s.item_id, from: s.check_in, to: s.check_out, kind: k, name, href: `/admin/stays/${s.id}`, title: `${name} · ${s.ref} · ${dates(s.check_in, s.check_out)} · ${STATUS_LABEL[status]}`, status, stayId: s.id, rowKey })
   }
   for (const b of loose) {

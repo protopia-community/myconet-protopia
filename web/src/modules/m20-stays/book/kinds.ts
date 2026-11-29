@@ -79,13 +79,14 @@ export const oneIn = (k: Pick<RoomKind, 'name' | 'rooms' | 'whole'>) => oneOf(k)
 
 /**
  * The place as the guest chose it, for Check and send and the team's email: a whole place by its own name ("Glass house
- * 2"); a dorm bed as "Female dorm bed" (the team picks which); a room of a kind of several as "Private room, any one"
+ * 2"); a dorm bed as "Female dorm bed" (the team picks which); a room of a kind of several as "Private room" (the QA
+ * pass, 29 Nov: "any one" was the team's wording, and guests saw it, in their email's subject too)
  */
 export function chosenLabel(room: Pick<BookRoom, 'name' | 'tags' | 'capacity'>, all: Pick<BookRoom, 'name' | 'tags'>[], picked = false): string {
   const kind = kindOf(room.name)
   const same = all.filter(r => kindOf(r.name) === kind)
   if (picked || same.length <= 1 || isWholeKind(same)) return room.name
-  return isBed([room]) || room.capacity === 1 ? `${kind} bed` : `${lastLower(kind)}, any one`
+  return isBed([room]) || room.capacity === 1 ? `${kind} bed` : lastLower(kind)
 }
 
 /* ── Free nights (shared by the place cards, the calendar and "free on these dates") ─────────────────────────── */

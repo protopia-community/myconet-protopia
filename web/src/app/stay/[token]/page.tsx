@@ -18,7 +18,9 @@ export default async function PrivateStayPage({ params }: { params: Promise<{ to
   const v = await openPrivate(service, token)
   if (!v) return <LostLink gone />
   const supabase = await createClient()
-  const [book, x, { data: { user } }] = await Promise.all([loadBook(supabase, null, null, {}), finishExtras(service, v), supabase.auth.getUser()])
+  // Finish booking prices the place from the places' rates (the room price and VAT in the stay agreement)
+  const bookP = loadBook(supabase, null, null, {})
+  const [book, x, { data: { user } }] = await Promise.all([bookP, bookP.then(b => finishExtras(service, v, b.rooms)), supabase.auth.getUser()])
   // Who's looking, for the page's next step: a visitor, someone signed in who is on this stay (their Dashboard leads
   // back here), or someone else signed in
   const viewer = !user ? 'visitor' : user.id === v.me.profile_id || user.id === v.stay.booker_id ? 'mine' : 'signed-in'

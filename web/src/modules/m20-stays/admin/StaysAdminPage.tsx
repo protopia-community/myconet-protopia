@@ -4,6 +4,7 @@ import { BOOKED, EARLY, FOLDED, PIPELINE, STAGE_LABEL, OPEN } from '../lib/stage
 import { addDays, dates, day, partyName, todayKey } from '../lib/show'
 import type { StayPersonRow, StayRow } from '../lib/types'
 import { loadFood, loadStays, requireStaysTeam, type StaysData } from './admin-server'
+import { testProfiles, testStayIds } from '../lib/test-accounts'
 import { PipelineBoard, type PipelineCard } from './PipelineBoard'
 import { UnmatchedMoney } from './UnmatchedMoney'
 import { ActionList, ContactsTable } from './ContactsTable'
@@ -95,21 +96,27 @@ export function BookingsHead({ on, counts }: { on: BookingsView; counts?: Partia
  * join applications waiting for someone); then Contacts, everyone in one table. Pipeline, Payments, Log and Months are
  * tabs; Roles is the old Permissions page.
  */
-export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone = false) {
+export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone = false, showTests = false) {
   const gate = await requireStaysTeam()
   if ('locked' in gate) return <StaysLocked />
-  const data = await loadStays(gate.supabase)
   const today = todayKey()
+  // Test accounts and their stays are left out of every list and count here (tabs, strip, chips, Pipeline, Payments,
+  // Log, Months), the same as the menu's count (lib/test-accounts.ts); "Test accounts" in Contacts shows them
+  const [loaded, testers] = await Promise.all([loadStays(gate.supabase), testProfiles(gate.supabase, today)])
+  const testStays = testStayIds(loaded.stays, loaded.people, testers)
+  const data = showTests ? loaded : withoutStays(loaded, testStays)
   const peopleOf = groupPeople(data.people)
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
-  const rows = await loadContacts(gate.supabase, data, view === 'contacts' && everyone)
+  const rows = (await loadContacts(gate.supabase, data, view === 'contacts' && everyone)).filter(r => showTests || r.presence?.kind !== 'test')
   const ctx = { access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }
   // Applications to review: stay requests before a yes whose next action is due, and join applications waiting
+  // Every tab's number is the same kind of thing: what needs the team in that tab (Contacts: rows needing action;
+  // Payments: payments to check). Pipeline shows its own column counts, so its tab has none (QA, 29 Nov: Contacts
+  // counted "needs action" and Pipeline every open stay)
   const toReview = todayRows(rows, gate.access, today).filter(r => r.stay && [...EARLY, 'waiting_list'].includes(r.stay.stage))
   const joins = view === 'contacts' ? await joinApplications(gate.supabase) : []
   const counts: Partial<Record<PeopleView, number>> = {
     contacts: rows.filter(r => r.needs.length).length,
-    pipeline: data.stays.filter(s => OPEN.includes(s.stage)).length,
     payments: rows.filter(r => r.toCheck).length + data.unmatched.length,
   }
   const loose = view === 'months' ? await looseBookings(gate.supabase, data) : []
@@ -125,13 +132,9 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
           </section>
         )}
         {/* Applications to review (a strip), then Contacts (the grid); clicking either opens the person's side panel */}
-        <ContactsTable rows={rows} {...ctx} everyone={everyone} review={toReview} joins={joins} />
+        <ContactsTable rows={rows} {...ctx} everyone={everyone} review={toReview} joins={joins} tests={testers.size} showTests={showTests} />
       </>}
-      {/* Test accounts (member tiers' override) are left out of the Pipeline too */}
-      {view === 'pipeline' && (() => {
-        const tests = new Set(rows.filter(r => r.presence?.kind === 'test' && r.stay).map(r => r.stay!.id))
-        return <PipelineBoard cards={pipelineCards(data, peopleOf, roomName).filter(c => !tests.has(c.id))} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />
-      })()}
+      {view === 'pipeline' && <PipelineBoard cards={pipelineCards(data, peopleOf, roomName)} columns={[...PIPELINE, ...FOLDED]} labels={STAGE_LABEL} />}
       {view === 'payments' && <>
         <ActionList rows={rows.filter(r => r.toCheck)} {...ctx} title="To check"
           empty={{ title: 'No payment to check', text: 'A guest\'s "I paid" and money Wise reports for a stay wait here for an admin.' }} />
@@ -331,4 +334,11 @@ export function StayTimeline({ data, today, peopleOf }: { data: StaysData; today
       )}
     </div>
   )
+}
+
+/** The People data without the given stays (test accounts' stays): their people, next steps, payments and charges too */
+function withoutStays(d: StaysData, ids: Set<string>): StaysData {
+  if (!ids.size) return d
+  const keep = <T extends { stay_id: string }>(xs: T[]) => xs.filter(x => !ids.has(x.stay_id))
+  return { ...d, stays: d.stays.filter(s => !ids.has(s.id)), people: keep(d.people), staff: keep(d.staff), payments: keep(d.payments), charges: keep(d.charges) }
 }

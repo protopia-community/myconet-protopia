@@ -48,9 +48,9 @@ function Row({ r, leaver, today, canOpen, canMove, onOpen, onArrived, busy }: {
         {(r.due || r.turnover !== undefined || r.stillShared || r.alsoOn || r.food.length > 0) && (
           <span className="cg-tags">
             {r.alsoOn && <Tag icon="calendar">{leaver ? 'Arrives' : 'Leaves'} {weekday(r.alsoOn)} {day(r.alsoOn)}</Tag>}
-            {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
+            {r.due && <Result tone="attention" icon={null}>{r.due} still to pay{leaver ? ' before they leave' : ''}</Result>}
             {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
-            {r.turnover === false && r.room && <Tag icon="bed">Free after</Tag>}
+            {r.turnover === false && r.room && <Tag icon="bed">Room available after</Tag>}
             {r.stillShared && <Tag icon="bed">Shared: the other guest stays on</Tag>}
             {r.food.map((f, i) => (
               <span key={i} className="cg-food">

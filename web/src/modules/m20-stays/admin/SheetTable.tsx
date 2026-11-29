@@ -8,7 +8,7 @@
  */
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { useStored } from '../lib/stored'
+import { useHydrated, useMedia, useStored } from '../lib/stored'
 import { Icon } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
@@ -19,7 +19,7 @@ import { PresenceBadge } from './PresenceBadge'
 import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
 import { StatusPill } from './StatusPill'
-import { day } from '../lib/show'
+import { day, dayY, money } from '../lib/show'
 import { STAY_SETTINGS } from '../lib/config'
 import type { ContactRow } from './contacts-server'
 
@@ -77,6 +77,8 @@ function when(s: NonNullable<ContactRow['stay']>, today: string): string {
 }
 
 const amount = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(Math.round(n * 100) / 100))
+/** On screen with its currency ("$911.55"); the export keeps plain numbers for the sheet */
+const cash = (n: number | null | undefined, currency: string | undefined, forExport: boolean) => (forExport ? amount(n) : n === null || n === undefined ? '' : money(n, currency))
 
 /** One cell's value, as text (what the sheet and the export show) */
 export function cell(r: ContactRow, c: Col, forExport = false): string {
@@ -84,13 +86,14 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
   switch (c) {
     case 'code': return s?.ref ?? ''
     case 'type': return x?.guestTypeLabel ?? ''
-    case 'arrival': return s?.checkIn ? (forExport ? s.checkIn : day(s.checkIn)) : ''
-    case 'departure': return s?.checkOut ? (forExport ? s.checkOut : day(s.checkOut)) : ''
+    case 'arrival': return s?.checkIn ? (forExport ? s.checkIn : dayY(s.checkIn)) : ''
+    case 'departure': return s?.checkOut ? (forExport ? s.checkOut : dayY(s.checkOut)) : ''
     case 'days': return x?.days?.toString() ?? ''
     case 'nights': return x?.nights?.toString() ?? ''
-    case 'total': return amount(s?.total)
-    case 'paid': return s ? amount(x?.paid) : ''
-    case 'toBePaid': return amount(x?.toBePaid)
+    case 'total': return cash(s?.total, s?.currency, forExport)
+    // Booked before: blank like To be paid (the money is in the team's sheet), not "$0"
+    case 'paid': return s && !x?.elsewhere ? cash(x?.paid, s.currency, forExport) : ''
+    case 'toBePaid': return cash(x?.toBePaid, s?.currency, forExport)
     case 'room': return s?.room ?? ''
     case 'roomType': return x?.roomType ?? ''
     case 'gender': return x?.gender ?? ''
@@ -99,7 +102,7 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'phone': return r.phone ?? ''
     case 'payMethod': return x?.payMethod ?? ''
     case 'hours': return x?.hours ? String(x.hours) : ''
-    case 'food': return x?.food !== null && x?.food !== undefined ? amount(x.food) : ''
+    case 'food': return x?.food !== null && x?.food !== undefined ? cash(x.food, s?.currency, forExport) : ''
     case 'status': return s ? STATUS_LABEL[s.status] : ''
     case 'action': return ''
     case 'nextStep': return r.nextStep ?? ''
@@ -126,8 +129,8 @@ const tsv = (t: string[][]) => t.map(row => row.map(v => v.replace(/[\t\n]/g, ' 
 
 /** Default column widths in px; dragging a header's edge changes them, remembered on this device */
 const WIDTH: Record<Col | 'name', number> = {
-  name: 210, status: 170, action: 190, code: 112, type: 150, arrival: 96, departure: 110, days: 68, nights: 84, total: 84, paid: 80,
-  toBePaid: 104, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
+  name: 210, status: 170, action: 190, code: 112, type: 150, arrival: 108, departure: 112, days: 68, nights: 84, total: 84, paid: 80,
+  toBePaid: 188, room: 170, roomType: 128, gender: 72, source: 140, email: 200, phone: 140, payMethod: 120, nextStep: 180,
   hours: 116, food: 88,
 }
 export type GroupBy = '' | 'status' | 'type' | 'month'
@@ -148,6 +151,12 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
   const widths = (() => { try { return { ...WIDTH, ...(JSON.parse(widthsStored ?? '{}') as Partial<typeof WIDTH>) } } catch { return WIDTH } })()
   const [picking, setPicking] = useState(false)
   const [note, setNote] = useState('')
+  // Type is changed on purpose: a pill you click, then a list (a live list on every row changed by accident)
+  const [typing, setTyping] = useState('')
+  // On a phone the table area is ~343px: only the name stays pinned, narrower, so the other columns can be seen
+  const phone = useMedia('(max-width: 600px)')
+  // Saved columns and widths are only known in the browser: draw the grid once they are, not the defaults first
+  const hydrated = useHydrated()
   const keep = (next: Col[]) => store(JSON.stringify(next))
   const toggle = (c: Col) => keep(cols.includes(c) ? cols.filter(x => x !== c) : ALL.filter(x => x === c || cols.includes(x)))
 
@@ -165,6 +174,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
 
   async function setType(stayId: string, value: string) {
     const { error } = await createClient().from('stay_staff').upsert({ stay_id: stayId, guest_type: value || null }, { onConflict: 'stay_id' })
+    setTyping('')
     if (error) setNote(`That didn't save: ${error.message}`)
     else router.refresh()
   }
@@ -195,10 +205,14 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
       groups.push({ key: k, label, rows: list, status: groupBy === 'status' && k !== 'none' ? k as Status : undefined })
     }
   }
-  const width = widths.name + cols.reduce((n, c) => n + widths[c], 0)
+  const nameW = phone ? Math.min(widths.name, 140) : widths.name
+  // On a phone the status pill needs less than its desktop width; the rest keep theirs
+  const w = (c: Col) => (phone && c === 'status' ? Math.min(widths.status, 120) : widths[c])
+  const width = nameW + cols.reduce((n, c) => n + w(c), 0)
   // The status stays in view next to the name when the grid scrolls sideways (Sonia, 28 Nov: the status, action and
-  // type slid under the name and "some fields are not readable at all")
-  const pin = (c: Col, i: number) => i === 0 && c === 'status'
+  // type slid under the name and "some fields are not readable at all"); not on a phone, where the two together were
+  // wider than the screen (QA, 29 Nov)
+  const pin = (c: Col, i: number) => !phone && i === 0 && c === 'status'
 
   return (
     <div className="sh">
@@ -217,18 +231,19 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
         </div>
       )}
       {note && <p className="sty-quiet" role="status">{note}</p>}
-      <div className="sh-scroll">
+      <div className="sh-scroll" style={hydrated ? undefined : { visibility: 'hidden' }}>
         <table className="sh-table sh-grid" style={{ width }}>
-          <colgroup><col style={{ width: widths.name }} />{cols.map(c => <col key={c} style={{ width: widths[c] }} />)}</colgroup>
+          <colgroup><col style={{ width: nameW }} />{cols.map(c => <col key={c} style={{ width: w(c) }} />)}</colgroup>
           <thead><tr>
             <th>Name<span className="sh-rs" onPointerDown={e => startResize(e, 'name')} aria-hidden="true" /></th>
-            {cols.map((c, i) => <th key={c} title={COL_LABEL[c]} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: widths.name } : undefined}>{COL_LABEL[c]}<span className="sh-rs" onPointerDown={e => startResize(e, c)} aria-hidden="true" /></th>)}
+            {cols.map((c, i) => <th key={c} title={COL_LABEL[c]} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: nameW } : undefined}>{COL_LABEL[c]}<span className="sh-rs" onPointerDown={e => startResize(e, c)} aria-hidden="true" /></th>)}
           </tr></thead>
           {groups.map(g => (
             <tbody key={g.key}>
               {g.label && (
                 <tr className="sh-group"><th colSpan={cols.length + 1}>
-                  {g.status && <i className={`stc-dot ${stc(g.status)}`} aria-hidden="true" />}{g.label} <span>{g.rows.length}</span>
+                  {/* The label is its own sticky box: a whole-width cell can't stay in view when the grid scrolls sideways */}
+                  <span className="sh-group-l">{g.status && <i className={`stc-dot ${stc(g.status)}`} aria-hidden="true" />}{g.label} <span>{g.rows.length}</span></span>
                 </th></tr>
               )}
               {g.rows.map(r => (
@@ -239,25 +254,32 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                     <span className="sh-name">
                       {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
                       <b>{r.name}</b>
-                      {r.presence && <PresenceBadge p={r.presence} />}
+                      {r.presence && <PresenceBadge p={r.presence} compact />}
                     </span>
                   </th>
                   {cols.map((c, i) => (
-                    <td key={c} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: widths.name } : undefined}>
+                    <td key={c} className={[NUM.includes(c) ? 'num' : '', pin(c, i) ? 'sh-pin' : ''].join(' ').trim() || undefined} style={pin(c, i) ? { left: nameW } : undefined}>
                       {c === 'status' ? <span className="sh-pill"><StatusPill status={rowStatus(r)} missing={r.stay?.missing} /></span>
                       : c === 'action' ? <ActionCell r={r} access={access} today={today} onOpen={onOpen} />
-                      : c === 'type' && r.stay && canSet ? (
-                        <select className={`sh-type sh-type--${r.sheet?.guestType ?? 'guest'}`} value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`}
-                          onChange={e => void setType(r.stay!.id, e.target.value)}>
-                          <option value="">{r.sheet ? `${GUEST_TYPE_LABEL[r.sheet.guestType]} ?` : 'Worked out'}</option>
+                      : c === 'type' && r.stay && canSet && typing === r.stay.id ? (
+                        <select className={`sh-type sh-type--${r.sheet?.guestType ?? 'guest'}`} value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`} autoFocus
+                          onChange={e => void setType(r.stay!.id, e.target.value)} onBlur={() => setTyping('')} onKeyDown={e => { if (e.key === 'Escape') setTyping('') }}>
+                          <option value="">{r.sheet ? `Worked out: ${GUEST_TYPE_LABEL[r.sheet.guestType]} ?` : 'Worked out'}</option>
                           {GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
                         </select>
+                      ) : c === 'type' && r.stay && canSet && r.sheet ? (
+                        <button type="button" className={`sh-type sh-type--${r.sheet.guestType} sh-type--btn`} title="Change the type" aria-label={`Type for ${r.name}: ${r.sheet.guestTypeLabel}. Change it`} onClick={() => setTyping(r.stay!.id)}>
+                          {r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}
+                        </button>
                       ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}</span>
                       : c === 'paid' && r.sheet?.noAmount ? <span className="sh-warn" title="Marked paid, but no amount was recorded (imported from the room bookings). Add the total on the stay page.">not recorded</span>
                       : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
-                      : c === 'toBePaid' && r.sheet?.owedNote && r.sheet.toBePaid ? <span title={r.sheet.owedNote === 'food' ? 'Their hours pay for a dorm bed: food only, until a total is set' : r.sheet.owedNote === 'difference' ? 'Their hours pay for a dorm bed: this place costs the difference, until a total is set; food is in the extra charges' : 'Their hours pay for a dorm bed: this place costs the difference plus food, until a total is set'}>{cell(r, c)} <small className="sh-sub">{r.sheet.owedNote}</small></span>
+                      : c === 'toBePaid' && r.sheet?.estimate && r.sheet.toBePaid ? (
+                        // No total yet: the price list's estimate, in the stay page's words ("About $304 · incl. 10% VAT")
+                        <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
+                      )
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
-                      : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not asked</span>
+                      : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>
                       : cell(r, c) || <span className="sh-none">–</span>}
                     </td>
                   ))}
@@ -267,7 +289,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
           ))}
         </table>
       </div>
-      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of the team&apos;s CRM sheet: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?.{STAY_SETTINGS?.food.perDay ? <> Work-trade: {WORK_TRADE_HOURS}+ hours a week pay for a dorm bed and food is {FOOD_DAY_TEXT} a day; a nicer place costs the difference from a dorm bed plus food. That is To be paid until the team sets a total.</> : null}</p>
+      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it; click a type to change it. The export has one row per stay in the columns of the Contacts tab of the team&apos;s CRM sheet: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?.{STAY_SETTINGS?.food.perDay ? <> Work-trade: {WORK_TRADE_HOURS}+ hours a week pay for a dorm bed and food is {FOOD_DAY_TEXT} a day; a nicer place costs the difference from a dorm bed plus food. That is To be paid until the team sets a total.</> : null}</p>
     </div>
   )
 }

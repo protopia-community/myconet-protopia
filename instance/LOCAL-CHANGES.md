@@ -53,6 +53,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/modules/m20-stays/admin/PersonPanel.tsx`, `web/src/modules/m20-stays/panel.css`,
   `web/src/modules/m20-stays/README.md`, `changes/person-panel-sections.md`.
 
+## 2026-11-28 — Booking gaps: sharing carried over, step names, Add a stay's WhatsApp, cancelled page (Claude, for Sonia) · **core exception**
+- What: the booking's Who sees you becomes the account's show_to_members; joining at once turns it on when someone
+  joins, with "Choose what's shared" beside the switch; step names on the desktop progress bar; PhoneField in Admin ›
+  Add a stay; the cancel question goes once cancelled. No migration (the column default stays false). Decision #126.
+- Files: `web/src/app/api/stays/link/[token]/account/route.ts`, `web/src/modules/m05-join/{JoinNow.tsx,join-now.css}`,
+  `web/src/core/lib/who-sees.ts`, `web/src/modules/m20-stays/book/{BookFlow,StayStatus,PhoneField}.tsx`,
+  `web/src/modules/m20-stays/book/phone-field.css`, `web/src/modules/m20-stays/{book.css,stays-admin.css}`,
+  `web/src/modules/m20-stays/admin/AddStay.tsx`, `design/decisions.md`, `design/screenshots/booking-gaps-2026-11-28/`,
+  `changes/booking-gaps.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

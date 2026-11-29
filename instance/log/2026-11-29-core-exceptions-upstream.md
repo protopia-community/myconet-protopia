@@ -1,7 +1,7 @@
-# 2026-11-29 — Core exceptions sent to core (PR open, for Sonia)
+# 2026-11-29 — Core exceptions sent to core (PRs open, for Sonia)
 - Branch `claude/upstream-stays-core` (on core v4.154.1, from main 357015f2, with #281–#283): Stays, member tiers, the profile eyes,
   the Stay with us / Join buttons, place-first booking, shared beds and work-trade, made general for core and sent
-  with `npm run upstream` as one core PR with one note (`changes/stays-tiers-profile-eyes.md`).
+  with `npm run upstream` as core PR regen-Tribe/myconet#195 (Protopia PR #287), with one note (`changes/stays-tiers-profile-eyes.md`).
 - Made general: `PROTO` examples are `STAY` (Protopia's prefix stays in `instance/migrations`), Protopia's people and
   sheet names are "the team" / "the hospitality lead" in code and docs, "What brings them here", no $20 fallback.
   New setting `stays.sheetName` ("Alban's sheet" in our config, so People looks the same here). Without Stays, core

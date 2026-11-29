@@ -17,7 +17,8 @@ Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; bui
   status changed in the Drafts panel's task window or the List left the card in its old column until a reload.
   `OpsClient` now takes fresh rows after `router.refresh()`, and `TaskModal` announces every save and delete on the
   page (`emitTaskChange` / `onTaskChange`), so every list showing the task updates straight away. The List tab reads
-  the board's copy too.
+  the board's copy too, and a change made in the List or in the Drafts panel's rows (`TaskQuickEdit`) is announced the
+  same way.
 - **One way to open a task** (Sonia: "a popup initially and then option to open full page (like asana)"). A task with
   subtasks opened as a page and a task without them as a window. Its card now opens `ProjectModal` over the board: name,
   status, lead, deadline, circle and subcircle, tags, description, "Added by", and its subtasks at the bottom (open one in
@@ -35,14 +36,17 @@ Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; bui
   with filters for the tab (`core/lib/section-return.ts`: `rememberSectionUrl`, `sectionUrl`), used by the arrow's
   fallback (`AppTopBar`) and the task page's "← Operations". Choosing All subtasks no longer replaces Next's history
   state with null.
-- **Assigned to** (`PersonPicker`): a list with round avatars (photo, or initials), full names, "Me", a search box, and
-  "Type a name…" as before. `loadTaskOptions` reads `avatar_url`.
+- **Assigned to** (`PersonPicker`): a list with round avatars (photo, or initials; a photo that doesn't load shows the
+  initials), full names, "Me", a search box, and "Type a name…" as before. `loadTaskOptions` reads `avatar_url`.
 - **Added by**: the task window and the new window say who added the task: a member (from `created_by`), or "the
   assistant, from a meeting" (`source`). A task just added in the window shows it at once (the database fills `created_by`). Signed-in people only, like
   assignees (decision #73).
 - `LEXICON.md`: tag, focus mode, added by, Open full page.
 - Second brain: tags and who added a task are task fields; when tasks reach the second brain they belong in its front
   matter. Only meetings are written today, so that's a follow-up.
+
+A window only writes `tags` when it loaded them or tags were added, so a list that didn't read them can never clear
+them.
 
 Migration: `20270115000000_task_tags.sql` (adds two columns, a check function, two constraints, two indexes; safe to
 re-run). **Apply before deploying**: the board reads `tags`. Checked on a local Postgres 17: re-run, a valid save, and

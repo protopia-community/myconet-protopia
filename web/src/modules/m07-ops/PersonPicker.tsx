@@ -14,9 +14,12 @@ export function initialsOf(name: string) {
 
 /** A round avatar: the person's photo, or their initials */
 export function PersonAvatar({ name, src, size = 26 }: { name: string; src?: string | null; size?: number }) {
+  // A photo that doesn't load (a removed file) shows the initials instead of an empty circle
+  const [broken, setBroken] = useState<string | null>(null)
+  const photo = src && broken !== src ? src : null
   return (
     <span className="pp-av" style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden>
-      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : initialsOf(name)}
+      {photo ? <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(photo)} /> : initialsOf(name)}
     </span>
   )
 }

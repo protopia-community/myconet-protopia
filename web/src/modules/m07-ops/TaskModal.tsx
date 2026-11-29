@@ -240,7 +240,8 @@ export function TaskModal({ task, canManage, userId, people, projects: projectsI
       assignee_name: assignee === NAME_TAG ? assigneeName.trim().slice(0, 80) || null : null,
       notes: notes.trim() || null,
       priority,
-      tags,
+      // Only when this window knows the task's tags (a list that didn't load them must never clear them)
+      ...(task.tags != null || tags.length ? { tags } : {}),
       // Saving a draft (e.g. from a meeting) confirms it
       needs_review: false,
     }

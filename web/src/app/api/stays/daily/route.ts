@@ -53,9 +53,9 @@ export async function POST(req: NextRequest) {
   const mark = (stayId: string, job: string) => logStay(service, stayId, 'changed', { body: `Daily: ${job.replaceAll('_', ' ')}`, data: { job, day: today } })
   // The day (community time) a reminder was first sent, or null
   const sentOn = async (stayId: string, job: string): Promise<string | null> => {
-    const { data } = await service.from('stay_events').select('data, created_at').eq('stay_id', stayId).eq('data->>job', job).order('created_at').limit(1)
-    const e = data?.[0] as { data: { day?: string }; created_at: string } | undefined
-    return e ? (e.data?.day ?? todayKey(undefined, new Date(e.created_at))) : null
+    const { data } = await service.from('stay_events').select('data, at').eq('stay_id', stayId).eq('data->>job', job).order('at').limit(1)
+    const e = data?.[0] as { data: { day?: string }; at: string } | undefined
+    return e ? (e.data?.day ?? todayKey(undefined, new Date(e.at))) : null
   }
   const peopleOf = async (stayId: string) => ((await service.from('stay_people').select('*').eq('stay_id', stayId).order('sort_order')).data ?? []) as StayPersonRow[]
 

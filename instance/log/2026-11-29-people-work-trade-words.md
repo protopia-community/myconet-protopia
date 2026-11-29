@@ -16,3 +16,6 @@
   screen, steward vs circle lead, agreements' Pending words) is a separate change across modules.
 - Overlap: `claude/bookings-work-trade` (another session) also edits LEXICON.md, StayPage.tsx, messages.ts and
   sheets.css; whichever ships second merges main first.
+- Core part of the wording review: regen-Tribe/myconet#194 (ready for review, not merged): "{community} Portal"
+  instead of MyCoNet on screens, emails and second-brain notes; "a steward" for join applications; "the assistant";
+  "Proposed" for agreements; Members' card. Files that #193 edits wait for it.

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Admin › Stays › Log: Alban's "Interactions Log" (Sonia, 28 Nov: "match the files Alban is already using"). Every
+ * Admin › Stays › Log: the team's "Interactions Log" (Sonia, 28 Nov: "match the files the team is already using"). Every
  * touch across all stays in one list, newest first: date, channel, who, which stay, what happened, and that stay's
  * next step. Filter by channel, by who, or with a search. It's the stays' own log (stay_events); nothing new is kept.
  */
@@ -13,7 +13,7 @@ import '../sheets.css'
 
 export interface LogRow { id: number; at: string; kind: string; by: string | null; stayId: string; ref: string; party: string; body: string | null; nextStep: string | null }
 
-/** The channel, in his words */
+/** The channel, in the team's words */
 const CHANNEL: Record<string, string> = {
   whatsapp: 'WhatsApp', call: 'Call', email: 'Email', email_not_sent: 'Email', link_sent: 'Email', link_opened: 'Link opened',
   note: 'Note', next_step: 'Next step', created: 'Request', stage: 'Status', confirmed: 'Status', declined: 'Status',

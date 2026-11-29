@@ -89,9 +89,10 @@ export default function BookingsV4({ vm, modals }: { vm: BookingsV4Model; modals
     <div className={vm.embedded ? undefined : 'v4-page'}>
       {!vm.embedded && <PageHeader
         eyebrow={vm.admin ? 'Admin' : 'Community'}
-        title={vm.admin ? (vm.scope === 'resources' ? 'Tools and spaces' : 'Places') : vm.heading}
+        title={vm.admin ? (!STAYS_ON ? 'Bookings' : vm.scope === 'resources' ? 'Tools and spaces' : 'Places') : vm.heading}
         subtitle={vm.admin
-          ? vm.scope === 'resources' ? <>Tools and spaces, who uses them when, and the requests for them. The rooms are in <Link href="/admin/bookings/rooms">Bookings › Rooms</Link>.</> : 'Rooms and their prices, tools and spaces, who stays where, and the requests for them.'
+          ? !STAYS_ON ? 'Who stays where, the requests waiting for you, and the inventory.'
+          : vm.scope === 'resources' ? <>Tools and spaces, who uses them when, and the requests for them. The rooms are in <Link href="/admin/bookings/rooms">Bookings › Rooms</Link>.</> : 'Rooms and their prices, tools and spaces, who stays where, and the requests for them.'
           : counts}
         actions={(STAYS_ON && !vm.admin) || vm.isManager ? <>
           {STAYS_ON && !vm.admin && <Button icon="bed" href="/book">Stay with us</Button>}

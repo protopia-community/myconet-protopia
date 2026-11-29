@@ -208,7 +208,7 @@ export function parseNote(raw: string, values: Record<string, string>): Agreemen
 /** One line without its review marks; null = leave the line out */
 function clean(line: string): string | null {
   let l = line.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, (_, p: string) => p.split('/').pop() ?? p)
-  l = l.replace(/\s*\*\((new|draft|approved|for alban)[^)]*\)\*/gi, '')
+  l = l.replace(/\s*\*\((new|draft|approved|for\s)[^)]*\)\*/gi, '')
   if (/^\s*(- )?\*\*To (fill|decide)\b/i.test(l) || /\*\*To fill\*\*/i.test(l)) return null
   l = l.replace(/\s*\*\*To (fill|decide)[^*]*\*\*.*$/i, '')
   if (/^\s*- \[[ x]\]/i.test(l)) return null

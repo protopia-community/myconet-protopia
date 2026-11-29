@@ -9,7 +9,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (gate instanceof NextResponse) return gate
   const { id } = await params
   const { ref } = await req.json().catch(() => ({})) as { ref?: string }
-  if (typeof ref !== 'string' || !ref.trim()) return NextResponse.json({ error: "Type the stay's reference, like PROTO-4821." }, { status: 400 })
+  if (typeof ref !== 'string' || !ref.trim()) return NextResponse.json({ error: "Type the stay's reference, as it shows on the stay's page." }, { status: 400 })
   const problem = await matchIncoming(createServiceClient(), id, ref, gate.userId)
   if (problem) return NextResponse.json({ error: problem }, { status: 400 })
   return NextResponse.json({ ok: true })

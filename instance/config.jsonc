@@ -102,6 +102,8 @@
     // exchange)"; to align with Alban): from fromHours a week the hours pay for a dorm bed, the person pays perDay for food.
     // Another place costs its price less a dorm bed's, plus the food (web/src/modules/m20-stays/lib/work-trade.ts)
     "food": { "perDay": 20, "fromHours": 20 },
+    // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
+    "sheetName": "Alban's sheet",
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",

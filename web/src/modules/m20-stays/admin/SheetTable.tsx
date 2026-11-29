@@ -1,10 +1,10 @@
 'use client'
 
 /**
- * Contacts as Alban's sheet (Sonia, 28 Nov: "let's try to match the files Alban is already using"): one row per person,
- * his columns, each one switched on or off, with "Sheet view" putting back his order. The guest type can be set here
+ * Contacts as the team's sheet (Sonia, 28 Nov: "let's try to match the files the team is already using"): one row per person,
+ * the sheet's columns, each one switched on or off, with "Sheet view" putting back its order. The guest type can be set here
  * (the team's own field, stay_staff.guest_type; empty = worked out from nights and hours). Download as CSV and Copy
- * for Google Sheets give his Contacts tab's columns in his order, so both can run side by side.
+ * for Google Sheets give the Contacts tab's columns in its order, so both can run side by side.
  */
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -32,7 +32,7 @@ export const COL_LABEL: Record<Col, string> = {
   hours: 'Hours a week', food: 'Food',
 }
 const ALL: Col[] = ['status', 'action', ...(Object.keys(COL_LABEL) as Col[]).filter(c => c !== 'status' && c !== 'action')]
-/** His order (the Contacts tab of Protopia_CRM), with the hours and food his Contributions tab kept */
+/** Its order (the Contacts tab of the team's CRM sheet), with the hours and food the team sheet's Contributions tab kept */
 const SHEET_VIEW: Col[] = ['status', 'action', 'code', 'type', 'arrival', 'departure', 'days', 'nights', 'total', 'paid', 'toBePaid', 'roomType', 'gender', 'source', 'email', 'phone', 'payMethod', 'hours', 'food']
 /** What the team needs first, on one screen (Sonia, 28 Nov: "are the most important actions outlined?"): the status
  *  and the one action, when, what kind of stay and its hours, then what's still to pay; the rest scrolls */
@@ -49,7 +49,8 @@ function parseCols(v: string | null): Col[] {
   return DEFAULT_VIEW
 }
 
-const FOOD_DAY_TEXT = `$${STAY_SETTINGS?.food.perDay || 20}`
+const FOOD_DAY_TEXT = `$${STAY_SETTINGS?.food.perDay ?? 0}`
+const WORK_TRADE_HOURS = STAY_SETTINGS?.food.fromHours ?? 20
 
 /**
  * The one next action, only when there is one (Sonia, 28 Nov: "are the most important actions outlined?"): due now is
@@ -105,7 +106,7 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
   }
 }
 
-/** His Contacts tab, column for column: number, name (to confirm with Alban: the note of his columns didn't list
+/** The team sheet's Contacts tab, column for column: number, name (to confirm with the hospitality lead: the note of the columns didn't list
  *  it), code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender,
  *  source, email, phone, payment method */
 const EXPORT: { head: string; col: Col | 'n' | 'name' }[] = [
@@ -176,7 +177,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
     URL.revokeObjectURL(a.href)
   }
   async function copy() {
-    try { await navigator.clipboard.writeText(tsv(table(rows))); setNote('Copied: paste it into the sheet (one row per stay, his columns).') }
+    try { await navigator.clipboard.writeText(tsv(table(rows))); setNote('Copied: paste it into the sheet (one row per stay, its columns).') }
     catch { setNote('Your browser didn\'t let me copy. Use Download as CSV.') }
   }
   const stays = rows.filter(r => r.stay).length
@@ -204,7 +205,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
       <div className="sh-tools">
         <button type="button" className={`ct-chip${picking ? ' on' : ''}`} aria-expanded={picking} onClick={() => setPicking(v => !v)}><Icon name="filter" size={14} />Columns</button>
         <button type="button" className="ct-chip" onClick={() => { keep(DEFAULT_VIEW); storeWidths('{}') }} title="Status, action, dates, type, hours and what's to pay first">Team view</button>
-        <button type="button" className="ct-chip" onClick={() => { keep(SHEET_VIEW); storeWidths('{}') }} title="The columns of Alban's Protopia_CRM, in his order">Alban&apos;s sheet</button>
+        <button type="button" className="ct-chip" onClick={() => { keep(SHEET_VIEW); storeWidths('{}') }} title="The columns of the team's CRM sheet, in its order">{STAY_SETTINGS?.sheetName || 'Sheet order'}</button>
         <button type="button" className="ct-chip" onClick={() => keep(ALL)}>All columns</button>
         <span className="sh-gap" />
         <button type="button" className="ct-chip" onClick={download} disabled={!stays}><Icon name="file" size={14} />Download as CSV</button>
@@ -266,7 +267,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
           ))}
         </table>
       </div>
-      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of Protopia_CRM: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?. Work-trade: 20+ hours a week pay for a dorm bed and food is {FOOD_DAY_TEXT} a day; a nicer place costs the difference from a dorm bed plus food. That is To be paid until the team sets a total.</p>
+      <p className="sty-quiet">Click a row to open the person. Drag a column&apos;s edge to widen it. The export has one row per stay in the columns of the Contacts tab of the team&apos;s CRM sheet: number, name, code, guest type or event, arrival, departure, days, nights, total, paid, to be paid, accommodation, gender, source, email, phone, payment method. Type is worked out from the nights and hours (10+ hours a week: Volunteer; 20+ for 60+ nights: Apprentice; 28+ nights: Digital nomad; else Guest) unless the team sets it; a worked-out type has a ?.{STAY_SETTINGS?.food.perDay ? <> Work-trade: {WORK_TRADE_HOURS}+ hours a week pay for a dorm bed and food is {FOOD_DAY_TEXT} a day; a nicer place costs the difference from a dorm bed plus food. That is To be paid until the team sets a total.</> : null}</p>
     </div>
   )
 }

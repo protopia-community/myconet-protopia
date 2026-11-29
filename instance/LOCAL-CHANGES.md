@@ -20,6 +20,12 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why: Sonia, 29 Nov: "3rd question is hidden", "already show my photo", "this whole slide can be much better and descriptive".
 - Files: `web/src/modules/m20-stays/{book/BookFlow.tsx,book.css,README.md}`, `changes/who-sees-you-slide.md`.
 
+## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
+- What: everything below marked **core exception** up to main 5426f277 (#284) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one
+  PR (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
+  screenshots under `instance/design/screenshots/`. Remove the core-exception entries once core releases it and
+  this repo takes the update.
+
 ## 2026-11-29 — Pay with your name in the reference (Claude, for Sonia) · **core exception**
 - What: Finish booking asks guests to write their full name in Wise's reference (Copy gives `PROTO-4821 Maya Rivers`);
   the payments reader matches a payment with no code by the guest's name and the amount, and the team's email says so.

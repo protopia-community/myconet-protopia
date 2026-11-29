@@ -450,7 +450,7 @@ export default function MeetingDetail({ meeting: m, tasks: loaded, taskOptions =
                       <span style={{ fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{t.project_title ? `Subtask of “${t.project_title}”` : 'On the board'} ↗</span>
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 3 }}>
-                      {t.assignee ?? (t.person_name ? `${t.person_name} (not on MyCoNet yet)` : 'No one assigned')}
+                      {t.assignee ?? (t.person_name ? `${t.person_name} (not on the portal yet)` : 'No one assigned')}
                       {t.due_date && ` · ${fmtTaskWhen(t.due_date, t.due_time)}`}
                       {t.item_text && t.item_text !== t.title && <span style={{ color: 'var(--ink-4)' }}> · “{t.item_text.slice(0, 120)}”</span>}
                     </div>

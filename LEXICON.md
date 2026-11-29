@@ -15,7 +15,7 @@ sentence ("ask a circle lead").
 | Module | Say | Address | Not |
 |---|---|---|---|
 | M00 | **Dashboard** | `/dashboard` | |
-| M01 | **Members** | `/members` (profiles: `/u/{username}`) | Network, Community Network |
+| M01 | **Members** | `/members` (profiles: `/u/{username}`); its card says "Who they are and what they offer" | Network, Community Network, Who's here (the list includes people who are away), Residents |
 | M04 | **Blueprint** | `/blueprint` | community plan (as a name) |
 | M05 | **Join** | `/join` | |
 | M06 | **Agreements** | `/agreements` | Collaborations |
@@ -100,7 +100,7 @@ board. Table and column names stay as they are; only the words change.
 
 | Say | Means | Not |
 |---|---|---|
-| **agreement** | An offer to help on a task, with what you give and get: proposed → **accepted** / **declined** | collaboration proposal, support |
+| **agreement** | An offer to help on a task, with what you give and get: proposed → **accepted** / **declined**. While it waits its status reads **Proposed** | collaboration proposal, support; Pending, Pending review, Under review (as its status) |
 | **proposal** | Only in Governance: something put to a decision | |
 | **decision** | A proposal that was approved; also its note in the second brain | |
 | **Accept / Decline** | Answering a request (join, a booking request); a stay is **Approved** / **Declined** | Reject, Rejected |
@@ -133,8 +133,8 @@ The way in, the same words on Join, the menu's next step and My dashboard (desig
 | **visitor** | Someone looking around who isn't signed in | guest |
 | **Start joining** | The button, and the Join page's heading | Join application, M05 |
 | **Get to know us · About you** | The two join steps (decisions #80, #90, #93; three with **Apply** without the design review): read the values and agree to honor them (**I agree to honor these values**, #101); About you in three short screens (about you · what you're good at and curious about · what you'd like and what you value), the last ending with **Join the community** (#103); until 25 Nov a third step, Apply: send your application. As titles: "Get to know us", "Tell us about you", "Send your application" | Values · Profile · Application (until 23 Nov), buddy matching (dropped) |
-| **steward** | An admin who welcomes new people and reviews join applications (Sonia, 2026-11-22). Same family as **Community stewards**. Lowercase on screens: "A steward reads your application". Which admins are stewards is the community's, never named in core | the community team, the team, reviewer, a circle lead (for joining). "The team" stays the word for a guest's hosts (see **the team**) |
-| **{community} Portal** · **your {community} Portal account** | What people call the portal and their account on every screen and email they read ("Protopia Portal", "your Protopia Portal account"). The community's name comes from the config, never from core. Sonia, 2026-11-28 | MyCoNet (that's the software's name: code, docs and core only), the platform, your MyCoNet account |
+| **steward** | An admin who welcomes new people and reviews join applications (Sonia, 2026-11-22). Same family as **Community stewards**. Lowercase on screens: "A steward reads your application". Which admins are stewards is the community's, never named in core | the community team, the team, reviewer, a circle lead (as who reads a join application). A join application reads **Sent**, then **In review**. "The team" stays the word for a guest's hosts (see **the team**) |
+| **{community} Portal** · **your {community} Portal account** | What people call the portal and their account on every screen and email they read ("Protopia Portal", "your Protopia Portal account"). The community's name comes from the config, never from core. Sonia, 2026-11-28 | MyCoNet (that's the software's name: code, docs and core only; the landing page's framework credit keeps it), on MyCoNet, the platform, your MyCoNet account. Someone with only a name on a task is **not on the portal yet** |
 | **Joining at once** (`joinAtOnce`) | Joining the portal online is instant: Welcome, then six short screens, **Sign up · Check your email · A photo and one line · What are you up to in this world? · A bit more about you · You're in**. Finishing makes the person a **joining member** straight away: no application, no steward (decision #107). Values are agreed to when booking a stay, not here (Sonia, 28 Nov) | Join application, Send application, steward review (for this way in) |
 | **Sign up** | The onboarding's own name for making a **{community} Portal account**: name, email, password, nothing else. Every **Create account** link opens it | Register, Join the community (as a button here) |
 | **Look around** | On Welcome: go on without an account (About) | Browse as guest |
@@ -199,7 +199,7 @@ prices"). **free** only means no charge.
 | **circle folder** | A circle's folder in the second brain | circle space |
 | **Documents** | Files uploaded to the portal | library |
 | **meeting notes**, **summary**, **transcript** | What a meeting leaves behind | |
-| **the assistant** | The helper on screen; its features are **Ask** and **Do** | the agent (on screen; "agent" is fine in code and docs) |
+| **the assistant** | The helper on screen; its features are **Ask** and **Do** | the agent, the MyCoNet agent, the project manager (on screen, in emails and in second-brain notes; "agent" is fine in code and docs) |
 
 ## Buttons
 

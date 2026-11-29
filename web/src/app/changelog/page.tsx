@@ -4,6 +4,18 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.159.0',
+    date: '2026-11-29',
+    title: 'Report a bug, with a picture of the screen',
+    items: ['"Report a bug" in the menu under your name: say what went wrong, or ask for a feature, and a picture of your screen goes with it so the team sees what you mean. You see the picture first and can leave it out.', 'Admins find them in Admin › Reports, with a line in the bell while one is new.'],
+  },
+  {
+    version: 'v4.158.1',
+    date: '2026-11-29',
+    title: 'One word per idea on every screen',
+    items: ['Screens, emails and the second brain say "the {community} Portal" instead of MyCoNet, "a steward" for who reads a join application, "the assistant" instead of "the agent", and "Proposed" for an offer waiting for an answer.'],
+  },
+  {
     version: 'v4.158.0',
     date: '2026-11-29',
     title: 'Stays: extra charges for food, laundry and more, counted in what\'s still to pay',

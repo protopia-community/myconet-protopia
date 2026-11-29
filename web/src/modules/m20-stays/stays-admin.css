@@ -11,6 +11,11 @@
 .sty-error { color: var(--red-ink, #a3321f); font-size: 13px; margin: 8px 0 0; }
 /* Before Confirm: the room is already booked on those nights, and the way to change it */
 .sty-taken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+/* Deal and payment › Extra charges (food, laundry, other): the list, presets and a short form */
+.sty-charges { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-soft, rgba(17,19,23,.1)); display: grid; gap: 8px; }
+.sty-charges .sty-h3 { margin: 0; }
+.sty-charge-form { display: grid; gap: 8px; }
+.sty-charge-form .sty-row { margin-top: 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
 /* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the stay page (the name's link

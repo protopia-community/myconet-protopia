@@ -7,6 +7,11 @@
 .se-eye:hover { background: #e4e7ee; }
 .se-eye--open { background: var(--ink, #111317); color: #fff; }
 .se-eye--open:hover { background: var(--ink, #111317); }
+/* "Who sees this:" before the level from 640px; a phone shows the eye and the level only */
+.se-eye__who { font-weight: 500; color: var(--ink-3, #6b7180); }
+.se-eye--open .se-eye__who { color: rgba(255, 255, 255, .7); }
+.se-eye svg:last-child { opacity: .6; }
+@media (max-width: 639px) { .se-eye__who { display: none; } }
 .se-bar { margin: 12px 0 2px; padding: 6px; border-radius: 16px; background: var(--bg-2, #f3f4f7); }
 .se-bar__opts { display: grid; gap: 4px; }
 .se-opt { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 60px; padding: 8px 4px; border: 0; border-radius: 12px;

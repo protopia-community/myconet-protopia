@@ -74,7 +74,9 @@ export async function POST(req: NextRequest) {
   for (const s of (owing ?? []) as StayRow[]) {
     if ((done.balance_due ?? 0) >= PER_JOB) break
     const { data: pays } = await service.from('stay_payments').select('*').eq('stay_id', s.id)
-    const due = balanceDue(s.total_amount, (pays ?? []) as StayPaymentRow[]) ?? 0
+    // Extra charges (food, laundry) count too; none until the stay_charges migration is applied
+    const { data: charges } = await service.from('stay_charges').select('amount').eq('stay_id', s.id)
+    const due = balanceDue(s.total_amount, (pays ?? []) as StayPaymentRow[], charges ?? []) ?? 0
     const claimed = ((pays ?? []) as StayPaymentRow[]).some(p => p.kind === 'balance' && p.claimed_at && !p.checked_at)
     if (due <= 0 || claimed || await sent(s.id, 'balance_due')) continue
     await tellBooker(service, s.id, link => toGuest.balanceDue(s, due, s.check_in!, link), { wait: true })

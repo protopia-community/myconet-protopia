@@ -79,6 +79,18 @@ export interface StayPersonRow {
   sort_order: number
 }
 
+/** An extra charge on a stay (food, laundry, other): owed on top of the total, paid through stay_payments */
+export interface StayChargeRow {
+  id: string
+  stay_id: string
+  kind: 'food' | 'laundry' | 'other'
+  amount: number
+  currency: string
+  note: string | null
+  created_by: string | null
+  created_at: string
+}
+
 export interface StayPaymentRow {
   id: string
   stay_id: string

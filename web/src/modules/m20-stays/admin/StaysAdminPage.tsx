@@ -15,13 +15,13 @@ import { StaysLocked } from './StaysLocked'
 import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
 import { LogList, type LogRow } from './LogList'
-import { Contributions, type ContributionRow } from './Contributions'
+import { WorkTrade, type WorkTradeRow } from './WorkTrade'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import '../stays-admin.css'
 
 export type PeopleView = 'contacts' | 'pipeline' | 'payments' | 'log' | 'months' | 'roles'
-export type BookingsView = 'calendar' | 'arrivals' | 'contributions' | 'rooms' | 'tools'
+export type BookingsView = 'calendar' | 'arrivals' | 'work-trade' | 'rooms' | 'tools'
 /**
  * Admin is People and Bookings (Sonia, 28 Nov: "a people list with contacts as a regular CRM, and bookings with a
  * calendar as we have now - that matches his split"): People is Alban's Protopia_CRM sheet, Bookings his Availability
@@ -34,8 +34,11 @@ const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
 ]
 /** Bookings' daily views (decision #116): the Calendar is the page; Rooms and Tools & spaces are setup, behind Manage places */
 const BOOKINGS_TABS: { key: BookingsView; label: string; href: string }[] = [
-  { key: 'calendar', label: 'Calendar', href: '/admin/bookings' }, { key: 'arrivals', label: 'Arrivals', href: '/admin/bookings?view=arrivals' },
-  { key: 'contributions', label: 'Contributions', href: '/admin/bookings?view=contributions' },
+  { key: 'calendar', label: 'Calendar', href: '/admin/bookings' },
+  // Both lists, so not "Arrivals"; the address stays ?view=arrivals (decision #124)
+  { key: 'arrivals', label: 'Arriving & leaving', href: '/admin/bookings?view=arrivals' },
+  // The hours a guest gives: work-trade, not Contributions (LEXICON; ?view=contributions still opens it)
+  { key: 'work-trade', label: 'Work-trade', href: '/admin/bookings?view=work-trade' },
 ]
 const MANAGE_TABS: { key: BookingsView; label: string; href: string }[] = [
   { key: 'rooms', label: 'Rooms', href: '/admin/bookings/rooms' }, { key: 'tools', label: 'Tools & spaces', href: '/admin/bookings/tools' },
@@ -144,7 +147,7 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
 }
 
 /**
- * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arrivals, Contributions,
+ * Admin › Bookings (Alban's Availability and Occupancy sheet): Calendar (a month by bed), Arriving & leaving, Work-trade,
  * Rooms (the places to stay: prices, photos, approval) and Tools & spaces (their requests and inventory).
  */
 export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {
@@ -155,10 +158,10 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
   const peopleOf = groupPeople(data.people)
   const roomName = new Map(data.rooms.map(r => [r.id, r.name]))
   const weekEnd = addDays(today, 7)
-  const contributions = contributionRows(data, peopleOf, roomName, today)
+  const workTrade = workTradeRows(data, peopleOf, roomName, today)
   const counts: Partial<Record<BookingsView, number>> = {
     arrivals: data.stays.filter(s => [...BOOKED, 'left'].includes(s.stage) && ((s.check_in && s.check_in >= today && s.check_in < weekEnd) || (s.check_out && s.check_out >= today && s.check_out < weekEnd))).length,
-    contributions: contributions.length,
+    'work-trade': workTrade.length,
   }
   const loose = view === 'calendar' ? await looseBookings(gate.supabase, data) : []
   const shownMonth = opts.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(opts.month) ? opts.month : monthKey(today)
@@ -169,7 +172,7 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
         rows={await loadContacts(gate.supabase, data, false)} ctx={{ access: gate.access, today, meetLink: STAY_SETTINGS?.meetLink ?? '', holdDays: STAY_SETTINGS?.holdDays ?? 3 }} />}
       {view === 'arrivals' && <Arrivals data={data} today={today} peopleOf={peopleOf} roomName={roomName}
         {...await loadFood(gate.supabase, data.people.map(p => p.profile_id).filter(Boolean) as string[])} />}
-      {view === 'contributions' && <Contributions rows={contributions} canSet={gate.access.admin || gate.access.host} />}
+      {view === 'work-trade' && <WorkTrade rows={workTrade} canSet={gate.access.admin || gate.access.host} />}
       {/* The places to stay (the Bookings inventory, accommodation only) and the tools and spaces, each in its own tab */}
       {view === 'rooms' && await renderBookings('stays', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
       {view === 'tools' && await renderBookings('resources', { tab: 'manage', item: opts.item }, { admin: true, embedded: true })}
@@ -215,8 +218,8 @@ async function looseBookings(supabase: SupabaseClient, data: StaysData): Promise
   return loose.map(b => ({ id: b.id, item_id: b.item_id, starts_at: b.starts_at, ends_at: b.ends_at, status: b.status, name: name.get(b.user_id) || 'Booked' }))
 }
 
-/** Everyone who offers time, for Contributions */
-function contributionRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, roomName: Map<string, string>, today: string): ContributionRow[] {
+/** Everyone who gives hours, for Work-trade */
+function workTradeRows(data: StaysData, peopleOf: Map<string, StayPersonRow[]>, roomName: Map<string, string>, today: string): WorkTradeRow[] {
   const staff = new Map(data.staff.map(s => [s.stay_id, s]))
   return data.stays
     .filter(s => (s.hours_per_week ?? 0) > 0 && OPEN.includes(s.stage) && (!s.check_out || s.check_out >= today))

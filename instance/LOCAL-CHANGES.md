@@ -18,10 +18,11 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `offPerMonth: 150` in `instance/config.jsonc`; `lib/work-trade.ts › hoursOff`), shown wherever the price shows; the
   rules' note no longer says "10% off for 5 hours". The 7 stays imported while the guest was here become Booked before
   (`instance/migrations/20270121900000`, core `20270121000000` for future imports). A total says "incl. 13% VAT"; a
-  cancelled stay says "nothing was paid" once. Decision #146.
+  cancelled stay says "nothing was paid" once. Decision #146. The 1024 layout, grouped phone numbers and "Own job or
+  projects" came after the merge: PR claude/stay-page-1024, `changes/stay-page-1024.md`.
 - Why: Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h = 300usd"; on the
   on-site stays: "Yes, mark them".
-- Files: `web/src/modules/m20-stays/lib/{work-trade.ts,config.ts,money.ts}`, `web/src/modules/m20-stays/admin/{StayPage.tsx,contacts-server.ts,PersonPanel.tsx,SheetTable.tsx}`,
+- Files: `web/src/modules/m20-stays/lib/{work-trade.ts,config.ts,money.ts}`, `web/src/modules/m20-stays/admin/{StayPage.tsx,contacts-server.ts,PersonPanel.tsx,SheetTable.tsx,AddStay.tsx}`, `web/src/modules/m20-stays/stays-admin.css`,
   `web/src/modules/m20-stays/book/{BookFlow.tsx,StayStatus.tsx}`, `web/src/modules/m20-stays/README.md`,
   `web/scripts/instance.mjs` (passes `food.everyHours` / `offPerMonth` to the app; it dropped unknown keys),
   `supabase/migrations/20270121000000_stays_booked_before_on_site.sql`, `supabase/tests/tiers-boundary.sql`,

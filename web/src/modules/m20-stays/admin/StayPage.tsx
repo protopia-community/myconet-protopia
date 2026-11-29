@@ -17,6 +17,7 @@ import { paymentReady, STAY_SETTINGS } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
 import { BOOKED, canMoveStage, EARLY, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
+import { showPhone } from '../book/PhoneField'
 import type { StayAccess, StayChargeRow, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 
@@ -204,14 +205,14 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <dl className="sty-dl">
               <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : <span className="sty-quiet">No email</span>}</dd>
               {noWa
-                ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{phone}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
-                : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{phone}</a> : <span className="sty-quiet">No number</span>}</dd></>}
+                ? <><dt>Phone</dt><dd>{phone ? <><a href={telLink(phone)!} onClick={logCall}>{showPhone(phone)}</a> <span className="sty-quiet">· No WhatsApp: call or text</span></> : <span className="sty-quiet">No number</span>}</dd></>
+                : <><dt>WhatsApp</dt><dd>{phone && wa ? <a href={wa} target="_blank" rel="noopener" onClick={logWa}>{showPhone(phone)}</a> : <span className="sty-quiet">No number</span>}</dd></>}
               {phone && countryOf(phone) && <><dt>Country</dt><dd>{countryOf(phone)} <span className="sty-quiet">(from the number)</span></dd></>}
               <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile') : 'No account yet'}{prof?.username && <> · <Link href={`/u/${prof.username}`}>Profile</Link></>}</dd>
               {booker && !booker.is_child && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
               {a.keep_posted !== undefined && <><dt>News by email</dt><dd>{a.keep_posted ? 'Yes' : 'No'}</dd></>}
             </dl>
-            {d.emergency.length > 0 && <p className="sty-quiet">Emergency: {d.emergency.map(em => [em.name, em.relation, em.phone].filter(Boolean).join(' · ')).join('; ')}</p>}
+            {d.emergency.length > 0 && <p className="sty-quiet">Emergency: {d.emergency.map(em => [em.name, em.relation, em.phone && showPhone(em.phone)].filter(Boolean).join(' · ')).join('; ')}</p>}
           </Section>
 
           <Section id="sty-room" icon="bed" title="Accommodation">
@@ -240,7 +241,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 return (
                   <li key={p.id}>
                     <b>{fullName(p)}{p.is_child ? `, ${p.age} (child)` : ''}</b>{p.is_booker && <Tag>Booker</Tag>}
-                    {!p.is_booker && <small>{[p.email, c?.phone].filter(Boolean).join(' · ')}</small>}
+                    {!p.is_booker && <small>{[p.email, c?.phone && showPhone(c.phone)].filter(Boolean).join(' · ')}</small>}
                   </li>
                 )
               })}
@@ -270,7 +271,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                     })()
                 })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>the money</a></>}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
-                <dt>Daily work for their own projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
+                <dt>Own job or projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
               </dl>
             ) : <p className="sty-quiet">No work-trade this stay.</p>}

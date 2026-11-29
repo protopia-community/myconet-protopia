@@ -93,7 +93,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
         <h2 className="sty-h2">Time and answers</h2>
         <div className="sty-form">
           <label>Hours a week<input className="v4-input" inputMode="numeric" value={f.hoursPerWeek} onChange={set('hoursPerWeek')} placeholder="0" /></label>
-          <label>Daily work<select className="v4-select" value={f.daily_work} onChange={set('daily_work')}><option value="">Not asked</option><option value="no">No</option><option value="part_time">Yes, part-time</option><option value="full_time">Yes, full-time</option></select></label>
+          <label>Own job or projects<select className="v4-select" value={f.daily_work} onChange={set('daily_work')}><option value="">Not asked</option><option value="no">No</option><option value="part_time">Yes, part-time</option><option value="full_time">Yes, full-time</option></select></label>
           <label className="sty-wide">Skills, with commas<input className="v4-input" value={f.skills} onChange={set('skills')} placeholder="Kitchen, garden" /></label>
           <label className="sty-wide">About them<textarea className="v4-input" rows={2} value={f.about} onChange={set('about')} /></label>
           <label className="sty-wide">What brings them here<textarea className="v4-input" rows={2} value={f.what_brings_you} onChange={set('what_brings_you')} /></label>

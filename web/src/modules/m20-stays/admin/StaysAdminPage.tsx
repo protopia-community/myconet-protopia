@@ -36,7 +36,7 @@ const PEOPLE_TABS: { key: PeopleView; label: string; href: string }[] = [
 /** Bookings' daily views (decision #116): the Calendar is the page; Rooms and Tools & spaces are setup, behind Manage places */
 const BOOKINGS_TABS: { key: BookingsView; label: string; href: string }[] = [
   { key: 'calendar', label: 'Calendar', href: '/admin/bookings' },
-  // Both lists, so not "Arrivals"; the address stays ?view=arrivals (decision #124)
+  // Both lists, so not "Arrivals"; the address stays ?view=arrivals (decision #125)
   { key: 'arrivals', label: 'Arriving & leaving', href: '/admin/bookings?view=arrivals' },
   // The hours a guest gives: work-trade, not Contributions (LEXICON; ?view=contributions still opens it)
   { key: 'work-trade', label: 'Work-trade', href: '/admin/bookings?view=work-trade' },

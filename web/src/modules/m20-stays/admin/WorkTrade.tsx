@@ -2,7 +2,7 @@
 
 /**
  * Admin › Bookings › Work-trade: the Contributions tab of Alban's Availability sheet (Sonia, 28 Nov), named for the
- * arrangement (LEXICON: work-trade, decision #124). Everyone who gives hours: room, dates, stay option (the guest
+ * arrangement (LEXICON: work-trade, decision #125). Everyone who gives hours: room, dates, stay option (the guest
  * type), hours a week, where they'd help, and their role, which the team sets here (stay_staff.role).
  */
 import Link from 'next/link'

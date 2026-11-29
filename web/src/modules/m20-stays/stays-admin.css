@@ -13,7 +13,7 @@
 .sty-taken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
-/* Bookings › Arriving & leaving (decision #124): a row per stay; the whole row opens the stay page (the name's link
+/* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the stay page (the name's link
    covers it), WhatsApp sits above that link so it opens on its own */
 .cg-list { list-style: none; margin: 0; padding: 6px; background: var(--surface, #fff); border-radius: 20px; box-shadow: 0 0 0 1px var(--rule-soft, rgba(17,19,23,.10)); }
 .cg-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px; border-radius: 12px; }

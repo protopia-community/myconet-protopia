@@ -1,5 +1,6 @@
 'use client'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { CirclePicker } from '@/core/components/v4/CirclePicker'
 import { DraftSwipe } from './DraftSwipe'
 import { useEffect, useState } from 'react'
 import { setAgentContext } from '@/core/lib/agent-context'
@@ -1045,36 +1046,13 @@ export default function ProjectDetailClient({
               </div>
 
               <div style={{ marginBottom: 12 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>Circle</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                  {circles.slugs.map(p => {
-                    const meta = circles.meta(p)
-                    const active = editCircle === p
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => {
-                          const next = active ? '' : p
-                          const block = settingsBlock ?? circleChangeBlock(next, userRole, leadCircles, circles)
-                          if (block) setNotice(block)
-                          else { setEditCircle(next); if (next !== editCircle) setEditTeam('') }
-                        }}
-                        aria-pressed={RV ? active : undefined}
-                        // Review: a circle is its seal; the chosen one is black, like every chosen chip (#7, #31, #37)
-                        {...rv(`pj5-chip${active ? ' on' : ''}`, {
-                          fontSize: 11, fontWeight: 600, padding: '4px 9px', borderRadius: 20,
-                          background: active ? meta.color : 'var(--surface)',
-                          color: active ? '#fff' : 'var(--ink-3)',
-                          border: `1px solid ${active ? meta.color : 'var(--rule)'}`,
-                          cursor: 'pointer',
-                        })}
-                      >
-                        {RV ? <><CircleSeal slug={p} size={16} />{meta.label}</> : <>{meta.emoji} {meta.label}</>}
-                      </button>
-                    )
-                  })}
-                </div>
+                <label htmlFor="pd-circle" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-3)', marginBottom: 6 }}>Circle</label>
+                <CirclePicker id="pd-circle" value={editCircle} onChange={v => {
+                  const next = v as CircleSlug | ''
+                  const block = settingsBlock ?? circleChangeBlock(next, userRole, leadCircles, circles)
+                  if (block) setNotice(block)
+                  else { setEditCircle(next); if (next !== editCircle) setEditTeam('') }
+                }} />
               </div>
 
               {editCircle && teams.some(t => t.circle === editCircle) && (

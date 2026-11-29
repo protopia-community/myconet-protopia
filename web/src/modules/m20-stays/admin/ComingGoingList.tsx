@@ -3,29 +3,35 @@
 /**
  * Bookings › Arriving & leaving, drawn (the data is ComingGoing's dayRows). A name opens the person's side panel, as a
  * Calendar bar does; **Arrived** moves a stay that has started to On site, and the stay's log records it (the stage
- * trigger writes who and when).
+ * trigger writes who and when). It's one tap on a phone, so it can be undone for a few seconds (back to the status it
+ * had); later, the stay page's More has "Not arrived yet". Only admins see it: the database lets only them move a
+ * booked stay (private.stays_guard).
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon, Result, Tag } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { addDays, day, telLink, whatsappLink } from '../lib/show'
 import type { ContactRow } from './contacts-server'
 import type { Ctx } from './ContactsTable'
 import type { DayRow, dayRows } from './ComingGoing'
+import type { Stage } from '../lib/stages'
 import { PersonPanel } from './PersonPanel'
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const weekday = (d: string) => WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]
 
-function Row({ r, leaver, today, canOpen, onOpen, onArrived, busy }: {
-  r: DayRow; leaver: boolean; today: string; canOpen: boolean; onOpen: () => void; onArrived: () => void; busy: boolean
+/** How long Undo stays on screen after Arrived */
+const UNDO_MS = 8000
+
+function Row({ r, leaver, today, canOpen, canMove, onOpen, onArrived, busy }: {
+  r: DayRow; leaver: boolean; today: string; canOpen: boolean; canMove: boolean; onOpen: () => void; onArrived: () => void; busy: boolean
 }) {
   const wa = r.noWhatsapp ? telLink(r.phone) : whatsappLink(r.phone)
   const when = r.late ? 'Due' : r.date === today ? 'Today' : r.date === addDays(today, 1) ? 'Tomorrow' : weekday(r.date)
   // Arrived: on or after the arrival day, while the stay isn't On site yet
-  const canArrive = !leaver && r.date <= today && r.stage !== 'on_site' && r.stage !== 'left'
+  const canArrive = canMove && !leaver && r.date <= today && r.stage !== 'on_site' && r.stage !== 'left'
   return (
     <li className={`cg-row${r.late ? ' cg-row--late' : ''}`}>
       <span className="cg-day"><small>{when}</small><b>{day(r.date)}</b></span>
@@ -39,8 +45,9 @@ function Row({ r, leaver, today, canOpen, onOpen, onArrived, busy }: {
           {[r.room ?? 'No room', r.nights ? `${r.nights} ${r.nights === 1 ? 'night' : 'nights'}` : null].filter(Boolean).join(' · ')}
           {!leaver && r.stage === 'on_site' && <> · <b>On site</b></>}
         </small>
-        {(r.due || r.turnover !== undefined || r.stillShared || r.food.length > 0) && (
+        {(r.due || r.turnover !== undefined || r.stillShared || r.alsoOn || r.food.length > 0) && (
           <span className="cg-tags">
+            {r.alsoOn && <Tag icon="calendar">{leaver ? 'Arrives' : 'Leaves'} {weekday(r.alsoOn)} {day(r.alsoOn)}</Tag>}
             {r.due && <Result tone="attention" icon={null}>{r.due} {leaver ? 'still to pay' : 'to collect'}</Result>}
             {r.turnover === true && <Result tone="attention" icon="bed">Next guest the same day</Result>}
             {r.turnover === false && r.room && <Tag icon="bed">Free after</Tag>}
@@ -78,6 +85,10 @@ export function ComingGoingList({ rows, ready, today, people, ctx }: {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
+  // The last Arrived, while it can still be undone: the stay and the status it had
+  const [undo, setUndo] = useState<{ stayId: string; name: string; from: Stage } | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const byKey = new Map(people.map(p => [p.key, p]))
   const panelRow = open ? byKey.get(open.key) ?? null : null
 
@@ -88,6 +99,22 @@ export function ComingGoingList({ rows, ready, today, people, ctx }: {
     setBusy('')
     if (e) return setError(`That didn't save: ${e.message}`)
     setDone(`${r.name}: On site`)
+    if (timer.current) clearTimeout(timer.current)
+    setUndo({ stayId: r.stayId, name: r.name, from: r.stage })
+    timer.current = setTimeout(() => setUndo(null), UNDO_MS)
+    router.refresh()
+  }
+
+  async function undoArrived() {
+    if (!undo) return
+    const u = undo
+    if (timer.current) clearTimeout(timer.current)
+    setUndo(null); setBusy(u.stayId); setError('')
+    // Back to the status it had; the log keeps both moves
+    const { error: e } = await createClient().from('stays').update({ stage: u.from }).eq('id', u.stayId).eq('stage', 'on_site')
+    setBusy('')
+    if (e) return setError(`That didn't undo: ${e.message}`)
+    setDone(`${u.name}: not arrived yet`)
     router.refresh()
   }
 
@@ -96,7 +123,7 @@ export function ComingGoingList({ rows, ready, today, people, ctx }: {
       <h2 className="sty-h2">{title} <span className="sty-n">{n}</span></h2>
       {list.length === 0 ? <p className="sty-quiet">Nobody this week.</p> : (
         <ul className="cg-list">{list.map(r => (
-          <Row key={`${title}-${r.stayId}`} r={r} leaver={leaver} today={today} busy={busy === r.stayId}
+          <Row key={`${title}-${r.stayId}`} r={r} leaver={leaver} today={today} busy={busy === r.stayId} canMove={ctx.access.admin}
             canOpen={!!r.rowKey && byKey.has(r.rowKey)} onOpen={() => r.rowKey && setOpen({ key: r.rowKey, stayId: r.stayId })}
             onArrived={() => void arrived(r)} />
         ))}</ul>
@@ -110,6 +137,15 @@ export function ComingGoingList({ rows, ready, today, people, ctx }: {
       <p className="sr-only" role="status">{done}</p>
       {block('Arriving this week', rows.arriving, rows.people.arriving, false)}
       {block('Leaving this week', rows.leaving, rows.people.leaving, true)}
+      {rows.people.total < rows.people.arriving + rows.people.leaving && (
+        <p className="sty-quiet">Someone who comes and goes this week is in both lists; the tab counts each person once ({rows.people.total}).</p>
+      )}
+      {undo && (
+        <div className="v4-toast cg-undo">
+          <span><b className="cg-undo__who">{undo.name}</b> is On site</span>
+          <button type="button" className="cg-undo__btn no-min-height" onClick={() => void undoArrived()}>Undo</button>
+        </div>
+      )}
       {panelRow && <PersonPanel r={panelRow} ctx={ctx} stayId={open?.stayId} onClose={() => setOpen(null)} />}
     </div>
   )

@@ -110,3 +110,9 @@
 .ct-fbar label { display: inline-flex; align-items: center; gap: 6px; }
 .ct .ct-fbar .v4-select { height: 30px; font-size: 13px; font-weight: 500; }
 .ct-clear { border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; padding: 0; }
+
+/* Under the status chips: why the dashboard's On site now isn't the On site chip's number */
+.ct-onsite { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.ct-onsite > svg { flex: none; margin-top: 2px; }
+.ct-onsite b { color: var(--ink); font-weight: 600; }
+.ct-onsite__who { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

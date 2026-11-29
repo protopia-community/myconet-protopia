@@ -16,7 +16,7 @@ import { renderBookings } from '@/modules/m15-bookings/BookingsPage'
 import { MonthGrid, MonthsTable, monthKey, type LooseBooking } from './SheetViews'
 import { LogList, type LogRow } from './LogList'
 import { WorkTrade, type WorkTradeRow, type WorkTradeCandidate } from './WorkTrade'
-import { ComingGoing, dayRows, isArriving, isLeaving, loadDayContacts } from './ComingGoing'
+import { ComingGoing, comingGoingCount, dayRows, loadDayContacts } from './ComingGoing'
 import { loadTestProfiles, withoutTests } from './test-accounts'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween } from '../lib/guest-type'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -164,7 +164,7 @@ export async function renderBookingsAdmin(view: BookingsView, opts: { month?: st
   const workTrade = workTradeRows(data, peopleOf, roomName, today)
   const workTradeOthers = view === 'work-trade' ? workTradeCandidates(data, peopleOf, today) : []
   const counts: Partial<Record<BookingsView, number>> = {
-    arrivals: data.stays.filter(s => isArriving(s, today) || isLeaving(s, today)).length,
+    arrivals: comingGoingCount(data, peopleOf, today),
     'work-trade': workTrade.length,
   }
   const daily = view === 'calendar' || view === 'arrivals'

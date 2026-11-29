@@ -19,7 +19,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit } from '../lib/deal'
 import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { actionRank, PHASES, rowStatus, stc } from './status-ui'
+import { actionRank, onSiteByDates, PHASES, rowStatus, stc } from './status-ui'
 import { PersonPanel } from './PersonPanel'
 import '../status.css'
 import { dates, day, money, smsLink, telLink, whatsappLink } from '../lib/show'
@@ -70,6 +70,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
     return c
   }, [rows])
   const needing = rows.filter(r => r.needs.length > 0).length
+  const byDates = useMemo(() => onSiteByDates(rows, today), [rows, today])
   const months = useMemo(() => [...new Set(rows.map(r => r.stay?.checkIn?.slice(0, 7)).filter(Boolean) as string[])].sort(), [rows])
 
   const shown = useMemo(() => {
@@ -134,6 +135,18 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
         })}
         {counts.get('none') ? <button type="button" className={`ct-chip${stage === 'none' ? ' on' : ''}`} onClick={() => setStage(stage === 'none' ? '' : 'none')}>No stay <span>{counts.get('none')}</span></button> : null}
       </div>
+
+      {/* The dashboard's On site now counts by dates; say who makes the difference (and why) when it isn't this chip's number */}
+      {(byDates.extra.length > 0 || byDates.missing.length > 0) && (
+        <p className="ct-onsite">
+          <Icon name="info" size={14} />
+          <span>
+            Counting by dates, as the dashboard does: <b>{byDates.total} on site now</b>.
+            {byDates.extra.length > 0 && <> Also counted there: {byDates.extra.map((x, i) => <span key={x.row.key}>{i ? ', ' : ''}<button type="button" className="ct-onsite__who no-min-height" onClick={() => setOpenKey(x.row.key)}>{x.row.name}</button> ({x.why})</span>)}.</>}
+            {byDates.missing.length > 0 && <> Not counted there: {byDates.missing.map((x, i) => <span key={x.row.key}>{i ? ', ' : ''}<button type="button" className="ct-onsite__who no-min-height" onClick={() => setOpenKey(x.row.key)}>{x.row.name}</button> ({x.why})</span>)}.</>}
+          </span>
+        </p>
+      )}
 
       {/* A filter bar, read as a sentence: Type is … · Arrival in … · Group by … · Sort */}
       <div className="ct-fbar">

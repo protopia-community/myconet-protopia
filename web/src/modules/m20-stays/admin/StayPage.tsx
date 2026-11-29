@@ -74,6 +74,11 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   }
 
   const stages = STAGES.filter(s => s === stay.stage || canMoveStage(stay.stage, s, access))
+  // On site by mistake (Arrived is one tap on a phone): "Not arrived yet" puts back the status it had before, from the
+  // stay's log (Ready to arrive if the log doesn't say)
+  const backTo: Stage | null = stay.stage === 'on_site' && canMoveStage('on_site', 'arriving', access)
+    ? ((d.events.find(e => e.kind === 'stage' && e.data?.to === 'on_site')?.data?.from as Stage | undefined) ?? 'arriving')
+    : null
 
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
   // "I don't have WhatsApp": Call and Text instead of wa.me
@@ -119,7 +124,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 <label className="sty-stage">
                   <span className="sr-only">Change the status</span>
                   <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => run('stage', async () => await supabase.from('stays').update({ stage: e.target.value }).eq('id', stay.id))}>
-                    {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STAGE_LABEL[s]}` : `Change to ${STAGE_LABEL[s]}`}</option>)}
+                    {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STAGE_LABEL[s]}` : s === backTo ? `Not arrived yet (back to ${STAGE_LABEL[s]})` : `Change to ${STAGE_LABEL[s]}`}</option>)}
                   </select>
                 </label>
               )}

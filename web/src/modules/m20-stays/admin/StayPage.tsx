@@ -627,7 +627,7 @@ function SignatureView({ name, path }: { name: string | null; path: string | nul
 const estimateOf = (d: StayDetail) => stayEstimate(d)
 
 /** Today in the community's zone, YYYY-MM-DD (On site is offered only once they can have arrived) */
-/** "Total, incl. 13% VAT": a total the team types is what they pay in all (the estimate's "Use $X" is too) */
+/** "Total, incl. 10% VAT": a total the team types is what they pay in all (the estimate's "Use $X" is too) */
 const totalLabel = (currency?: string) => `Total${currency ? ` (${currency})` : ''}${inclVat() ? `, ${inclVat()}` : ''}`
 
 const today = () => {

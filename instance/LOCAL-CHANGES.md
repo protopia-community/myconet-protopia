@@ -58,7 +58,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: the stay page says its money once (`lib/money.ts`; a deal beats the estimate, "incl. 13% VAT"); **Booked before**
   for the stays imported ahead of today (`stays.booked_before`, "Money in Alban's sheet"); admins set the money on any
   stay without approving again; Copy their private link; only real actions in More; the cancelled state; clashes skip a
-  shared room (`lib/clash.ts`); team email subjects; the stay page loads in one round. Decision #140.
+  shared room (`lib/clash.ts`); team email subjects; the stay page loads in one round. Decision #141.
 - Migrations: core `supabase/migrations/20270119000000_stays_booked_before.sql`, Protopia
   `instance/migrations/20270119900000_protopia_booked_before.sql` (marks the 11; dry run 29 Nov: 9 Fully paid, 2 Ready
   to arrive). Not applied.
@@ -114,6 +114,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m20-stays/lib/{review-count,config}.ts`,
   `web/scripts/instance.mjs`, `design/decisions.md`, `changes/next-step-relevant.md`; `instance/config.jsonc` (`stays.reviewUrl`).
 - Core later? yes
+
+## 2026-11-29 — Your account in the booking (Claude, for Sonia) · **core exception**
+- What: the booking's Who sees you becomes Your account: Create account (email and a password, made with the request
+  but unconfirmed until the private link is opened) or Continue as a guest, with why and what members see. Decision
+  #140. No migration. Send upstream with the next batch.
+- Files: `web/src/modules/m20-stays/lib/{account,server,input,types,messages}.ts`, `web/src/modules/m20-stays/book/{BookFlow,AccountBox,StayStatus}.tsx`,
+  `web/src/modules/m20-stays/book/private-server.ts`, `web/src/modules/m20-stays/book.css`, `web/src/app/api/stays/request/route.ts`,
+  `web/src/app/api/stays/link/[token]/account/route.ts`, `design/decisions.md`, `changes/account-step.md`.
 
 ## 2026-11-29 — Stay emails and screens agree at each step (Claude, for Sonia) · **core exception**
 - What: the request emails ask to open the private link and choose a password (as #289's done screen); the footer

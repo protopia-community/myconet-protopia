@@ -60,6 +60,8 @@ export interface StayAnswers {
   heard_from?: string
   /** "Show my profile to other members?" */
   show_profile?: boolean
+  /** The booking's "Your account" step: chose a password with the request, or continued as a guest (Sonia, 29 Nov) */
+  account?: 'join' | 'guest'
   /** "I don't have WhatsApp. This is my phone number" (Sonia, 28 Nov): call or text them, never wa.me */
   no_whatsapp?: boolean
   /** "Keep me posted": news and events by email (also on the profile, step 2) */

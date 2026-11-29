@@ -141,29 +141,41 @@ const TEAM_WHY = 'You get this because you are an admin or the hospitality lead.
 
 /* ── To the guest ─────────────────────────────────────────────────────────── */
 
+/** The booking's "Your account" step: chose a password (join), continued as a guest, or was signed in (mine) */
+type Account = 'join' | 'guest' | 'mine'
+/** What the request email says about their account, as the done screen says it */
+function accountLine(account?: Account): string {
+  if (account === 'join') return `Open your private link to confirm it's you: that starts your ${COMMUNITY_NAME} Portal account. From then on, sign in with your email and your password.`
+  if (account === 'guest') return `Keep this email: your private link is how you come back to your stay, and where you can create your ${COMMUNITY_NAME} Portal account later.`
+  if (account === 'mine') return 'It\'s also in your Dashboard, under Your stay.'
+  return `Open your private link and choose a password: that's your ${COMMUNITY_NAME} Portal account, where your stay and your profile live.`
+}
+/** Someone could type another person's email: nothing starts unless the link is opened */
+const GUEST_WHY_JOIN = `${GUEST_WHY} If you didn't ask, ignore this email: no account starts without the link.`
+
 export const toGuest = {
-  requestSent: (s: S, link: string): StayEmail => (f = NO_FACTS) => {
+  requestSent: (s: S, link: string, account?: Account): StayEmail => (f = NO_FACTS) => {
     const d = when(f, s)
     return {
       subject: withRef(f.place ? `Your request for ${f.place}, ${shortRange(d.checkIn, d.checkOut)}` : `Your stay request, ${shortRange(d.checkIn, d.checkOut)}`, f),
       headline: `Thank you${hi(f)}! We got your request.`,
-      lines: ['We read every request ourselves, and you can change yours on your private link until we answer.', `Open your private link and choose a password: that's your ${COMMUNITY_NAME} Portal account, where your stay and your profile live.`],
+      lines: ['We read every request ourselves, and you can change yours on your private link until we answer.', accountLine(account)],
       card: guestCard(f, s),
       button: { label: 'See your request', url: link },
       next: f.noWhatsapp
         ? "We'll call or text you within 48 hours to say hello and talk it through. Nothing to pay yet."
         : "We'll write to you on WhatsApp within 48 hours to say hello and talk it through. Nothing to pay yet.",
-      reach: GUEST_REACH_FIRST, why: GUEST_WHY,
+      reach: GUEST_REACH_FIRST, why: account === 'join' ? GUEST_WHY_JOIN : GUEST_WHY,
     }
   },
-  waitingList: (s: S, link: string): StayEmail => (f = NO_FACTS) => ({
+  waitingList: (s: S, link: string, account?: Account): StayEmail => (f = NO_FACTS) => ({
     subject: withRef(`You're on our waiting list for ${month(when(f, s).checkIn)}`, f),
     headline: `You're on our waiting list${hi(f)}`,
-    lines: ["Thank you! Nothing you wanted was available on those dates, so we'll look for something that fits.", `Open your private link and choose a password: that's your ${COMMUNITY_NAME} Portal account, where your stay and your profile live.`],
+    lines: ["Thank you! Nothing you wanted was available on those dates, so we'll look for something that fits.", accountLine(account)],
     card: guestCard(f, s, { price: false }),
     button: { label: 'See your request', url: link },
     next: "We'll write to you as soon as a place that fits becomes available. Nothing to pay yet.",
-    reach: GUEST_REACH_FIRST, why: GUEST_WHY,
+    reach: GUEST_REACH_FIRST, why: account === 'join' ? GUEST_WHY_JOIN : GUEST_WHY,
   }),
   addedBy: (bookerName: string, s: S, link: string): StayEmail => (f = NO_FACTS) => {
     const d = when(f, s)

@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { appUrl, sendStayMessage } from '../lib/mail'
 import { toGuest } from '../lib/messages'
 import { claimOnFirstOpen, issueLink, logStay, openByToken } from '../lib/server'
+import { finishChosenAccount } from '../lib/account'
 import { stayLink } from '../lib/tokens'
 import type { StayChargeRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import { STAY_SETTINGS } from '../lib/config'
@@ -35,7 +36,8 @@ export async function openPrivate(service: SupabaseClient, token: string): Promi
 
   if (firstOpen) {
     // Opening the link proves the email: join them to their profile (an earlier placeholder, their account, or a new one)
-    try { await claimOnFirstOpen(service, stay, person) } catch (e) {
+    // A password chosen with this request (the booking's "Create account") becomes their account now (lib/account.ts)
+    try { await finishChosenAccount(service, stay, person, await claimOnFirstOpen(service, stay, person)) } catch (e) {
       await logStay(service, stay.id, 'warning', { body: `No profile yet: ${e instanceof Error ? e.message : e}` })
     }
     // Companions' invites go out only now, so the form can't be used to email strangers

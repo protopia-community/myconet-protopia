@@ -36,6 +36,8 @@ export interface FinishExtras {
   extras: number
   /** A payment said "I paid" and not yet checked */
   waiting: boolean
+  /** What the money says about VAT ("incl. 13% VAT"; '' for food only or no VAT), as the booking wizard says it */
+  vat: string
 }
 
 export function FinishFlow({ v, token, x, balance = false, closing = false, onClose }: {
@@ -149,7 +151,7 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
   // Signed already: the name and the date; otherwise the box. Signing is the "I agree": one control, no tick box
   // beside a button that also says "I agree" (QA, 29 Nov). An element, not a component made here: that would start
   // the drawing again on every change
-  const sign = agreedAt ? <Signed name={s.signed_name ?? sig.name} at={agreedAt} /> : <SignatureBox value={sig} onChange={setSig} disabled={busy} />
+  const sign = agreedAt ? <Signed name={s.signed_name ?? sig.name} at={agreedAt} /> : <SignatureBox value={sig} onChange={v => { setSig(v); setError('') }} disabled={busy} />
 
   return (
     <div className="sb sb--finish">
@@ -191,7 +193,7 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
               : <div className="sb-check">
                   <Fact label="Room" value={v.roomName ?? 'To be agreed'} /><Fact label="Dates" value={dates(s.check_in, s.check_out)} />
                   {!!s.hours_per_week && <Fact label="Hours" value={`${s.hours_per_week} a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}`} />}
-                  <Fact label="Total" value={money(s.total_amount, s.currency)} />
+                  <Fact label="Total" value={`${money(s.total_amount, s.currency)}${x.vat ? `, ${x.vat}` : ''}`} />
                 </div>}
             {s.deal_note && <div className="sb-check"><Fact label="What follows" value={s.deal_note} /></div>}
             {told ? <p className="sb-note"><Icon name="check" size={14} /> Sent. The team will write to you on WhatsApp; your room stays held.</p>
@@ -235,15 +237,16 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
           <div className="sb-fields">
             {!balance && (
               <div className="sb-row">
-                <button type="button" className={`sb-chip${kind === 'deposit' ? ' on' : ''}`} aria-pressed={kind === 'deposit'} onClick={() => setKind('deposit')}>Deposit {money(deposit, s.currency)}</button>
-                <button type="button" className={`sb-chip${kind === 'full' ? ' on' : ''}`} aria-pressed={kind === 'full'} onClick={() => setKind('full')}>Whole stay {money(total, s.currency)}</button>
+                <button type="button" className={`sb-chip${kind === 'deposit' ? ' on' : ''}`} aria-pressed={kind === 'deposit'} onClick={() => { setKind('deposit'); setError('') }}>Deposit {money(deposit, s.currency)}</button>
+                <button type="button" className={`sb-chip${kind === 'full' ? ' on' : ''}`} aria-pressed={kind === 'full'} onClick={() => { setKind('full'); setError('') }}>Whole stay {money(total, s.currency)}</button>
               </div>
             )}
             {/* Sonia, 29 Nov: "3 days before you arrive we sent email with a reminder if it wasnt paid - then we remind them
                 one day after, then when they arrive we make sure in person" (the daily job, api/stays/daily) */}
             {kind === 'deposit' && !balance && <p className="sb-note">Pay the rest, {money(total - deposit, s.currency)}, before you arrive. We&apos;ll remind you 3 days before.</p>}
             <div className="sb-check">
-              <CopyLine label="Amount" value={money(amount, s.currency)} copied={copied} onCopy={copy} />
+              {/* VAT said as the booking wizard says it; the copied amount stays a plain figure */}
+              <CopyLine label={x.vat ? `Amount, ${x.vat}` : 'Amount'} value={money(amount, s.currency)} copied={copied} onCopy={copy} />
               <CopyLine label="Reference" value={payRef} copied={copied} onCopy={copy} />
               {!wiseLink && ready && x.settings!.wise.details.filter(d => d.value.trim()).map(d => <CopyLine key={d.label} label={d.label} value={d.value} copied={copied} onCopy={copy} />)}
             </div>
@@ -260,7 +263,7 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
 
         {step === 'paid' && (
           <div className="sb-fields">
-            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)} with the reference ${payRef}`} /></div>
+            <div className="sb-check"><Fact label="You paid" value={`${money(amount, s.currency)} with the reference ${payRef}`} wrap /></div>
             <label className="sb-file">
               <Icon name="image" size={18} /> {file ? file.name : 'Add a screenshot (optional)'}
               <input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />
@@ -278,8 +281,9 @@ export function FinishFlow({ v, token, x, balance = false, closing = false, onCl
 
       {error && <p className="sb-error" role="alert">{error}</p>}
       <div className="sb-bar">
-        {i > 0 && step !== 'almost' ? <button type="button" className="sb-back" onClick={() => { setError(''); setChange(''); setTold(false); setI(i - 1) }}>Back</button>
-          : <button type="button" className="sb-back" onClick={onClose}>{step === 'almost' ? '' : 'Later'}</button>}
+        {/* Back on every screen but the last: the step before, or (on the first) the stay's page (QA re-test, 29 Nov) */}
+        {step === 'almost' ? <span />
+          : <button type="button" className="sb-back" onClick={i > 0 ? () => { setError(''); setChange(''); setTold(false); setI(i - 1) } : onClose}><Icon name="left" size={16} /> Back</button>}
         {told ? <button type="button" className="sb-go" onClick={onClose}>Done</button>
           : step === 'pay' && wiseLink && !opened ? <a className="sb-go" href={wiseLink} target="_blank" rel="noopener" onClick={() => setOpened(true)}>Pay with Wise</a>
           : <button type="button" className="sb-go" disabled={busy || closing || (step === 'pay' && canPay && amount <= 0)} onClick={next}>{busy || closing ? 'One moment…' : main[step]}</button>}
@@ -298,8 +302,8 @@ function Answer({ label, value, onChange }: { label: string; value: string; onCh
   )
 }
 
-function Fact({ label, value, more }: { label: string; value: string; more?: string | null }) {
-  return <div className="sb-line"><span>{label && <small>{label}</small>}<b>{value}</b>{more && <em>{more}</em>}</span></div>
+function Fact({ label, value, more, wrap = false }: { label: string; value: string; more?: string | null; wrap?: boolean }) {
+  return <div className={wrap ? 'sb-line sb-line--wrap' : 'sb-line'}><span>{label && <small>{label}</small>}<b>{value}</b>{more && <em>{more}</em>}</span></div>
 }
 
 function CopyLine({ label, value, copied, onCopy }: { label: string; value: string; copied: string; onCopy: (l: string, v: string) => void }) {

@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Finish booking: VAT said, work-trade room price adds up (Claude, for Sonia) · **core exception**
+- What: "incl. 13% VAT" wherever a guest sees the total (as the wizard says it); the stay agreement's Room price on
+  work-trade is the place less the dorm bed the hours pay for; errors clear once fixed; Back on every Finish booking
+  screen; "You paid …" whole on a phone. No migration.
+- Why: the coordinator's re-test of the booking flow (29 Nov), after #311.
+- Files: `web/src/modules/m20-stays/book/{FinishFlow.tsx,StayStatus.tsx,private-server.ts}`,
+  `web/src/modules/m20-stays/lib/{money,agreements}.ts`, `web/src/modules/m20-stays/book.css`,
+  `web/src/app/stay/[token]/page.tsx`, `changes/finish-booking-vat.md`.
+- Core later? yes (`npm run upstream`).
+
 ## 2026-11-29 — People: the stay page's money in the side panel; next action after the link; Stayed before (Claude, for Sonia) · **core exception**
 - What: the side panel's Deal and payment uses `lib/money.ts` (Booked before, deal note, "About $X · incl. 13% VAT"); the
   grid's To be paid says "about" in whole dollars with the VAT, Paid blank for Booked before; an approved booker who
@@ -23,6 +33,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `web/src/modules/m20-stays/admin/{PersonPanel,ContactsTable,SheetTable,StayPage}.tsx`,
   `web/src/modules/m20-stays/admin/{contacts-server,next-action,admin-server,estimate}.ts`, `web/src/modules/m20-stays/{contacts,panel}.css`,
   `changes/people-money-next.md`.
+
 ## 2026-11-29 — Finish booking and the stay page: eight QA fixes (Claude, for Sonia) · **core exception**
 - What: no stale Confirmed screen after "I paid"; Wise stays at hand; no "I paid" without a way to pay; answers shown
   read-only with Change; one progress on the private page, all ticked at You're coming; "pay the rest before you

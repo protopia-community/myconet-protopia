@@ -388,7 +388,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 {(() => {
                   const from = workTradeHours()
                   if (from && v.hoursPerWeek && v.hoursPerWeek >= from) return <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p>
-                  // Under the dorm-bed hours: every 5 hours a week take USD 150 off a month (lib/work-trade.ts › hoursOff)
+                  // Under the dorm-bed hours: every `everyHours` a week take `offPerMonth` off a month (lib/work-trade.ts › hoursOff)
                   const off = hoursOff(v.hoursPerWeek, 30)
                   return off ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>Work-trade: {fmtMoney(off.perMonth)} off a month for {off.hours} hours a week{from ? `. From ${from} hours your hours pay for a dorm bed` : ''}.</span></p> : null
                 })()}

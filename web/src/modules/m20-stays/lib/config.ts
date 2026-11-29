@@ -29,7 +29,7 @@ export interface StaySettings {
   food: { perDay: number; fromHours: number; everyHours: number; offPerMonth: number }
   /** The name of the button that puts People's grid in the team's own sheet's column order ("Sheet order" when empty) */
   sheetName: string
-  /** Where a guest leaves a review (Google, Workaway…): the menu's next step asks for one in the two weeks after a
+  /** Where a guest leaves a review (Google, a volunteering site…): the menu's next step asks for one in the two weeks after a
    *  stay ends. Empty = never asked */
   reviewUrl: string
 }

@@ -20,7 +20,7 @@ import { EDITABLE_SELECT } from './lib/task-edit'
 import '@/modules/m18-meetings/meetings-v4.css'
 
 /** What the task's window needs, as the board loads it (app/operations/page.tsx) */
-const TASK_SELECT = 'id, project_id, title, assignee_id, assignee_name, team_id, created_by, priority, due_date, due_time, circle, needs_review, status, progress, notes, source, source_meeting_id, source_item, user_profiles(username, first_name)'
+const TASK_SELECT = 'id, project_id, title, assignee_id, assignee_name, team_id, created_by, priority, due_date, due_time, circle, needs_review, status, progress, notes, source, source_meeting_id, source_item, tags, created_at, user_profiles(username, first_name)'
 
 export type DecisionOptions = { people: TaskPerson[]; projectOptions: TaskProjectOption[]; teams: TaskTeamOption[] }
 

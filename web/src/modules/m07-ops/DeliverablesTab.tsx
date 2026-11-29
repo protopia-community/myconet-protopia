@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { InlineIcon } from '@/core/components/v4'
+import { CirclePicker } from '@/core/components/v4/CirclePicker'
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { createClient } from '@/core/lib/supabase/client'
 import { instructAgent } from '@/core/lib/agent-context'
@@ -136,7 +138,9 @@ export function DeliverablesTab({ deliverables: all, projects, draftsOnly = fals
             const pill = STATUS_PILL[d.status] ?? STATUS_PILL.backlog
             const isOverdue = isTaskOverdue(d.due_date, d.due_time, d.status)
             const edit = !!canDecide?.(d)
-            const circleName = (c: string | null | undefined) => (c && circles.has(c) ? `${circles.meta(c).emoji} ${circles.meta(c).label}` : 'No circle')
+            const circleName = (c: string | null | undefined) => (c && circles.has(c)
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CircleSeal slug={c} size={16} />{circles.meta(c).label}</span>
+              : 'No circle')
             const circleTeams = teams.filter(t => t.circle === d.circle)
             const options = partOfChoices(d, projectOptions)
             const mono: React.CSSProperties = { ...tdStyle, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)' }
@@ -165,10 +169,7 @@ export function DeliverablesTab({ deliverables: all, projects, draftsOnly = fals
                 </td>
                 <td style={mono}>
                   {edit ? (
-                    <select value={d.circle ?? ''} onChange={e => pickCircle(d, e.target.value)} disabled={busy === d.id} aria-label="Circle" style={pick}>
-                      <option value="">No circle</option>
-                      {circles.slugs.map(c => <option key={c} value={c}>{circleName(c)}</option>)}
-                    </select>
+                    <CirclePicker size="sm" value={d.circle ?? ''} onChange={c => pickCircle(d, c)} disabled={busy === d.id} />
                   ) : circleName(d.circle)}
                 </td>
                 <td style={mono}>

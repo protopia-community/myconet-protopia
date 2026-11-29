@@ -6,6 +6,9 @@ process.env.NEXT_PUBLIC_COMMUNITY_NAME = 'Protopia'
 process.env.NEXT_PUBLIC_BRAND_MARK = 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/mark-spiral.png'
 process.env.NEXT_PUBLIC_COMMUNITY_TIME_ZONE = 'America/Costa_Rica'
 process.env.COMMUNITY_TIME_ZONE = 'America/Costa_Rica'
+process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://shekagkenahesvjdktqc.supabase.co'
+// Images come through the portal's /email-img/…: PREVIEW_SITE=http://localhost:3000 with `npm run dev` running shows them
+const SITE = process.env.PREVIEW_SITE || 'https://myconet-protopia.protopiaregenhood.workers.dev'
 
 async function main() {
   const fs = await import('node:fs')
@@ -19,7 +22,7 @@ async function main() {
 
   const base: F = {
     ...NO_FACTS, ref: 'PROTO-4752', checkIn: '2026-12-14', checkOut: '2026-12-31', nights: 17, place: 'Glass house 1',
-    photo: 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/item-glass-house-1.jpg',
+    photo: 'https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-glass-house-outside.jpg',
     people: [{ first: 'Maya', full: 'Maya Rivers', child: false, age: null }, { first: 'Leo', full: 'Leo Rivers', child: true, age: 6 }],
     booker: { first: 'Maya', full: 'Maya Rivers', phone: '+15550100123' }, hours: 15, skills: ['Gardening', 'Cooking'],
     source: 'Instagram (they said)', total: 1190, totalIsQuote: false, deposit: null, currency: 'USD', stage: 'new',
@@ -55,7 +58,7 @@ async function main() {
   const index: string[] = []
   for (const [name, email, f] of all) {
     const msg = typeof email === 'function' ? email(f) : email
-    const r = renderEmail(msg, PORTAL, 'https://myconet-protopia.protopiaregenhood.workers.dev')
+    const r = renderEmail(msg, PORTAL, SITE)
     fs.writeFileSync(path.join(out, `${name}.html`), r.html)
     fs.writeFileSync(path.join(out, `${name}.txt`), `Subject: ${r.subject}\n\n${r.text}\n`)
     index.push(`${name}\t${r.subject}`)

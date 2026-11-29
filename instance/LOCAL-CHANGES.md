@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-28 — Stay emails: logo and place photo back, buttons answer at once (Claude, for Sonia) · **core exception**
+- What: the emails' images come through the portal's own `/email-img/…` (only the mark and places' photos from the
+  `branding` bucket); the stay routes send their emails after the response, so I paid and Checked answer at once.
+  Behind `"stays"`; no migration.
+- Files: `web/src/app/email-img/[...path]/route.ts`, `web/src/modules/m20-stays/lib/{email-images.ts,email-layout.ts,mail.ts,notify.ts,incoming.ts}`,
+  `web/src/app/api/stays/{request,daily,link/[token]/{paid,cancel,update,finish}}/route.ts`, `web/src/modules/m20-stays/README.md`,
+  `instance/scripts/stay-emails-preview.ts`, `changes/stay-emails-images-fast.md`.
+
 ## 2026-11-28 — Stay page on a phone: Log without a scroll box, values clear of the assistant button, Stayed before as a row (Claude, for Sonia) · **core exception**
 - What: from the planning session's 375px check of `/admin/stays/<id>`. The Log shows the newest 5 with Show all
   (no inner scroll); on a phone the label column is at most 36% so values sit clear of the round assistant button;

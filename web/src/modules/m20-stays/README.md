@@ -135,16 +135,19 @@ payment, See the change), and WhatsApp, or **Call · Text** when the guest ticke
 One email-safe layout for all (`lib/email-layout.ts`): tables and inline styles, 600px at most, a button Outlook draws
 too, a dark version for mail apps that ask, and a plain-text part with the same words. **Kept plain for spam
 filters** (28 Nov: the first emails in this layout went to Gmail's Spam): no hidden preview text, no images from
-another host than the portal's own (the logo and the place's photo live on Supabase storage, so today they're left
-out and the card starts with the place's name), and the button is the only link to the portal. The logo and photo
-come back when the portal serves them from its own address. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
+another host than the portal's own, and the button is the only link to the portal. The logo and the place's photo
+live on Supabase storage, so they come through the portal's **`/email-img/<file>`** (`lib/email-images.ts`): only the
+`branding` bucket, only the community's mark and the places' photos (`booking_items.photo_url`), cached a week;
+anything else is a 404. Each builder returns a function of the stay's facts; `sendStayMessage` reads them once per email
 (`lib/email-facts.ts`: two queries) and the email says less, never fails, when they can't be read. Whole dollars; a
 hold's end date in the community's time zone. Preview every email with a made-up guest:
 `instance/scripts/stay-emails-preview.ts` (screenshots: `design/screenshots/stay-emails-2026-11-28/`).
 
 Sent with the meeting notes' SMTP code with settings of its own (`stays.email` → `STAYS_EMAIL_FROM`,
 `STAYS_SMTP_HOST`, `STAYS_SMTP_PORT`; the `STAYS_SMTP_PASSWORD` secret, a Gmail app password), as "<community>
-Portal", so it never turns on meeting-notes email. **When the secret isn't set, or sending fails, the message goes into
+Portal", so it never turns on meeting-notes email. **After the response** (`afterResponse`: Next's `after()`, the
+Worker's waitUntil under OpenNext), so "Send" on I paid or "Checked" on a stay's page doesn't wait on SMTP; the daily
+job waits (`{ wait: true }`). `sendStayMessage(…, 'team', …)` looks up the team then too. **When the secret isn't set, or sending fails, the message goes into
 the stay's log as "email not sent"** (subject only, never the link), and nothing else stops. Sent to the guest: request
 sent / waiting list, added by someone, confirmed (Finish booking), almost booked (after "I paid"), you're coming,
 declined, cancelled (when they cancel), lost link, and from the daily jobs the hold reminder and the balance due; to the

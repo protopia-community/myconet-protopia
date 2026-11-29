@@ -6,7 +6,7 @@ import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { createStay } from '@/modules/m20-stays/lib/create'
 import { clientIp, publicBookingOpen, turnstileOk, withinLimits } from '@/modules/m20-stays/lib/guard'
 import { parseStayInput, parseVia } from '@/modules/m20-stays/lib/input'
-import { appUrl, sendStayMessage, teamEmails } from '@/modules/m20-stays/lib/mail'
+import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toGuest, toTeam } from '@/modules/m20-stays/lib/messages'
 import { sourceLabel, todayKey } from '@/modules/m20-stays/lib/show'
 import { stayLink } from '@/modules/m20-stays/lib/tokens'
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   const waiting = input.nothingFree && !input.itemId
   await sendStayMessage(service, stay.id, [input.people[0].email!], waiting ? toGuest.waitingList(s, link) : toGuest.requestSent(s, link), 'guest')
   const name = [input.people[0].firstName, input.people.length > 1 ? `+ ${input.people.length - 1}` : ''].filter(Boolean).join(' ')
-  await sendStayMessage(service, stay.id, await teamEmails(service),
+  await sendStayMessage(service, stay.id, 'team',
     toTeam.newRequest(name, [input.people[0].firstName, input.people[0].lastName].filter(Boolean).join(' '), s, roomName, input.hoursPerWeek,
       sourceLabel(source.channel, source.note, null, input.answers.heard_from), `${appUrl()}/admin/stays/${stay.id}`), 'team')
 

@@ -1,4 +1,4 @@
-# Finish booking: VAT said, work-trade room price adds up, Back everywhere (PR open)
+# Finish booking: VAT said, work-trade room price adds up, Back everywhere (#314, PR open)
 
 - **Who:** Claude (session "booking progress and payment"), for Sonia; asked by the Recent sessions review
   (coordinator) after its re-test, on top of #311 (merged).

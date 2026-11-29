@@ -51,9 +51,10 @@
   // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
   // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
   "joinAtOnce": true,
-  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). Off until Sonia has tried it;
-  // turn on with community_settings.member_tiers (instance/migrations/20270108900000_protopia_member_tiers.sql)
-  "tiers": false,
+  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). ON since 29 Nov, when Sonia said
+  // go. Goes with community_settings.member_tiers = true (instance/migrations/20270108900000_protopia_member_tiers.sql).
+  // To turn it off: false here AND `update public.community_settings set member_tiers = false where id;`, then deploy.
+  "tiers": true,
 
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql
@@ -117,7 +118,10 @@
     // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
     // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
     // hospitality lead(s), as before
-    "teamEmail": "protopiaregenhood@gmail.com"
+    "teamEmail": "protopiaregenhood@gmail.com",
+    // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
+    // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
+    "dailyHour": 6
   },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the

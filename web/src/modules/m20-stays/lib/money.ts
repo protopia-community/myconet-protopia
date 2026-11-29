@@ -63,7 +63,7 @@ export function stayMoney(
       if (w.food > 0) lines.push({ label: `Food, ${fmt(w.perDay)} a day`, amount: w.food })
     }
     // Under 20 hours: every 5 hours a week take USD 150 off a month, pro rata (lib/work-trade.ts › hoursOff)
-    if (est.hoursOff) lines.push({ label: `Their ${est.hoursOff.hours} hours a week, ${fmt(est.hoursOff.perMonth)} off a month`, amount: est.hoursOff.amount, minus: true })
+    if (est.hoursOff) lines.push({ label: `Their ${est.hoursOff.hours} hours a week (${fmt(est.hoursOff.perMonth)} off a month)`, amount: est.hoursOff.amount, minus: true })
     return { kind: 'estimate', total: est.total, lines, vat: est.base.vat ? inclVat(est.base.vat.percent) : '', extras, paid, due: balanceDue(est.total, payments, charges) ?? 0, workTrade: !!est.workTrade || !!est.hoursOff }
   }
   return { kind: 'none', extras, paid, due: balanceDue(null, payments, charges) }

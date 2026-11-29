@@ -120,7 +120,9 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `(draft)`, `*(new)*`, **To fill** and **To decide** lines, italic notes). The stay agreement's `{{placeholders}}`
   come from the stay (`stayValues`: reference, people, kind of stay, dates, place, room price, hours, food, total,
   deposit, balance); an empty table row or `{{#if key}}…{{/if}}` block is left out. **Food** (`stays.food`: USD 20 a
-  day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Without the notes:
+  day from 20 hours a week, apprentices aside) is "for people who don't pay for accommodation". Under 20 hours every
+  full 5 hours a week take USD 150 off a month, pro rata (`food.everyHours`, `food.offPerMonth`; `lib/work-trade.ts ›
+  hoursOff`, decision #146). Without the notes:
   the values and `agreements.url`, one "I agree", as before.
 - **The agreements' saved copy** (`lib/agreement-copies.ts`, table `stay_agreement_copies`; 28 Nov, after the token
   lost access and guests agreed to "draft"): every read that works saves the note's text, version and read time when
@@ -272,7 +274,7 @@ Admin, only with the switch on (`core/lib/nav.ts`).
 else. First match: **Booked before** (`stays.booked_before`: "Money in <stays.sheetName>", no figure, no reminder) ·
 the **deal** (a total the team set: Total, Deposit, Extras, Paid, Still to pay) · a **deal note with no total** (the note
 and "set the total"; no estimate that would contradict it) · the **estimate** (the place incl. VAT, what work-trade takes
-off, food: "About $X, incl. 13% VAT") · nothing. Admins **Set / Change the money** on any stay past Approve without
+off, food: "About $X, incl. 13% VAT"; under 20 hours, "Their 10 hours a week ($300 off a month)", decision #146) · nothing. Admins **Set / Change the money** on any stay past Approve without
 approving again (`/api/stays/admin/<id>/money`: no email, the room stays, logged; on a Booked before stay it ends Booked
 before). Cancelled shows what was paid and that the portal refunds nothing. **Copy their private link**
 (`/api/stays/admin/<id>/link`) makes a fresh link to send by WhatsApp when email fails; the log says one was made, never

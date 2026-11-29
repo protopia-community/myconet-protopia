@@ -13,6 +13,22 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Work-trade under 20 hours, on-site imports Booked before (Claude, for Sonia) · **core exception**
+- What: under 20 hours a week, USD 150 off a month for every full 5 hours (`stays.food.everyHours: 5`,
+  `offPerMonth: 150` in `instance/config.jsonc`; `lib/work-trade.ts › hoursOff`), shown wherever the price shows; the
+  rules' note no longer says "10% off for 5 hours". The 7 stays imported while the guest was here become Booked before
+  (`instance/migrations/20270121900000`, core `20270121000000` for future imports). A total says "incl. 13% VAT"; a
+  cancelled stay says "nothing was paid" once. Decision #146.
+- Why: Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h = 300usd"; on the
+  on-site stays: "Yes, mark them".
+- Files: `web/src/modules/m20-stays/lib/{work-trade.ts,config.ts,money.ts}`, `web/src/modules/m20-stays/admin/{StayPage.tsx,contacts-server.ts,PersonPanel.tsx,SheetTable.tsx}`,
+  `web/src/modules/m20-stays/book/{BookFlow.tsx,StayStatus.tsx}`, `web/src/modules/m20-stays/README.md`,
+  `web/scripts/instance.mjs` (passes `food.everyHours` / `offPerMonth` to the app; it dropped unknown keys),
+  `supabase/migrations/20270121000000_stays_booked_before_on_site.sql`, `supabase/tests/tiers-boundary.sql`,
+  `instance/config.jsonc`, `instance/migrations/20270121900000_protopia_booked_before_on_site.sql`,
+  `design/decisions.md`, `changes/stay-money-2.md`.
+- Core later? yes, with the rest of Stays (`npm run upstream`).
+
 ## 2026-11-29 — Booking leftovers: steady step count, whole prices, Continue in one place, small photos (Claude, for Sonia) · **core exception**
 - What: the coordinator's re-test of the booking wizard after #299: the bar and "Step x of 9" count the same screens
   (Where to help shown skipped); the marks on the photo so the price isn't cut; Back and Continue keep one width on every

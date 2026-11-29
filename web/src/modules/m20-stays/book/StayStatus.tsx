@@ -16,6 +16,7 @@ import { stayPrice } from '../lib/work-trade'
 import { dates, day, fullName, money } from '../lib/show'
 import { EARLY } from '../lib/stages'
 import { AccountBox, KeepPosted } from './AccountBox'
+import { Md } from './AgreementText'
 import type { BookData } from './book-server'
 import type { FinishExtras } from './FinishFlow'
 import { cardOf, chosenLabel, kindInfos } from './kinds'
@@ -85,9 +86,15 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
     s.stage === 'confirmed' && x.waiting ? 'We check your payment' : 'You finish booking',
     s.stage === 'on_site' ? "You're here" : s.stage === 'left' ? 'Your stay' : "You're coming",
   ]
-  const now = asked ? 1 : s.stage === 'confirmed' ? 3 : booked || s.stage === 'on_site' ? 4 : s.stage === 'left' ? 5 : -1
-  // Bars: the finished steps; on site, the last one too (Sonia, 29 Nov: "one stick left" while she was already here)
-  const filled = s.stage === 'on_site' ? 5 : now
+  // Booked, here or gone: every step is done, "You're coming" too (QA, 29 Nov: step 5 wasn't ticked at You're coming).
+  // The list is the page's one progress: the bar above it said the same again
+  const now = asked ? 1 : s.stage === 'confirmed' ? 3 : booked || s.stage === 'on_site' || s.stage === 'left' ? 5 : -1
+
+  // Cancelling a paid stay: the stay agreement's own lines on cancelling ("You cancel 30 days or more before…"), read
+  // from the second brain, never written here, so the page says what the agreement says
+  const cancelRules = (x.agreements.stay?.parts ?? []).flatMap(p => p.sections).filter(sec => /cancel/i.test(sec.title))
+    .flatMap(sec => sec.md.split('\n').filter(l => /^\s*[-*]\s/.test(l) && /\byou cancel/i.test(l)).map(l => l.replace(/^\s*[-*]\s+/, '- ')))
+  const arriveIn = s.check_in ? Math.max(0, Math.ceil((Date.parse(`${s.check_in}T00:00Z`) - Date.now()) / 86400000)) : null
 
   // One main action
   const payRest = booker && booked && x.due > 0 && !x.waiting
@@ -114,7 +121,6 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
 
   return (
     <div className="sb sb--flow sb--split rs">
-      <div className="sb-progress sb-progress--steps" aria-hidden="true">{journey.map((_, i) => <i key={i} className={i < filled ? 'on' : undefined} />)}</div>
       <div className="sb-body">
         <div className="sb-intro">
           <div className="sb-head">
@@ -131,7 +137,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           </div>
           {now >= 0 && (
             <ol className="rs-next" aria-label="Where your stay is">
-              {journey.map((label, i) => <li key={i} className={i < now || now === 5 ? 'done' : i === now ? 'now' : undefined}><i>{i < now || now === 5 ? <Icon name="check" size={14} /> : i + 1}</i>{label}</li>)}
+              {journey.map((label, i) => <li key={i} className={i < now ? 'done' : i === now ? 'now' : undefined}><i>{i < now ? <Icon name="check" size={14} /> : i + 1}</i>{label}</li>)}
             </ol>
           )}
         </div>
@@ -170,13 +176,31 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
           ))}
         </div>
       </div>
+      {/* Cancel asks first, in words that say what happens to the money (QA, 29 Nov: it was a tiny line in the bar) */}
+      {asking && canCancel && (
+        <div className="rs-cancel" role="alertdialog" aria-labelledby="rs-cancel-title">
+          <p className="rs-cancel__title" id="rs-cancel-title">{asked ? 'Cancel your request?' : 'Cancel your stay?'}</p>
+          {booked || x.waiting
+            ? <>
+                {cancelRules.length > 0
+                  ? <>
+                      <p>What happens to what you paid, from your stay agreement{arriveIn !== null ? ` (you arrive in ${arriveIn} ${arriveIn === 1 ? 'day' : 'days'})` : ''}:</p>
+                      <Md md={cancelRules.join('\n')} />
+                    </>
+                  : <p>The team will write to you about what you paid.</p>}
+              </>
+            : <p>{asked ? 'Nothing has been paid, so nothing is lost.' : `Nothing has been paid yet, so nothing is lost. Your ${room ? 'room' : 'place'} goes back to others.`}</p>}
+          <div className="rs-cancel__btns">
+            <button type="button" className="sb-go" onClick={() => setAsking(false)}>Keep {asked ? 'my request' : 'my stay'}</button>
+            <button type="button" className="rs-cancel__yes" onClick={onCancel}>Yes, cancel</button>
+          </div>
+        </div>
+      )}
       {error && <p className="sb-error" role="alert">{error}</p>}
-      {(main || canCancel) && (
+      {(main || canCancel) && !asking && (
         <div className="sb-bar">
           {/* Once cancelled the page refreshes in place: the question goes with the stay's Cancel (seen live) */}
-          {asking && canCancel
-            ? <span className="rs-ask">{asked ? 'Cancel your request?' : 'Cancel your stay? The team will write to you about any payment.'} <button type="button" className="sb-back" onClick={onCancel}>Yes, cancel</button> <button type="button" className="sb-back" onClick={() => setAsking(false)}>Keep it</button></span>
-            : canCancel ? <button type="button" className="sb-back" onClick={() => setAsking(true)}>Cancel<span className="rs-long"> this {asked ? 'request' : 'stay'}</span></button> : <span />}
+          {canCancel ? <button type="button" className="sb-back" onClick={() => setAsking(true)}>Cancel<span className="rs-long"> this {asked ? 'request' : 'stay'}</span></button> : <span />}
           {main && (main.href
             ? <a className="sb-go" href={main.href}><Icon name={main.icon} size={16} /><span>{main.label}</span></a>
             : <button type="button" className="sb-go" onClick={main.onClick}>{main.icon !== 'right' && <Icon name={main.icon} size={16} />}<span>{main.label}</span>{main.icon === 'right' && <Icon name="right" size={16} />}</button>)}

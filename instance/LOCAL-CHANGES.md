@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Finish booking and the stay page: eight QA fixes (Claude, for Sonia) · **core exception**
+- What: no stale Confirmed screen after "I paid"; Wise stays at hand; no "I paid" without a way to pay; answers shown
+  read-only with Change; one progress on the private page, all ticked at You're coming; "pay the rest before you
+  arrive" (Sonia's reminder answer); Cancel asks in a card that quotes the stay agreement's cancelling lines; one
+  "I agree and sign". Config note reworded. Decision #143. No migration.
+- Why: the coordinator's QA of the booking flow (Sonia, 29 Nov), waiting on #293 and #297.
+- Files: `web/src/modules/m20-stays/book/{FinishFlow,StayStatus,PrivateStay}.tsx`, `web/src/modules/m20-stays/book.css`,
+  `instance/config.jsonc`, `changes/finish-booking-qa.md`, `design/decisions.md`.
+- Core later? yes (`npm run upstream`).
+
 ## 2026-11-29 — No name flash in the top bar (Claude, for Sonia) · **core exception**
 - What: the top bar starts from the server's `isLoggedIn` and `me`, so a signed-in person no longer sees "? Member" /
   "Sign in" for 1–3 s. The "Protopia Portal" name in the menu and footer came with core v4.158.1 (#194), so this

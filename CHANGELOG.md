@@ -5,6 +5,27 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.159.0 — 2026-11-29 — Report a bug, with a picture of the screen
+
+Sonia: "add a report a bug button to the top right dropdown, where a person can choose that it is a feature request;
+can it capture their screen in the moment of clicking, so we see what they mean?" and "maybe it just lands in our
+agents notes? … MyCoNet should remain as simple as possible".
+
+- **Report a bug** in the menu under your name (`AppTopBar`): closes the menu, takes a picture of the visible page
+  with `modern-screenshot` (loaded only on click; scrolled as the person sees it), then opens `ReportDialog`:
+  Something's wrong / Feature request, a text box, the picture with a box to leave it out.
+- **`/api/reports`**: POST saves the report as the person (RLS) and the picture in the private `bug-reports` bucket
+  (service role); PATCH lets an admin mark one done.
+- **Admin › Reports** (`/admin/reports`, a tab beside Questions): New, Bugs, Feature requests, Done; each with the
+  words, who sent it, the page (a link), the browser and the picture (signed link). The bell shows admins how many
+  are new.
+- **Second brain**: when it's on, each report is also a note in `knowledge.reportsFolder` (default
+  `operations/reports`, new key) so agents can pick it up, updated in place when marked done. The note has the words
+  and the page, never the picture or the person's name (a picture can show members' personal data): it links to
+  Admin › Reports.
+- **Migration** `20270117000000_bug_reports.sql`: the `bug_reports` table (send your own; admins read and update) and
+  the private `bug-reports` bucket (admins read; only the server writes).
+
 ## v4.158.1 — 2026-11-29 — One word per idea on every screen
 
 Sonia, 28 Nov 2026: "review the lexicon and make sure each word / term we are using is uniform in all places". From a

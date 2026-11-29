@@ -58,6 +58,9 @@ export async function loadBell(supabase: SupabaseClient, userId: string, role: s
   const inTwoDays = new Date(Date.now() + 2 * DAY).toISOString()
   const nowIso = new Date().toISOString()
 
+  // Admins: bugs and feature requests sent with Report a bug that nobody has marked done
+  const reportsP = isAdmin(role) ? supabase.from('bug_reports').select('id', { count: 'exact', head: true }).eq('status', 'new') : null
+
   const [proposalsRes, tasksRes, myProjectsRes, appsRes, bookingsRes, myAgreementsRes, rsvpRes, profileRes, teamsRes] = await Promise.all([
     // Open proposals, with every vote and the voter's role (for "you haven't voted" and "approved")
     member
@@ -121,6 +124,8 @@ export async function loadBell(supabase: SupabaseClient, userId: string, role: s
   if (apps) needs.push({ key: 'applications', icon: 'inbox', title: `${plural(apps, 'join application')} to review`, line: 'Circle leads and admins', href: '/admin/applications' })
   const bookings = bookingsRes.count ?? 0
   if (bookings) needs.push({ key: 'bookings', icon: 'bed', title: `${plural(bookings, 'booking request')} to answer`, line: 'Admins', href: BOOKING_REQUESTS.href })
+  const reports = (await reportsP)?.count ?? 0
+  if (reports) needs.push({ key: 'reports', icon: 'flag', title: `${plural(reports, 'new report')} (bugs and feature requests)`, line: 'Admins', href: '/admin/reports' })
 
   // ── Activity (last 7 days) ──
   const weekAgo = Date.now() - 7 * DAY

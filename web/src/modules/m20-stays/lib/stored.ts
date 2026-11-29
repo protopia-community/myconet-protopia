@@ -21,3 +21,19 @@ export function useStored(key: string, fallback: string | null = null): [string 
   }, [key])
   return [value, set]
 }
+
+const never = () => () => {}
+/** False on the server and the first paint, true once the browser has the stored choices: draw a remembered layout
+ *  only then, so saved columns and widths don't draw the defaults first and jump */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(never, () => true, () => false)
+}
+
+/** A media query, false on the server (e.g. a phone: `(max-width: 600px)`) */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    fn => { const m = window.matchMedia(query); m.addEventListener('change', fn); return () => m.removeEventListener('change', fn) },
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
+}

@@ -4,7 +4,7 @@ title: Your account in the booking
 public:
   - Booking a stay now has a Your account step: create your account with your email and a password, or continue as a guest, with why an account helps and what members see.
 ---
-**Your account** (decision #138; Sonia, 29 Nov: "it is not clear whether they actually join - if they do we need them
+**Your account** (decision #139; Sonia, 29 Nov: "it is not clear whether they actually join - if they do we need them
 to set up a password"): Who sees you becomes **Your account**, with **Create account** (email from Your details and a
 password) or **Continue as a guest**, why an account helps, and what members see (who members are, the preview, who
 sees what, "Do not show my profile"). The request makes the account (`lib/account.ts › startAccount`) with the email

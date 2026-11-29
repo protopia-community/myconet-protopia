@@ -69,6 +69,8 @@ export function sourceLabel(channel: string | null, note: string | null, byName?
   const named: Record<string, string> = {
     website: 'The website', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', google: 'Google',
     newsletter: 'The newsletter', 'website-form': 'The old website form', member: 'A member', portal: 'Stay with us, in the portal',
+    // Imported from the room bookings before Stays existed: not the Bookings page (QA, 29 Nov)
+    bookings: 'Imported room booking',
   }
   const base = named[c] ?? (c ? c[0].toUpperCase() + c.slice(1) : '')
   if (byName) return base ? `${base}, shared by ${byName}` : `Shared by ${byName}`
@@ -119,4 +121,11 @@ export function when(iso: string | null | undefined): string {
   const t = new Date(iso)
   if (Number.isNaN(t.getTime())) return ''
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: COMMUNITY_TZ }).format(t)
+}
+
+/** "8 Mar", with the year when it isn't this year ("8 Mar 2027"): for a single date shown on its own */
+export function dayY(d: string | null | undefined, now = new Date()): string {
+  if (!d) return ''
+  const y = Number(d.slice(0, 4))
+  return y && y !== now.getFullYear() ? `${day(d)} ${y}` : day(d)
 }

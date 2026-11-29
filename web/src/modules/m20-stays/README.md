@@ -78,7 +78,7 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   what was entered (a companion's link shows names, not emails). Until an admin answers, the booker can change the
   request (the same screens, `mode="edit"`) or cancel it; the team is told. `/stay/lost`: a new link by email, the
   same answer whether or not the email is known.
-- **Your account** (decisions #136, #138, `lib/account.ts`): the booking's **Your account** screen offers **Create
+- **Your account** (decisions #136, #139, `lib/account.ts`): the booking's **Your account** screen offers **Create
   account** (the email from Your details and a password) or **Continue as a guest**, with why and what members see.
   Create account makes the account with the request, its email not confirmed (Supabase signs in no unconfirmed
   email), and the stay isn't joined to it; opening the private link confirms it, for that request only. An email
@@ -236,10 +236,13 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
 
 One colour per status (`admin/status-ui.ts`, `status.css`) in pills, chips (the legend, grouped Asking · Booked · Here ·
 Done), the Pipeline and the Calendar. People: Applications to review as a strip; Contacts as a grid (`SheetTable`:
-widths, Group by, a filter bar) or Cards; a person opens in the side panel (`PersonPanel`: **Open stay page** first, then the stay
-page's sections, compact, read from `GET /api/stays/admin/<id>`; then actions, where they are, the last 10 log lines). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
+widths, Group by, a filter bar; on a phone only Name is pinned) or Cards (a phone's default); a row, a card or a strip card
+opens the side panel (`PersonPanel`: **Open stay page** first, a room clash on top, then the stay page's sections, compact,
+read from `GET /api/stays/admin/<id>`, with the actions under Next step; then where they are, the last 10 log lines; #138). Bookings: the Calendar (`CalendarBoard`: month, room type, Show requests, legend; room groups with free
 beds); Rooms and Tools & spaces under Manage places. **Where they are** is member tiers' override (`public.presence`,
-`set_presence`): On site, Away, Test account (left out of lists and counts), with a note.
+`set_presence`): On site, Away, Test account, with a note; beside a name it reads **Marked on site / Marked away** as a
+square tag with a pin. Test accounts and their stays are left out of every People list and count and the menu's
+(`lib/test-accounts.ts`); `/admin/people?tests=1` shows them.
 
 ## The pages (`admin/`)
 

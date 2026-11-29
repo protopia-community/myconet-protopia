@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { createClient } from '@/core/lib/supabase/client'
 import { PRIORITIES } from './Priority'
-import type { TaskPerson, TaskProjectOption, TaskTeamOption } from './TaskModal'
+import { emitTaskChange, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
 import { EDITABLE_SELECT, partOfChoices, placeChange, type EditableTask, type TaskChange } from './lib/task-edit'
 
 const STATUSES: { value: string; label: string }[] = [
@@ -118,6 +118,8 @@ export function TaskQuickEdit({ task, people, projectOptions, teams: teamsIn, on
     if (t.needs_review) setConfirmed(true)
     const next = { ...t, ...(data[0] as Partial<EditableTask>) }
     setT(next); onSaved?.(next)
+    // The board moves the card at once
+    emitTaskChange({ kind: 'saved', task: { id: t.id, ...(data[0] as object), needs_review: false } as unknown as import('./types').Deliverable })
     return true
   }
   // The name saves when you leave the box (Oscar: "edit the name of the task that is being suggested"); it can't be empty

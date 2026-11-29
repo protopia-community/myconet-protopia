@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.156.0',
+    date: '2026-11-29',
+    title: 'Operations board review: a window for every task, focus mode, tags, avatars and who added it',
+    items: ['A task with subtasks opens in a window over the board too, with its subtasks at the bottom and Open full page.', 'Change a task\'s status in its window and the card moves on the board straight away.', 'Focus mode shows only To do, In progress, Review and Done.', 'Tags on tasks (e.g. Shopping list, Research), shown on the cards, with an All tags filter.', 'The back arrow from a task\'s page brings back the board\'s filters.', 'Assigned to shows each person with a round avatar and their full name, with a search.', 'Circle in a task\'s window shows each circle with its own icon.', 'Tags have delicate colours, one per tag.', 'Each task says who added it: a member, or the assistant from a meeting.'],
+  },
+  {
     version: 'v4.155.2',
     date: '2026-11-29',
     title: 'Dropdown arrows stay inside their frame',

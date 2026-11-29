@@ -96,7 +96,7 @@ export function AddStay({ rooms }: { rooms: RoomRow[] }) {
           <label>Daily work<select className="v4-select" value={f.daily_work} onChange={set('daily_work')}><option value="">Not asked</option><option value="no">No</option><option value="part_time">Yes, part-time</option><option value="full_time">Yes, full-time</option></select></label>
           <label className="sty-wide">Skills, with commas<input className="v4-input" value={f.skills} onChange={set('skills')} placeholder="Kitchen, garden" /></label>
           <label className="sty-wide">About them<textarea className="v4-input" rows={2} value={f.about} onChange={set('about')} /></label>
-          <label className="sty-wide">What brings them to Protopia<textarea className="v4-input" rows={2} value={f.what_brings_you} onChange={set('what_brings_you')} /></label>
+          <label className="sty-wide">What brings them here<textarea className="v4-input" rows={2} value={f.what_brings_you} onChange={set('what_brings_you')} /></label>
           <label className="sty-wide">Work exchange before<input className="v4-input" value={f.exchange_experience} onChange={set('exchange_experience')} /></label>
           <label>Came from<select className="v4-select" value={f.source} onChange={set('source')}>
             <option value="website-form">The old website form</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option>

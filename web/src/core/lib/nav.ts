@@ -96,7 +96,8 @@ export function menuGroups(communityName: string): MenuGroup[] {
     ] : [
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box' as const, admin: true },
-      { key: 'people', name: 'People', href: '/admin/people', icon: 'shield' as const, admin: true },
+      // Circle leads may look; only admins change it (the page decides)
+      { key: 'permissions', name: 'Permissions', href: '/admin/permissions', icon: 'shield' as const, admin: true },
     ] },
   ]
 }
@@ -111,8 +112,9 @@ const ALSO: Record<string, string[]> = {
   '/members': ['/u/'],
   '/about': ['/blueprint'],
   '/amenities': ['/accommodation', '/resources', '/map'],
-  '/admin/people': ['/admin/permissions', '/admin/users', '/admin/questions', '/admin/stays'],
-  '/admin/bookings': ['/admin/places'],
+  ...(STAYS_ON
+    ? { '/admin/people': ['/admin/permissions', '/admin/users', '/admin/questions', '/admin/stays'], '/admin/bookings': ['/admin/places'] }
+    : { '/admin/permissions': ['/admin/users', '/admin/questions'] }),
 }
 
 export function isMenuActive(href: string, pathname: string): boolean {

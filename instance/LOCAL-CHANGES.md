@@ -13,6 +13,12 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Core exceptions sent to core (Claude, for Sonia)
+- What: everything below marked **core exception** up to main 5426f277 (#284) is made general and sent to core (regen-Tribe/myconet#195, PR #287) as one
+  PR (instance/log/2026-11-29-core-exceptions-upstream.md). Here only: `stays.sheetName` in `instance/config.jsonc`,
+  screenshots under `instance/design/screenshots/`. Remove the core-exception entries once core releases it and
+  this repo takes the update.
+
 ## 2026-11-29 — Pay with your name in the reference (Claude, for Sonia) · **core exception**
 - What: Finish booking asks guests to write their full name in Wise's reference (Copy gives `PROTO-4821 Maya Rivers`);
   the payments reader matches a payment with no code by the guest's name and the amount, and the team's email says so.
@@ -54,6 +60,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m20-stays/book/{BookFlow.tsx,FinishFlow.tsx,StayStatus.tsx}`, `web/src/modules/m20-stays/{sheets.css,panel.css,README.md}`,
   `web/src/app/book/page.tsx`, `web/src/app/api/stays/link/[token]/account/route.ts`, `LEXICON.md`, `design/decisions.md`,
   `design/screenshots/people-hours-food-2026-11-29/`, `changes/people-work-trade-words.md`.
+
+## 2026-11-29 — Your stay keeps the portal's menu when signed in; its progress bar colours again (Claude, for Sonia) · **core exception**
+- What: signed in, `/stay/<token>` renders inside AppShell instead of the bare StaysShell; `/book`, `/stay/lost` and
+  visitors keep the bare layout. The private page's finished bars are dark again (a CSS rule lost with the step names).
+  Behind `"stays"`; no migration. Decision #131.
+- Files: `web/src/core/components/shell/AppShell.tsx`, `web/src/app/stay/[token]/page.tsx`,
+  `web/src/modules/m20-stays/book/PrivateStay.tsx`, `web/src/modules/m20-stays/book.css`, `design/decisions.md`,
+  `changes/stay-page-menu.md`.
 
 ## 2026-11-28 — Work-trade in the price: 20 h a week = a dorm bed, food $20 a day (Claude, for Sonia) · **core exception**
 - What: the estimate everywhere (wizard, private page, Admin's stay page, emails) takes a dorm bed off for 20+ hours a

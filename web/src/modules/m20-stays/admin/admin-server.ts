@@ -117,7 +117,7 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
         .lt('check_in', stay.check_out).gt('check_out', stay.check_in).neq('id', id)
     : { data: [] }
   // Room bookings that already hold this room on some of these nights (not the stay's own): Confirm would be refused
-  // by the calendar (bookings_no_overlap), so the page says so before Confirm (the live test, PROTO-3910)
+  // by the calendar (bookings_no_overlap), so the page says so before Confirm (a live test)
   const { data: holding } = stay.item_id && stay.check_in && stay.check_out
     ? await supabase.from('bookings').select('id').eq('item_id', stay.item_id).in('status', ['pending', 'confirmed'])
         .lt('starts_at', `${stay.check_out}T00:00:00Z`).gt('ends_at', `${stay.check_in}T00:00:00Z`)

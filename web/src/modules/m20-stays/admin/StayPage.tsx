@@ -37,7 +37,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   if (loaded !== seen) { setSeen(loaded); setD(loaded) }
   const { stay } = d
   const [busy, setBusy] = useState('')
-  // An action's error shows beside the button that caused it (the live test, PROTO-3910: Confirm's "already booked"
+  // An action's error shows beside the button that caused it (a live test: Confirm's "already booked"
   // showed at the top of the page while the admin was down at the button, so nothing seemed to happen)
   const [error, setError] = useState<ActionError | null>(null)
   // Confirm or decline sits folded in Deal and payment until it's asked for
@@ -59,7 +59,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `Failed (${res.status})`)
       } else if (res.error) throw new Error(res.error.message)
       // Read the stay again so nothing stale stays on screen; the forms keep what's typed in them. router.refresh()
-      // alone left the old status (PROTO-5656, after Confirm) and the old room's warning (PROTO-3910, after Save)
+      // alone left the old status (seen after Confirm) and the old room's warning (after Save)
       // until a reload, and a reload emptied the forms and flashed "Member" in the top bar.
       const again = await fetch(`/api/stays/admin/${stay.id}`, { cache: 'no-store' })
       if (again.ok) setD(await again.json() as StayDetail)
@@ -299,7 +299,7 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
       <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</h2>
       {!ready && <p className="sty-quiet">Pick a room and dates below first.</p>}
       {ready && d.bedTaken && (
-        // The calendar would refuse Confirm: say so here, with the way out (the live test, PROTO-3910)
+        // The calendar would refuse Confirm: say so here, with the way out (a live test)
         <p className="sty-taken">
           <Result tone="attention">{d.bedTaken.refs.length
             ? `This room is already booked on some of these nights, by ${d.bedTaken.refs.join(', ')}.`

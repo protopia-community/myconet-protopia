@@ -1,6 +1,6 @@
 -- Stays, step 7: what Wise says came in. A small Google script in a payments-only Gmail account reads Wise's "you
 -- received" emails and posts the facts to /api/stays/payments/incoming (web/src/modules/m20-stays/payments-reader/).
--- Each email is one row here, kept once (by its Gmail message id). A row whose reference names a stay (PROTO-4821)
+-- Each email is one row here, kept once (by its Gmail message id). A row whose reference names a stay (STAY-4821)
 -- is matched: the stay gets a payment with source 'wise-email' (or its guest's "I paid" gets what Wise saw). Nothing
 -- is ever marked checked here: an admin's Checked decides. A row with no stay waits as "money with no stay found"
 -- until an admin matches it to a stay or sets it aside.

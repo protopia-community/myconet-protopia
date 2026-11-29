@@ -205,7 +205,7 @@ with the room bookings.
 - **Roles**: admins approve; hospitality lead (from `circles.duties = 'hosting'`) sees, moves stages, adds stays by hand;
   team emails go to admins + hospitality-circle leads (five people). Decide whether that's right before more people
   book.
-- **Open**: "Extended community" vs "Alumni" (Alumni came from the Miro sketch); when to switch tiers on.
+- **Decided 29 Nov**: no "Alumni", it's **Extended community** (decision #132). **Open**: when to switch tiers on.
 - **To switch on**: `community_settings.member_tiers = true` and `"tiers": true` in `instance/config.jsonc`, deploy,
   check Welcome, Members and the Dashboard as an explorer, a member on site and one away.
 
@@ -239,7 +239,7 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
 | **Newcomer books on a phone, sees the place first** | ✅ Mostly: place-first (#244), calendar with prices, Turnstile, private link | Wizard slides plain; 30+ hours; one WhatsApp field; no "Who sees you" slide; Wix "Stay with us" doesn't link to `/book?via=website` yet; Finish booking untested and unconfigured |
 | **Newcomer joins** | ✅ Joining at once on, six screens | Two calls to action at once for visitors ("Your next step: Create account" in the menu *and* Join the portal) |
 | **Team runs everyone in one CRM** | 🟡 People and Bookings live, with export in Alban's columns | Sonia's redesign (clear filters, one colour legend, Airtable grid, side panel) is ready as PR #245, not live; stay page answers hard to find; team email reaches the booker; Alban hasn't used it yet |
-| **Community knows who's here** | 🟡 Data ready, tiers **off** | Three recent departures to confirm; stays vs room bookings need one rule tested; Alumni vs Extended community undecided |
+| **Community knows who's here** | 🟡 Data ready, tiers **off** | Three recent departures to confirm; stays vs room bookings need one rule tested; Extended community decided (#132) |
 | **People control what's shown** | 🔴 PR #243 open, uncommitted | Column-level privacy on `user_profiles` waits on PR #192 (Oz) |
 | **Knowledge organised, nothing lost** | 🟡 Logs and decisions are thorough | Two pieces of work only on this Mac (section 0); core drift growing; stays deliberately kept out of the second brain (right), but CRM *policy* decisions (statuses, who approves, deposit rules) aren't in the brain yet |
 

@@ -28,8 +28,10 @@ export interface FinishExtras {
   /** The Community Agreements and the stay agreement from the second brain, the second filled for this stay */
   agreements: Agreements
   hasAccount: boolean
-  /** What is still to pay after checked payments */
+  /** What is still to pay after checked payments (the total plus extra charges) */
   due: number
+  /** Extra charges (food, laundry, other) added up; 0 with none */
+  extras: number
   /** A payment said "I paid" and not yet checked */
   waiting: boolean
 }

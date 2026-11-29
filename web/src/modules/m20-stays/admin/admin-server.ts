@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/core/lib/supabase/server'
 import { STAYS_ON } from '../lib/config'
 import { stayAccess } from '../lib/server'
-import type { StayAccess, StayEventRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
+import type { StayAccess, StayChargeRow, StayEventRow, StayPaymentRow, StayPersonRow, StayRow } from '../lib/types'
 import type { Unmatched } from './UnmatchedMoney'
 
 export interface StaffRow { stay_id: string; next_step: string | null; next_step_on: string | null; guest_type?: string | null; role?: string | null }
@@ -16,6 +16,8 @@ export interface StaysData {
   people: StayPersonRow[]
   staff: StaffRow[]
   payments: StayPaymentRow[]
+  /** Extra charges (food, laundry, other), counted in what's still to pay */
+  charges: StayChargeRow[]
   rooms: RoomRow[]
   profiles: ProfileLite[]
   /** What Wise says came in that names no stay (step 7), waiting for an admin */
@@ -40,13 +42,15 @@ export async function requireStaysTeam(): Promise<{ supabase: SupabaseClient; us
 
 /** Every stay the team can see, with the people, next steps, payments and rooms (the database decides what's readable) */
 export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
-  const [stays, people, staff, payments, rooms, unmatched] = await Promise.all([
+  const [stays, people, staff, payments, rooms, unmatched, charges] = await Promise.all([
     supabase.from('stays').select('*').order('created_at', { ascending: false }).limit(2000),
     supabase.from('stay_people').select('id, stay_id, profile_id, is_booker, first_name, last_name, email, is_child, age, link_sent_at, link_opened_at, sort_order').order('sort_order'),
     supabase.from('stay_staff').select('stay_id, next_step, next_step_on, guest_type, role'),
     supabase.from('stay_payments').select('*').order('created_at'),
     supabase.from('booking_items').select('id, name, tags, is_active, stay_prices').eq('category', 'accommodation').order('name'),
     supabase.from('stay_incoming_payments').select('id, received_at, created_at, amount, currency, sender, reference').is('stay_id', null).is('set_aside_at', null).order('created_at').limit(50),
+    // Empty until the stay_charges migration is applied (the read errors and gives no rows)
+    supabase.from('stay_charges').select('*').order('created_at'),
   ])
   const ids = [...new Set((people.data ?? []).map(p => p.profile_id).filter(Boolean))] as string[]
   const [{ data: profiles }, photos] = await Promise.all([
@@ -60,6 +64,7 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
     people: (people.data ?? []) as StayPersonRow[],
     staff: (staff.data ?? []) as StaffRow[],
     payments: (payments.data ?? []) as StayPaymentRow[],
+    charges: (charges.data ?? []) as StayChargeRow[],
     rooms: (rooms.data ?? []) as RoomRow[],
     profiles: (profiles ?? []) as ProfileLite[],
     unmatched: (unmatched.data ?? []) as Unmatched[],
@@ -70,13 +75,14 @@ export async function loadStays(supabase: SupabaseClient): Promise<StaysData> {
 export async function loadStay(supabase: SupabaseClient, id: string) {
   const { data: stay } = await supabase.from('stays').select('*').eq('id', id).maybeSingle()
   if (!stay) return null
-  const [people, staff, payments, events, rooms] = await Promise.all([
+  const [people, staff, payments, events, rooms, charges] = await Promise.all([
     supabase.from('stay_people').select('id, stay_id, profile_id, is_booker, first_name, last_name, email, is_child, age, link_sent_at, link_opened_at, sort_order').eq('stay_id', id).order('sort_order'),
     supabase.from('stay_staff').select('stay_id, next_step, next_step_on').eq('stay_id', id).maybeSingle(),
     supabase.from('stay_payments').select('*').eq('stay_id', id).order('created_at'),
     supabase.from('stay_events').select('*').eq('stay_id', id).order('at', { ascending: false }).limit(200),
     // The place's photo and prices too, for the stay page's Accommodation section
     supabase.from('booking_items').select('id, name, photo_url, stay_prices, tags').eq('category', 'accommodation').order('name'),
+    supabase.from('stay_charges').select('*').eq('stay_id', id).order('created_at'),
   ])
   const personIds = (people.data ?? []).map(p => p.id)
   const photos = await photoLinks(supabase, personIds)
@@ -128,6 +134,7 @@ export async function loadStay(supabase: SupabaseClient, id: string) {
     people: (people.data ?? []) as StayPersonRow[],
     staff: (staff.data ?? null) as StaffRow | null,
     payments: (payments.data ?? []) as StayPaymentRow[],
+    charges: (charges.data ?? []) as StayChargeRow[],
     events: (events.data ?? []) as StayEventRow[],
     rooms: (rooms.data ?? []) as RoomRow[],
     contacts: (contacts ?? []) as { person_id: string; phone: string | null; arrival: Record<string, unknown>; media: Record<string, unknown> }[],

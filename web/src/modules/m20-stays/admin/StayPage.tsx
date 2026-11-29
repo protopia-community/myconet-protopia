@@ -10,12 +10,12 @@ import { toStayPrices } from '@/modules/m15-bookings/lib/pricing'
 import { stayPrice, workTradeOf } from '../lib/work-trade'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
-import { balanceDue, defaultDeposit, nights } from '../lib/deal'
-import { paymentReady } from '../lib/config'
+import { balanceDue, chargesTotal, defaultDeposit, nights } from '../lib/deal'
+import { paymentReady, STAY_SETTINGS } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
 import { canMoveStage, EARLY, STAGES, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
-import type { StayAccess, StayEventRow } from '../lib/types'
+import type { StayAccess, StayChargeRow, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 
 const EVENT_WORDS = EVENT_LABEL
@@ -49,7 +49,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const room = d.rooms.find(r => r.id === stay.item_id)?.name
   const n = nights(stay.check_in, stay.check_out)
   const clash = d.sameRoom.filter(s => [...EARLY, 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site'].includes(s.stage))
-  const due = balanceDue(stay.total_amount, d.payments)
+  const due = balanceDue(stay.total_amount, d.payments, d.charges)
 
   async function run(label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) {
     setBusy(label); setError(null)
@@ -198,7 +198,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                     ? <>Dorm bed covered by their hours · food {money(w.perDay, stay.currency)} a day ({money(w.food, stay.currency)})</>
                     : <>Their hours pay for a dorm bed: this place costs the difference, {money(est!.total - w.food, stay.currency)}, plus food {money(w.food, stay.currency)} = {money(est!.total, stay.currency)}</>
                   return wt.covered
-                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}</>
+                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}{d.charges.some(c => c.kind === 'food') ? <span className="sty-quiet"> · food is in the extra charges instead</span> : null}</>
                     : <>Pays for the room ({wt.fromHours}+ hours a week cover a dorm bed)</>
                 })()}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
@@ -216,6 +216,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               <dl className="sty-dl">
                 <dt>Total</dt><dd>{money(stay.total_amount, stay.currency)}</dd>
                 <dt>Deposit</dt><dd>{money(stay.deposit_amount, stay.currency)}</dd>
+                {d.charges.length > 0 && <><dt>Extras</dt><dd>{money(chargesTotal(d.charges), stay.currency)}</dd></>}
                 <dt>Still to pay</dt><dd>{money(due, stay.currency)}</dd>
                 {stay.deal_note && <><dt>Note</dt><dd>{stay.deal_note}</dd></>}
                 <dt>Agreements</dt><dd>{stay.agreed_at ? `Agreed ${dayAt(stay.agreed_at)} (version ${stay.agreements_version})` : 'Not yet'}</dd>
@@ -225,6 +226,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               ? <Decide d={d} holdDays={holdDays} busy={busy} run={run} error={error}
                   changeRoom={() => { setEditingRoom(true); setTimeout(() => go('sty-room'), 50) }} />
               : <Button size="sm" variant="secondary" icon="check" onClick={() => setDeciding(true)}>{stay.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</Button>)}
+            <Charges d={d} admin={access.admin} busy={busy} run={run} error={error} />
           </section>
           <div id="sty-pay"><Payments d={d} access={access} busy={busy} run={run} error={error} /></div>
           <div id="sty-next"><NextStep d={d} busy={busy} run={run} error={error} /></div>
@@ -402,6 +404,74 @@ function Payments({ d, access, busy, run, error }: { d: StayDetail; access: Stay
       )}
       <Oops error={error} at={['check', 'pay']} />
     </section>
+  )
+}
+
+const CHARGE_KIND: Record<StayChargeRow['kind'], string> = { food: 'Food', laundry: 'Laundry', other: 'Other' }
+
+/**
+ * Extra charges in Deal and payment (Sonia, 29 Nov: "we need a way to track food payments if they are not included in
+ * price"): food, laundry or other, each an amount and a note, counted in Still to pay. Money for them comes in as a
+ * payment like any other (Record and check, or the guest's "I paid"). Food has one-tap presets from the community's
+ * rate (instance config stays.food.perDay: a day, a week, the whole stay). Admins add and remove; each is logged.
+ */
+function Charges({ d, admin, busy, run, error }: { d: StayDetail; admin: boolean; busy: string; run: Run; error: ActionError | null }) {
+  const supabase = createClient()
+  const { stay } = d
+  const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<StayChargeRow['kind']>('food')
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const perDay = STAY_SETTINGS?.food.perDay ?? 0
+  const n = nights(stay.check_in, stay.check_out)
+  const presets = perDay > 0 ? [
+    { label: `A day · ${money(perDay, stay.currency)}`, amount: perDay, note: 'a day' },
+    { label: `A week · ${money(perDay * 7, stay.currency)}`, amount: perDay * 7, note: 'a week' },
+    ...(n && n !== 1 && n !== 7 ? [{ label: `The whole stay, ${n} days · ${money(perDay * n, stay.currency)}`, amount: perDay * n, note: `${n} days` }] : []),
+  ] : []
+  if (!d.charges.length && !admin) return null
+  const add = (c: { kind: StayChargeRow['kind']; amount: number; note: string }) => run('charge', async () => {
+    const r = await supabase.from('stay_charges').insert({ stay_id: stay.id, kind: c.kind, amount: c.amount, currency: stay.currency, note: c.note.trim() || null })
+    if (!r.error) { setAmount(''); setNote(''); setOpen(false) }
+    return r
+  })
+  return (
+    <div className="sty-charges">
+      <h3 className="sty-h3">Extra charges</h3>
+      {d.charges.length === 0 ? <p className="sty-quiet">None. Food, laundry or anything else not in the total goes here.</p> : (
+        <ul className="sty-pays">
+          {d.charges.map(c => (
+            <li key={c.id}>
+              <b>{money(Number(c.amount), c.currency)} {CHARGE_KIND[c.kind].toLowerCase()}</b>
+              {admin && <Button size="sm" variant="quiet" disabled={!!busy} onClick={() => { if (window.confirm(`Remove the ${CHARGE_KIND[c.kind].toLowerCase()} charge of ${money(Number(c.amount), c.currency)}?`)) void run('charge', async () => await supabase.from('stay_charges').delete().eq('id', c.id)) }}>Remove</Button>}
+              {c.note && <small>{c.note}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {admin && (open ? (
+        <div className="sty-charge-form">
+          {presets.length > 0 && <>
+            <p className="sty-quiet">Food at {money(perDay, stay.currency)} a day, in one tap:</p>
+            <div className="sty-row" role="group" aria-label="Food at the community's rate">
+              {presets.map(p => <Button key={p.note} size="sm" variant="secondary" icon="bowl" disabled={!!busy} onClick={() => void add({ kind: 'food', amount: p.amount, note: p.note })}>{p.label}</Button>)}
+            </div>
+          </>}
+          <div className="sty-form">
+            <label>What<select className="v4-select" value={kind} onChange={e => setKind(e.target.value as StayChargeRow['kind'])}>
+              <option value="food">Food</option><option value="laundry">Laundry</option><option value="other">Other</option>
+            </select></label>
+            <label>Amount ({stay.currency})<input className="v4-input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" /></label>
+            <label className="sty-wide">Note<input className="v4-input" value={note} maxLength={300} onChange={e => setNote(e.target.value)} placeholder="e.g. lunches, 12–18 Dec" /></label>
+          </div>
+          <div className="sty-row">
+            <Button size="sm" disabled={!!busy || !(Number(amount) > 0)} onClick={() => void add({ kind, amount: Number(amount), note })}>Add the charge</Button>
+            <Button size="sm" variant="quiet" onClick={() => setOpen(false)}>Cancel</Button>
+          </div>
+        </div>
+      ) : <Button size="sm" variant="secondary" icon="plus" onClick={() => setOpen(true)}>Add a charge</Button>)}
+      <Oops error={error} at={['charge']} />
+    </div>
   )
 }
 

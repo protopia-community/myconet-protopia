@@ -6,7 +6,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceClient } from '@/core/lib/supabase/service'
-import { balanceDue } from '../lib/deal'
+import { balanceDue, chargesTotal } from '../lib/deal'
 import { addDays, fullName, realEmail, sourceLabel, todayKey } from '../lib/show'
 import { GUEST_TYPE_LABEL, guestTypeOf, nightsBetween, type GuestType } from '../lib/guest-type'
 import { kindOf } from '../book/kinds'
@@ -75,7 +75,9 @@ export interface ContactRow {
     food: number | null
     /** No total set yet: To be paid is what work-trade leaves (#128): "food" for a dorm bed, "difference + food" for a nicer
      *  place; null = the total is set, or no work-trade */
-    owedNote: 'food' | 'difference + food' | null
+    owedNote: 'food' | 'difference + food' | 'difference' | null
+    /** A food charge is on the stay: it replaces work-trade's automatic food */
+    foodCharged: boolean
     /** Fully paid, here or gone, but no amount was ever recorded (the stays imported from the room bookings) */
     noAmount: boolean
     role: string | null
@@ -123,6 +125,8 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     }
   }
   const stayById = new Map(data.stays.map(s => [s.id, s]))
+  const chargesOf = new Map<string, StaysData['charges']>()
+  for (const c of data.charges ?? []) chargesOf.set(c.stay_id, [...(chargesOf.get(c.stay_id) ?? []), c])
   const payOf = new Map<string, StayPaymentRow[]>()
   for (const p of data.payments) payOf.set(p.stay_id, [...(payOf.get(p.stay_id) ?? []), p])
   const staffOf = new Map(data.staff.map(s => [s.stay_id, s]))
@@ -160,7 +164,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
     const prof = pid ? profile.get(pid) : undefined
     const pays = payOf.get(s.id) ?? []
     const pending = pays.find(x => !x.checked_at && (x.claimed_at || x.wise_seen))
-    const due = balanceDue(s.total_amount, pays)
+    const due = balanceDue(s.total_amount, pays, chargesOf.get(s.id))
     let money: ContactRow['money'] = null
     if (pending) money = { label: pending.claimed_at ? 'I paid: check' : 'Wise received: check', tone: 'attention' }
     else if (s.stage === 'confirmed' && s.deposit_amount !== null) money = { label: `Deposit due ${fmt(s.deposit_amount, s.currency)}`, tone: 'neutral' }
@@ -208,7 +212,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       lastTouch: ev ? { at: ev.at, what: EVENT[ev.kind] ?? ev.kind } : null,
       needs,
       presence: pid ? presenceOf.get(pid) ?? null : null,
-      sheet: sheetOf(s, pays, staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : [],
+      sheet: sheetOf(s, pays, chargesOf.get(s.id) ?? [], staff, s.item_id ? roomName.get(s.item_id) ?? null : null, s.item_id ? roomTags.get(s.item_id) ?? [] : [],
         stayPrice(s.item_id ? priced.get(s.item_id) ?? null : null, allPriced, Math.max(1, (countOn.get(s.id) ?? 1)), s.check_in, s.check_out, s.hours_per_week)),
     })
   }
@@ -238,7 +242,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
   return rows
 }
 
-function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[], price: ReturnType<typeof stayPrice>): ContactRow['sheet'] {
+function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges'], staff: { guest_type?: string | null; role?: string | null } | undefined, room: string | null, tags: string[], price: ReturnType<typeof stayPrice>): ContactRow['sheet'] {
   const nights = nightsBetween(s.check_in, s.check_out)
   const gt = guestTypeOf(nights, s.hours_per_week, staff?.guest_type)
   const paid = pays.filter(p => p.checked_at).reduce((n, p) => n + Number(p.amount ?? 0), 0)
@@ -246,17 +250,27 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], staff: { guest_type?: strin
   const total = s.total_amount === null ? null : Number(s.total_amount)
   // Without a total yet, work-trade still leaves something to pay (#128): a dorm bed its food, a nicer place the
   // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
-  const wtTotal = price?.workTrade ? price.total : wt.food
+  const autoTotal = price?.workTrade ? price.total : wt.food
+  // Food charges replace the automatic food (Sonia, 29 Nov: "food charges replace the auto food"): once the team adds
+  // one, work-trade leaves only the difference for a nicer place (nothing for a dorm bed) and the charges say the food
+  const foodCharged = charges.some(c => c.kind === 'food')
+  const autoFood = price?.workTrade ? price.workTrade.food : wt.food
+  const wtTotal = autoTotal === null || !foodCharged ? autoTotal : Math.max(0, autoTotal - (autoFood ?? 0))
   const owed = total ?? wtTotal
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
   return {
     guestType: gt.type, guestTypeLabel: GUEST_TYPE_LABEL[gt.type], guestTypeSet: gt.set,
     nights, days: nights === null ? null : nights + 1,
-    paid, toBePaid: owed === null ? null : Math.max(0, owed - paid),
+    // His To be paid: what's owed (the total, or work-trade's food / difference before a deal) plus extra charges
+    // (food, laundry), less what's checked
+    paid, toBePaid: owed === null && !charges.length ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid),
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, owedNote: total === null && wtTotal !== null ? (price?.workTrade && !price.workTrade.dorm ? 'difference + food' : 'food') : null,
+    covered: wt.covered, food: wt.food, owedNote: total === null && autoTotal !== null
+      ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
+      : null,
+    foodCharged,
     noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }

@@ -19,4 +19,8 @@ note could say it, and `stay_payments.kind` is deposit / balance / full.
   Bookings › Arriving & leaving (to collect / still to pay), the guest's private page (Pay the rest, "with $140 for food"), the 14-day balance reminder and Send their link again.
 - **Deal and payment › Extra charges** (admins): the list with Remove, then Add a charge: food presets at
   `stays.food.perDay` ($20 a day: a day, a week $140, the whole stay), or kind, amount and note.
+- **Food charges replace work-trade's automatic food** (Sonia: "food charges replace the auto food"). Before a deal
+  total, #280 counts a work-trader's food in To be paid; once a stay has a food charge, that automatic food drops out
+  (a dorm bed leaves nothing, a nicer place leaves the difference) and the charges say what the food is. The stay page
+  and side panel say "food is in the extra charges instead". With a total set, the total plus charges is what's owed.
 - Until the migration is applied the reads find no table and every page works as before (no charges).

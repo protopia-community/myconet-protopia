@@ -75,7 +75,9 @@ export interface ContactRow {
     food: number | null
     /** No total set yet: To be paid is what work-trade leaves (#128): "food" for a dorm bed, "difference + food" for a nicer
      *  place; null = the total is set, or no work-trade */
-    owedNote: 'food' | 'difference + food' | null
+    owedNote: 'food' | 'difference + food' | 'difference' | null
+    /** A food charge is on the stay: it replaces work-trade's automatic food */
+    foodCharged: boolean
     /** Fully paid, here or gone, but no amount was ever recorded (the stays imported from the room bookings) */
     noAmount: boolean
     role: string | null
@@ -248,7 +250,12 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   const total = s.total_amount === null ? null : Number(s.total_amount)
   // Without a total yet, work-trade still leaves something to pay (#128): a dorm bed its food, a nicer place the
   // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
-  const wtTotal = price?.workTrade ? price.total : wt.food
+  const autoTotal = price?.workTrade ? price.total : wt.food
+  // Food charges replace the automatic food (Sonia, 29 Nov: "food charges replace the auto food"): once the team adds
+  // one, work-trade leaves only the difference for a nicer place (nothing for a dorm bed) and the charges say the food
+  const foodCharged = charges.some(c => c.kind === 'food')
+  const autoFood = price?.workTrade ? price.workTrade.food : wt.food
+  const wtTotal = autoTotal === null || !foodCharged ? autoTotal : Math.max(0, autoTotal - (autoFood ?? 0))
   const owed = total ?? wtTotal
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]
   return {
@@ -260,7 +267,10 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, owedNote: total === null && wtTotal !== null ? (price?.workTrade && !price.workTrade.dorm ? 'difference + food' : 'food') : null,
+    covered: wt.covered, food: wt.food, owedNote: total === null && autoTotal !== null
+      ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
+      : null,
+    foodCharged,
     noAmount: total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,
   }

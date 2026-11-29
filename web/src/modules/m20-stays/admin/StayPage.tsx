@@ -198,7 +198,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                     ? <>Dorm bed covered by their hours · food {money(w.perDay, stay.currency)} a day ({money(w.food, stay.currency)})</>
                     : <>Their hours pay for a dorm bed: this place costs the difference, {money(est!.total - w.food, stay.currency)}, plus food {money(w.food, stay.currency)} = {money(est!.total, stay.currency)}</>
                   return wt.covered
-                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}</>
+                    ? <>Dorm bed covered by their hours · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)} for ${n} nights)` : ''}{d.charges.some(c => c.kind === 'food') ? <span className="sty-quiet"> · food is in the extra charges instead</span> : null}</>
                     : <>Pays for the room ({wt.fromHours}+ hours a week cover a dorm bed)</>
                 })()}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>

@@ -209,7 +209,7 @@ function StaySections({ d, r }: { d: StayDetail; r: ContactRow }) {
         {r.sheet && <><dt>Type</dt><dd>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? null : quiet(' · worked out from nights and hours')}</dd></>}
         {stay.hours_per_week ? <>
           <dt>Hours a week</dt><dd>{stay.hours_per_week}</dd>
-          <dt>Bed and food</dt><dd>{wt.covered ? <>Their hours pay for a dorm bed · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)})` : ''}{r.sheet?.owedNote === 'difference + food' ? quiet(' · this place costs the difference') : null}</> : `Pays for the room (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
+          <dt>Bed and food</dt><dd>{wt.covered ? <>Their hours pay for a dorm bed · food {money(wt.perDay, stay.currency)} a day{wt.food !== null ? ` (${money(wt.food, stay.currency)})` : ''}{r.sheet?.owedNote === 'difference + food' || r.sheet?.owedNote === 'difference' ? quiet(' · this place costs the difference') : null}{r.sheet?.foodCharged ? quiet(' · food is in the extra charges instead') : null}</> : `Pays for the room (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Own daily work</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
           {a.exchange_experience && <><dt>Done it before</dt><dd>{a.exchange_experience}</dd></>}

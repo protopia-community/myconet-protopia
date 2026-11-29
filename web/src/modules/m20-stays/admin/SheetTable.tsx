@@ -20,6 +20,7 @@ import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
 import { StatusPill } from './StatusPill'
 import { day, dayY, money } from '../lib/show'
+import { showPhone } from '../book/PhoneField'
 import { STAY_SETTINGS } from '../lib/config'
 import type { ContactRow } from './contacts-server'
 
@@ -99,7 +100,8 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'gender': return x?.gender ?? ''
     case 'source': return r.cameFrom ?? ''
     case 'email': return r.email ?? ''
-    case 'phone': return r.phone ?? ''
+    // On screen grouped like the booking form ("+506 6000 1234"); the export keeps the plain number
+    case 'phone': return r.phone ? (forExport ? r.phone : showPhone(r.phone)) : ''
     case 'payMethod': return x?.payMethod ?? ''
     case 'hours': return x?.hours ? String(x.hours) : ''
     case 'food': return x?.food !== null && x?.food !== undefined ? cash(x.food, s?.currency, forExport) : ''

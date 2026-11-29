@@ -1,4 +1,4 @@
-# 2026-11-29 — Booking re-test leftovers (PR open, not merged)
+# 2026-11-29 — Booking re-test leftovers (PR #316 open, not merged)
 - The coordinator's re-test after #299 (live in v4.160.0) found seven leftovers; all fixed in one PR from main. Details:
   `changes/booking-qa-leftovers.md`; decision #144.
 - Checked locally signed out at 1280×800, 1024×768 and 375×812 with a made-up guest (Maya Rivers, example.com): the count

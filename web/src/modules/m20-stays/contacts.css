@@ -59,6 +59,10 @@
 .ct-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ct-line .v4-input, .ct-line .v4-select { flex: 1 1 160px; min-width: 0; height: 40px; font-size: 15px; }
 .ct-line .ct-date { flex: 0 1 160px; }
+.ct-line--fields { align-items: flex-end; }
+.ct-field { display: grid; gap: 3px; flex: 1 1 160px; min-width: 0; }
+.ct-field small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.ct-field .v4-input { width: 100%; }
 .ct-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .ct-error { color: var(--red-ink, #a3321f); font-size: 13px; margin: 0; }
 

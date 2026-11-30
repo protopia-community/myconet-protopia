@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.163.1',
+    date: '2026-11-30',
+    title: 'Stays: link emails say whether they went out, People follows a checked payment, a clearer cancel',
+    items: ['Stays (communities that turn it on): after a booking request, the screen says whether we could email your private link, and \\"Send it again\\" says whether it went out; in Admin, \\"Private link: Sent\\" means the email really went out.', 'Stays: after \\"Check payment\\" in People\'s side panel, its money and log update right away, and every stay gets the price list\'s estimate as a starting total.', 'Stays: \\"Yes, cancel\\" says \\"Cancelling…\\" and can\'t be tapped twice; a cancelled stay that was paid says what was paid and what becomes of it; paying the whole stay offers both Wise links; Finish booking says VAT once.'],
+  },
+  {
     version: 'v4.163.0',
     date: '2026-11-30',
     title: 'Stays: work-trade under the full hours lowers the price; the stay page fits a 1024-wide screen',

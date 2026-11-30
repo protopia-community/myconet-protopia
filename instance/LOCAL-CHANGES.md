@@ -13,33 +13,8 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
-## 2026-11-29 — Stays: the last re-test items (Claude, for Sonia) · **core exception**
-- What: "Yes, cancel" busy with "Cancelling…"; a cancelled paid stay shows what was paid and the stay agreement's lines on
-  cancelling and credit; no account card on a cancelled stay and one account prompt per page; Whole stay pays with the
-  deposit's and the balance's Wise links, then I paid; VAT once on Finish booking's Your stay and on You paid.
-- Why: the review session's final re-test after v4.162.0 (29 Nov).
-- Files: `web/src/modules/m20-stays/book/{PrivateStay.tsx,StayStatus.tsx,FinishFlow.tsx}`, `web/src/modules/m20-stays/book.css`,
-  `changes/stay-last-retest.md`, screenshots in `instance/design/screenshots/stay-last-retest-2026-11-29/`.
-
-## 2026-11-29 — People: the panel follows a checked payment; one estimate for every stay (Claude, for Sonia) · **core exception**
-- What: the side panel reads the stay again after an action (Check payment showed the old money until a reload); a
-  plain guest gets the price list's estimate in the grid's To be paid and the Approve form's Total; labels on the
-  Approve form; "Approve or decline" opens the panel at those buttons; "None, not volunteering" for "Not this time".
-- Why: the coordinator's re-test of v4.161.3 (two P2s and P3s).
-- Files: `web/src/modules/m20-stays/admin/{PersonPanel.tsx,ContactsTable.tsx,SheetTable.tsx,contacts-server.ts,status-ui.ts}`,
-  `web/src/modules/m20-stays/contacts.css`, `changes/people-money-3.md`, screenshots in
-  `instance/design/screenshots/people-money-3-2026-11-29/`.
-- Core later? yes, with the next stays round.
-
-## 2026-11-29 — Link emails say whether they went out (Claude, for Sonia) · **core exception**
-- What: the request and "Send it again" wait for the guest's one email and say whether it went out (lost-link says so
-  only with the stay's reference too); `link_sent_at` only when an email really reached them or a link was handed over;
-  Admin's Private link says when the last email failed. No migration.
-- Why: the coordinator's final re-test of the account step, 29 Nov (P2).
-- Files: `web/src/modules/m20-stays/lib/{mail,server}.ts`, `web/src/app/api/stays/{request,lost-link,admin/[id]/link}/route.ts`,
-  `web/src/app/stay/me/route.ts`, `web/src/modules/m20-stays/book/{BookFlow,LostLink}.tsx`,
-  `web/src/modules/m20-stays/admin/{PersonPanel.tsx,StayPage.tsx,link-status.ts}`, `changes/lost-link-honest.md`.
-- Core later? yes, with the next Stays batch (`npm run upstream`).
+## 2026-11-29 — Round 5 is in core v4.163.1 (Claude, for Sonia)
+- #324 (link emails say whether they went out), #325 (People panel follows a checked payment; one estimate for every stay) and #326 (the last re-test items: cancel feedback, VAT once per block, Whole stay links) went to core as regen-Tribe/myconet#207, released as v4.163.1; their core-exception entries left this file. Only #286 (the next step shows only what's yours) stays Protopia-only, by Sonia's choice.
 
 ## 2026-11-29 — The next step shows only what's yours (Claude, for Sonia) · **core exception**
 - What: for everyone joined, the menu's and My dashboard's next step is, first match wins: a person waiting on you

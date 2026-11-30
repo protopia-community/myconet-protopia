@@ -1,0 +1,2 @@
+1 results
+WARNING react-dangerouslysetinnerhtml web/src/core/components/v4/lucide-compat.tsx:37

@@ -5,6 +5,19 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.163.1 — 2026-11-30 — Stays: link emails say whether they went out, People follows a checked payment, a clearer cancel
+
+From the Protopia community repo (Protopia PRs #324, #325 and #326, 29 Nov 2026, Sonia), behind the same switch as
+v4.155.0 (`"stays": { "requests": true }`), **off by default**. No migration. Protopia's #286 (the next step) stays a
+Protopia exception and is not here.
+
+- **Honest link emails (#324):** `api/stays/request`, `api/stays/lost-link`, `api/stays/admin/[id]/link` and
+  `lib/mail.ts` report whether the email went out; Admin shows it (`admin/link-status.ts`).
+- **People (#325):** the side panel refreshes after Check payment; one estimate for every stay
+  (`admin/contacts-server.ts`, `StayPage`, `SheetTable`), labels on the Approve form.
+- **The last re-test items (#326):** Cancelling…, what a cancelled paid stay becomes (from the stay agreement), the
+  whole stay paid with both Wise links, VAT said once in Finish booking.
+
 ## v4.163.0 — 2026-11-30 — Stays: work-trade under the full hours lowers the price; the stay page fits a 1024-wide screen
 
 From the Protopia community repo (Protopia PRs #319 and #321, 29 Nov 2026, Sonia), behind the same switches as

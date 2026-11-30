@@ -13,6 +13,14 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — Joining: Who sees you, then Confirm and join (Claude, for Sonia) · **core exception**
+- What: joining at once has a Who sees you screen before You're in (Shared / Private, then Confirm and join, which
+  saves the choice and joins); You're in shows the choice with Change instead of the switch. Decision #147; no migration.
+- Why only here for now: built in the community repo like the other joining and Stays work; goes to core in the next round.
+- Files: `web/src/modules/m05-join/{JoinNow.tsx,JoinNowPage.tsx,join-now-screens.ts,join-now.css}`,
+  `web/src/core/lib/who-sees.ts`, `design/decisions.md`, `changes/join-who-sees-you.md`.
+- Core later? yes
+
 ## 2026-11-29 — Round 5 is in core v4.163.1 (Claude, for Sonia)
 - #324 (link emails say whether they went out), #325 (People panel follows a checked payment; one estimate for every stay) and #326 (the last re-test items: cancel feedback, VAT once per block, Whole stay links) went to core as regen-Tribe/myconet#207, released as v4.163.1; their core-exception entries left this file. Only #286 (the next step shows only what's yours) stays Protopia-only, by Sonia's choice.
 

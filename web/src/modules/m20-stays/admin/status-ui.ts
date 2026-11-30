@@ -56,3 +56,6 @@ export function onSiteByDates(rows: ContactRow[], today: string) {
   }))
   return { total, extra, missing }
 }
+
+/** Hours a week for someone who chose "Not this time" in the booking (re-test 29 Nov: it said "not recorded") */
+export const NO_WORK_TRADE = 'None, not volunteering'

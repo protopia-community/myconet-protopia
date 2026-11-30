@@ -20,6 +20,7 @@ import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
 import { StatusPill } from './StatusPill'
 import { day, dayY, money } from '../lib/show'
+import { showPhone } from '../book/PhoneField'
 import { STAY_SETTINGS } from '../lib/config'
 import type { ContactRow } from './contacts-server'
 
@@ -99,7 +100,8 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
     case 'gender': return x?.gender ?? ''
     case 'source': return r.cameFrom ?? ''
     case 'email': return r.email ?? ''
-    case 'phone': return r.phone ?? ''
+    // On screen grouped like the booking form ("+506 6000 1234"); the export keeps the plain number
+    case 'phone': return r.phone ? (forExport ? r.phone : showPhone(r.phone)) : ''
     case 'payMethod': return x?.payMethod ?? ''
     case 'hours': return x?.hours ? String(x.hours) : ''
     case 'food': return x?.food !== null && x?.food !== undefined ? cash(x.food, s?.currency, forExport) : ''
@@ -276,7 +278,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                       : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
                       : c === 'toBePaid' && r.sheet?.estimate && r.sheet.toBePaid ? (
                         // No total yet: the price list's estimate, in the stay page's words ("About $304 · incl. 10% VAT")
-                        <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
+                        <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : r.sheet.hoursOff ? `the place for these dates, less ${money(r.sheet.hoursOff.perMonth, r.stay?.currency)} a month for ${r.sheet.hoursOff.hours} hours a week` : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
                       )
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
                       : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>

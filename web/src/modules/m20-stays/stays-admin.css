@@ -103,11 +103,15 @@ button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inher
 .sty-log + .v4-btn { margin-top: 10px; }
 .sty-log li { display: grid; gap: 2px; font-size: 13px; }
 .sty-log small { color: var(--ink-4); font-size: 11px; }
-.sty-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: 15px; }
+.sty-dl { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 15px; }
+/* At 1024 wide the right column is narrow: a long label ("Their 10 hours a week ($X off a month)") took the whole width
+   and the amounts broke one digit per line (the coordinator's re-test). Labels stop at 42% and wrap; amounts don't break */
+.sty-money dd { overflow-wrap: normal; }
+.sty-money dd b { white-space: nowrap; }
 .sty-dl dt { color: var(--ink-3); font-size: 13px; padding-top: 2px; }
 .sty-dl dd { margin: 0; overflow-wrap: anywhere; }
 .sty-dl__row { display: contents; }
-/* On a phone a long label (Daily work for their own projects) pushed the values to the right edge, under the
+/* On a phone a long label (Daily work for their own projects, now Own job or projects) pushed the values to the right edge, under the
    assistant's round button: labels wrap at about a third, values start further left (the coordinator's 375px check) */
 @media (max-width: 639px) { .sty-dl { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); } }
 
@@ -120,7 +124,7 @@ button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inher
   font: inherit; font-size: 15px; color: var(--ink); box-sizing: border-box;
 }
 .sty-form input:focus, .sty-form select:focus, .sty-form textarea:focus, .sty-input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
-.sty-input { flex: 1 1 160px; width: auto; }
+.sty-input { flex: 1 1 160px; width: auto; min-width: 0; }
 .sty-input--kind { flex: 0 0 auto; }
 .sty-check { display: flex !important; align-items: center; gap: 8px; color: var(--ink-2) !important; font-size: 15px !important; }
 .sty-check input { width: auto; min-height: 0; }

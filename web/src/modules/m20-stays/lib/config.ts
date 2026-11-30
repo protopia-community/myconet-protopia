@@ -24,8 +24,9 @@ export interface StaySettings {
    *  the stay agreement. `note` and `stayNote` are paths in the second brain (knowledge.repo), read live
    *  (lib/agreements.ts) and versioned by their front matter; without them, `url` is linked and `version` kept */
   agreements: { version: string; url: string; title: string; note: string; stayNote: string }
-  /** Food for people who don't pay for accommodation: `perDay`, from `fromHours` hours a week (0 = off) */
-  food: { perDay: number; fromHours: number }
+  /** Work-trade. From `fromHours` hours a week the hours pay for a dorm bed and the person pays `perDay` for food (0 =
+   *  off). Under that, every full `everyHours` hours a week take `offPerMonth` off the price, pro rata by nights (0 = off) */
+  food: { perDay: number; fromHours: number; everyHours: number; offPerMonth: number }
   /** The name of the button that puts People's grid in the team's own sheet's column order ("Sheet order" when empty) */
   sheetName: string
 }
@@ -51,7 +52,12 @@ function read(): StaySettings | null {
         note: typeof v.agreements?.note === 'string' ? v.agreements.note.trim() : '',
         stayNote: typeof v.agreements?.stayNote === 'string' ? v.agreements.stayNote.trim() : '',
       },
-      food: { perDay: Number(v.food?.perDay) > 0 ? Number(v.food?.perDay) : 0, fromHours: Number(v.food?.fromHours) > 0 ? Number(v.food?.fromHours) : 20 },
+      food: {
+        perDay: Number(v.food?.perDay) > 0 ? Number(v.food?.perDay) : 0,
+        fromHours: Number(v.food?.fromHours) > 0 ? Number(v.food?.fromHours) : 20,
+        everyHours: Number(v.food?.everyHours) > 0 ? Math.round(Number(v.food?.everyHours)) : 0,
+        offPerMonth: Number(v.food?.offPerMonth) > 0 ? Number(v.food?.offPerMonth) : 0,
+      },
       sheetName: typeof v.sheetName === 'string' ? v.sheetName.trim().slice(0, 40) : '',
     }
   } catch {

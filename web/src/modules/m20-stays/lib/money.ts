@@ -6,7 +6,8 @@
  *   2. The deal: a total the team set (Approve, or Set the money). It beats any estimate.
  *   3. A deal note with no total: the team agreed something in words; no estimate (it would contradict them), only
  *      the note and a nudge to set the total.
- *   4. The estimate: the place's price for these dates (incl. VAT), work-trade's part (lib/work-trade.ts), food.
+ *   4. The estimate: the place's price for these dates (incl. VAT), work-trade's part (lib/work-trade.ts: a dorm bed
+ *      from 20 hours, or `offPerMonth` off a month for every `everyHours` under that), food.
  *   5. Nothing to go on.
  * Extra charges and checked payments count in Still to pay for 2 and 4 (and for 3 once there are charges).
  */
@@ -61,7 +62,9 @@ export function stayMoney(
         : { label: 'Their hours pay for a dorm bed', amount: est.base.total - (est.total - w.food), minus: true })
       if (w.food > 0) lines.push({ label: `Food, ${fmt(w.perDay)} a day`, amount: w.food })
     }
-    return { kind: 'estimate', total: est.total, lines, vat: est.base.vat ? inclVat(est.base.vat.percent) : '', extras, paid, due: balanceDue(est.total, payments, charges) ?? 0, workTrade: !!est.workTrade }
+    // Under 20 hours: every `everyHours` a week take `offPerMonth` off a month, pro rata (lib/work-trade.ts › hoursOff)
+    if (est.hoursOff) lines.push({ label: `Their ${est.hoursOff.hours} hours a week (${fmt(est.hoursOff.perMonth)} off a month)`, amount: est.hoursOff.amount, minus: true })
+    return { kind: 'estimate', total: est.total, lines, vat: est.base.vat ? inclVat(est.base.vat.percent) : '', extras, paid, due: balanceDue(est.total, payments, charges) ?? 0, workTrade: !!est.workTrade || !!est.hoursOff }
   }
   return { kind: 'none', extras, paid, due: balanceDue(null, payments, charges) }
 }

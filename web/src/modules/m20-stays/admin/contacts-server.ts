@@ -87,7 +87,9 @@ export interface ContactRow {
     food: number | null
     /** No total set yet: To be paid is what work-trade leaves (#128): "food" for a dorm bed, "difference + food" for a nicer
      *  place; null = the total is set, or no work-trade */
-    owedNote: 'food' | 'difference + food' | 'difference' | null
+    owedNote: 'food' | 'difference + food' | 'difference' | 'hours off' | null
+    /** Under the work-trade hours: what their hours take off (lib/work-trade.ts › hoursOff), with no total yet */
+    hoursOff: { hours: number; perMonth: number } | null
     /** A food charge is on the stay: it replaces work-trade's automatic food */
     foodCharged: boolean
     /** Fully paid, here or gone, but no amount was ever recorded (the stays imported from the room bookings) */
@@ -271,7 +273,9 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   const total = s.total_amount === null ? null : Number(s.total_amount)
   // Without a total yet, work-trade still leaves something to pay (#128): a dorm bed its food, a nicer place the
   // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
-  const autoTotal = price?.workTrade ? price.total : wt.food
+  // Under 20 hours (#141 follow-up): every `everyHours` a week take `offPerMonth` off a month, so the place less that
+  const off = !wt.covered ? price?.hoursOff ?? null : null
+  const autoTotal = price?.workTrade || off ? price!.total : wt.food
   // Food charges replace the automatic food (Sonia, 29 Nov: "food charges replace the auto food"): once the team adds
   // one, work-trade leaves only the difference for a nicer place (nothing for a dorm bed) and the charges say the food
   const foodCharged = charges.some(c => c.kind === 'food')
@@ -296,8 +300,9 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, role: staff?.role ?? null,
     covered: wt.covered, food: wt.food, owedNote: total === null && !byNote && autoTotal !== null
-      ? (price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
+      ? (off ? 'hours off' : price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
       : null,
+    hoursOff: off ? { hours: off.hours, perMonth: off.perMonth } : null,
     foodCharged,
     noAmount: !s.booked_before && total === null && !wt.covered && ['fully_paid', 'arriving', 'on_site', 'left'].includes(s.stage) && !paid,
     payMethod: methods.length ? methods.join(', ') : s.pay_link ? 'Wise' : null,

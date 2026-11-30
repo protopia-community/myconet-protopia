@@ -15,6 +15,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
+import { showPhone } from '../book/PhoneField'
 import { nights } from '../lib/deal'
 import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
 import { clashLine, clashesWith, type Clash } from '../lib/clash'
@@ -78,7 +79,7 @@ export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: C
           {s && d ? <StaySections d={d} r={r} actions={actions} /> : s ? <Facts r={r} loading={d === null} actions={actions} /> : (
             <Sec icon="chat" title="Contact">
               <dt>Email</dt><dd>{r.email ?? <span className="sty-quiet">No email</span>}</dd>
-              <dt>Phone</dt><dd>{r.phone ?? <span className="sty-quiet">No number</span>}</dd>
+              <dt>Phone</dt><dd>{(r.phone && showPhone(r.phone)) || <span className="sty-quiet">No number</span>}</dd>
               <dt>Stay</dt><dd><span className="sty-quiet">No stay yet</span></dd>
             </Sec>
           )}
@@ -151,7 +152,7 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       </Sec>
       <Sec icon="chat" title="Contact">
         {row(COL_LABEL.email, r.email)}
-        {row(COL_LABEL.phone, r.phone ? <>{r.phone}{r.noWhatsapp ? quiet(' · no WhatsApp') : null}</> : null)}
+        {row(COL_LABEL.phone, r.phone ? <>{showPhone(r.phone)}{r.noWhatsapp ? quiet(' · no WhatsApp') : null}</> : null)}
         {r.lastTouch && row('Last touch', `${r.lastTouch.what} · ${dayY(r.lastTouch.at.slice(0, 10))}`)}
       </Sec>
       <Sec icon="bed" title="Accommodation">
@@ -163,7 +164,7 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       <Sec icon="handshake" title="Work-trade">
         {row(COL_LABEL.type, x ? <>{x.guestTypeLabel}{x.guestTypeSet ? '' : quiet(' · worked out from nights and hours')}</> : null)}
         {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
-        {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hours ? 'Pays for the place' : null)}
+        {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hoursOff ? `Pays for the place, ${usd(x.hoursOff.perMonth)} off a month for ${x.hoursOff.hours} hours a week` : x?.hours ? 'Pays for the place' : null)}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
         {x?.elsewhere ? row('Money', moneyElsewhere()) : <>
@@ -256,7 +257,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
       </Sec>
       <Sec icon="chat" title="Contact">
         <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : quiet('No email')}</dd>
-        <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{phone}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
+        <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{showPhone(phone)}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
         <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
         {booker && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
       </Sec>
@@ -276,7 +277,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
             : wt.covered ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{room && !(d.rooms.find(x => x.id === stay.item_id)?.tags ?? []).includes('dorm-bed') ? quiet(' · this place costs the difference') : null}{r.sheet?.foodCharged ? quiet(' · food is in the extra charges instead') : null}</>
             : `They pay for the place (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
-          {a.daily_work && <><dt>Daily work for their own projects</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
+          {a.daily_work && <><dt>Own job or projects</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
         </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not recorded</span> : quiet('No work-trade this stay')}</dd></>}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">

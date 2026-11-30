@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/core/components/v4'
 import { Seal } from '@/core/components/v4/CircleSeal'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
-import { foodPerDay, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
+import { foodPerDay, hoursOff, hoursOffLine, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
@@ -271,7 +271,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is available. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: `Tap a place to choose it, or More about it for photos, prices and where it is.${PLUS_VAT ? ` Prices are ${PLUS_VAT}.` : ''}`,
     who: 'Someone with different dates books on their own.',
-    time: (isDorm ? workTradeLine(fmtMoney) : workTradeHours() ? `From ${workTradeHours()} hours a week your hours pay for a dorm bed: ${chosenKind ? oneIn(chosenKind) : 'another place'} costs the difference, plus ${fmtMoney(foodPerDay())} a day for food.` : null) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.',
+    time: [(isDorm ? workTradeLine(fmtMoney) : workTradeHours() ? `From ${workTradeHours()} hours a week your hours pay for a dorm bed: ${chosenKind ? oneIn(chosenKind) : 'another place'} costs the difference, plus ${fmtMoney(foodPerDay())} a day for food.` : null) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.', hoursOffLine(fmtMoney) && `Under ${workTradeHours() ?? 20} hours: ${hoursOffLine(fmtMoney)}.`].filter(Boolean).join(' '),
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
@@ -286,7 +286,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
   // only the food; another place is its price less a dorm bed's, plus the food
   const tradeNote = price?.workTrade ? (price.workTrade.dorm
     ? `the dorm bed for your hours, food ${fmtMoney(price.workTrade.perDay)} a day`
-    : `${fmtMoney(Math.round(price.workTrade.credit + price.workTrade.food))} off for your hours, plus ${fmtMoney(Math.round(price.workTrade.food))} for food`) : null
+    : `${fmtMoney(Math.round(price.workTrade.credit + price.workTrade.food))} off for your hours, plus ${fmtMoney(Math.round(price.workTrade.food))} for food`)
+    : price?.hoursOff ? `${fmtMoney(Math.round(price.hoursOff.amount))} off for ${price.hoursOff.hours} hours a week` : null
   /** VAT is in the total unless it's only food (a dorm bed on work-trade) */
   const vatSay = price && INCL_VAT && !price.workTrade?.dorm ? `, ${INCL_VAT}` : ''
   // The line under the answers says what's still missing, and goes once it's answered (the QA pass, 29 Nov: it stayed
@@ -384,7 +385,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
                   <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
                 ))}</div>
-                {(() => { const from = workTradeHours(); return from && v.hoursPerWeek && v.hoursPerWeek >= from ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p> : null })()}
+                {(() => {
+                  const from = workTradeHours()
+                  if (from && v.hoursPerWeek && v.hoursPerWeek >= from) return <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p>
+                  // Under the dorm-bed hours: every `everyHours` a week take `offPerMonth` off a month (lib/work-trade.ts › hoursOff)
+                  const off = hoursOff(v.hoursPerWeek, 30)
+                  return off ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>Work-trade: {fmtMoney(off.perMonth)} off a month for {off.hours} hours a week{from ? `. From ${from} hours your hours pay for a dorm bed` : ''}.</span></p> : null
+                })()}
                 <p className="sb-label">Besides helping here, will you work on your own job or projects?</p>
                 <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Besides helping here, will you work on your own job or projects?" />
               </>}

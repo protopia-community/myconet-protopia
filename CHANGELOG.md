@@ -5,6 +5,19 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.163.0 — 2026-11-30 — Stays: work-trade under the full hours lowers the price; the stay page fits a 1024-wide screen
+
+From the Protopia community repo (Protopia PRs #319 and #321, 29 Nov 2026, Sonia), behind the same switches as
+v4.155.0, **off by default**. Protopia's #286 (the next step) stays a Protopia exception and is not here.
+
+- **Work-trade under the full hours (#319):** `lib/work-trade.ts › hoursOff` and `StayPrice.hoursOff`; new keys
+  `stays.food.everyHours` and `offPerMonth` (0 = off), passed by `scripts/instance.mjs`. Money (`lib/money.ts`), the
+  stay page, People's side panel and grid, and the booking all use it. Decision #146.
+- **Migration** `20270121000000_stays_booked_before_on_site.sql`: the room-booking import (`private.stay_from_booking`,
+  member tiers only) marks On site imports Booked before too and writes no deal note; existing rows are left alone
+  (each community decides in its own migration). Needs `20270119000000`, in core since v4.162.0.
+- **Stay page (#321):** fits 1024 wide, grouped phone numbers, "Own job or projects".
+
 ## v4.162.0 — 2026-11-29 — Stays: Your account in the booking, one money breakdown, People on a phone, and the booking QA pass
 
 From the Protopia community repo (Protopia PRs #293, #299, #300, #306, #309, #311, #312, #314, #316, #317; 29 Nov

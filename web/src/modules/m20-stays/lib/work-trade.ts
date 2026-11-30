@@ -3,8 +3,11 @@
  * of work for food (full dorm bed exchange) and we can align with the hospitality lead tomorrow"). From `stays.food.fromHours` hours a
  * week (20) the hours pay for a dorm bed in full and the person pays `stays.food.perDay` (USD 20) a day for food:
  *   a dorm bed → food only; any other place → its price less a dorm bed's price, plus the food.
- * Under 20 hours nothing changes yet (the "10% for 5 hours" note is still only a note). One function, so the wizard,
- * the private page, Admin and the emails say the same number; the team still confirms the total.
+ * Under `fromHours` (Sonia, 29 Nov: the discount jumps every few hours, not by the hour):
+ * every full `stays.food.everyHours` hours a week take `offPerMonth` off the price, pro rata by nights (a
+ * month is 30 nights): with everyHours 5 and offPerMonth X, 5–9 hours take X a month, 10–14 take 2X, 15–19 take 3X. It replaces the old "10% off for 5
+ * hours a week". One function, so the wizard, the private page, Admin and the emails say the same number; the team
+ * still confirms the total.
  */
 import { estimateStay, ratesFor, type StayEstimate, type StayPrices } from '@/modules/m15-bookings/lib/pricing'
 import { STAY_SETTINGS, type StaySettings } from './config'
@@ -17,6 +20,39 @@ export interface StayPrice {
   base: StayEstimate
   /** Set when work-trade applies: the food for the stay and what the hours take off */
   workTrade: { food: number; perDay: number; credit: number; dorm: boolean } | null
+  /** Under the work-trade hours: what their hours take off (every full `steps` × everyHours a week), else null */
+  hoursOff: HoursOff | null
+}
+
+export interface HoursOff {
+  /** Off the whole stay */
+  amount: number
+  /** Off a month at their hours (steps × offPerMonth) */
+  perMonth: number
+  /** The hours a week that count (a multiple of everyHours: 5, 10, 15) */
+  hours: number
+}
+
+/** A month, for the monthly discount pro rata */
+const MONTH_NIGHTS = 30
+
+/**
+ * What their hours take off under the work-trade hours: every full `everyHours` a week, `offPerMonth` a month, pro
+ * rata by nights. Null when it's off, under the first step, or at the hours where the dorm bed rule takes over.
+ */
+export function hoursOff(hours: number | null | undefined, nights: number, rule: StaySettings['food'] | undefined = STAY_SETTINGS?.food): HoursOff | null {
+  if (!rule?.everyHours || !rule.offPerMonth || !hours || nights <= 0) return null
+  if (rule.perDay > 0 && hours >= rule.fromHours) return null
+  const steps = Math.floor(hours / rule.everyHours)
+  if (steps < 1) return null
+  const perMonth = steps * rule.offPerMonth
+  return { amount: Math.round(perMonth * nights / MONTH_NIGHTS * 100) / 100, perMonth, hours: steps * rule.everyHours }
+}
+
+/** "USD X off a month for every N hours a week": the rule in words, or null when it's off */
+export function hoursOffLine(fmt: (n: number) => string): string | null {
+  const r = STAY_SETTINGS?.food
+  return r?.everyHours && r.offPerMonth ? `${fmt(r.offPerMonth)} off a month for every ${r.everyHours} hours a week` : null
 }
 
 const WORK_TRADE = () => (STAY_SETTINGS?.food.perDay ?? 0) > 0 ? STAY_SETTINGS!.food : null
@@ -48,11 +84,15 @@ export function stayPrice(place: PricedRoom | null, rooms: PricedRoom[], adults:
   const w = WORK_TRADE()
   const dorm = dormPrices(rooms)
   const dormEst = dorm ? estimateStay(ratesFor(dorm, 1), from, to) : null
-  if (!w || !hours || hours < w.fromHours || !dormEst) return { total: base.total, base, workTrade: null }
+  if (!w || !hours || hours < w.fromHours || !dormEst) {
+    const off = hoursOff(hours, base.nights)
+    const amount = off ? Math.min(off.amount, base.total) : 0
+    return { total: base.total - amount, base, workTrade: null, hoursOff: off ? { ...off, amount } : null }
+  }
   const food = w.perDay * base.nights
   const isDorm = place.tags.includes('dorm-bed')
   const total = isDorm ? food : Math.max(food, base.total - dormEst.total + food)
-  return { total, base, workTrade: { food, perDay: w.perDay, credit: base.total - total, dorm: isDorm } }
+  return { total, base, workTrade: { food, perDay: w.perDay, credit: base.total - total, dorm: isDorm }, hoursOff: null }
 }
 
 /**

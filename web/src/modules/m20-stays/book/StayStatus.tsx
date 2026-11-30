@@ -27,11 +27,13 @@ import { SummaryCard, type SummaryRow } from './SummaryCard'
 type Tint = 'green' | 'yellow' | 'blue' | 'violet' | 'red'
 interface Look { icon: IconName; tint: Tint; label: string; line: string }
 
-export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onChange, onCancel, onFinish }: {
+export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cancelling = false, onChange, onCancel, onFinish }: {
   v: PrivateView; book: BookData; x: FinishExtras; token: string
   /** Who's looking: the way into the portal depends on it */
   viewer?: 'visitor' | 'mine' | 'signed-in'
   error: string
+  /** "Yes, cancel" was tapped: busy until the cancelled page is in */
+  cancelling?: boolean
   onChange: () => void; onCancel: () => void
   /** Open Finish booking: the whole of it, or only paying the rest */
   onFinish: (what: 'all' | 'balance') => void
@@ -95,6 +97,15 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
   const cancelRules = (x.agreements.stay?.parts ?? []).flatMap(p => p.sections).filter(sec => /cancel/i.test(sec.title))
     .flatMap(sec => sec.md.split('\n').filter(l => /^\s*[-*]\s/.test(l) && /\byou cancel/i.test(l)).map(l => l.replace(/^\s*[-*]\s+/, '- ')))
   const arriveIn = s.check_in ? Math.max(0, Math.ceil((Date.parse(`${s.check_in}T00:00Z`) - Date.now()) / 86400000)) : null
+  // Cancelled after paying: what they paid and, from the same agreement, what becomes of it (credit, or forfeited), with
+  // its line on passing credit on (QA re-test, 29 Nov: the cancelled page didn't remind them the deposit becomes credit)
+  const cancelled = s.stage === 'not_coming' && s.closed_as !== 'declined'
+  const paid = v.payments.filter(p => p.checked_at).reduce((sum, p) => sum + Number(p.amount ?? 0), 0)
+  const creditRules = (x.agreements.stay?.parts ?? []).flatMap(p => p.sections).filter(sec => /cancel/i.test(sec.title))
+    .flatMap(sec => sec.md.split('\n').filter(l => /^\s*[-*]\s/.test(l) && /\byou cancel|^\s*[-*]\s+\**credit\b/i.test(l)).map(l => l.replace(/^\s*[-*]\s+/, '- ')))
+  // One way to the account on the page: the card below, never a second Sign in or Join the portal under it. Not once
+  // the stay is cancelled (QA re-test, 29 Nov)
+  const accountCard = viewer === 'visitor' && !!v.me.email && s.stage !== 'not_coming'
 
   // One main action
   const payRest = booker && booked && x.due > 0 && !x.waiting
@@ -146,9 +157,15 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
               account; Sonia, 29 Nov: "let's go with the proposal") */}
           {/* A guest (the booking's "Continue as a guest") sees it closed: "Keep visiting as a guest, or Create your account".
               With their account (Create account in the booking, confirmed by opening this link): sign in */}
-          {viewer === 'visitor' && v.me.email && (x.hasAccount
+          {accountCard && (x.hasAccount
             ? <AccountBox token={token} email={v.me.email} first ready />
             : <AccountBox token={token} email={v.me.email} first={!(v.me.is_booker && s.answers.account === 'guest')} />)}
+          {cancelled && booker && paid > 0 && (
+            <div className="rs-note rs-note--doc">
+              <p><Icon name="alert" size={16} /> You paid {money(paid, s.currency)}{x.vat ? ` (${x.vat})` : ''}. {creditRules.length ? 'From your stay agreement:' : 'The team will write to you about it.'}</p>
+              {creditRules.length > 0 && <Md md={creditRules.join('\n')} />}
+            </div>
+          )}
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.vat ? ` (${x.vat})` : ''}{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
@@ -162,13 +179,14 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
             <div className="rs-go">
               <div className="rs-go__btns">
                 <a className="sb-go" href="/about" target="_blank" rel="noopener"><Icon name="compass" size={16} /> Explore the portal</a>
-                {/* With their account, Join the portal said the opposite of "Your account is ready" (QA, 29 Nov) */}
-                {x.hasAccount
+                {/* With the account card above, a second Sign in or Join the portal here said the same twice (QA re-test,
+                    29 Nov); with their account, Join the portal said the opposite of "Your account is ready" (QA, 29 Nov) */}
+                {!accountCard && (x.hasAccount
                   ? <a className="rs-go__soft" href="/auth/login"><Icon name="key" size={16} /> Sign in</a>
-                  : <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>}
+                  : <a className="rs-go__soft" href="/join" target="_blank" rel="noopener"><Icon name="users" size={16} /> Join the portal</a>)}
               </div>
               {x.hasAccount
-                ? <p className="rs-go__line"><Icon name="key" size={14} /> Sign in to come back to your stay, or keep this link.</p>
+                ? !accountCard && <p className="rs-go__line"><Icon name="key" size={14} /> Sign in to come back to your stay, or keep this link.</p>
                 : <p className="rs-go__line"><Icon name="link" size={14} /> Keep this link: it&apos;s how you come back to your stay until you choose a password.</p>}
             </div>
           ) : (
@@ -194,8 +212,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, onCha
               </>
             : <p>{asked ? 'Nothing has been paid, so nothing is lost.' : `Nothing has been paid yet, so nothing is lost. Your ${room ? 'room' : 'place'} goes back to others.`}</p>}
           <div className="rs-cancel__btns">
-            <button type="button" className="sb-go" onClick={() => setAsking(false)}>Keep {asked ? 'my request' : 'my stay'}</button>
-            <button type="button" className="rs-cancel__yes" onClick={onCancel}>Yes, cancel</button>
+            <button type="button" className="sb-go" disabled={cancelling} onClick={() => setAsking(false)}>Keep {asked ? 'my request' : 'my stay'}</button>
+            {/* Busy until the cancelled page is in: about 5 s with nothing changing, so guests tapped twice (QA re-test, 29 Nov) */}
+            <button type="button" className="rs-cancel__yes" disabled={cancelling} aria-busy={cancelling} onClick={onCancel}>{cancelling ? 'Cancelling…' : 'Yes, cancel'}</button>
           </div>
         </div>
       )}

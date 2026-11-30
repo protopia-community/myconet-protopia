@@ -24,19 +24,23 @@ export function PrivateStay({ v, token, book, x, viewer = 'visitor', children }:
   const [reading, startReading] = useTransition()
   const [closing, setClosing] = useState(false)
   if (closing && !reading) { setClosing(false); setFinishing('') }
+  // "Yes, cancel" stays busy until the cancelled page is in (QA re-test, 29 Nov: about 5 s with nothing changing)
+  const [cancelling, setCancelling] = useState<'' | 'sending' | 'reading'>('')
+  if (cancelling === 'reading' && !reading) setCancelling('')
   const closeFinish = () => { setClosing(true); startReading(() => router.refresh()) }
 
   if (editing) return <BookFlow data={book} siteKey="" mode="edit" initial={v.values} token={token} onDone={() => setEditing(false)} />
   if (finishing) return <FinishFlow v={v} token={token} x={x} balance={finishing === 'balance'} closing={closing} onClose={closeFinish} />
 
   async function cancel() {
-    setError('')
-    const res = await fetch(`/api/stays/link/${token}/cancel`, { method: 'POST' })
-    if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? 'Could not cancel it.')
-    router.refresh()
+    if (cancelling) return
+    setError(''); setCancelling('sending')
+    const res = await fetch(`/api/stays/link/${token}/cancel`, { method: 'POST' }).catch(() => null)
+    if (!res?.ok) { setCancelling(''); return setError((res ? await res.json().catch(() => ({})) : {}).error ?? 'Could not cancel it. Please try again.') }
+    setCancelling('reading'); startReading(() => router.refresh())
   }
 
   // Every state the guest can land on: the wizard's look, one main action (StayStatus; decisions #120, #122)
-  return <>{children}<StayStatus v={v} book={book} x={x} token={token} viewer={viewer} error={error}
+  return <>{children}<StayStatus v={v} book={book} x={x} token={token} viewer={viewer} error={error} cancelling={!!cancelling}
     onChange={() => setEditing(true)} onCancel={cancel} onFinish={what => setFinishing(what)} /></>
 }

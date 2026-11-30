@@ -14,7 +14,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import '../sheets.css'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
 import { STATUS_LABEL, type Status } from '../lib/stages'
-import { ACTION_ORDER, rowStatus, stc } from './status-ui'
+import { ACTION_ORDER, NO_WORK_TRADE, rowStatus, stc } from './status-ui'
 import { PresenceBadge } from './PresenceBadge'
 import type { StayAccess } from '../lib/types'
 import { nextAction } from './next-action'
@@ -281,7 +281,7 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                         <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : r.sheet.hoursOff ? `the place for these dates, less ${money(r.sheet.hoursOff.perMonth, r.stay?.currency)} a month for ${r.sheet.hoursOff.hours} hours a week` : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
                       )
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
-                      : c === 'hours' && r.sheet && !r.sheet.hours ? <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>
+                      : c === 'hours' && r.sheet && !r.sheet.hours ? (r.sheet.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>)
                       : cell(r, c) || <span className="sh-none">–</span>}
                     </td>
                   ))}

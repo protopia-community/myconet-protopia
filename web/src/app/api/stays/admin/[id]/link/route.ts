@@ -19,7 +19,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (!booker) return NextResponse.json({ error: 'This stay has no booker yet.' }, { status: 404 })
   try {
     const service = createServiceClient()
-    const token = await issueLink(service, booker.id)
+    const token = await issueLink(service, booker.id, { handed: true })
     await logStay(service, id, 'link_sent', { by: gate.userId, body: 'Private link copied, to send by hand', data: { person: booker.id, by_hand: true } })
     return NextResponse.json({ ok: true, link: stayLink(appUrl(), token) }, { headers: { 'cache-control': 'no-store' } })
   } catch (e) {

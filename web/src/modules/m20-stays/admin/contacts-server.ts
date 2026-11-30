@@ -81,6 +81,8 @@ export interface ContactRow {
     /** Only where it was asked: a women's or men's dorm bed */
     gender: 'F' | 'M' | null
     hours: number | null
+    /** They answered the booking's work-trade question with "Not this time" (no hours, not added by hand) */
+    noWorkTrade: boolean
     /** Work-trade (lib/work-trade.ts): 20+ hours a week cover the bed, and food is $20 a day */
     covered: boolean
     /** Food for the stay when the bed is covered (perDay × nights) */
@@ -275,7 +277,10 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
   // Under 20 hours (#141 follow-up): every `everyHours` a week take `offPerMonth` off a month, so the place less that
   const off = !wt.covered ? price?.hoursOff ?? null : null
-  const autoTotal = price?.workTrade || off ? price!.total : wt.food
+  // Every stay gets the price list's estimate (re-test 29 Nov: a plain guest showed "–" here and a blank Approve total
+  // while the panel said "About $390"): work-trade, hours off or the plain price, as the stay page's stayEstimate. Only
+  // without prices does work-trade fall back to its food
+  const autoTotal = price ? price.total : wt.food
   // Food charges replace the automatic food (Sonia, 29 Nov: "food charges replace the auto food"): once the team adds
   // one, work-trade leaves only the difference for a nicer place (nothing for a dorm bed) and the charges say the food
   const foodCharged = charges.some(c => c.kind === 'food')
@@ -298,9 +303,11 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
     elsewhere: !!s.booked_before, estimate, vat,
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
-    hours: s.hours_per_week, role: staff?.role ?? null,
+    hours: s.hours_per_week, noWorkTrade: !s.hours_per_week && s.entered_via !== 'hand', role: staff?.role ?? null,
     covered: wt.covered, food: wt.food, owedNote: total === null && !byNote && autoTotal !== null
-      ? (off ? 'hours off' : price?.workTrade && !price.workTrade.dorm ? (foodCharged ? 'difference' : 'difference + food') : (foodCharged ? null : 'food'))
+      ? (off ? 'hours off'
+        : price?.workTrade ? (price.workTrade.dorm ? (foodCharged ? null : 'food') : (foodCharged ? 'difference' : 'difference + food'))
+        : !price && wt.covered && !foodCharged ? 'food' : null)
       : null,
     hoursOff: off ? { hours: off.hours, perMonth: off.perMonth } : null,
     foodCharged,

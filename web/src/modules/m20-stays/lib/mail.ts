@@ -31,12 +31,23 @@ export function afterResponse(service: SupabaseClient, stayId: string, task: () 
 /**
  * Sends one message to each address (nobody sees the others) and logs it on the stay. `'team'`: the admins and the
  * hospitality lead(s), looked up then. A message written from the stay's facts (the summary card, the subject's
- * place and reference) reads them here, once. **After the response** (`afterResponse`), unless `wait` (the daily
- * job, which nobody waits on and which sends many). Never throws
+ * place and reference) reads them here, once. **After the response** (`afterResponse`), unless `wait`: the daily
+ * job (nobody waits on it), and the one email a guest's screen reports on ("We sent a link", "Sent again": QA, 29 Nov,
+ * they said sent while the log said "email not sent"). Says what happened: 'sent', 'failed' (or no email sender),
+ * 'nobody' to send to, or 'later' (after the response). A guest it reached gets `link_sent_at`. Never throws
  */
+export type SendOutcome = 'sent' | 'failed' | 'nobody' | 'later'
 export async function sendStayMessage(service: SupabaseClient, stayId: string, to: string[] | 'team', email: StayEmail, who: 'guest' | 'team',
-  opts: { keepStayPeople?: boolean; wait?: boolean } = {}) {
-  if (!opts.wait) { afterResponse(service, stayId, () => sendStayMessage(service, stayId, to, email, who, { ...opts, wait: true })); return }
+  opts: { keepStayPeople?: boolean; wait?: boolean } = {}): Promise<SendOutcome> {
+  if (!opts.wait) { afterResponse(service, stayId, () => sendStayMessage(service, stayId, to, email, who, { ...opts, wait: true })); return 'later' }
+  try { return await sendNow(service, stayId, to, email, who, opts) } catch (e) {
+    await logStay(service, stayId, 'email_not_sent', { body: (e instanceof Error ? e.message : String(e)).slice(0, 200), data: { to: who } })
+    return 'failed'
+  }
+}
+
+async function sendNow(service: SupabaseClient, stayId: string, to: string[] | 'team', email: StayEmail, who: 'guest' | 'team',
+  opts: { keepStayPeople?: boolean }): Promise<SendOutcome> {
   const recipients = to === 'team' ? await teamEmails(service) : to
   // Stand-in addresses (people from the old sheets, ghost profiles) can't receive mail: they're left out
   let list = [...new Set(recipients.map(t => realEmail(t)?.toLowerCase() ?? '').filter(Boolean))]
@@ -48,12 +59,12 @@ export async function sendStayMessage(service: SupabaseClient, stayId: string, t
       list = list.filter(e => !onStay.has(e))
     } catch { /* can't tell who's on the stay: send to nobody rather than to the guest */ list = [] }
   }
-  if (!list.length) return
+  if (!list.length) return 'nobody'
   const msg = typeof email === 'function' ? email(await loadStayFacts(service, stayId)) : email
   const mail = renderEmail(msg, PORTAL, appUrl())
   if (!mailOn()) {
     await logStay(service, stayId, 'email_not_sent', { body: `${msg.subject} (to the ${who}: no email sender yet, STAYS_SMTP_PASSWORD)`, data: { to: who, count: list.length } })
-    return
+    return 'failed'
   }
   let errors: (string | null)[]
   try {
@@ -70,6 +81,12 @@ export async function sendStayMessage(service: SupabaseClient, stayId: string, t
     body: failed ? `${msg.subject} (to the ${who}: ${errors.find(Boolean)?.slice(0, 200)})` : `${msg.subject} (to the ${who})`,
     data: { to: who, count: list.length, failed },
   })
+  // Every guest email carries their private link: those it reached have had one sent
+  const reached = list.filter((_, i) => !errors[i])
+  if (who === 'guest' && reached.length) {
+    await service.from('stay_people').update({ link_sent_at: new Date().toISOString() }).eq('stay_id', stayId).in('email', reached).is('link_sent_at', null)
+  }
+  return failed ? 'failed' : 'sent'
 }
 
 /**

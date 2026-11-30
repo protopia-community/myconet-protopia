@@ -568,3 +568,12 @@
 
 /* A line that must be read whole (Finish booking's "You paid $X with the reference …"; QA re-test, 29 Nov: cut off on a phone) */
 .sb-line--wrap b { display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }
+
+/* The last re-test (29 Nov): "Yes, cancel" busy while it cancels; a cancelled paid stay says what becomes of the money;
+   Finish booking says VAT once for the stay's table; the whole stay paid with both Wise links */
+.rs-cancel__yes:disabled, .rs-cancel .sb-go:disabled { cursor: default; opacity: .6; text-decoration: none; }
+.rs-note--doc { display: grid; gap: 8px; align-items: start; line-height: 1.45; }
+.rs-note--doc p { display: flex; gap: 8px; margin: 0; }
+.rs-note--doc p > svg { flex: none; margin-top: 3px; }
+.rs-note--doc ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-weight: 400; }
+.sb-wise2 { display: grid; gap: 8px; }

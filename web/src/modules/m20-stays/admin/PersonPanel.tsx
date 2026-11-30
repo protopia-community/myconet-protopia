@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
+import { linkStatus } from './link-status'
 import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
 import { showPhone } from '../book/PhoneField'
 import { nights } from '../lib/deal'
@@ -31,16 +32,19 @@ import { PRESENCE, PresenceBadge } from './PresenceBadge'
 import { EVENT_LABEL, eventBody } from '../lib/event-words'
 import { foodPerDay, workTradeOf } from '../lib/work-trade'
 import { COL_LABEL, cell, type Col } from './SheetTable'
-import { rowStatus } from './status-ui'
+import { NO_WORK_TRADE, rowStatus } from './status-ui'
 
 const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', full_time: 'Yes, full-time' }
 const EVENT = EVENT_LABEL
 
-export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: Ctx; stayId?: string; onClose: () => void }) {
+export function PersonPanel({ r, ctx, stayId, decide = false, onClose }: { r: ContactRow; ctx: Ctx; stayId?: string; decide?: boolean; onClose: () => void }) {
   const s = r.stay
   const openId = stayId ?? s?.id
   // The whole stay, as its page reads it; null while loading, false if it couldn't be read (the row's facts show)
   const [d, setD] = useState<StayDetail | null | false>(null)
+  // Bumped after an action here (Check payment, Approve…), so the panel reads the stay again: the money and the log
+  // followed only a reload before (re-test 29 Nov: "Deposit paid" but "Still to pay $390 · 1 to check")
+  const [seen, setSeen] = useState(0)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
@@ -53,9 +57,16 @@ export function PersonPanel({ r, ctx, stayId, onClose }: { r: ContactRow; ctx: C
       .then(async (res): Promise<StayDetail | false> => (res.ok ? await res.json() as StayDetail : false))
       .then(x => { if (live) setD(x) }, () => { if (live) setD(false) })
     return () => { live = false }
-  }, [openId])
+  }, [openId, seen])
+  // Opened to decide: once the stay has loaded (the sections move), bring Approve and Decline into view
+  const loaded = d !== null
+  useEffect(() => {
+    if (!decide || !loaded) return
+    const el = document.querySelector('.pp-sheet .ct-decide')
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [decide, loaded, openId])
   const log = d ? d.events.slice(0, 10) : null
-  const actions = s ? <Row r={r} ctx={ctx} actionsOnly /> : null
+  const actions = s ? <Row r={r} ctx={ctx} actionsOnly onDone={() => setSeen(n => n + 1)} /> : null
 
   return (
     <div className="pp" role="dialog" aria-modal="true" aria-label={r.name}>
@@ -163,7 +174,7 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       </Sec>
       <Sec icon="handshake" title="Work-trade">
         {row(COL_LABEL.type, x ? <>{x.guestTypeLabel}{x.guestTypeSet ? '' : quiet(' · worked out from nights and hours')}</> : null)}
-        {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : unknown)}
+        {row(COL_LABEL.hours, x?.hours ? `${x.hours}` : x?.noWorkTrade ? quiet(NO_WORK_TRADE) : unknown)}
         {row('Bed and food', x?.elsewhere ? moneyElsewhere() : s.total !== null ? 'As agreed with the team' : x?.covered ? `Their hours pay for a dorm bed · food ${usd(foodPerDay())} a day${x.owedNote === 'difference + food' ? ' · this place costs the difference' : ''}` : x?.hoursOff ? `Pays for the place, ${usd(x.hoursOff.perMonth)} off a month for ${x.hoursOff.hours} hours a week` : x?.hours ? 'Pays for the place' : null)}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
@@ -259,7 +270,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
         <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : quiet('No email')}</dd>
         <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{showPhone(phone)}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
         <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
-        {booker && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
+        {booker && <><dt>Private link</dt><dd>{linkStatus(booker, d.events)}</dd></>}
       </Sec>
       <Sec icon="bed" title="Accommodation">
         <dt>Room</dt><dd>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}{room && r.sheet?.roomType && r.sheet.roomType !== room ? quiet(` · ${r.sheet.roomType}`) : null}{stay.wish ? quiet(` · they'd like: ${stay.wish}`) : null}</dd>
@@ -278,7 +289,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
             : `They pay for the place (${wt.fromHours}+ hours a week cover a dorm bed)`}</dd>
           <dt>Would help with</dt><dd>{stay.skills.length ? stay.skills.join(', ') : quiet('Not said')}</dd>
           {a.daily_work && <><dt>Own job or projects</dt><dd>{DAILY[String(a.daily_work)] ?? String(a.daily_work)}</dd></>}
-        </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not recorded</span> : quiet('No work-trade this stay')}</dd></>}
+        </> : <><dt>Hours a week</dt><dd>{stay.entered_via === 'hand' ? <span className="pp-unknown">not recorded</span> : quiet(NO_WORK_TRADE)}</dd></>}
       </Sec>
       <Sec icon="briefcase" title="Deal and payment">
         <PanelMoney m={m} stay={stay} toCheck={toCheck} />

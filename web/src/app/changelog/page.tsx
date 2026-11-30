@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.163.0',
+    date: '2026-11-30',
+    title: 'Stays: work-trade under the full hours lowers the price; the stay page fits a 1024-wide screen',
+    items: ['Stays (communities that turn it on): work-trade under the full hours can take a set amount off the price for every few hours a week, pro rata for shorter stays, in the booking, the stay page and the team\'s views. A community sets it with stays.food.everyHours and offPerMonth; it\'s off by default.', 'Stays: a total the team sets says when VAT is included, and a cancelled stay with nothing paid says so once.', 'Stays: the stay page fits a 1024-wide screen, phone numbers are grouped for reading, and \\"Own job or projects\\" is one of the work-trade answers.'],
+  },
+  {
     version: 'v4.162.0',
     date: '2026-11-29',
     title: 'Stays: Your account in the booking, one money breakdown, People on a phone, and the booking QA pass',

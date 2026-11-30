@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
+import { linkStatus } from './link-status'
 import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
 import { showPhone } from '../book/PhoneField'
 import { nights } from '../lib/deal'
@@ -269,7 +270,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
         <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : quiet('No email')}</dd>
         <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{showPhone(phone)}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
         <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
-        {booker && <><dt>Private link</dt><dd>{booker.link_opened_at ? `Opened ${dayAt(booker.link_opened_at)}` : booker.link_sent_at ? 'Sent, not opened yet' : 'Not sent'}</dd></>}
+        {booker && <><dt>Private link</dt><dd>{linkStatus(booker, d.events)}</dd></>}
       </Sec>
       <Sec icon="bed" title="Accommodation">
         <dt>Room</dt><dd>{room ?? (stay.nothing_free ? 'Nothing they wanted was available' : 'No room yet')}{room && r.sheet?.roomType && r.sheet.roomType !== room ? quiet(` · ${r.sheet.roomType}`) : null}{stay.wish ? quiet(` · they'd like: ${stay.wish}`) : null}</dd>

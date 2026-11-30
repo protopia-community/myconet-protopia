@@ -233,7 +233,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     const res = await fetch(mode === 'edit' ? `/api/stays/link/${token}/update` : '/api/stays/request', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     })
-    const out = await res.json().catch(() => ({})) as { error?: string; link?: string | null; email?: string; waiting?: boolean; ref?: string }
+    const out = await res.json().catch(() => ({})) as { error?: string; link?: string | null; email?: string; waiting?: boolean; ref?: string; emailed?: boolean }
     setBusy(false)
     if (!res.ok) {
       setError(out.error ?? 'Something went wrong. Please try again.')
@@ -244,7 +244,7 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     try { sessionStorage.removeItem(saveKey.current) } catch { /* nothing kept */ }
     saveKey.current = ''
     setPassword('')
-    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp, ref: out.ref ?? null, guest: v.account === 'guest' })
+    setSent({ email: out.email ?? v.booker.email, link: out.link ?? null, waiting: !!out.waiting, noWhatsapp: !!v.noWhatsapp, ref: out.ref ?? null, guest: v.account === 'guest', emailed: out.emailed !== false })
   }
 
   if (sent) return <Sent sent={sent} />
@@ -594,7 +594,7 @@ function Seg<K extends string>({ value, options, onPick, label }: { value: K | '
   )
 }
 
-interface SentInfo { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean; ref: string | null; guest?: boolean }
+interface SentInfo { email: string; link: string | null; waiting: boolean; noWhatsapp?: boolean; ref: string | null; guest?: boolean; emailed: boolean }
 
 /**
  * The request is in (the QA pass, 29 Nov): its reference, where the link went, "Didn't get the email? Send it again"
@@ -602,12 +602,16 @@ interface SentInfo { email: string; link: string | null; waiting: boolean; noWha
  * otherwise a look around the community while they wait (not only "About")
  */
 function Sent({ sent }: { sent: SentInfo }) {
-  const [again, setAgain] = useState<'' | 'busy' | 'done' | 'limited' | 'error'>('')
+  const [again, setAgain] = useState<'' | 'busy' | 'done' | 'failed' | 'limited' | 'error'>('')
+  // Did a link reach them, by the request or a "Send it again"? Only then do the words say it's there (QA, 29 Nov)
+  const [gotOne, setGotOne] = useState(sent.emailed)
   async function sendAgain() {
     setAgain('busy')
-    const res = await fetch('/api/stays/lost-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: sent.email }) }).catch(() => null)
-    const out = res?.ok ? await res.json().catch(() => ({})) as { limited?: boolean } : null
-    setAgain(!out ? 'error' : out.limited ? 'limited' : 'done')
+    // With the reference the route says honestly whether it went out (the email and the reference are theirs)
+    const res = await fetch('/api/stays/lost-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: sent.email, ref: sent.ref }) }).catch(() => null)
+    const out = res?.ok ? await res.json().catch(() => ({})) as { limited?: boolean; sent?: boolean } : null
+    if (out?.sent) setGotOne(true)
+    setAgain(!out ? 'error' : out.limited ? 'limited' : out.sent === false ? 'failed' : 'done')
   }
   return (
     <div className="sb">
@@ -618,13 +622,18 @@ function Sent({ sent }: { sent: SentInfo }) {
         {sent.link
           ? <p className="sb-help">It&apos;s on your private page, where you can change it until we answer.</p>
           : <>
-            {sent.guest
+            {!sent.emailed
+              ? <p className="sb-help">We couldn&apos;t email your private link to <b>{sent.email}</b> just now. Your request is in: tap Send it again, or write to us on WhatsApp{sent.guest ? '' : ' (your account starts when you open the link)'}.</p>
+              : sent.guest
               ? <p className="sb-help">We sent a private link to <b>{sent.email}</b>. Keep that email: the link is how you come back to your stay, and where you can create your {COMMUNITY_NAME} Portal account later.</p>
               : <p className="sb-help">We sent a link to <b>{sent.email}</b>. Open it to confirm it&apos;s you: that starts your {COMMUNITY_NAME} Portal account. From then on, sign in with your email and your password.</p>}
             <p className="sb-note sb-done__again">{again === 'done' ? <>Sent again. Look in Spam or Promotions too.</>
-              : again === 'limited' ? <>We sent it a moment ago, so not again yet: look in your inbox, and in Spam or Promotions.</>
+              : again === 'failed' ? <>That didn&apos;t go out either. Write to us on WhatsApp and we&apos;ll send your link. <button type="button" onClick={sendAgain}>Try again</button></>
+              : again === 'limited' ? (gotOne
+                ? <>We sent it a moment ago, so not again yet: look in your inbox, and in Spam or Promotions.</>
+                : <>You&apos;ve tried several times today, so we didn&apos;t send another. Write to us on WhatsApp and we&apos;ll send your link.</>)
               : again === 'error' ? <>That didn&apos;t work. <button type="button" onClick={sendAgain}>Try again</button></>
-              : <>Didn&apos;t get the email? <button type="button" disabled={again === 'busy'} onClick={sendAgain}>{again === 'busy' ? 'Sending…' : 'Send it again'}</button></>}</p>
+              : <>{gotOne ? "Didn't get the email?" : 'Try again?'} <button type="button" disabled={again === 'busy'} onClick={sendAgain}>{again === 'busy' ? 'Sending…' : 'Send it again'}</button></>}</p>
           </>}
         <p className="sb-note">{sent.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll reach out on WhatsApp within 48 hours."}</p>
       </div>

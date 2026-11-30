@@ -23,6 +23,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `instance/design/screenshots/people-money-3-2026-11-29/`.
 - Core later? yes, with the next stays round.
 
+## 2026-11-29 — Link emails say whether they went out (Claude, for Sonia) · **core exception**
+- What: the request and "Send it again" wait for the guest's one email and say whether it went out (lost-link says so
+  only with the stay's reference too); `link_sent_at` only when an email really reached them or a link was handed over;
+  Admin's Private link says when the last email failed. No migration.
+- Why: the coordinator's final re-test of the account step, 29 Nov (P2).
+- Files: `web/src/modules/m20-stays/lib/{mail,server}.ts`, `web/src/app/api/stays/{request,lost-link,admin/[id]/link}/route.ts`,
+  `web/src/app/stay/me/route.ts`, `web/src/modules/m20-stays/book/{BookFlow,LostLink}.tsx`,
+  `web/src/modules/m20-stays/admin/{PersonPanel.tsx,StayPage.tsx,link-status.ts}`, `changes/lost-link-honest.md`.
+- Core later? yes, with the next Stays batch (`npm run upstream`).
+
 ## 2026-11-29 — Work-trade under 20 hours, on-site imports Booked before (Claude, for Sonia) · **core exception**
 - What: under 20 hours a week, USD 150 off a month for every full 5 hours (`stays.food.everyHours: 5`,
   `offPerMonth: 150` in `instance/config.jsonc`; `lib/work-trade.ts › hoursOff`), shown wherever the price shows; the

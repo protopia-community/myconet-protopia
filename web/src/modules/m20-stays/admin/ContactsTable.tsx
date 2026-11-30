@@ -56,6 +56,9 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const [type, setType] = useState<GuestType | ''>('')
   const [month, setMonth] = useState('')
   const [openKey, setOpenKey] = useState('')
+  // Opened from a review card's "Approve or decline": the panel scrolls to those buttons (on a phone they were a long
+  // scroll down, re-test 29 Nov)
+  const [decideOpen, setDecideOpen] = useState(false)
   // The grid (the team's sheet's columns) is the default on a computer, Cards on a phone (the grid needs width);
   // Cards has every action in the row. The choice is remembered on this device, per screen size (one key used to
   // switch a computer to Cards when Cards was picked on a phone)
@@ -109,7 +112,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
 
   return (
     <div className="ct">
-      {(review.length > 0 || joins.length > 0) && <ReviewStrip review={review} joins={joins} ctx={ctx} onOpen={r => setOpenKey(r.key)} />}
+      {(review.length > 0 || joins.length > 0) && <ReviewStrip review={review} joins={joins} ctx={ctx} onOpen={(r, decide) => { setOpenKey(r.key); setDecideOpen(!!decide) }} />}
 
       <h2 className="sty-h2">Contacts</h2>
       <div className="ct-tools">
@@ -183,7 +186,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
         </div>
       )}
       {needsOnly && shown.length > 0 && <p className="ct-empty"><button type="button" onClick={() => setNeedsOnly(false)}>Show everyone</button></p>}
-      {open && <PersonPanel r={open} ctx={ctx} onClose={() => setOpenKey('')} />}
+      {open && <PersonPanel r={open} ctx={ctx} decide={decideOpen} onClose={() => { setOpenKey(''); setDecideOpen(false) }} />}
     </div>
   )
 }
@@ -193,7 +196,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
  * application, side by side, scrolling sideways when there are more; a short list on a phone. The card opens the
  * person; its button is their one next action.
  */
-function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joins: JoinApp[]; ctx: Ctx; onOpen: (r: ContactRow) => void }) {
+function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joins: JoinApp[]; ctx: Ctx; onOpen: (r: ContactRow, decide?: boolean) => void }) {
   return (
     <section className="rv" aria-labelledby="rv-h">
       <h2 id="rv-h" className="sty-h2">Applications to review <span className="sty-n">{review.length + joins.length}</span></h2>
@@ -218,9 +221,9 @@ function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joi
               {!!s.clash?.length && <ClashLine clash={s.clash} />}
               {wa ? <a className="rv-go" href={wa} target="_blank" rel="noopener">{a.label}</a>
                 : a.key === 'email' && r.email ? <a className="rv-go" href={`mailto:${r.email}`}>{a.label}</a>
-                : <button type="button" className="rv-go" onClick={() => onOpen(r)}>{a.label}</button>}
+                : <button type="button" className="rv-go" onClick={() => onOpen(r, a.key === 'confirm')}>{a.label}</button>}
               {/* Decide from here: opens the side panel with Approve and Decline on top */}
-              {ctx.access.admin && a.key !== 'confirm' && <button type="button" className="rv-decide" onClick={() => onOpen(r)}>Approve or decline</button>}
+              {ctx.access.admin && a.key !== 'confirm' && <button type="button" className="rv-decide" onClick={() => onOpen(r, true)}>Approve or decline</button>}
             </article>
           )
         })}
@@ -246,7 +249,7 @@ export function ActionList({ rows, access, today, meetLink, holdDays, title, emp
 }
 
 /** One person's row (Cards) and, with `actionsOnly`, just their actions and panels (the side panel) */
-export function Row({ r, ctx, actionsOnly = false, onOpen }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean; onOpen?: () => void }) {
+export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean; onOpen?: () => void; onDone?: () => void }) {
   const router = useRouter()
   const supabase = createClient()
   const { access, today, meetLink, holdDays } = ctx
@@ -265,7 +268,7 @@ export function Row({ r, ctx, actionsOnly = false, onOpen }: { r: ContactRow; ct
       const res = await fn()
       if (res instanceof Response) { if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `Failed (${res.status})`) }
       else if (res.error) throw new Error(res.error.message)
-      setPanel(''); setMore(false); setDone(label); router.refresh()
+      setPanel(''); setMore(false); setDone(label); router.refresh(); onDone?.()
       setTimeout(() => setDone(''), 3000)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
   }
@@ -449,10 +452,14 @@ function ConfirmPanel({ r, busy, holdDays, onConfirm }: { r: ContactRow; busy: b
   return (
     <div className="ct-form">
       <span>Approve {s.ref}: {s.room}, {dates(s.checkIn, s.checkOut)}. The room is held {holdDays} days and {r.name.split(' ')[0]} is emailed to finish booking.</span>
-      <div className="ct-line">
-        <input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="Total" aria-label="Total" />
-        <input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? `Deposit ${defaultDeposit(t)}` : 'Deposit'} aria-label="Deposit" />
-        <input className="v4-input" type="url" value={link} onChange={e => setLink(e.target.value)} placeholder={`Wise link (name it ${s.ref})`} aria-label="Wise payment link" />
+      <div className="ct-line ct-line--fields">
+        {/* Labels you can see (re-test 29 Nov: Total was a placeholder only, gone once a number was in) */}
+        <label className="ct-field"><small>Total{r.sheet?.estimate && s.total === null ? ' · the estimate' : ''}</small>
+          <input className="v4-input" inputMode="decimal" value={total} onChange={e => { setTotal(e.target.value); setDeposit('') }} placeholder="Total" /></label>
+        <label className="ct-field"><small>Deposit</small>
+          <input className="v4-input" inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} placeholder={t > 0 ? `${defaultDeposit(t)}` : 'Deposit'} /></label>
+        <label className="ct-field"><small>Wise payment link</small>
+          <input className="v4-input" type="url" value={link} onChange={e => setLink(e.target.value)} placeholder={`Name it ${s.ref}`} /></label>
         <button type="button" className="ct-chip ct-chip--go" disabled={busy || total === '' || !(t >= 0)}
           onClick={() => onConfirm({ total: t, deposit: deposit === '' ? defaultDeposit(t) : Number(deposit), holdDays, note: null, payLink: link })}>Approve the stay</button>
       </div>

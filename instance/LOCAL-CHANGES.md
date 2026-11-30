@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception**
+- What: the private stay page remembers the person on this device; the portal's Sign up fills in their name and email
+  and makes the account from the stay (no set-password email); Sign in fills in the email; an account confirmed
+  another way stops showing as a placeholder when the stay link opens. No migration. Note: `changes/stay-guest-account.md`.
+- Why only here for now: found in Sonia's whole-journey test; goes to core with the next round.
+- Files: `web/src/modules/m20-stays/lib/known-guest.ts`, `web/src/modules/m20-stays/book/{PrivateStay.tsx,private-server.ts}`,
+  `web/src/modules/m05-join/JoinNow.tsx`, `web/src/app/auth/login/page.tsx`.
+- Core later? yes
+
 ## 2026-11-29 — Round 5 is in core v4.163.1 (Claude, for Sonia)
 - #324 (link emails say whether they went out), #325 (People panel follows a checked payment; one estimate for every stay) and #326 (the last re-test items: cancel feedback, VAT once per block, Whole stay links) went to core as regen-Tribe/myconet#207, released as v4.163.1; their core-exception entries left this file. Only #286 (the next step shows only what's yours) stays Protopia-only, by Sonia's choice.
 

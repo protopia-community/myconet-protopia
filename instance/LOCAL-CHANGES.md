@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-11-29 — People: the panel follows a checked payment; one estimate for every stay (Claude, for Sonia) · **core exception**
+- What: the side panel reads the stay again after an action (Check payment showed the old money until a reload); a
+  plain guest gets the price list's estimate in the grid's To be paid and the Approve form's Total; labels on the
+  Approve form; "Approve or decline" opens the panel at those buttons; "None, not volunteering" for "Not this time".
+- Why: the coordinator's re-test of v4.161.3 (two P2s and P3s).
+- Files: `web/src/modules/m20-stays/admin/{PersonPanel.tsx,ContactsTable.tsx,SheetTable.tsx,contacts-server.ts,status-ui.ts}`,
+  `web/src/modules/m20-stays/contacts.css`, `changes/people-money-3.md`, screenshots in
+  `instance/design/screenshots/people-money-3-2026-11-29/`.
+- Core later? yes, with the next stays round.
+
 ## 2026-11-29 — Work-trade under 20 hours, on-site imports Booked before (Claude, for Sonia) · **core exception**
 - What: under 20 hours a week, USD 150 off a month for every full 5 hours (`stays.food.everyHours: 5`,
   `offPerMonth: 150` in `instance/config.jsonc`; `lib/work-trade.ts › hoursOff`), shown wherever the price shows; the

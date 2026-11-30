@@ -104,7 +104,7 @@ button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inher
 .sty-log li { display: grid; gap: 2px; font-size: 13px; }
 .sty-log small { color: var(--ink-4); font-size: 11px; }
 .sty-dl { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 15px; }
-/* At 1024 wide the right column is narrow: a long label ("Their 10 hours a week ($300 off a month)") took the whole width
+/* At 1024 wide the right column is narrow: a long label ("Their 10 hours a week ($X off a month)") took the whole width
    and the amounts broke one digit per line (the coordinator's re-test). Labels stop at 42% and wrap; amounts don't break */
 .sty-money dd { overflow-wrap: normal; }
 .sty-money dd b { white-space: nowrap; }

@@ -263,7 +263,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                   return wt.covered
                     ? <>Their hours pay for a dorm bed{wt.perDay ? `; food is ${money(wt.perDay, stay.currency)} a day` : ''}{roomRow && !(roomRow.tags ?? []).includes('dorm-bed') ? '. This place costs the difference from a dorm bed' : ''}</>
                     : (() => {
-                      // Under 20 hours: every 5 hours a week take USD 150 off a month (lib/work-trade.ts › hoursOff)
+                      // Under 20 hours: every `everyHours` a week take `offPerMonth` off a month (lib/work-trade.ts › hoursOff)
                       const off = hoursOff(stay.hours_per_week, 30)
                       return off
                         ? <>They pay for the place, {money(off.perMonth, stay.currency)} off a month for {off.hours} hours a week ({wt.fromHours}+ hours cover a dorm bed)</>

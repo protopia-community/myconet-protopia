@@ -275,7 +275,7 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   const total = s.total_amount === null ? null : Number(s.total_amount)
   // Without a total yet, work-trade still leaves something to pay (#128): a dorm bed its food, a nicer place the
   // difference plus food (stayPrice); that's what's to be paid until the team sets the deal
-  // Under 20 hours (#141 follow-up): every 5 hours a week take USD 150 off a month, so the place less that
+  // Under 20 hours (#141 follow-up): every `everyHours` a week take `offPerMonth` off a month, so the place less that
   const off = !wt.covered ? price?.hoursOff ?? null : null
   // Every stay gets the price list's estimate (re-test 29 Nov: a plain guest showed "–" here and a blank Approve total
   // while the panel said "About $390"): work-trade, hours off or the plain price, as the stay page's stayEstimate. Only

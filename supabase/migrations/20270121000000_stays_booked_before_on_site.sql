@@ -2,7 +2,7 @@
 -- 7 imported On site stays have no money in the portal either; their private page showed "Booked before Stays; money
 -- handled outside" as "Your deal"). Follows 20270119000000_stays_booked_before.sql: private.stay_from_booking now marks
 -- On site imports Booked before too, and writes no deal note for any import. Stays already in the database: each
--- community's own migration (Protopia: 20270121900000). Safe to run again.
+-- community's own migration (for example 2027012190xxxx). Safe to run again.
 
 create or replace function private.stay_from_booking(p_booking uuid)
  returns uuid language plpgsql security definer set search_path to ''

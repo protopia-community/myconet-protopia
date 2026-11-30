@@ -27,8 +27,11 @@ token"); deploy with `~/.local/bin/protopia-deploy` instead.
 **Clean-up:** every QA stay, signature, payment record, placeholder and QA account from the passes is deleted, and so
 is the QA admin `qa-admin@example.com` (its password removed from the coordinator's local env).
 
+**Round 5 done:** core #207 shipped as v4.163.1 (#324, #325, #326), Protopia update #329 merged cleanly (prep #328),
+live as v4.163.1 (11531b67). Drift now lists only #286's files (MenuV4, menu-server, DashboardV4, globals.css,
+instance.mjs, stays config, decisions, its change note): Protopia only, by Sonia's choice.
+
 **Open:**
-- Round 5 to core (#324, #325, #326) and #319/#321 out of `instance/LOCAL-CHANGES.md`; then drift is only #286 (Protopia only, Sonia's choice).
 - Sonia: merge `protopia-community/protopia-second-brain#1` (stay agreement v0.3, balance "before you arrive").
 - Sonia: a guest who paid the deposit and cancels before staying — back to the explorer role, or keep member?
 - Alban: extra days beyond a week (daily rate vs weekly cap).

@@ -11,7 +11,7 @@
  */
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { NO_FACTS, type StayFacts } from './email-facts'
-import { dates, day, dayAt, money, whatsappLink } from './show'
+import { dates, day, dayAt, money, waHello, whatsappLink } from './show'
 
 export interface CardRow { label: string; value: string; url?: string; strong?: boolean }
 export interface StayCard { title?: string; photo?: string | null; status?: { label: string; tone?: 'good' | 'bad' }; rows: CardRow[]; note?: string }
@@ -98,11 +98,12 @@ function guestCard(f: StayFacts, s: S | undefined, o: { extra?: CardRow[]; price
 }
 
 /** The booker's phone, as the team reaches them: WhatsApp, or call and text when they don't use it */
-function reachLinks(f: StayFacts, ref?: string | null): StayMessage['links'] {
+function reachLinks(f: StayFacts): StayMessage['links'] {
   const phone = f.booker?.phone
   if (!phone) return []
   if (f.noWhatsapp) return [{ label: 'Call', url: `tel:${phone}` }, { label: 'Text', url: `sms:${phone}` }]
-  const wa = whatsappLink(phone, `Hi ${f.booker?.first ?? ''}! This is ${COMMUNITY_NAME}, about your stay request${ref ? ` ${ref}` : ''}.`)
+  // A team email goes to several people, so the community writes ("Hey Ana, Protopia here."); the screens sign with a name
+  const wa = whatsappLink(phone, waHello({ guest: f.booker?.first, stage: f.stage }))
   return wa ? [{ label: 'WhatsApp', url: wa }] : []
 }
 
@@ -310,7 +311,7 @@ export function sourceForSubject(source: string): string | null {
 }
 
 const teamMsg = (f: StayFacts, m: Omit<StayMessage, 'reach' | 'why' | 'subject'> & { subject: string }): StayMessage =>
-  ({ links: reachLinks(f, f.ref), ...m, subject: withRef(m.subject, f), cardFirst: true, reach: TEAM_REACH, why: TEAM_WHY })
+  ({ links: reachLinks(f), ...m, subject: withRef(m.subject, f), cardFirst: true, reach: TEAM_REACH, why: TEAM_WHY })
 
 export const toTeam = {
   /**

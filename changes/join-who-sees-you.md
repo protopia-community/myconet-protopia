@@ -10,5 +10,5 @@ Sonia (29 Nov), on You're in: "this is confusing - no button to firmly confirm m
 (`m05-join/JoinNow.tsx`) now has a seventh screen, `share`, between A bit more about you and You're in: two options
 (Shared / Private, words in `core/lib/who-sees.ts`: `SHOWN`, `PRIVATE`), shared picked by default where Stays or the
 eyes are on (#126), and **Confirm and join**, which writes `show_to_members` and then calls `join_now()`. Skip for
-now on A bit more about you goes to it too. You're in shows the choice and Change (Edit profile). Decision #147
+now on A bit more about you goes to it too. You're in shows the choice and Change (Edit profile). Decision #148
 adds to #107 and #126. No migration.

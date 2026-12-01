@@ -17,7 +17,7 @@ import { defaultDeposit, nights } from '../lib/deal'
 import { paymentReady, STAY_SETTINGS } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
 import { BOOKED, canMoveStage, EARLY, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
-import { dates, day, fullName, money, sourceLabel, smsLink, telLink, whatsappLink, dayAt, when } from '../lib/show'
+import { dates, day, fullName, money, sourceLabel, smsLink, telLink, waHello, whatsappLink, dayAt, when } from '../lib/show'
 import { showPhone } from '../book/PhoneField'
 import type { StayAccess, StayChargeRow, StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
@@ -112,7 +112,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
   // "I don't have WhatsApp": Call and Text instead of wa.me
   const noWa = stay.answers?.no_whatsapp === true
-  const wa = noWa ? null : whatsappLink(phone)
+  const wa = noWa ? null : whatsappLink(phone, waHello({ guest: booker?.first_name, me: access.me, stage: stay.stage }))
   const toCheck = d.payments.find(p => !p.checked_at && (p.claimed_at || p.wise_seen))
   const canDecide = access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage)
   // Approve emails the Finish booking link: after it, sending it again isn't the next step (unless that email failed)

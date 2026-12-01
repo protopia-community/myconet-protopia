@@ -1,4 +1,6 @@
 /** How stays are written on screen and in emails: dates, money, names, WhatsApp. */
+import { COMMUNITY_NAME } from '@/core/lib/instance'
+import { EARLY, type Stage } from './stages'
 import type { StayPersonRow } from './types'
 
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -46,6 +48,18 @@ export const smsLink = (phone: string | null | undefined) => (phone ? `sms:${pho
 /** wa.me wants the number's digits with the country code, nothing else */
 export const whatsappLink = (phone: string | null | undefined, text?: string) =>
   phone ? `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}` : null
+
+/**
+ * The first line of a WhatsApp message to a guest, typed in for the team (Sonia, 1 Dec: "Hey Ana, Alban from Protopia
+ * here. Just saw your application", and never the PROTO reference). `me` is the signed-in team member's first name;
+ * without it (a team email, read by several people) the community writes. "Just saw your application" only while the
+ * stay is still an application; a booked or arrived guest gets the hello alone. They finish the message in WhatsApp.
+ */
+export function waHello(o: { guest?: string | null; me?: string | null; stage?: Stage | null }): string {
+  const who = o.me?.trim() ? `${o.me.trim()} from ${COMMUNITY_NAME}` : COMMUNITY_NAME
+  const applied = !!o.stage && (EARLY.includes(o.stage) || o.stage === 'waiting_list')
+  return `Hey${o.guest?.trim() ? ` ${o.guest.trim()}` : ''}, ${who} here.${applied ? ' Just saw your application' : ''} `
+}
 
 /** Where a stay came from, in words */
 /** What the guest typed in "How did you hear about us?", made readable: "insta" → "Instagram (they said)" */

@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.163.2',
+    date: '2026-12-01',
+    title: 'WhatsApp opens with a hello, signed by whoever sends it',
+    items: ['The WhatsApp buttons on a stay now open the chat with a first line already typed, like "Hey Ana, Alban from Protopia here. Just saw your application". You finish the message in WhatsApp.'],
+  },
+  {
     version: 'v4.163.1',
     date: '2026-11-30',
     title: 'Stays: link emails say whether they went out, People follows a checked payment, a clearer cancel',

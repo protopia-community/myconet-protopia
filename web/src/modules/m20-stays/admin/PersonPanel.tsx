@@ -15,7 +15,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Icon, Result } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { linkStatus } from './link-status'
-import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, whatsappLink } from '../lib/show'
+import { dates, dayAt, dayY, fullName, money, sourceLabel, telLink, waHello, whatsappLink } from '../lib/show'
 import { showPhone } from '../book/PhoneField'
 import { nights } from '../lib/deal'
 import { moneyElsewhere, stayMoney, type StayMoney } from '../lib/money'
@@ -87,7 +87,7 @@ export function PersonPanel({ r, ctx, stayId, decide = false, onClose }: { r: Co
           {s && <PanelClash d={d || null} rowClash={s.clash} />}
           {/* The stay page's sections, in its order: About them · Contact · Accommodation · Work-trade · Deal and
               payment · Next step (with the actions) · then Where they are and the Log */}
-          {s && d ? <StaySections d={d} r={r} actions={actions} /> : s ? <Facts r={r} loading={d === null} actions={actions} /> : (
+          {s && d ? <StaySections d={d} r={r} me={ctx.access.me} actions={actions} /> : s ? <Facts r={r} loading={d === null} actions={actions} /> : (
             <Sec icon="chat" title="Contact">
               <dt>Email</dt><dd>{r.email ?? <span className="sty-quiet">No email</span>}</dd>
               <dt>Phone</dt><dd>{(r.phone && showPhone(r.phone)) || <span className="sty-quiet">No number</span>}</dd>
@@ -242,7 +242,7 @@ function Presence({ r }: { r: ContactRow }) {
 }
 
 /** The stay page's sections, compact, with its labels: a heading and a short list each (the stay page has the long forms) */
-function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions: React.ReactNode }) {
+function StaySections({ d, r, me, actions }: { d: StayDetail; r: ContactRow; me?: string | null; actions: React.ReactNode }) {
   const { stay } = d
   const a = stay.answers ?? {}
   const booker = d.people.find(p => p.is_booker) ?? d.people[0]
@@ -268,7 +268,7 @@ function StaySections({ d, r, actions }: { d: StayDetail; r: ContactRow; actions
       </Sec>
       <Sec icon="chat" title="Contact">
         <dt>Email</dt><dd>{booker?.email ? <a href={`mailto:${booker.email}`}>{booker.email}</a> : quiet('No email')}</dd>
-        <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone)) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{showPhone(phone)}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
+        <dt>{noWa ? 'Phone' : 'WhatsApp'}</dt><dd>{phone ? <a href={(noWa ? telLink(phone) : whatsappLink(phone, waHello({ guest: booker?.first_name, me, stage: stay.stage }))) ?? undefined} target={noWa ? undefined : '_blank'} rel="noopener">{showPhone(phone)}</a> : quiet('No number')}{noWa && phone ? quiet(' · no WhatsApp') : null}</dd>
         <dt>Account</dt><dd>{prof ? (prof.account ? 'Has an account' : 'Placeholder profile (no account yet)') : 'No account yet'}</dd>
         {booker && <><dt>Private link</dt><dd>{linkStatus(booker, d.events)}</dd></>}
       </Sec>

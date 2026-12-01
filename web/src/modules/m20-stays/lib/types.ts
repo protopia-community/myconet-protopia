@@ -132,4 +132,9 @@ export interface StayEventRow {
 }
 
 /** Who someone is for stays (the database decides the same in private.stays_admin / stays_host) */
-export interface StayAccess { admin: boolean; host: boolean }
+export interface StayAccess {
+  admin: boolean
+  host: boolean
+  /** The signed-in team member's first name, to sign WhatsApp messages ("Alban from Protopia here") */
+  me?: string | null
+}

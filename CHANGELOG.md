@@ -5,6 +5,18 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.163.2 — 2026-12-01 — WhatsApp opens with a hello, signed by whoever sends it
+
+Sonia (1 Dec): "can we have the wa.me link open the chat with a prepopulated message already?", then "do not include
+the booking proto-xxx name in the message: 'Hey Ana, Alban from Protopia here. Just saw your application'". Every
+WhatsApp button for a guest (People's rows, review strip and side panel, the stay page, Arriving and leaving, the
+Meet link) now opens the chat with `waHello()` (`m20-stays/lib/show.ts`): the guest's first name, the signed-in team
+member's first name and the community. "Just saw your application" only while the stay is still an application
+(Lead, Applied, In review, Call booked, Waitlist); a booked or arrived guest gets the hello alone. Never the stay's
+reference. `StayAccess` carries the viewer's first name (`me`, read with the role in `stayAccess()`). The team email's
+WhatsApp link goes to several people, so there the community writes ("Hey Ana, Protopia here. Just saw your
+application"). No migration.
+
 ## v4.163.1 — 2026-11-30 — Stays: link emails say whether they went out, People follows a checked payment, a clearer cancel
 
 From the Protopia community repo (Protopia PRs #324, #325 and #326, 29 Nov 2026, Sonia), behind the same switch as

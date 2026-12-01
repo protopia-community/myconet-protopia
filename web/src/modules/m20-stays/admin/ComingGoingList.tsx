@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { Icon, Result, Tag } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
-import { addDays, day, telLink, whatsappLink } from '../lib/show'
+import { addDays, day, telLink, waHello, whatsappLink } from '../lib/show'
 import type { ContactRow } from './contacts-server'
 import type { Ctx } from './ContactsTable'
 import type { DayRow, dayRows } from './ComingGoing'
@@ -25,10 +25,10 @@ const weekday = (d: string) => WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]
 /** How long Undo stays on screen after Arrived */
 const UNDO_MS = 8000
 
-function Row({ r, leaver, today, canOpen, canMove, onOpen, onArrived, busy }: {
-  r: DayRow; leaver: boolean; today: string; canOpen: boolean; canMove: boolean; onOpen: () => void; onArrived: () => void; busy: boolean
+function Row({ r, leaver, today, canOpen, canMove, onOpen, onArrived, busy, me }: {
+  r: DayRow; me?: string | null; leaver: boolean; today: string; canOpen: boolean; canMove: boolean; onOpen: () => void; onArrived: () => void; busy: boolean
 }) {
-  const wa = r.noWhatsapp ? telLink(r.phone) : whatsappLink(r.phone)
+  const wa = r.noWhatsapp ? telLink(r.phone) : whatsappLink(r.phone, waHello({ guest: r.name.split(' ')[0], me }))
   const when = r.late ? 'Due' : r.date === today ? 'Today' : r.date === addDays(today, 1) ? 'Tomorrow' : weekday(r.date)
   // Arrived: on or after the arrival day, while the stay isn't On site yet
   const canArrive = canMove && !leaver && r.date <= today && r.stage !== 'on_site' && r.stage !== 'left'
@@ -123,7 +123,7 @@ export function ComingGoingList({ rows, ready, today, people, ctx }: {
       <h2 className="sty-h2">{title} <span className="sty-n">{n}</span></h2>
       {list.length === 0 ? <p className="sty-quiet">Nobody this week.</p> : (
         <ul className="cg-list">{list.map(r => (
-          <Row key={`${title}-${r.stayId}`} r={r} leaver={leaver} today={today} busy={busy === r.stayId} canMove={ctx.access.admin}
+          <Row key={`${title}-${r.stayId}`} r={r} leaver={leaver} today={today} busy={busy === r.stayId} canMove={ctx.access.admin} me={ctx.access.me}
             canOpen={!!r.rowKey && byKey.has(r.rowKey)} onOpen={() => r.rowKey && setOpen({ key: r.rowKey, stayId: r.stayId })}
             onArrived={() => void arrived(r)} />
         ))}</ul>

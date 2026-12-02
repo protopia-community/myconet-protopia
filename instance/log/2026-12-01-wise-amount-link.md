@@ -7,3 +7,8 @@
   shows $1 and TEST (stop before paying). The currency must be one Alban's Wise account receives, or the amount stays open.
 - Open: the whole stay journey end to end is still untested (handoff note, section 7). Waiting on Sonia to check the
   link, then merge and deploy.
+- Core drift (Sonia: "fix the failing check first in the safest way"): sent to core as
+  https://github.com/regen-Tribe/myconet/pull/209 (only this change, built from core main v4.163.2; tsc and eslint clean
+  there). The examples say `yourname` instead of Alban's handle, in both repos, so the files match. Once #209 is released
+  and Protopia takes the update, these files drop out of Core drift. The check stays red on main until #331's files go to
+  core too and Sonia decides on #286's (kept Protopia only, her choice of 29 Nov).

@@ -18,7 +18,7 @@ export interface StaySettings {
   deposit: { max: number; percent: number }
   /** Days a confirmed stay holds its room for Finish booking */
   holdDays: number
-  /** Wise. `payMe`: the community's own Wise link or Wisetag ("albang80"): each payment gets it with its amount, currency
+  /** Wise. `payMe`: the community's own Wise link or Wisetag ("yourname"): each payment gets it with its amount, currency
    *  and reference filled in (lib/wise-link.ts), unless an admin pasted a Wise link for the stay. `details`: the account
    *  details, each with a copy button, shown only when there's no link at all */
   wise: { details: StayDetail[]; payMe: string }

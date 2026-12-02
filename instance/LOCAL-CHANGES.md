@@ -17,7 +17,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: `stays.wise.payMe` (Alban's Wisetag, `albang80`); each payment in Finish booking opens it with the amount,
   currency and the stay's reference filled in, unless an admin pasted a Wise link. The Approve forms say the links are
   made for you. No migration.
-- Why only here for now: Stays is still a core exception here; goes to core with it.
+- Why only here for now: waiting for core: sent as regen-Tribe/myconet#209 (same files, byte for byte, apart from #286's
+  `reviewUrl` lines). This entry leaves once Protopia takes the release that has it.
 - Files: `web/src/modules/m20-stays/{lib/wise-link.ts,lib/config.ts,book/FinishFlow.tsx,admin/StayPage.tsx,admin/ContactsTable.tsx,admin/contacts-server.ts,README.md}`,
   `web/scripts/instance.mjs`, `changes/stays-wise-amount-link.md`; `instance/config.jsonc` (`stays.wise.payMe`).
 - Core later? yes

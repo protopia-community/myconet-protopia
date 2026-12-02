@@ -13,7 +13,7 @@
 const DESCRIPTION_MAX = 40
 
 /**
- * The base link from the config's value: a Wisetag ("albang80" or "@albang80"), or a full https://wise.com/pay/me/…
+ * The base link from the config's value: a Wisetag ("yourname" or "@yourname"), or a full https://wise.com/pay/me/…
  * or /pay/business/… link (any query is dropped). '' when the value is none of these.
  */
 export function wiseBase(payMe: string | null | undefined): string {

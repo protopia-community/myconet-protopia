@@ -297,6 +297,9 @@ function CirclePage(p: Props & { slug: string }) {
   const leads = ppl.filter(x => x.lead)
   const teams = f.teamsOf(c)
   const manage = canLeadCircle(c, p.role, p.leadCircles)
+  // Manuals: the circle's leads, its subcircles' leads and admins write them (api/circles/guides checks the same)
+  const writeGuides = manage || (!!p.userId && p.members.some(m => m.user_id === p.userId && m.role === 'lead' && p.units.some(u => u.id === m.unit_id && u.circle === c)))
+  const newGuide = (kind: string) => `/circles/guide/edit?c=${encodeURIComponent(c)}&kind=${kind}`
   // Admins and this circle's leads edit its lead list (set_circle_lead)
   const leadEdit = useCircleLeads(c)
   const inIt = f.inCircle(c)
@@ -533,25 +536,35 @@ function CirclePage(p: Props & { slug: string }) {
           {!signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read this circle’s guides.</>}</p>
             : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
             : p.extras?.guides == null ? <p className="v4-hint">This community hasn’t connected its second brain yet, so there are no guides to show.</p>
-            : p.extras.guides.length ? (
+            : (
               <>
-                <p className="v4-hint cv4-gap">What the {meta.label} circle keeps in the second brain (folder <code>{p.extras.guideFolder}/</code>): how it works, plans and references. Edit them there; they show here for everyone who has joined.</p>
-                {[...new Set(p.extras.guides.map(g => g.group))].map(grp => (
+                <p className="v4-hint cv4-gap">
+                  How the {meta.label} circle works, by role: each <b>role manual</b> says what the role looks after, its first week and how to hand it over, and lists its <b>SOPs</b>, step by step.
+                  {writeGuides ? <> They’re notes in the second brain (folder <code>{p.extras.guideFolder}/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
+                </p>
+                {writeGuides && (
+                  <div className="cv4-gap" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <Button size="sm" icon="plus" href={newGuide('role')}>Role manual</Button>
+                    <Button size="sm" variant="secondary" icon="plus" href={newGuide('sop')}>SOP</Button>
+                    <Button size="sm" variant="secondary" icon="plus" href={newGuide('guide')}>Other guide</Button>
+                  </div>
+                )}
+                {p.extras.guides.length ? [...new Set(p.extras.guides.map(g => g.group))].map(grp => (
                   <div key={grp ?? ''}>
-                    {grp && <h3 className="cv4-gtitle">{grp}</h3>}
+                    {grp ? <h3 className="cv4-gtitle">{grp}</h3> : <h3 className="cv4-gtitle">Guides</h3>}
                     <div className="v4-list">
                       {p.extras!.guides!.filter(g => g.group === grp).map(g => (
                         <Link key={g.path} href={`/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(g.path)}`} className="v4-row v4-row--click">
-                          <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="book" /></span></span>
+                          <span className="v4-row__lead"><span className={`v4-tile ${g.kind === 'role' ? 'v4-tile--violet' : g.kind === 'sop' ? 'v4-tile--blue' : 'v4-tile--grey'}`}><Icon name={g.kind === 'role' ? 'badge' : g.kind === 'sop' ? 'list' : 'book'} /></span></span>
                           <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
                           <span className="v4-row__trail"><Icon name="right" size={14} /></span>
                         </Link>
                       ))}
                     </div>
                   </div>
-                ))}
+                )) : <p className="v4-hint">No manuals yet.{writeGuides ? ' Start with a role manual, such as the lead’s: what the role looks after each day and week, the first week, and how to hand it over. Then add its SOPs.' : ' The circle’s leads add them.'}</p>}
               </>
-            ) : <p className="v4-hint">No guides yet. Notes kept in the circle’s folder of the second brain (<code>{p.extras.guideFolder}/</code>) show here: how-tos, manuals, checklists.</p>}
+            )}
         </>
       )}
 

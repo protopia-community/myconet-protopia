@@ -13,3 +13,8 @@
   email in protopiaregenhood, `STAYS_PAYMENTS_SECRET` (Bitwarden + `wrangler secret put`), the script on
   script.google.com signed in as protopiaregenhood, `testParse`, `installTrigger`. Waiting on Alban's filter, then Sonia
   (Bitwarden unlock, Google sign-in).
+- Later the same day, Sonia: ask Alban for every way guests pay (PayPal, Revolut…); his PayPal and Revolut mix
+  personal payments, which is fine if only names and references matching a booking count. Proposed, **not built**:
+  tag each payment by provider; money from PayPal or Revolut that matches no stay isn't kept in the portal (Wise
+  unchanged). Revolut may send no money-in email at all. Sonia: "we should review first - do not build without
+  confirmation from alban". On hold until Alban answers which ways guests pay and confirms the forwarding.

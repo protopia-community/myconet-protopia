@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys stay in `instance/log.
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-01 — The next step goes to core behind "nextStepMine" (Claude, for Sonia) · **core exception until released**
+- What: #286 (the next step shows only what's yours) gets a core switch, `"nextStepMine"` (`core/lib/instance.ts ›
+  NEXT_STEP_MINE`), off by default; without it core keeps the earlier next step and the card's two-line look. Protopia
+  sets it to true, so nothing changes here. Sent as a core PR (link in `instance/log/2026-12-01-next-step-to-core.md`).
+- Why: Sonia, 1 Dec, "Yes, send #286" (to clear the Core drift check; she had kept it Protopia-only on 29 Nov).
+- Files: `web/src/core/lib/{menu-server,instance}.ts`, `web/src/core/components/shell/MenuV4.tsx`, `web/src/app/globals.css`,
+  `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m20-stays/lib/config.ts`, `web/scripts/instance.mjs`,
+  `changes/next-step-relevant.md`; `instance/config.jsonc` (`nextStepMine`).
+- Core later? sent; this entry and #286's leave once Protopia takes the release
+
 ## 2026-11-29 — Joining: Who sees you, then Confirm and join (Claude, for Sonia) · **core exception**
 - What: joining at once has a Who sees you screen before You're in (Shared / Private, then Confirm and join, which
   saves the choice and joins); You're in shows the choice with Change instead of the switch. Decision #148; no migration.

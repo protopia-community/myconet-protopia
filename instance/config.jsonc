@@ -51,6 +51,10 @@
   // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
   // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
   "joinAtOnce": true,
+  // The next step shows only what's really yours (decision #134, #286; Sonia, 29 Nov): someone waiting on you, a stay
+  // review, your late or due tasks, a profile under 60%, else no card. In core behind this switch since 1 Dec (off for
+  // other communities); Protopia keeps it on
+  "nextStepMine": true,
   // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). ON since 29 Nov, when Sonia said
   // go. Goes with community_settings.member_tiers = true (instance/migrations/20270108900000_protopia_member_tiers.sql).
   // To turn it off: false here AND `update public.community_settings set member_tiers = false where id;`, then deploy.

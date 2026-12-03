@@ -8,7 +8,7 @@
   `community coordination operations/role-manuals-and-sops.md`. Written from the kitchen circle's handover meeting
   with Emi (16 Nov) and the syncs of 10–20 Nov.
 - Checked: lint and type check; a local preview with the brain branch's notes at 1280 and 375
-  (`design/screenshots/role-manuals-2026-12-01/`). Not checked: saving signed in (no local session); try it on the
+  (`instance/design/screenshots/role-manuals-2026-12-01/`). Not checked: saving signed in (no local session); try it on the
   live site after merging, on a test note.
 - Waiting on: Sonia to review both PRs; the kitchen circle to fill in who holds each part of the kitchen lead; Alban
   for the oven and gas steps.

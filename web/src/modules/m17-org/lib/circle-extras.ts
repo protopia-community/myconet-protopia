@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { listPaths, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
+import { kindOf, type GuideKind } from './guides'
 
 export type CircleTask = {
   id: string; title: string; status: string; due_date: string | null; circle: string | null
@@ -14,8 +15,14 @@ export type CircleTask = {
 }
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
 export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string; team_id?: string | null }
-/** A note in the circle's folder. `group` is its topic (first subfolder, null at the top), `sub` any deeper folders */
-export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null }
+/**
+ * A note in the circle's folder. `kind` is role (roles/), sop (sops/) or guide; `group` is its topic (first
+ * subfolder, null at the top; Roles and SOPs for those two), `sub` any deeper folders
+ */
+export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind }
+
+/** Roles first, then SOPs, then the notes at the top, then each topic */
+const GROUP_ORDER = (g: string | null) => g === 'Roles' ? 0 : g === 'SOPs' ? 1 : g === null ? 2 : 3
 
 /** "running-at-100" → "Running at 100" */
 export const readableName = (s: string) => { const t = s.replace(/\.md$/, '').replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -38,6 +45,12 @@ const clean = (p: string) => p.replace(/^\/+|\/+$/g, '')
 export async function circleFolderOf(supabase: SupabaseClient, slug: string): Promise<string> {
   const { data } = await supabase.from('circles').select('brain_folder').eq('slug', slug).maybeSingle()
   return clean((data?.brain_folder as string | null) || slug)
+}
+
+/** Every circle's folder, to open links between notes in the portal */
+export async function circleFolders(supabase: SupabaseClient): Promise<{ slug: string; folder: string }[]> {
+  const { data } = await supabase.from('circles').select('slug, brain_folder')
+  return (data ?? []).map(r => ({ slug: r.slug as string, folder: clean((r.brain_folder as string | null) || (r.slug as string)) }))
 }
 
 /** A path is one of this circle's guides: a markdown note in its folder that isn't its index, board or a meeting */
@@ -81,12 +94,13 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       guides = [...await listPaths()].filter(p => isGuidePath(p, folder)).map(path => {
         const parts = path.slice(folder.length + 1).split('/')
         const file = parts.pop()!
-        const group = parts.length ? readableName(parts[0]) : null
+        const kind = kindOf(path, folder)
+        const group = kind === 'role' ? 'Roles' : kind === 'sop' ? 'SOPs' : parts.length ? readableName(parts[0]) : null
         const sub = parts.length > 1 ? parts.slice(1).map(readableName).join(' / ') : null
         // A topic's README is its introduction
         const name = /^README\.md$/i.test(file) ? `About ${group?.toLowerCase() ?? 'this circle'}` : readableName(file)
-        return { path, name, group, sub }
-      }).sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || Number(b.name.startsWith('About ')) - Number(a.name.startsWith('About ')) || (a.sub ?? '').localeCompare(b.sub ?? '') || a.name.localeCompare(b.name))
+        return { path, name, group, sub, kind }
+      }).sort((a, b) => GROUP_ORDER(a.group) - GROUP_ORDER(b.group) || (a.group ?? '').localeCompare(b.group ?? '') || Number(b.name.startsWith('About ')) - Number(a.name.startsWith('About ')) || (a.sub ?? '').localeCompare(b.sub ?? '') || a.name.localeCompare(b.name))
     } catch { guides = null }
   }
 

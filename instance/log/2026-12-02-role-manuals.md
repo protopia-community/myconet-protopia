@@ -1,4 +1,4 @@
-# 2026-12-02 — Role manuals and SOPs (PR open, not merged)
+# 2026-12-02 — Role manuals and SOPs (#336 and second-brain #2 open, not merged)
 
 - Portal: Manuals & guides by role (Roles, SOPs, the rest); circle and subcircle leads add and edit manuals in the
   portal, saved into the second brain. Core exception for now (`instance/LOCAL-CHANGES.md`), `changes/role-manuals.md`.

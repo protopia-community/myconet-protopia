@@ -5,6 +5,13 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.163.3 — 2026-12-03 — Send the link again" on a fully paid stay sends "You're coming!
+
+Oscar, 3 Dec: Protopia needed to send Jimena's booking email again; her stay is `fully_paid`. The send-link route
+(`app/api/stays/admin/[id]/send-link`, M20) sent `toGuest.coming` only for `deposit_paid` and `arriving` (when nothing is
+due), and every other open stage fell through to `requestSent` / `waitingList`, so a fully paid stay got "we got your
+request". `fully_paid` now takes the same branch (balance if anything is still due, else "You're coming!"). No migration.
+
 ## v4.163.2 — 2026-12-01 — WhatsApp opens with a hello, signed by whoever sends it
 
 Sonia (1 Dec): "can we have the wa.me link open the chat with a prepopulated message already?", then "do not include

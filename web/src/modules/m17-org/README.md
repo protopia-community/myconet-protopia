@@ -25,6 +25,25 @@ Each circle has two kinds of lead. The **lead name** (`circles.leads_to_assign`)
 | `MyCircles.tsx` | "My circles" on your own profile: your circles, ask to join, withdraw |
 | `lib/org.ts` | `canLeadCircle`, `canEditUnit` (mirror the DB), `MEMBER_SELECT`, normalizers |
 | `app/circles/page.tsx` | Loads units, members, the circle directory, and (for editors) everyone for the picker |
+| `lib/guides.ts` | Manuals by role: kinds (role manual, SOP, guide), front matter (`type`, `visibility`, `team`, `held_by`, `status`, `roles`), templates, where a new note goes, links between notes |
+| `lib/guide-access.ts` | Who reads a manual (`visibility`) and who writes one: admins, the circle's leads, its subcircles' leads |
+| `GuideText.tsx` | A manual's markdown as React elements only: headings, lists, checklists, tables, quotes, links between notes |
+| `GuideEditor.tsx` | Write or edit a manual: kind, title, the role's subcircle / held by / status or the SOP's roles, the text (template, preview, bring in .md/.txt/.pdf), who reads it |
+| `app/circles/guide/page.tsx`, `app/circles/guide/edit/page.tsx`, `app/api/circles/guides/route.ts` | Read a manual (a role lists the SOPs that name it); edit or add one; save it into the second brain |
+
+## Manuals & guides: roles and SOPs
+
+A circle's manuals are notes in its folder of the second brain, so people and agents write them there (Obsidian,
+Claude) or in the portal, and both see the same note. `roles/<role>.md` is a **role manual** (what the role looks
+after every day, week and as needed, who holds it, the first week, handing over, who to ask); `sops/<sop>.md` is an
+**SOP** (one procedure, step by step) whose front matter `roles: ["kitchen-lead"]` lists it on that role's page. Other
+notes stay at the top or in a topic folder. The tab shows Roles, then SOPs, then the rest.
+
+The circle's leads, its subcircles' leads and admins see **+ Role manual**, **+ SOP**, **Other guide** and **Edit**.
+Saving (`POST /api/circles/guides`) checks the same rule on the server, refuses an edit when the note changed since it
+was opened (409, with the current note), keeps front-matter keys it doesn't know, writes `updated` and `updated_by`,
+commits with the person's name in the message, and logs `guide_add` / `guide_edit` in `agent_actions`. Undo is the
+note's history in the second brain (linked as "Every change"). No migration.
 
 ## Database
 

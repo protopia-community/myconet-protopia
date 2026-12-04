@@ -3,40 +3,43 @@ import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Icon } from '@/core/components/v4'
 import {
-  KIND_ICON, NEW_KINDS, ROLE_STATUS, VISIBILITY, isDoneSection, isResponsibilitiesSection, isStepsSection, joinSections, parseGuide,
+  KIND_ICON, NEW_KINDS, ROLE_STATUS, VISIBILITY, isDoneSection, isListSection, isStepsSection, joinSections, parseGuide,
   splitSections, template, type GuideKind, type GuideVisibility,
 } from './lib/guides'
 import GuideText from './GuideText'
 
 type Initial = {
   kind: GuideKind; title: string; body: string; visibility: GuideVisibility; team: string; status: string; heldBy: string
-  role: string; timeDaily: string; timeWeekly: string; when: string
+  role: string; parent: string; timeDaily: string; timeWeekly: string; when: string
 }
 
 const sectionsText = (sections: { title: string; text: string }[]) => joinSections({ h1: null, intro: '', sections }).trim()
 
 /**
- * The editor for a circle's manual, one column, phone first. A **role**: its description (the overview people read
- * first), its subcircle, status and holders, and the rest of its note (first week, handing over, who to ask); its
- * responsibilities are added one by one and keep their list. A **responsibility**: its role, what it is, who holds
- * it, the time it takes a day and/or a week, when, its steps and what done looks like. **Other guides**: one text.
+ * The editor for a circle's manual, one column, phone first. A **role**: the lead's role it's part of (if any), its
+ * description (the overview people read first), its subcircle, status, holders and time a day and/or a week, and the
+ * rest of its note (first week, handing over, who to ask); the roles inside it and its responsibilities are added one
+ * by one and keep their lists. A **responsibility**: its role, what it is, the time it takes a day and/or a week,
+ * when, its steps and what done looks like (whoever holds the role holds it). **Other guides**: one text.
  * Text can be brought in from a .md, .txt or .pdf file. Saving writes the note into the second brain.
  */
-export default function GuideEditor({ circle, circleName, path, base, initial, teams, roles }: {
+export default function GuideEditor({ circle, circleName, path, base, initial, teams, roles, leads }: {
   circle: string; circleName: string; path: string | null; base: string | null
-  initial: Initial; teams: string[]; roles: { slug: string; name: string }[]
+  /** roles: every role a responsibility can go in (a lead's roles too); leads: the roles of their own a role can be part of */
+  initial: Initial; teams: string[]; roles: { slug: string; name: string }[]; leads: { slug: string; name: string }[]
 }) {
   const router = useRouter()
   // The note in parts: a new one starts from its template
   const start = useMemo(() => {
     const s = initial.body ? splitSections(initial.body) : template(initial.kind, initial.title)
     const pick = (f: (t: string) => boolean) => s.sections.find(x => f(x.title))
-    const steps = pick(isStepsSection), done = pick(isDoneSection), resp = pick(isResponsibilitiesSection)
+    const steps = pick(isStepsSection), done = pick(isDoneSection)
     const other = (skip: (t: string) => boolean) => sectionsText(s.sections.filter(x => !skip(x.title)))
     return {
       intro: s.intro, steps: steps?.text ?? '', stepsTitle: steps?.title ?? 'Steps', done: done?.text ?? '', doneTitle: done?.title ?? 'Done when',
-      resp: resp ? { title: resp.title, text: resp.text } : null,
-      roleMore: other(isResponsibilitiesSection),
+      // A role's Roles and Responsibilities lists stay as they are: the portal adds to them one by one
+      lists: s.sections.filter(x => isListSection(x.title)),
+      roleMore: other(isListSection),
       respMore: other(t => isStepsSection(t) || isDoneSection(t)),
       order: s.sections.map(x => x.title),
     }
@@ -54,6 +57,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
   const [status, setStatus] = useState(initial.status || 'active')
   const [heldBy, setHeldBy] = useState(initial.heldBy)
   const [role, setRole] = useState(initial.role || roles[0]?.slug || '')
+  const [parent, setParent] = useState(initial.parent)
   const [timeDaily, setTimeDaily] = useState(initial.timeDaily)
   const [timeWeekly, setTimeWeekly] = useState(initial.timeWeekly)
   const [when, setWhen] = useState(initial.when)
@@ -84,7 +88,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
       const more = splitSections(roleMore)
       return joinSections({
         h1: title.trim(), intro: [intro.trim(), more.intro].filter(Boolean).join('\n\n'),
-        sections: inOrder([...(start.resp ? [start.resp] : []), ...more.sections]),
+        sections: inOrder([...start.lists, ...more.sections]),
       })
     }
     if (kind === 'responsibility') {
@@ -135,7 +139,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
       const res = await fetch('/api/circles/guides', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          circle, path, base, kind, title, body: assembled(), visibility, topic, role,
+          circle, path, base, kind, title, body: assembled(), visibility, topic, role, parent,
           team, status, held_by: heldBy.split(',').map(s => s.trim()).filter(Boolean), time_daily: timeDaily, time_weekly: timeWeekly, when,
         }),
       })
@@ -183,16 +187,29 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
         </label>
       )}
 
+      {isRole && (path ? !!parent : leads.length > 0) && (
+        <label className="v4-field">
+          <span>Part of</span>
+          {path ? <input className="v4-input" value={leads.find(r => r.slug === parent)?.name ?? parent} disabled /> : (
+            <select className="v4-input" value={parent} onChange={e => setParent(e.target.value)}>
+              <option value="">Nothing: a role of its own</option>
+              {leads.map(r => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+            </select>
+          )}
+          <small className="v4-hint">A lead’s role can be split into roles, like a circle into subcircles: each with its holder, its time and its responsibilities.</small>
+        </label>
+      )}
+
       <label className="v4-field">
         <span>{isRole ? 'Role' : isResp ? 'Responsibility' : 'Title'}</span>
-        <input className="v4-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={isRole ? 'Kitchen lead' : isResp ? 'Dinner check-in' : 'Food and sourcing'} maxLength={120} />
+        <input className="v4-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={isRole ? (parent ? 'Stock and shopping' : 'Kitchen lead') : isResp ? 'Dinner check-in' : 'Food and sourcing'} maxLength={120} />
       </label>
 
       {(isRole || isResp) && (
         <label className="v4-field">
           <span>{isRole ? 'What the role looks after' : 'What it is'}</span>
           <textarea className="v4-input cv4-editor__short" value={intro} onChange={e => setIntro(e.target.value)} rows={4}
-            placeholder={isRole ? 'Keeps the kitchen running: who cooks when, what’s in stock, and that everyone cooks safely.' : 'The lead’s one daily moment with the cooks: how many eat, what they cook, who has an allergy.'} />
+            placeholder={isRole ? (parent ? 'Knows what’s in the kitchen and what’s going bad, and keeps the one shopping list.' : 'Keeps the kitchen running: who cooks when, what’s in stock, and that everyone cooks safely.') : 'The lead’s one daily moment with the cooks: how many eat, what they cook, who has an allergy.'} />
           <small className="v4-hint">{isRole ? 'The overview people read first, at the top of the role.' : 'One or two sentences: what it looks after and why.'}</small>
         </label>
       )}
@@ -213,11 +230,19 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
             <div className="v4-seg cv4-seg" role="radiogroup" aria-label="Status">
               {Object.entries(ROLE_STATUS).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={status === id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{label}</button>)}
             </div>
-            <small className="v4-hint">Shared: each responsibility has its own holder.</small>
+            <small className="v4-hint">Shared: its roles are held by different people.</small>
           </div>
           <label className="v4-field">
             <span>Held by <small>names, with commas</small></span>
-            <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder={status === 'shared' ? 'Each responsibility says' : 'Nobody yet'} />
+            <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder={status === 'shared' ? 'Each role says' : 'Nobody yet'} />
+          </label>
+          <label className="v4-field">
+            <span>Time a day <small>if it’s daily</small></span>
+            <input className="v4-input" value={timeDaily} onChange={e => setTimeDaily(e.target.value)} placeholder="10 min" maxLength={60} />
+          </label>
+          <label className="v4-field">
+            <span>Time a week <small>if it’s weekly</small></span>
+            <input className="v4-input" value={timeWeekly} onChange={e => setTimeWeekly(e.target.value)} placeholder="1 hour" maxLength={60} />
           </label>
         </div>
       )}
@@ -225,10 +250,6 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
       {isResp && (
         <>
           <div className="cv4-editor__grid">
-            <label className="v4-field">
-              <span>Held by <small>names, with commas</small></span>
-              <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder="Nobody yet" />
-            </label>
             <label className="v4-field">
               <span>Time a day <small>if it’s daily</small></span>
               <input className="v4-input" value={timeDaily} onChange={e => setTimeDaily(e.target.value)} placeholder="10 min" maxLength={60} />
@@ -259,7 +280,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
           <>
             {isRole && <>
               <textarea className="v4-input cv4-editor__text" value={roleMore} onChange={e => setRoleMore(e.target.value)} rows={16} spellCheck aria-label="The rest of the role" />
-              <small className="v4-hint">The first week, handing over, who to ask, open questions, history. The responsibilities are added on their own, from the role’s page.</small>
+              <small className="v4-hint">The first week, handing over, who to ask, open questions, history. Its roles and responsibilities are added on their own, from the role’s page.</small>
             </>}
             {isResp && <>
               <label className="v4-field"><span className="cv4-editor__sub">Steps</span>

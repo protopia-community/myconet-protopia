@@ -17,7 +17,7 @@ import type { OrgMember, OrgPerson, OrgUnit } from './types'
 import type { JoinRequest } from './JoinRequests'
 import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
-import ResponsibilityList from './ResponsibilityList'
+import ResponsibilityList, { roleRows } from './ResponsibilityList'
 import { AddCircleLead, RemoveLeadButton, useCircleLeads } from './CircleLeadsEditor'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
@@ -541,7 +541,7 @@ function CirclePage(p: Props & { slug: string }) {
             : (
               <>
                 <p className="v4-hint cv4-gap">
-                  How the {meta.label} circle works, by role. Each role starts with what it looks after, then its <b>responsibilities</b>: who holds each one, the time it takes a day or a week, and how to do it, step by step.
+                  How the {meta.label} circle works, by role. Each role starts with what it looks after; a lead’s role is split into <b>roles</b>, each with who holds it and the time it takes a day or a week; and each role has its <b>responsibilities</b>, with how to do them, step by step.
                   {writeGuides ? <> They’re notes in the second brain (folder <code>{p.extras.guideFolder}/roles/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
                 </p>
                 {writeGuides && (
@@ -551,22 +551,26 @@ function CirclePage(p: Props & { slug: string }) {
                   </div>
                 )}
                 {(p.extras.roles ?? []).map(r => (
-                  <section key={r.slug} className="v4-card cv4-role">
+                  <section key={r.key} className="v4-card cv4-role">
                     <div className="cv4-role__head">
                       {r.path ? <Link href={guideHref(r.path)} className="cv4-role__name"><span className="v4-tile v4-tile--violet"><Icon name="badge" /></span><b>{r.title}</b></Link>
                         : <span className="cv4-role__name"><span className="v4-tile v4-tile--violet"><Icon name="badge" /></span><b>{r.title}</b></span>}
                       <span className="v4-tags">
                         {r.team && <span className="v4-tag"><Icon name="circles" size={13} />{r.team}</span>}
-                        <span className="v4-tag">{r.status === 'shared' ? 'Shared' : r.status === 'vacant' ? 'Open' : r.heldBy.length ? r.heldBy.join(', ') : 'Held'}</span>
+                        {(r.status === 'shared' || r.status === 'vacant' || r.heldBy.length > 0) && <span className="v4-tag"><Icon name="user" size={13} />{r.status === 'shared' ? 'Shared' : r.status === 'vacant' ? 'Open' : r.heldBy.join(', ')}</span>}
+                        {(r.timeDaily || r.timeWeekly) && <span className="v4-tag"><Icon name="clock" size={13} />{[r.timeDaily && `${r.timeDaily} a day`, r.timeWeekly && `${r.timeWeekly} a week`].filter(Boolean).join(' · ')}</span>}
                       </span>
                     </div>
                     {r.summary && <p className="cv4-role__what">{r.summary}</p>}
-                    {r.responsibilities.length
-                      ? <ResponsibilityList items={r.responsibilities.map(x => ({ ...x, href: guideHref(x.path) }))} />
-                      : <p className="v4-hint">No responsibilities yet.</p>}
+                    {r.roles.length || r.responsibilities.length
+                      ? <ResponsibilityList items={roleRows(r, guideHref)} />
+                      : <p className="v4-hint">No roles or responsibilities yet.</p>}
                     <div className="cv4-role__foot">
                       {r.path && <Link href={guideHref(r.path)} className="v4-hint">The whole role: first week, handing over, who to ask</Link>}
-                      {writeGuides && r.path && <Button size="sm" variant="secondary" icon="plus" href={`${newGuide('responsibility')}&role=${encodeURIComponent(r.slug)}`}>Responsibility</Button>}
+                      {writeGuides && r.path && <span className="cv4-actions">
+                        {!r.key.includes('/') && <Button size="sm" variant="secondary" icon="plus" href={`${newGuide('role')}&parent=${encodeURIComponent(r.key)}`}>Role</Button>}
+                        <Button size="sm" variant="secondary" icon="plus" href={`${newGuide('responsibility')}&role=${encodeURIComponent(r.key)}`}>Responsibility</Button>
+                      </span>}
                     </div>
                   </section>
                 ))}
@@ -584,7 +588,7 @@ function CirclePage(p: Props & { slug: string }) {
                     </div>
                   </div>
                 ))}
-                {!p.extras.guides.length && !p.extras.roles?.length && <p className="v4-hint">No manuals yet.{writeGuides ? ' Start with a role, such as the lead’s: what it looks after, then its responsibilities one by one, each with the time it takes and its steps.' : ' The circle’s leads add them.'}</p>}
+                {!p.extras.guides.length && !p.extras.roles?.length && <p className="v4-hint">No manuals yet.{writeGuides ? ' Start with a role, such as the lead’s: what it looks after, then its roles and responsibilities one by one, each with the time it takes and its steps.' : ' The circle’s leads add them.'}</p>}
               </>
             )}
         </>

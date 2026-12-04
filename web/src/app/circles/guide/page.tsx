@@ -5,25 +5,27 @@ import { isJoiningOrAbove } from '@/core/lib/roles'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { Button, Icon, Result } from '@/core/components/v4'
 import { listPaths, readFile, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
-import { circleFolderOf, circleFolders, isGuidePath, readableName } from '@/modules/m17-org/lib/circle-extras'
+import { circleFolderOf, circleFolders, isGuidePath, loadRoles, readableName, type CircleRole } from '@/modules/m17-org/lib/circle-extras'
 import { guideViewer, mayReadGuide } from '@/modules/m17-org/lib/guide-access'
 import {
-  KIND_ICON, KIND_LABEL, ROLE_STATUS, isResponsibilitiesSection, joinSections, kindOf, linkedOrder, noteHref, parseGuide, roleOf, rolePath,
-  splitSections, summaryOf,
+  KIND_ICON, KIND_LABEL, isListSection, joinSections, kindOf, noteHref, parentRole, parseGuide, roleOf, rolePath, splitSections,
 } from '@/modules/m17-org/lib/guides'
 import GuideText from '@/modules/m17-org/GuideText'
-import ResponsibilityList from '@/modules/m17-org/ResponsibilityList'
+import ResponsibilityList, { roleRows } from '@/modules/m17-org/ResponsibilityList'
 import '@/modules/m17-org/circles-v4.css'
 
-const fileSlug = (path: string) => path.split('/').pop()!.replace(/\.md$/i, '')
+/** The role with this key in the tree (a lead's role, or one inside it) */
+const findRole = (roles: CircleRole[], key: string): CircleRole | undefined =>
+  roles.find(r => r.key === key) ?? roles.flatMap(r => r.roles).find(r => r.key === key)
 
 /**
  * One of a circle's manuals (v4.63.0; roles and responsibilities, editing in the portal): a note from the circle's
  * folder in the second brain, read through the portal so people don't need access to the repo. Joining members and
  * up read it; a note whose front matter says `visibility: circle` only the circle's people (and admins),
- * `visibility: leads` only its leads. A role shows its description first, then its responsibilities (each with who
- * holds it and its time), then the rest of its note. A responsibility shows its role, who holds it, the time it
- * takes, and its steps. The circle's leads, its subcircles' leads and admins edit them here.
+ * `visibility: leads` only its leads. A role shows its description first, who holds it and its time, then the roles
+ * inside it (a lead's, each with its holder and time) and its responsibilities, then the rest of its note. A
+ * responsibility shows its role, the time it takes, and its steps. The circle's leads, its subcircles' leads and
+ * admins edit them here.
  */
 export default async function CircleGuidePage({ searchParams }: { searchParams: Promise<{ c?: string; path?: string; saved?: string }> }) {
   const { c, path, saved } = await searchParams
@@ -47,26 +49,19 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
   const guideHref = (p: string) => `/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(p)}`
   const editHref = (q: string) => `/circles/guide/edit?c=${encodeURIComponent(c)}&${q}`
 
-  // A role's responsibilities: the notes beside its README, in the order the README lists them
+  // A role's roles (a lead's) and responsibilities, in the order its README lists them
   const role = roleOf(path, folder)
-  const respPaths = kind === 'role' && role ? [...paths].filter(p => p.startsWith(`${folder}/roles/${role}/`) && !/\/README\.md$/i.test(p) && p.endsWith('.md')).slice(0, 40) : []
-  const order = linkedOrder(parts.sections.find(x => isResponsibilitiesSection(x.title))?.text ?? '')
-  const at = (s: string) => { const i = order.indexOf(s); return i < 0 ? 999 : i }
-  const responsibilities = (await Promise.all(respPaths.map(async p => {
-    const r = await readFile(p)
-    if (!r) return null
-    const s = parseGuide(r)
-    if (!mayReadGuide(s.meta.visibility, me)) return null
-    const slug = fileSlug(p)
-    return {
-      path: p, slug, title: s.meta.title || s.body.match(/^\s*#\s+(.+)/m)?.[1]?.trim() || readableName(slug), summary: summaryOf(splitSections(s.body).intro, 160),
-      heldBy: s.meta.held_by ?? [], timeDaily: s.meta.time_daily ?? null, timeWeekly: s.meta.time_weekly ?? null, when: s.meta.when ?? null,
-    }
-  }))).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => at(a.slug) - at(b.slug) || a.title.localeCompare(b.title))
+  const tree = kind === 'role' && role
+    ? findRole(await loadRoles(folder, [...paths].filter(p => p.endsWith('.md') && roleOf(p, folder)?.split('/')[0] === role.split('/')[0]), me), role)
+    : undefined
+  const rowsHere = tree ? roleRows(tree, guideHref) : []
+  const subRoles = tree?.roles.filter(r => r.path).length ?? 0
 
-  // A responsibility's role
-  const roleNote = kind === 'responsibility' && (meta.role || role) ? rolePath(folder, meta.role || role!) : null
-  const roleTitle = roleNote && paths.has(roleNote) ? (parseGuide((await readFile(roleNote)) ?? '').meta.title || readableName(meta.role || role!)) : null
+  // The role above: a responsibility's role, or the lead's role a role is part of
+  const upKey = kind === 'responsibility' ? role ?? meta.role ?? null : kind === 'role' && role ? parentRole(role) : null
+  const roleNote = upKey ? rolePath(folder, upKey) : null
+  const upMeta = roleNote && paths.has(roleNote) ? parseGuide((await readFile(roleNote)) ?? '').meta : null
+  const roleTitle = upMeta && mayReadGuide(upMeta.visibility, me) ? upMeta.title || readableName(upKey!.split('/').pop()!) : null
 
   const circle = rows.find(r => r.slug === c)
   const file = path.split('/').pop()!
@@ -74,8 +69,8 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
   const repo = process.env.KNOWLEDGE_REPO
   const branch = process.env.KNOWLEDGE_BRANCH || 'main'
   const ghPath = path.split('/').map(encodeURIComponent).join('/')
-  // The role's own text without its Responsibilities list: the cards show that
-  const restText = joinSections({ h1: null, intro: '', sections: parts.sections.filter(x => !(kind === 'role' && isResponsibilitiesSection(x.title))) })
+  // The role's own text without its Roles and Responsibilities lists: the rows show those
+  const restText = joinSections({ h1: null, intro: '', sections: parts.sections.filter(x => !(kind === 'role' && isListSection(x.title))) })
   const back = roleNote && roleTitle
     ? { href: guideHref(roleNote), label: roleTitle }
     : { href: `/circles?c=${encodeURIComponent(c)}&tab=guides`, label: `${circle ? `${circle.emoji ?? ''} ${circle.name}`.trim() : 'Circle'} · Manuals & guides` }
@@ -103,16 +98,27 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
         <>
           {parts.intro && <div className="v4-card cv4-guide cv4-intro"><GuideText text={parts.intro} linkTo={linkTo} /></div>}
           <div className="v4-card cv4-rolefacts">
-            <div><small>Status</small><b>{ROLE_STATUS[meta.status ?? ''] ?? (meta.held_by?.length ? 'Held' : 'Open')}</b></div>
-            <div><small>Held by</small><b>{meta.held_by?.length ? meta.held_by.join(', ') : meta.status === 'shared' ? 'See each responsibility' : 'Nobody yet'}</b></div>
-            <div><small>Responsibilities</small><b>{responsibilities.length}</b></div>
+            <div><small>Held by</small><b>{meta.held_by?.length ? meta.held_by.join(', ') : meta.status === 'shared' ? 'Shared: see each role' : 'Nobody yet'}</b></div>
+            {subRoles
+              ? <>
+                <div><small>Roles</small><b>{subRoles}</b></div>
+                <div><small>Responsibilities</small><b>{tree!.responsibilities.length + tree!.roles.reduce((n, r) => n + r.responsibilities.length, 0)}</b></div>
+              </>
+              : <>
+                <div><small>A day</small><b>{meta.time_daily || '—'}</b></div>
+                <div><small>A week</small><b>{meta.time_weekly || '—'}</b></div>
+              </>}
           </div>
           <section className="v4-mt">
-            <h2 className="cv4-gtitle">Responsibilities</h2>
-            {responsibilities.length
-              ? <ResponsibilityList items={responsibilities.map(r => ({ ...r, href: guideHref(r.path) }))} />
-              : <p className="v4-hint">No responsibilities yet. Each one is a part of the role one person can hold: what it is, the time it takes, and how to do it.</p>}
-            {me.isLead && role && <p className="v4-mt"><Button size="sm" variant="secondary" icon="plus" href={editHref(`kind=responsibility&role=${encodeURIComponent(role)}`)}>Responsibility</Button></p>}
+            <h2 className="cv4-gtitle">{subRoles ? 'Roles and responsibilities' : 'Responsibilities'}</h2>
+            {rowsHere.length
+              ? <ResponsibilityList items={rowsHere} />
+              : <p className="v4-hint">No responsibilities yet. Each one says what it is, the time it takes, and how to do it, step by step.</p>}
+            {me.isLead && role && <p className="v4-mt cv4-actions">
+              {/* Roles go one level deep: a role of its own can hold roles, a role inside a lead's can't */}
+              {!parentRole(role) && <Button size="sm" variant="secondary" icon="plus" href={editHref(`kind=role&parent=${encodeURIComponent(role)}`)}>Role</Button>}
+              <Button size="sm" variant="secondary" icon="plus" href={editHref(`kind=responsibility&role=${encodeURIComponent(role)}`)}>Responsibility</Button>
+            </p>}
           </section>
           {restText.trim() && <article className="v4-card cv4-guide v4-mt"><GuideText text={restText} linkTo={linkTo} /></article>}
         </>
@@ -121,7 +127,7 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
       {kind === 'responsibility' && (
         <>
           <div className="v4-card cv4-rolefacts">
-            <div><small>Held by</small><b>{meta.held_by?.length ? meta.held_by.join(', ') : 'Nobody yet'}</b></div>
+            <div><small>Held by</small><b>{(meta.held_by?.length ? meta.held_by : upMeta?.held_by)?.join(', ') || 'Nobody yet'}</b></div>
             <div><small>A day</small><b>{meta.time_daily || '—'}</b></div>
             <div><small>A week</small><b>{meta.time_weekly || '—'}</b></div>
           </div>

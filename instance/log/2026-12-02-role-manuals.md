@@ -35,3 +35,18 @@
   on the deleted branch. Test account back to explorer. Screenshots: `instance/design/screenshots/role-manuals-2026-12-04/`.
   Found while looking for the agreement: the 28 Nov meeting never reached the second brain (GitHub 403 that day); a
   separate session is putting it in.
+- 2026-12-04, reworked again: Sonia, "more like the responsibilities are roles", chose **roles inside the lead**. The
+  kitchen lead holds five roles (menu and schedule, stock and shopping, dinner team, food safety, new cooks), each with
+  its description, holder, time a day and/or a week, and its own responsibilities, each with its SOP. Second brain
+  (`claude/role-manuals`, 42751a7 and 132ca2e): `kitchen/roles/kitchen-lead/<role>/README.md` (`part_of: kitchen-lead`)
+  with its responsibilities beside it; the kitchen closer stays a role of its own; templates, the how-to note and
+  AGENTS rule 11 follow. Portal: a role's key comes from its folder; the tab and the lead's page list its roles (holder,
+  time, how many responsibilities) then its responsibilities; a role's page shows holder and time; + Role inside a
+  lead's (one level deep) links the new role from the lead's README under `## Roles`, in the vault's own link form;
+  responsibilities take their holder from the role. Checked signed in on a throwaway branch (since deleted): a Kitchen
+  circle lead adds a role inside the Kitchen lead (note with `part_of`, link in the lead's README), adds a
+  responsibility to it (note with `role: kitchen-lead/<role>`, link in the role's README, a `held_by` sent with it is
+  ignored), edits it (role key kept); a role two levels deep, a bad parent and a missing role are refused (400); a
+  joining member reads only (edit page 404, API 403). Three more `agent_actions` test rows stay (`guide_add` "TEST
+  Portal check role" and "TEST check step", `guide_edit` "TEST check step"), all on the deleted branch. Test account
+  back to explorer, local keys file removed. Screenshots retaken in `instance/design/screenshots/role-manuals-2026-12-04/`.

@@ -14,9 +14,10 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
 ## 2026-12-02 — Roles and their responsibilities in Manuals & guides (Claude, for Sonia) · **core exception**
-- What: a circle's Manuals & guides shows each role (its description first) with its responsibilities: who holds each,
-  the time a day or a week, and its steps (agreed 28 Nov, reworked 4 Dec). Circle and subcircle leads add and edit them
-  in the portal, saved into the second brain with their name. No migration.
+- What: a circle's Manuals & guides shows each role (its description first); a lead's role is split into roles, each
+  with its holder and time a day or a week, and every role has its responsibilities with their steps (agreed 28 Nov,
+  reworked 4 Dec). Circle and subcircle leads add and edit them in the portal, saved into the second brain with their
+  name. No migration.
 - Why only here for now: built in the community repo first, like the other recent work; goes to core with the next round.
 - Files: `web/src/modules/m17-org/{lib/guides.ts,lib/guide-access.ts,lib/circle-extras.ts,GuideText.tsx,GuideEditor.tsx,ResponsibilityList.tsx,CirclesV4.tsx,circles-v4.css,README.md}`,
   `web/src/app/circles/guide/{page.tsx,edit/page.tsx}`, `web/src/app/api/circles/guides/route.ts`, `changes/role-manuals.md`.

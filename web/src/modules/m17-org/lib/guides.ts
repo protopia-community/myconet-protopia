@@ -3,15 +3,17 @@
  * second brain, so people and agents can write it there (Obsidian, Claude, GitHub) or in the portal, and both see
  * the same thing. A role is a set of responsibilities, like a circle has subcircles (agreed 28 Nov 2026):
  *
- *   <circle folder>/roles/<role>/README.md   the role: its description first, then its responsibilities (links),
- *                                            the first week, handing over, who to ask
- *   <circle folder>/roles/<role>/<x>.md      one responsibility: what it is, who holds it, the time it takes a day
- *                                            or a week, and its SOP, step by step
+ *   <circle folder>/roles/<role>/README.md          a role: its description first, its holder and time, then (links)
+ *                                                   its roles and its responsibilities, the first week, handing over
+ *   <circle folder>/roles/<lead>/<role>/README.md   a role inside a lead's (Sonia, 4 Dec: "the responsibilities are
+ *                                                   roles"), like a subcircle: description, holder, time a day / week
+ *   <circle folder>/roles/…/<x>.md                  one of a role's responsibilities: what it is, when, about how
+ *                                                   long, and its SOP, step by step
  *   <circle folder>/<topic>/…md              any other guide (reference, plans), grouped by its first folder
  *
  * The front matter says what the note is (`type: role | responsibility | guide`), who may read it (`visibility`),
- * for a role its subcircle (`team`) and `status`, and for a responsibility its `role`, who holds it (`held_by`) and
- * its time (`time_daily`, `time_weekly`, `when`). Older notes (`roles/<role>.md`, `sops/<x>.md`) still read. The
+ * for a role its subcircle (`team`), `status`, who holds it (`held_by`) and its time (`time_daily`, `time_weekly`),
+ * and for a responsibility its `role`, time and `when`. Older notes (`roles/<role>.md`, `sops/<x>.md`) still read. The
  * portal reads the notes, never a database copy, so the second brain stays the one place the knowledge lives.
  */
 
@@ -20,8 +22,8 @@ export type GuideVisibility = 'members' | 'circle' | 'leads'
 
 /** What a lead can start in the portal */
 export const NEW_KINDS: { id: GuideKind; label: string; help: string }[] = [
-  { id: 'role', label: 'Role', help: 'One role, such as Kitchen lead: the overview people read first, the first week, handing over and who to ask. Its responsibilities are added one by one.' },
-  { id: 'responsibility', label: 'Responsibility', help: 'One part of a role that one person can hold, such as the dinner check-in: what it is, the time it takes a day or a week, and how to do it, step by step.' },
+  { id: 'role', label: 'Role', help: 'A role on its own, such as Kitchen lead, or one of a lead’s roles, such as Stock and shopping: what it looks after, who holds it and the time it takes. Its responsibilities are added one by one.' },
+  { id: 'responsibility', label: 'Responsibility', help: 'One thing a role does, such as the dinner check-in: what it is, when, about how long, and how to do it, step by step.' },
   { id: 'guide', label: 'Other guide', help: 'Background a circle keeps: references, plans, how something works.' },
 ]
 
@@ -119,28 +121,36 @@ export function buildGuide(meta: GuideMeta, body: string): string {
   return `${out.join('\n')}${body.replace(/^\s+/, '').replace(/\s*$/, '\n')}`
 }
 
-/** A path's place under the circle's folder: `roles/<role>/…` gives the role's folder name */
+/**
+ * A note's role, as its folder under `roles/`: `kitchen-lead`, or `kitchen-lead/stock-and-shopping` for a role
+ * inside a lead's. A role's own README and its responsibilities give the same key; an older `roles/<x>.md` gives `x`.
+ */
 export function roleOf(path: string, folder: string): string | null {
   const parts = path.slice(folder.length + 1).split('/')
   if (parts[0] !== 'roles' || parts.length < 2) return null
-  return parts.length === 2 ? parts[1].replace(/\.md$/i, '') : parts[1]
+  return parts.length === 2 ? parts[1].replace(/\.md$/i, '') : parts.slice(1, -1).join('/')
 }
+
+/** A role's key is one folder (a role of its own) or two (a role inside a lead's): at most two levels */
+export const isRoleKey = (key: string) => /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(key)
+/** The lead's role a role is part of, if any */
+export const parentRole = (key: string) => (key.includes('/') ? key.split('/')[0] : null)
 
 /** Where a role's own note is (its README; an older role is one file) */
 export const rolePath = (folder: string, role: string) => `${folder}/roles/${role}/README.md`
-export const isRoleReadme = (path: string) => /\/roles\/[^/]+\/README\.md$/i.test(path)
+export const isRoleReadme = (path: string) => /\/roles\/.+\/README\.md$/i.test(path)
 
 /** What kind a note is: its front matter, else its folder */
 export function kindOf(path: string, folder: string, meta?: Pick<GuideMeta, 'type'>): GuideKind {
   if (meta?.type) return meta.type
   const parts = path.slice(folder.length + 1).split('/')
-  if (parts[0] === 'roles') return parts.length === 2 || /^README\.md$/i.test(parts[2] ?? '') ? 'role' : parts.length === 3 ? 'responsibility' : 'guide'
+  if (parts[0] === 'roles') return parts.length === 2 || /^README\.md$/i.test(parts[parts.length - 1]) ? 'role' : 'responsibility'
   return parts[0] === 'sops' ? 'sop' : 'guide'
 }
 
-/** Where a new note goes */
-export function newGuidePath(folder: string, kind: GuideKind, title: string, opts: { topic?: string; role?: string } = {}): string {
-  if (kind === 'role') return rolePath(folder, slugify(title))
+/** Where a new note goes. A role goes inside `opts.parent` (a lead's role) when given; a responsibility in `opts.role`. */
+export function newGuidePath(folder: string, kind: GuideKind, title: string, opts: { topic?: string; role?: string; parent?: string } = {}): string {
+  if (kind === 'role') return rolePath(folder, [opts.parent, slugify(title)].filter(Boolean).join('/'))
   if (kind === 'responsibility') return `${folder}/roles/${opts.role}/${slugify(title)}.md`
   return [folder, opts.topic ? slugify(opts.topic) : '', `${slugify(title)}.md`].filter(Boolean).join('/')
 }
@@ -165,6 +175,9 @@ export function joinSections(s: Sections): string {
 
 const isSection = (title: string, ...names: string[]) => names.some(n => title.toLowerCase().startsWith(n))
 export const isResponsibilitiesSection = (title: string) => isSection(title, 'responsibilities')
+export const isRolesSection = (title: string) => /^roles\b/i.test(title.trim())
+/** The sections the portal shows as lists of its own (a role's roles and responsibilities) */
+export const isListSection = (title: string) => isResponsibilitiesSection(title) || isRolesSection(title)
 export const isStepsSection = (title: string) => isSection(title, 'steps', 'how to do it', 'sop')
 export const isDoneSection = (title: string) => isSection(title, 'done when')
 
@@ -176,12 +189,13 @@ export function summaryOf(text: string, max = 220): string {
   return plain.length > max ? `${plain.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : plain
 }
 
-/** The order a role's README lists its responsibilities in (their file names), to show them the same way */
+/** The order a role's README lists its roles and responsibilities in (their file or folder names), to show them the same way */
 export function linkedOrder(sectionText: string): string[] {
   const out: string[] = []
   for (const m of sectionText.matchAll(/\[\[([^\]|#]+)[^\]]*\]\]|\]\(([^)#]+)\)/g)) {
-    const t = (m[1] ?? m[2] ?? '').trim().replace(/\.md$/i, '')
-    const name = t.split('/').pop()
+    const segs = (m[1] ?? m[2] ?? '').trim().replace(/\.md$/i, '').split('/').filter(Boolean)
+    // A role inside a lead's is linked by its README: its folder is the name
+    const name = /^readme$/i.test(segs[segs.length - 1] ?? '') ? segs[segs.length - 2] : segs[segs.length - 1]
     if (name) out.push(name)
   }
   return out
@@ -227,8 +241,8 @@ export function template(kind: GuideKind, title: string): Sections {
   if (kind === 'role') return {
     h1: title, intro: '',
     sections: [
-      { title: 'Your first week', text: '- [ ] Read this note and every responsibility above\n- [ ] Shadow the person who held the role, or someone in the circle\n- [ ] Meet the circle’s lead and agree how you’ll check in' },
-      { title: 'Handing over', text: 'Before you leave the role or one of its responsibilities:\n- [ ] Update its note: the steps, the time it really takes, what you learned\n- [ ] Walk the next person through it\n- [ ] Change **Held by**' },
+      { title: 'Your first week', text: '- [ ] Read this note, and every role and responsibility above\n- [ ] Shadow the person who held the role, or someone in the circle\n- [ ] Meet the circle’s lead and agree how you’ll check in' },
+      { title: 'Handing over', text: 'Before you leave the role:\n- [ ] Update its notes: the steps, the time it really takes, what you learned\n- [ ] Walk the next person through it\n- [ ] Change **Held by**' },
       { title: 'Who to ask', text: '' },
       { title: 'Open questions', text: '' },
       { title: 'History', text: `- ${new Date().toISOString().slice(0, 10)}: role started` },

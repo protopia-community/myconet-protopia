@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.2',
+    date: '2026-12-04',
+    title: 'A guest who booked a stay signs up without typing their name and email again',
+    items: ['If you opened your stay\'s private link, the portal\'s Sign up and Sign in already have your name and email, and Sign up makes your account straight away (no email to wait for).', 'Someone who set their password another way no longer sees "Choose a password" on their stay.'],
+  },
+  {
     version: 'v4.166.1',
     date: '2026-12-04',
     title: 'People\'s side panel shows log times in the community\'s time zone',

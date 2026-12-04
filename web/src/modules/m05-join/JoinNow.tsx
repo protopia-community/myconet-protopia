@@ -14,6 +14,7 @@ import { DESCRIBES, pastel } from '@/core/lib/skills-interests'
 import { CLAIM_KEY, type JoinNowProfile, type Screen } from './join-now-screens'
 import './join-now.css'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
+import { accountFromStay, knownGuest, type KnownGuest } from '@/modules/m20-stays/lib/known-guest'
 import { CHOOSE_SHARED, PRIVATE, SHOW_ME_LABEL, SHOWN, WHO_SEES_LINE } from '@/core/lib/who-sees'
 
 /**
@@ -68,6 +69,11 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
   // The address is already known here (a guest who booked, or an account): a link to set a password was sent instead
   const [known, setKnown] = useState(false)
   const [resend, setResend] = useState<'idle' | 'sending' | 'sent'>('idle')
+  // Someone who opened their stay's private link on this device: name and email filled in, and Sign up makes the
+  // account from the stay at once (m20-stays/lib/known-guest.ts)
+  const [guest, setGuest] = useState<KnownGuest | null>(null)
+  const asGuest = !!guest && mail.trim().toLowerCase() === guest.email.toLowerCase()
+  const minPassword = asGuest ? 8 : 6
 
   // The four screens once signed in
   const [pending, setPending] = useState<File | null>(null)
@@ -93,6 +99,15 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
     try { if (inviter?.username) window.localStorage.setItem(INVITE_KEY, inviter.username) } catch { /* private mode */ }
   }, [inviter])
 
+  useEffect(() => {
+    if (userId || preview) return
+    const g = knownGuest()
+    if (!g) return
+    setGuest(g)
+    setName(n => n || g.name)
+    setMail(m => m || g.email)
+  }, [userId, preview])
+
   const go = (to: Screen) => { setError(''); setScreen(to) }
   const fullName = [me?.first_name, me?.last_name].filter(Boolean).join(' ') || 'You'
   const callback = () => `${window.location.origin}/auth/callback?onboarding=1`
@@ -102,9 +117,22 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
     setError(''); setKnown(false); setResend('idle')
     const [first, ...rest] = name.trim().split(/\s+/)
     if (!first) { setError('Add your name.'); return }
-    if (password.length < 6) { setError('Use at least 6 characters for the password.'); return }
+    if (password.length < minPassword) { setError(`Use at least ${minPassword} characters for the password.`); return }
     if (preview) { go('email'); return }
     setBusy(true)
+    // Their stay's email: the password makes that profile theirs now, no email to wait for (the link proved it)
+    if (asGuest && guest) {
+      const made = await accountFromStay(guest, password)
+      if (made?.error) { setBusy(false); setError(made.error); return }
+      if (made?.exists) { setBusy(false); setError('You already have an account with this email. Sign in instead.'); return }
+      if (made?.made) {
+        const { error: signIn } = await supabase.auth.signInWithPassword({ email: guest.email, password })
+        setBusy(false)
+        if (signIn) { setError('Your account is ready. Sign in with your email and password.'); return }
+        router.refresh(); go('photo'); return
+      }
+      // null: the link no longer works here, so the usual sign-up below
+    }
     let invitedBy = inviter?.username ?? null
     try { invitedBy ??= window.localStorage.getItem(INVITE_KEY) } catch { /* private mode */ }
     const { data, error: err } = await supabase.auth.signUp({
@@ -248,7 +276,7 @@ export default function JoinNow({ userId, role, profile, email, inviter, banner,
               </label>
               <label className="jn-field"><span>Password</span>
                 <span className="jn-pass">
-                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" required minLength={6} placeholder="At least 6 characters" />
+                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" required minLength={minPassword} placeholder={`At least ${minPassword} characters`} />
                   <button type="button" onClick={() => setShowPassword(s => !s)} aria-pressed={showPassword}>{showPassword ? 'Hide' : 'Show'}</button>
                 </span>
               </label>

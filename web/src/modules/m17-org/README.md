@@ -41,8 +41,8 @@ notes stay at the top or in a topic folder. The tab shows Roles, then SOPs, then
 
 The circle's leads, its subcircles' leads and admins see **+ Role manual**, **+ SOP**, **Other guide** and **Edit**.
 Saving (`POST /api/circles/guides`) checks the same rule on the server, refuses an edit when the note changed since it
-was opened (409, with the current note), keeps front-matter keys it doesn't know, writes `updated` and `updated_by`,
-commits with the person's name in the message, and logs `guide_add` / `guide_edit` in `agent_actions`. Undo is the
+was opened (409, with the current note), keeps front-matter keys it doesn't know, writes `updated` and `updated_by` (and, the first time, `circle`,
+`source: myconet-portal` and `portal:`, the link back to the note in the portal), commits with the person's name in the message, and logs `guide_add` / `guide_edit` in `agent_actions`. Undo is the
 note's history in the second brain (linked as "Every change"). No migration.
 
 ## Database

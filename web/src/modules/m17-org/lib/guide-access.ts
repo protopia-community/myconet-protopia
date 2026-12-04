@@ -5,6 +5,7 @@
  * be seen and undone there, and a row in agent_actions.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isAdmin, isCircleLead } from '@/core/lib/roles'
 import type { GuideVisibility } from './guides'
 
 export interface GuideViewer { id: string; role: string; name: string; isLead: boolean; inCircle: boolean }
@@ -20,7 +21,7 @@ export async function guideViewer(supabase: SupabaseClient, userId: string, circ
     ? await supabase.from('org_unit_members').select('role').eq('user_id', userId).in('unit_id', ids)
     : { data: [] as { role: string }[] }
   const leadsUnit = (mine ?? []).some(m => m.role === 'lead')
-  const isLead = role === 'admin' || (role === 'circle_lead' && ((profile?.lead_circles as string[] | null) ?? []).includes(circle)) || leadsUnit
+  const isLead = isAdmin(role) || (isCircleLead(role) && ((profile?.lead_circles as string[] | null) ?? []).includes(circle)) || leadsUnit
   const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() || (profile?.username as string | null) || 'Someone'
   return { id: userId, role, name, isLead, inCircle: isLead || (mine ?? []).length > 0 }
 }

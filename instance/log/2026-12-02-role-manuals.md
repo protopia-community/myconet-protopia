@@ -12,3 +12,11 @@
   live site after merging, on a test note.
 - Waiting on: Sonia to review both PRs; the kitchen circle to fill in who holds each part of the kitchen lead; Alban
   for the oven and gas steps.
+- 2026-12-04, checked signed in (local, Protopia's database, the test account, a throwaway second-brain branch since
+  deleted): a joining member reads manuals but gets no add or Edit (API 403, edit page 404) and can't open a
+  leads-only note, nor see it in a role's SOP list; an explorer can't open manuals; a Kitchen circle lead adds an SOP
+  (commit as MyCoNet agent with their name, `guide_add` row) and saves the Kitchen lead manual unchanged (body and
+  front matter kept); a stale edit is refused (409), a path outside the circle (400), another circle (403). The test
+  account is back to explorer. One `agent_actions` row (`guide_add`, "TEST portal check SOP") stays: it points at the
+  deleted test branch. Fixed: role checks use the `roles.ts` helpers; a portal save adds `portal:` (the link back) to
+  the note's front matter.

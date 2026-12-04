@@ -22,16 +22,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `instance/migrations/20270122900000_protopia_governance_signed_in.sql`
 - Core later? yes
 
-## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception, sent to core**
-- Sent (4 Dec): regen-Tribe/myconet#215, open, not released. The note `changes/stay-guest-account.md` lives there now
-  and left this repo. This entry goes when the release reaches Protopia; the Core drift check stays red until then.
-- What: the private stay page remembers the person on this device; the portal's Sign up fills in their name and email
-  and makes the account from the stay (no set-password email); Sign in fills in the email; an account confirmed
-  another way stops showing as a placeholder when the stay link opens. No migration. Note: `changes/stay-guest-account.md`.
-- Why only here for now: found in Sonia's whole-journey test; goes to core with the next round.
-- Files: `web/src/modules/m20-stays/lib/known-guest.ts`, `web/src/modules/m20-stays/book/{PrivateStay.tsx,private-server.ts}`,
-  `web/src/modules/m05-join/JoinNow.tsx`, `web/src/app/auth/login/page.tsx`.
-- Core later? yes
+## 2026-12-04 — #330 is in core v4.166.2 (Claude, for Sonia)
+- The stay guest's Sign up prefill (#330) went to core as regen-Tribe/myconet#215, released as v4.166.2; this repo took it
+  in #343. Its core-exception entry left this file. Everything outside `instance/` matches core v4.166.2.
 
 ## 2026-12-04 — Round 6 is in core v4.164.0–v4.166.0 (Claude, for Sonia)
 - #286/#334 (the next step shows only what's yours, now behind `"nextStepMine"`, on here), #333 (Pay with Wise fills in the
@@ -125,4 +118,3 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: Protopia's own land, rooms and photos.
 - Files: `instance/migrations/20261212000000_protopia_places_from_brain.sql`, `instance/places-photos/*.jpg`, `instance/scripts/upload-place-photos.sh`
 - Core later? No.
-

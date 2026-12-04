@@ -15,6 +15,8 @@ export interface MeetingListItem {
   needs_review: boolean
   created_at: string
   circle: string | null
+  /** The subcircle it belongs to (v4.108.0), within its circle; read on its own so a community without the column keeps its pages */
+  team_id?: string | null
   visibility: MeetingVisibility
   summary: string | null
   action_items: ActionItem[]
@@ -71,4 +73,15 @@ export interface MeetingTask {
   item_text: string
   /** May the viewer approve or decline this draft from its pill (v4.33.2): an admin, the project’s circle lead, or its project lead */
   can_decide: boolean
+  /** May the viewer change it right here (v4.105.0): the same people, draft or not */
+  can_edit: boolean
+  circle: string | null
+  team_id: string | null
+  assignee_id: string | null
+  assignee_name: string | null
+  priority: string | null
+  /** Its notes, changed from the row's Edit fields */
+  notes?: string | null
+  /** The meeting it came from (v4.107.0: the board's project manager lists drafts by meeting); title null when the viewer can't open it */
+  meeting?: { id: string; title: string | null; date: string | null; circle: string | null }
 }

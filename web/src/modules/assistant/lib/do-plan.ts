@@ -31,14 +31,14 @@ Words (the community's lexicon, 20 Nov): a P-row is a **task** (it can have subt
 
 Changes you can make:
 - create_circle {"name":"…","purpose":"one line: what this circle looks after","emoji":"one emoji, or null"}: a new circle of the community, only when asked to create one; if what it looks after isn't clear from the request, ask instead
-- merge_projects {"project":"P2","into":"P1","title":"the merged project's new name, or null to keep P1's"}: P2's tasks move into P1, P2 is set aside
+- merge_projects {"project":"P2","into":"P1","title":"the merged project's new name, or null to keep P1's"}: P2's tasks move into P1, then P2 is deleted
 - rename_project {"project":"P1","title":"…"}
 - create_project {"title":"…","description":"one sentence","circle":"a circle slug","tasks":["T1",…]}
 - move_tasks {"tasks":["T1",…],"to":"P1, or null for the main board"}
 - rename_task {"task":"T1","title":"…"}
 - assign_task {"task":"T1","person":"a name from People, or null for nobody"}
 - set_task_date {"task":"T1","due_date":"YYYY-MM-DD or null","due_time":"HH:MM or null"}
-- set_task_status {"task":"T1","status":"backlog|in_progress|review|done"}
+- set_task_status {"task":"T1","status":"later|pending|backlog|in_progress|review|done"} (pending = an Idea, the board's Ideas column; later = parked in the Later column)
 - confirm_drafts {"tasks":["T1",…]}
 
 ${catalogPrompt(refs)}
@@ -63,7 +63,7 @@ ${meName}'s request: ${instruction}`
 
 export async function planChanges(instruction: string, history: { role: string; content: string }[], b: Board, refs: Refs, events: EventRef[], meName: string, context = '', brain = ''): Promise<{ reply: string; actions: (DoAction | GeneralAction | EventAction)[] }> {
   const apiKey = process.env.MINIMAX_API_KEY
-  if (!apiKey) throw new Error('The agent isn’t set up (MINIMAX_API_KEY).')
+  if (!apiKey) throw new Error('The assistant isn’t set up (MINIMAX_API_KEY).')
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 60_000)
   let raw: { reply?: unknown; actions?: unknown }
@@ -73,13 +73,13 @@ export async function planChanges(instruction: string, history: { role: string; 
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ model: MODEL, reasoning_effort: 'low', max_completion_tokens: 4000, messages: [{ role: 'user', content: prompt(instruction, history, b, refs, events, meName, process.env.NEXT_PUBLIC_COMMUNITY_NAME || 'the community', context, brain) }] }),
     })
-    if (!res.ok) throw new Error(`The agent is busy (AI ${res.status}). Try again in a moment.`)
+    if (!res.ok) throw new Error(`The assistant is busy (AI ${res.status}). Try again in a moment.`)
     const data = await res.json() as { choices?: { message?: { content?: string } }[] }
     const c = (data.choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '')
     raw = JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}') + 1))
   } catch (e) {
-    if ((e as Error).name === 'AbortError') throw new Error('The agent took too long. Try a shorter request.')
-    if (e instanceof SyntaxError) throw new Error('The agent’s answer didn’t make sense. Try saying it another way.')
+    if ((e as Error).name === 'AbortError') throw new Error('The assistant took too long. Try a shorter request.')
+    if (e instanceof SyntaxError) throw new Error('The assistant’s answer didn’t make sense. Try saying it another way.')
     throw e
   } finally {
     clearTimeout(timer)

@@ -1,4 +1,6 @@
 // Pure match-scoring logic. No DB calls.
+import { PILL_GROUPS, groupOfPill } from '@/core/lib/skills-interests'
+import { homesOf } from '@/core/lib/homes'
 // `city` and `country` come from user_profiles; callers merge them onto Bio before passing in.
 
 export type Bio = {
@@ -84,9 +86,9 @@ function mbtiCompat(a?: string | null, b?: string | null): { points: number; lab
   if (!a || !b) return { points: 0, label: null }
   if (a === b) return { points: 10, label: `Same MBTI type (${a})` }
   if (MBTI_IDEAL_PAIRS[a]?.[0] === b || MBTI_IDEAL_PAIRS[b]?.[0] === a)
-    return { points: 20, label: `🎯 Ideal MBTI pair (${a} & ${b})` }
+    return { points: 20, label: `Ideal MBTI pair (${a} & ${b})` }
   if (MBTI_IDEAL_PAIRS[a]?.includes(b))
-    return { points: 15, label: `🎯 MBTI complement (${a} & ${b})` }
+    return { points: 15, label: `MBTI complement (${a} & ${b})` }
   if (MBTI_TEMPERAMENT[a] === MBTI_TEMPERAMENT[b])
     return { points: 8, label: 'Same temperament' }
   const shared = [...a].filter((ch, i) => ch === b[i]).length
@@ -97,6 +99,8 @@ function mbtiCompat(a?: string | null, b?: string | null): { points: number; lab
 // Score breakdown (max 100):
 //   Skills shared (fuzzy)   → up to 25
 //   Interests shared (fuzzy)→ up to 15
+//   Skill meets curiosity   → up to 10
+//   Same group of pills     → up to  3
 //   OCEAN similarity        → up to 20
 //   MBTI compatibility      → up to 20
 //   Location proximity      → up to  5
@@ -115,8 +119,8 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
     score += Math.min(sharedSkills.length * 5, 25)
     const list = sharedSkills.slice(0, 2).join(', ')
     reasons.push(sharedSkills.length === 1
-      ? `✨ Shared skill: ${sharedSkills[0]}`
-      : `✨ ${sharedSkills.length} shared skills (${list}${sharedSkills.length > 2 ? '...' : ''})`)
+      ? `Shared skill: ${sharedSkills[0]}`
+      : `${sharedSkills.length} shared skills (${list}${sharedSkills.length > 2 ? '...' : ''})`)
   }
 
   // Interests (fuzzy) — 15 max
@@ -127,8 +131,29 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
     score += Math.min(sharedInterests.length * 3, 15)
     const list = sharedInterests.slice(0, 2).join(', ')
     reasons.push(sharedInterests.length === 1
-      ? `💚 Shared interest: ${sharedInterests[0]}`
-      : `💚 ${sharedInterests.length} shared interests (${list}${sharedInterests.length > 2 ? '...' : ''})`)
+      ? `Shared interest: ${sharedInterests[0]}`
+      : `${sharedInterests.length} shared interests (${list}${sharedInterests.length > 2 ? '...' : ''})`)
+  }
+
+  // A skill meets a curiosity — 10 max (decision #89): one's "good at" is the other's "curious about". Said first,
+  // since it's the most useful reason to meet
+  const teaches = (theirs.skills ?? []).filter(s => myInterests.some(i => fuzzyMatch(s, i)))
+  const learns = (mine.skills ?? []).filter(s => theirInterests.some(i => fuzzyMatch(s, i)))
+  if (teaches.length || learns.length) {
+    score += Math.min((teaches.length + learns.length) * 4, 10)
+    const words: string[] = []
+    if (teaches.length) words.push(`Good at ${teaches.slice(0, 2).join(', ')}, which you're curious about`)
+    if (learns.length) words.push(`Curious about ${learns.slice(0, 2).join(', ')}, which you're good at`)
+    reasons.unshift(...words)
+  }
+
+  // The same group, different pills — 3 max: "Both into Land and food"
+  const groupsOf = (b: NonNullable<Bio>) => new Set([...(b.skills ?? []), ...(b.interests ?? [])].map(groupOfPill).filter(g => g >= 0))
+  const sameGroups = [...groupsOf(mine)].filter(g => groupsOf(theirs).has(g))
+    .filter(g => ![...sharedSkills, ...sharedInterests, ...teaches, ...learns].some(p => groupOfPill(p) === g))
+  if (sameGroups.length) {
+    score += Math.min(sameGroups.length, 3)
+    reasons.push(`Both into ${sameGroups.slice(0, 2).map(g => PILL_GROUPS[g].name).join(' and ')}`)
   }
 
   // OCEAN similarity — 20 max
@@ -139,8 +164,8 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
     const avgDiff = keys.reduce((sum, k) => sum + Math.abs((mOcean[k] ?? 50) - (tOcean[k] ?? 50)), 0) / 5
     const oceanPts = Math.round((1 - avgDiff / 100) * 20)
     score += oceanPts
-    if (avgDiff <= 15) reasons.push('🧠 Remarkably similar personality traits')
-    else if (avgDiff <= 25) reasons.push('🧠 Compatible personality profile')
+    if (avgDiff <= 15) reasons.push('Remarkably similar personality traits')
+    else if (avgDiff <= 25) reasons.push('Compatible personality profile')
   }
 
   // MBTI — 20 max
@@ -151,15 +176,17 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
   score += mbtiPts
   if (mbtiLabel) reasons.push(mbtiLabel)
 
-  // Location proximity — 5 max
-  if (mine.country && theirs.country && fuzzyMatch(mine.country, theirs.country)) {
-    if (mine.city && theirs.city && fuzzyMatch(mine.city, theirs.city)) {
-      score += 5
-      reasons.push(`📍 Both in ${theirs.city}, ${theirs.country}`)
-    } else {
-      score += 3
-      reasons.push(`📍 Both in ${theirs.country}`)
+  // Location proximity — 5 max. Each person may call several places home (decision #97): the best pair counts
+  {
+    const mineH = homesOf(mine.city, mine.country), theirsH = homesOf(theirs.city, theirs.country)
+    let best: { pts: number; why: string } | null = null
+    for (const a of mineH) for (const b of theirsH) {
+      if (!a.country || !b.country || !fuzzyMatch(a.country, b.country)) continue
+      const sameTown = !!a.city && !!b.city && fuzzyMatch(a.city, b.city)
+      const pick = sameTown ? { pts: 5, why: `Both in ${b.city}, ${b.country}` } : { pts: 3, why: `Both in ${b.country}` }
+      if (!best || pick.pts > best.pts) best = pick
     }
+    if (best) { score += best.pts; reasons.push(best.why) }
   }
 
   // Travel overlap with date awareness — 10 max
@@ -180,7 +207,7 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
           const overlaps = mStart <= tEnd && tStart <= mEnd
           if (overlaps) {
             const month = (mStart > tStart ? mStart : tStart).toLocaleDateString('en-US', { month: 'short' })
-            if (10 > bestPts) { bestPts = 10; bestReason = `✈️ Both in ${dest} at the same time (${month})` }
+            if (10 > bestPts) { bestPts = 10; bestReason = `Both in ${dest} at the same time (${month})` }
             continue
           }
           const daysApart = Math.min(
@@ -189,11 +216,11 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
           ) / 86_400_000
           if (daysApart <= 30 && 6 > bestPts) {
             bestPts = 6
-            bestReason = `✈️ Both visiting ${dest} within a month of each other`
+            bestReason = `Both visiting ${dest} within a month of each other`
             continue
           }
         }
-        if (4 > bestPts) { bestPts = 4; bestReason = `✈️ Both have ${dest} on travel list` }
+        if (4 > bestPts) { bestPts = 4; bestReason = `Both have ${dest} on travel list` }
       }
     }
     if (bestReason) {
@@ -210,8 +237,8 @@ export function computeMatch(mine: Bio, theirs: Bio): MatchResult {
     if (common.length) {
       score += Math.min(common.length * 2, 5)
       reasons.push(common.length === 1
-        ? `🎯 Aligned on ${common[0]}`
-        : `🎯 Aligned aspirations (${common.slice(0, 2).join(', ')})`)
+        ? `Aligned on ${common[0]}`
+        : `Aligned aspirations (${common.slice(0, 2).join(', ')})`)
     }
   }
 

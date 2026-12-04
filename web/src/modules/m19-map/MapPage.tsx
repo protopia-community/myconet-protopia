@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/server'
-import { COMMUNITY_NAME } from '@/core/lib/instance'
+import Link from 'next/link'
+import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
+import { PageHeader } from '@/core/components/v4'
 import MapV4, { type MapBookable } from './MapV4'
 import { canEditPlace, isKind, PLACE_SELECT, type Place } from './lib/places'
 
@@ -13,6 +15,15 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const sp = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  // The map is for signed-in people; a visitor reads why instead of landing on Sign in (decision #76)
+  if (!user && DESIGN_REVIEW) {
+    return (
+      <div className="v4-page">
+        <PageHeader eyebrow="Community" title="Map" />
+        <p className="v4-hint"><Link href={`/auth/login?next=${encodeURIComponent('/map')}`}>Sign in</Link> to see the map · <Link href="/auth/signup">Create account</Link></p>
+      </div>
+    )
+  }
   if (!user) redirect(`/auth/login?next=${encodeURIComponent('/map')}`)
 
   const [profileRes, placesRes, itemsRes, mapRes] = await Promise.all([
@@ -24,7 +35,9 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const role = (profileRes.data?.role as string | undefined) ?? 'explorer'
   const leadCircles = (profileRes.data?.lead_circles as string[] | null) ?? []
   // A community that hasn't applied the places migration yet still gets the map of its bookable things
-  const places = ((placesRes.error ? [] : placesRes.data) ?? []).map(p => ({ ...p, kind: isKind(p.kind) ? p.kind : 'other' }) as Place)
+  const morePhotosRes = await supabase.from('places').select('id, photos')
+  const morePhotos = new Map(((morePhotosRes.error ? [] : morePhotosRes.data) ?? []).map(p => [p.id as string, (p.photos as string[] | null) ?? []]))
+  const places = ((placesRes.error ? [] : placesRes.data) ?? []).map(p => ({ ...p, photos: morePhotos.get(p.id as string) ?? [], kind: isKind(p.kind) ? p.kind : 'other' }) as Place)
   const bookables = ((itemsRes.error ? [] : itemsRes.data) ?? []) as MapBookable[]
   const mapUrl = mapRes.error ? null : ((mapRes.data as { site_map_url: string | null } | null)?.site_map_url ?? null)
 

@@ -4,7 +4,7 @@ import AdminTabs from '@/modules/admin/AdminTabs'
 import { createClient } from '@/core/lib/supabase/client'
 import { useCircles } from '@/core/components/CirclesProvider'
 import type { CircleSlug } from '@/core/lib/circles'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { Button, Card, Chip, ChipRow, IconTile, List, ListRow, PageHeader, SectionHead, Icon, type IconName, InlineIcon } from '@/core/components/v4'
 
 export interface AdminUserRow {
@@ -14,6 +14,8 @@ export interface AdminUserRow {
   last_name: string | null
   role: string | null
   lead_circles: string[] | null
+  /** false = added by an admin and waiting: not in Members yet */
+  approved?: boolean | null
   created_at: string
 }
 
@@ -42,7 +44,7 @@ const ROLE_CAN: Record<string, string> = {
 
 /** Settings only admins change (they live where they're used; this is the one place that lists them). */
 const PLATFORM_SETTINGS: { href: string; icon: IconName; title: string; text: string }[] = [
-  { href: '/about?step=branding', icon: 'camera', title: 'Look and feel', text: 'Logo and banner image' },
+  { href: '/about?step=branding', icon: DESIGN_REVIEW ? 'image' : 'camera', title: 'Look and feel', text: 'Logo and banner image' },
   { href: '/about?step=circles', icon: 'circles', title: 'Circles', text: 'Add, rename or retire circles' },
   { href: '/about?step=documents', icon: 'file', title: 'Documents', text: 'What the assistant answers from' },
   { href: '/about?step=s1.4', icon: 'heart', title: 'Community values', text: 'What people sign when they join' },
@@ -54,10 +56,12 @@ function userDisplayName(u: AdminUserRow): string {
   return fl || u.username || 'Unnamed user'
 }
 
-export default function UsersAdminClient({ initialUsers, openQuestions = 0, circleUnits = [], initialMemberOf = {}, title = 'Users', readOnly = false }: {
+export default function UsersAdminClient({ initialUsers, openQuestions = 0, circleUnits = [], initialMemberOf = {}, title = 'Users', readOnly = false, embedded = false }: {
   initialUsers: AdminUserRow[]; openQuestions?: number
   /** "Permissions" in the v4 menu; circle leads see it read-only (only admins change roles and circles) */
   title?: string; readOnly?: boolean
+  /** Inside People › Roles (with Stays on): no page header of its own */
+  embedded?: boolean
   /** Each circle's org-chart unit, and the circles each person is a member of (v4.35.0) */
   circleUnits?: { id: string; circle: string }[]
   initialMemberOf?: Record<string, string[]>
@@ -120,6 +124,16 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
     }
   }
 
+  // Approve someone an admin added: from then on they show in Members. Saved straight away.
+  async function approveUser(id: string) {
+    setSavingId(id)
+    setErrorId(null)
+    const { error } = await supabase.from('user_profiles').update({ approved: true }).eq('id', id)
+    setSavingId(null)
+    if (error) setErrorId({ id, msg: error.message })
+    else updateLocal(id, { approved: true })
+  }
+
   function toggleCircle(id: string, pillar: CircleSlug) {
     const u = users.find(x => x.id === id)
     if (!u) return
@@ -132,14 +146,14 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
 
   // The v4 look (Admin › Permissions): same data and saves, the shared building blocks
   if (DESIGN === 'v4') {
-    return <PermissionsV4 {...{ users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, savingId, savedId, errorId }} />
+    return <PermissionsV4 {...{ title, embedded, users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }} />
   }
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '48px 20px 80px' }}>
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#dc2626', background: '#dc262615', padding: '3px 10px', borderRadius: 20, marginBottom: 12 }}>
+        <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--rv-neutral, #dc2626)', background: 'var(--rv-neutral-bg, #dc262615)', padding: '3px 10px', borderRadius: 20, marginBottom: 12 }}>
           Admin
         </div>
         <h1 style={{ fontFamily: 'var(--display)', fontSize: 28, color: 'var(--ink)', lineHeight: 1.1, marginBottom: 8 }}>
@@ -290,28 +304,34 @@ export default function UsersAdminClient({ initialUsers, openQuestions = 0, circ
 
 /* ─── Admin › Permissions in the v4 look ─────────────────────────── */
 
-function PermissionsV4({ users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, savingId, savedId, errorId }: {
-  users: AdminUserRow[]; filtered: AdminUserRow[]; filter: string; setFilter: (v: string) => void; readOnly: boolean; openQuestions: number
+function PermissionsV4({ title, embedded, users, filtered, filter, setFilter, readOnly, openQuestions, circles, circleUnits, memberOf, toggleMember, toggleCircle, updateLocal, saveUser, approveUser, savingId, savedId, errorId }: {
+  title: string; embedded?: boolean; users: AdminUserRow[]; filtered: AdminUserRow[]; filter: string; setFilter: (v: string) => void; readOnly: boolean; openQuestions: number
   circles: ReturnType<typeof useCircles>; circleUnits: { id: string; circle: string }[]; memberOf: Record<string, string[]>
   toggleMember: (id: string, c: CircleSlug) => void; toggleCircle: (id: string, c: CircleSlug) => void
-  updateLocal: (id: string, patch: Partial<AdminUserRow>) => void; saveUser: (id: string) => void
+  updateLocal: (id: string, patch: Partial<AdminUserRow>) => void; saveUser: (id: string) => void; approveUser: (id: string) => void
   savingId: string | null; savedId: string | null; errorId: { id: string; msg: string } | null
 }) {
   const [roleFilter, setRoleFilter] = useState<string | null>(null)
   const [explain, setExplain] = useState(false)
   const count = (r: string) => users.filter(u => (u.role ?? 'explorer') === r).length
-  const shown = filtered.filter(u => !roleFilter || (u.role ?? 'explorer') === roleFilter)
+  const waiting = users.filter(u => u.approved === false).length
+  const shown = filtered.filter(u => roleFilter === 'waiting' ? u.approved === false : !roleFilter || (u.role ?? 'explorer') === roleFilter)
 
   return (
-    <div className="v4-page">
-      <PageHeader
+    <div className={embedded ? undefined : 'v4-page'}>
+      {embedded ? (
+        <div className="v4-toolbar">
+          <p className="sty-quiet" style={{ margin: 0, flex: 1 }}>{readOnly ? <>Everyone’s role and circles. <b>Only admins change them.</b></> : <>Each person’s role, the circles they lead and the circles they’re in. <b>{users.length} people.</b></>}</p>
+          {!readOnly && <Button size="sm" variant="secondary" href="/admin/questions" icon="chat">Join questions{openQuestions ? ` · ${openQuestions}` : ''}</Button>}
+        </div>
+      ) : <PageHeader
         eyebrow="Admin"
-        title="Permissions"
+        title={title}
         subtitle={readOnly
           ? <>Everyone’s role and circles. <b>Only admins change them.</b></>
           : <>Each person’s role, the circles they lead and the circles they’re in. <b>{users.length} people.</b></>}
         actions={!readOnly ? <Button variant="secondary" href="/admin/questions" icon="chat">Questions{openQuestions ? ` · ${openQuestions}` : ''}</Button> : undefined}
-      />
+      />}
 
       <div className="v4-toolbar">
         <ChipRow>
@@ -319,6 +339,7 @@ function PermissionsV4({ users, filtered, filter, setFilter, readOnly, openQuest
           {ROLES.filter(r => count(r.value) > 0).map(r => (
             <Chip key={r.value} on={roleFilter === r.value} onClick={() => setRoleFilter(r.value)} count={count(r.value)}>{r.label}</Chip>
           ))}
+          {waiting > 0 && <Chip on={roleFilter === 'waiting'} onClick={() => setRoleFilter('waiting')} count={waiting}>Waiting for approval</Chip>}
         </ChipRow>
         <label className="v4-search">
           <Icon name="search" size={16} />
@@ -362,6 +383,12 @@ function PermissionsV4({ users, filtered, filter, setFilter, readOnly, openQuest
                   </>
                 )}
               </div>
+              {u.approved === false && (
+                <div className="v4-person__line">
+                  <small>Not in Members yet</small>
+                  {!readOnly && <Button size="sm" variant="secondary" onClick={() => approveUser(u.id)} disabled={savingId === u.id}>Approve</Button>}
+                </div>
+              )}
               {role === 'circle_lead' && (
                 <div className="v4-person__line">
                   <small>Leads</small>

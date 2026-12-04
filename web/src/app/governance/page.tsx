@@ -1,10 +1,26 @@
 import { createClient } from '@/core/lib/supabase/server'
 import GovernanceClient from '@/modules/m09-governance/GovernanceClient'
+import Link from 'next/link'
+import { PageHeader } from '@/core/components/v4'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
+import { RULE } from '@/core/lib/proposal-checks'
 import { isFullMember as checkFullMember, isCircleLead, isAdvisorOrAdmin } from '@/core/lib/roles'
 
-export default async function GovernancePage() {
+export default async function GovernancePage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const { p: openId } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+
+  // Governance is for signed-in people (decision #74): a visitor sees what it's for and how to get in
+  if (!user) {
+    return (
+      <div className="v4-page">
+        <PageHeader eyebrow="Working together" title="Governance"
+          subtitle={<>How {COMMUNITY_NAME} decides together. Members propose, everyone discusses, and every proposal gets <b>4 checks</b> at once. {RULE}</>} />
+        <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to read proposals · <Link href="/auth/signup">Create account</Link></p>
+      </div>
+    )
+  }
 
   const [proposalsRes, memberCountRes, voterRolesRes] = await Promise.all([
     supabase
@@ -49,7 +65,9 @@ export default async function GovernancePage() {
   }
 
   return (
+    // key: a bell link to another proposal while already on Governance opens it too
     <GovernanceClient
+      key={openId ?? 'list'}
       proposals={proposals}
       memberCount={typeof memberCountRes.data === 'number' ? memberCountRes.data : 0}
       currentUserId={user?.id ?? ''}
@@ -59,6 +77,7 @@ export default async function GovernancePage() {
       role={role}
       isCircleLead={isCircleLead(role)}
       isAdvisorOrAdmin={isAdvisorOrAdmin(role)}
+      openId={openId && proposals.some(x => x.id === openId) ? openId : null}
     />
   )
 }

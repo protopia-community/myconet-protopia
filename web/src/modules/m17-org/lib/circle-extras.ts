@@ -13,8 +13,12 @@ export type CircleTask = {
   team_id: string | null
 }
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
-export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string }
-export type CircleGuide = { path: string; name: string; sub: string | null }
+export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string; team_id?: string | null }
+/** A note in the circle's folder. `group` is its topic (first subfolder, null at the top), `sub` any deeper folders */
+export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null }
+
+/** "running-at-100" → "Running at 100" */
+export const readableName = (s: string) => { const t = s.replace(/\.md$/, '').replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1) }
 
 export type CircleExtras = {
   /** user id → photo URL */
@@ -58,6 +62,13 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       : Promise.resolve({ data: [] as any[] }),
   ])
 
+  // Which meetings belong to a subcircle (v4.108.0), read on its own: a community without the column keeps its pages
+  const teamOf = new Map<string, string>()
+  if (opts.signedIn) {
+    const { data, error } = await supabase.from('meeting_transcripts').select('id, team_id').not('team_id', 'is', null).limit(500)
+    if (!error) for (const r of data ?? []) teamOf.set(r.id as string, r.team_id as string)
+  }
+
   const avatars: Record<string, string> = {}
   for (const r of av.data ?? []) if (r.avatar_url) avatars[r.id] = r.avatar_url
 
@@ -67,10 +78,15 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
     guideFolder = await circleFolderOf(supabase, opts.openCircle)
     try {
       const folder = guideFolder
-      guides = [...await listPaths()].filter(p => isGuidePath(p, folder)).sort((a, b) => a.localeCompare(b)).map(path => {
+      guides = [...await listPaths()].filter(p => isGuidePath(p, folder)).map(path => {
         const parts = path.slice(folder.length + 1).split('/')
-        return { path, name: parts.pop()!.replace(/\.md$/, ''), sub: parts.length ? parts.join(' / ') : null }
-      })
+        const file = parts.pop()!
+        const group = parts.length ? readableName(parts[0]) : null
+        const sub = parts.length > 1 ? parts.slice(1).map(readableName).join(' / ') : null
+        // A topic's README is its introduction
+        const name = /^README\.md$/i.test(file) ? `About ${group?.toLowerCase() ?? 'this circle'}` : readableName(file)
+        return { path, name, group, sub }
+      }).sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || Number(b.name.startsWith('About ')) - Number(a.name.startsWith('About ')) || (a.sub ?? '').localeCompare(b.sub ?? '') || a.name.localeCompare(b.name))
     } catch { guides = null }
   }
 
@@ -84,7 +100,7 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       }
     }),
     upcoming: (events.data ?? []) as CircleEvent[],
-    meetings: (meetings.data ?? []) as CircleMeeting[],
+    meetings: ((meetings.data ?? []) as CircleMeeting[]).map(m => ({ ...m, team_id: teamOf.get(m.id) ?? null })),
     guides,
     guideFolder,
   }

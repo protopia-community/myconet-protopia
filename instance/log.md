@@ -2,10 +2,440 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
-> **This file is the archive (up to 2026-11-21). New entries go in [`instance/log/`](./log/README.md), one file per
-> entry: `instance/log/<date>-<slug>.md`.** Don't add to this file: ten sessions writing its top at once conflicted
-> on every merge.
+> **This file is the archive (up to 2026-11-25). New entries go in [`instance/log/`](./log/README.md), one file per
+> entry: `instance/log/<date>-<slug>.md`.** Don't add to this file: sessions writing its top at once conflicted on
+> every merge.
 
+## 2026-11-25 — Core v4.141.1 + v4.141.2, deployed: Join the community, honor values, one screen per step, polish (Claude, for Sonia)
+- v4.141.1 = regen-Tribe/myconet#169 (update PR #214), v4.141.2 = #171 (update PR #215). **GitHub Actions can't start on
+  protopia-community** ("recent account payments have failed or your spending limit needs to be increased"): the Core update
+  workflow failed, so both update PRs were made by hand (merge the core tag, keep `instance/`), then `npm run ship -- --community`.
+  **Waiting on Sonia:** fix billing in the protopia-community GitHub settings.
+- Test account reset to the beginning again (its application removed; 7 others untouched).
+- Open, waiting on Sonia: "a steward welcomes you within a week" isn't how she wants it (people join right away; a steward
+  accepts only a stay). Today's code still needs a steward to accept. The model and its database change are proposed in
+  the joining-journeys session's page (https://claude.ai/artifact/6bN4dJ5n7iZBDN2CgsFSsz).
+
+## 2026-11-25 — "I agree to honor these values"; Join the community; one step = one phone screen; a steady city picker (Claude, for Sonia) — core PR
+- Decisions #101–#103, notes `changes/honor-values.md`, `changes/one-screen.md`, `changes/join-community.md`. v4.140.0 (#168) is live before this.
+- Checked locally at 390×844 and 375×667 (stand-in account, undone): no page scroll on any step; typing "lisb" in the city
+  field made no scroll jumps.
+
+## 2026-11-25 — "City" in the home picker; Start joining one question per screen, Sponic's feel in our colours (Claude, for Sonia) — core PR
+- Decisions #98–#100, notes `changes/city-wording.md`, `changes/sponic-join.md`. Test account reset to the beginning again.
+- Sponic's own colours were tried first and dropped (Sonia: keep our colours). Reviewed every screen locally at 390 wide
+  (stand-in account, undone): step 1 and About you 1–7.
+
+## 2026-11-25 — Core v4.139.0, deployed: town picker for "Where do you call home?", several places (Claude, for Sonia)
+- Sonia's yes to download GeoNames `cities15000.zip` (3.4 MB, CC BY 4.0 per its readme); built into `web/public/places/towns.json`
+  (33,196 towns, 814 KB, ~300 KB gzipped) by `web/scripts/build-towns.mjs`. Decision #97, shipped as core v4.139.0 (regen-Tribe/myconet#167);
+  live `/places/towns.json` answers 200 (about 300 KB compressed).
+- Ran the join flow screen by screen at 390 wide (local stand-in account, undone): fixed the town suggestions opening behind the
+  bottom bar, a cut-off placeholder and a long screen title.
+
+## 2026-11-25 — Core v4.138.0, deployed: Start joining like a phone app, borderless pills, fewer words (Claude, for Sonia)
+- Decision #96, shipped as core v4.138.0 (regen-Tribe/myconet#166). Checked locally at 390 wide (with a local-only account stand-in,
+  undone). City picker for "Where do you call home?": proposed GeoNames' world towns list (CC BY 4.0), hosted by us;
+  Sonia said yes; see the town picker entry above.
+
+## 2026-11-25 — Test account reset a third time (Claude, Sonia asked)
+- Sonia's test account back to a fresh explorer at step 1 after Sonia's run on v4.135.0: its application, 12 value signatures and
+  About you answers removed, profile fields cleared. Other applications untouched (6).
+
+## 2026-11-25 — Core v4.135.0, deployed: the picker as Spotka has it, pastel groups, a flame for popular (Claude, for Sonia)
+- Decision #95 (Spotka's picker read from the sponic repo: `apps/garden/app/app.js` › interestPickerFullHtml, colours from
+  `interest-categories.mjs`). Shipped with the phone-test fixes as core v4.135.0 (regen-Tribe/myconet#163, update PR #206);
+  also on `/design`. GitHub's API returned 502s: `npm run ship` stopped at `gh pr edit` twice, so the retitle, merge and tag
+  were done by hand through the REST API (holding the ship lock), then `npm run ship -- --community v4.135.0`.
+
+## 2026-11-25 — Sonia's phone test: Dashboard before joining, "What best describes you?", "Where do you call home?" (Claude)
+- Decision #94, shipped in core v4.135.0 (regen-Tribe/myconet#163). Any test-account picks of the #90 role words (Grower, Artist)
+  were removed with the reset; anyone else's still show in Edit profile as "Picked earlier".
+
+## 2026-11-25 — Test account reset again for Sonia's phone test (Claude, Sonia asked)
+- Sonia's test account back to a fresh explorer at step 1: its test application, 12 value signatures, offer, request and
+  About you answers removed; line, About, photo link, place and kinds of people cleared. Other applications untouched (6 left).
+
+## 2026-11-25 — Live data: two circles renamed; stewards see the applicant's answers (Claude, for Sonia)
+- Sonia asked: circle `incubator` shown as **Incubator** (was "incubator"), `financial-circle` as **Finances** (was "Financial
+  circle"). Only `circles.name` changed; slugs, leads and second-brain folders (`incubator`, `finance`) stay.
+- **Shipped and deployed** (regen-Tribe/myconet#162): Admin › Applications shows the applicant's About you answers and a profile
+  link; the filter chips show the chosen one; "Back to Dashboard" after sending. Checked locally at phone and desktop width.
+
+## 2026-11-25 — Live test of the two-step join with Sonia's test explorer account (Claude, Sonia's yes)
+- Reset Sonia's test account to a fresh explorer first (Sonia asked): its 12 value signatures and 3 offers removed; headline, About,
+  photo link, place and kinds of people cleared. Backup in the session's scratchpad (not committed).
+- Ran the whole flow on the live site, desktop for step 1 and screen 1, phone width for screens 2–3: shared the values; About you
+  saved line, About, Grower + Artist, Lisbon/Portugal, 4 skills (Gardening shared → an offer), 2 interests, a request, values
+  Honesty + Compassion; **Send application** made a pending application (Sonia's yes). Profile tabs checked at both widths.
+- **Test data left on the live database:** that account's answers and its **pending application**: decline it in Admin › Applications.
+- **Found:** Admin › Applications shows no answers now that there are no Blueprint questions, and no link to the person's profile.
+
+## 2026-11-25 — Core v4.132.0, deployed: joining in two steps, Send at the end of About you (Claude, for Sonia)
+- Sonia chose option B: no Apply step; About you's last screen ends with Send application (decision #93). Shipped as core
+  v4.132.0 (regen-Tribe/myconet#160, update PR #202), live `/api/version` v4.132.0. No migration. Checked locally at 375 and 1280 (nothing saved).
+
+## 2026-11-25 — Live data: the Blueprint's join questions cleared (Claude, Sonia's yes in session)
+- `blueprints.answers.join_application_questions` (row d0b033ee…) set to empty, so Apply no longer shows the website forms'
+  description as one long question (the website form asks those things; decision #90). Dry-run in a rolled-back transaction
+  first: only that field changed, all 110 answers kept. Apply now shows only "Anything else?" and Send.
+- The text before, to put back if wanted: "Our join application asks you to tell us about yourself, your skills and experience (selecting all the skills you can bring), why you chose Protopia and what draws you here, the ideas or projects you want to implement, and your values, habits and what matters to you. We also ask about previous community or farm work and outside remote-work obligations; our digital-nomad application adds your work and intended length of stay, while our guest enquiry asks for dates, accommodation, group size, dietary preferences and transport needs."
+
+## 2026-11-25 — Core v4.131.0, deployed: good at / curious about, About you in three screens, profile in seven tabs (Claude, for Sonia)
+- Sonia: people reach MyCoNet after Protopia's website form, so joining asks only about you, each thing once; "an interest
+  picker… main categories with subcategories as pills"; personality and signs one group for later; links their own tab.
+  Mock-up: https://claude.ai/artifact/4quuguG5j1ArxD5JSL4WKA. Decisions #89–#92. **Shipped as core v4.131.0** with the Welcome work (regen-Tribe/myconet#152, update PR #201), deployed by `npm run ship` (live `/api/version` v4.131.0).
+- No migration, no new secret. A stray branch `protopia-claude-welcome-focused-join` was pushed to core by mistake (the PR's is `upstream/…`); delete it. Live data not changed: Apply still shows the Blueprint's `join_application_questions`
+  paragraph as one question. **Open, waiting on Sonia:** clear it (or write real questions) and whether a steward still
+  accepts people after About you.
+- Checked locally (live database) at 375 and 1280 as Sonia's account, nothing saved: Start joining's three screens (shown by a
+  local-only switch, undone), the profile's tabs, Edit profile's tabs and pickers.
+
+
+## 2026-11-25 — Core v4.130.1 + v4.130.2 (PRs #199, #200; deployed by Oz's Claude 1ffa91fd, cfce25a1)
+- v4.130.1: Sonia's #116, shipped with its own `npm run ship` (the first real run, core only). Merged by hand here: the update workflow needs `CORE_REPO_TOKEN` with Workflows write for workflow-file changes.
+- v4.130.2: a decided draft stays decided when its meeting group is folded (Oz's report from the Vision meeting). No migrations.
+
+## 2026-11-24 — Core v4.130.0 via PR #198 (deployed by Oz's Claude, d738c15b): Undo after a decline stays until reload; each draft shows its source
+- No migration. RTRN turned designReview on today too. Note for Sonia: `handoff/open/2026-11-24-for-sonia-aligned.md` (newcomer_access must become 20261227000000).
+
+## 2026-11-24 — Core PR regen-Tribe/myconet#116 ("Working at the same time") rebased and Oscar's 3 fixes made (Sonia's Claude), not shipped
+- Rebased onto core v4.129.0 and force-pushed (e2126fac); mergeable. Fixes: `core-update.yml` pushes with `CORE_REPO_TOKEN` (falls back to the default token) and prints GitHub's real push error; `ship.mjs` stops before deploying when core added migrations since the community's last core tag (resume: `npm run ship -- --community <version> --migrations-applied`); update PR notes cut under GitHub's 65,536-character limit.
+- **Waiting on Sonia** to ship it. **Before the first ship:** Protopia's `CORE_REPO_TOKEN` secret needs Contents + Workflows (read and write) on this repo, or the update can't push the PR's new `changes.yml`. No deploy, no migration, no new secret.
+
+## 2026-11-24 — Core v4.129.0 via PR #197 (deployed by Oz's Claude, 1be3fac9): tasks remember when and by whom they last changed
+- Core migration `20261226000000_change_tracking` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-24 — Core v4.128.0 via PR #196 (deployed by Oz's Claude, e079ed9e): each suggestion says what it's based on
+- "Based on" under each project manager suggestion: the meeting link, the line said, who said it. No migration.
+
+## 2026-11-24 — Core v4.127.0 via PR #195 (deployed by Oz's Claude, 65895d16): Done on the far right, a subcircle filter, new subcircles from a task
+- No migration. migrations:check and the deploy check passed.
+
+## 2026-11-24 — Design review: a Welcome for visitors, Start joining as one focused flow (Claude, for Sonia) — core PR, not shipped
+- Sonia, on the live site: visitors landing on About "gives no indicator of what the portal is for"; the join flow "sends people to
+  another place and there's a lot of stuff around"; Apply's Send stayed grey (values unsigned, step 1 lived on About) under a long
+  bold "question"; the sign-in logo looked cut. Decisions #86–#88 in `design/decisions.md` (replace #69 and #80's "sign on About").
+- Branch `claude/welcome-focused-join`, sent to core as regen-Tribe/myconet#152 (`npm run upstream`). No migration, no new secret, not deployed.
+- Sign-up email: Supabase sent the confirmation for Sonia's test account through Protopia's Gmail SMTP at 18:15 UTC; it landed in spam.
+  "Too many emails" = a resend within `smtp_max_frequency` (60 s). **Open:** a sender on a domain Protopia owns would keep these out of spam.
+- **Open, waiting on Sonia:** the Blueprint's `join_application_questions` holds a paragraph describing Protopia's three forms, not
+  questions; Join shows it as one question. Proposed seven real questions (in the PR).
+- Checked locally (live database) at 390 and 1280: signed out (Welcome, Join, sign-up) and signed in as Sonia's test explorer
+  account (steps 1–3). Test data: that account now has the twelve values signed (done in step 1). No application was sent.
+
+## 2026-11-24 — About's values are the website's twelve (Sonia)
+- Sonia asked why About didn't use the website's values. It showed the one placeholder row in `community_values` ("care for nature · waste & water conscious"); the website's list was never imported.
+- Migration `instance/migrations/20261225900000_protopia_website_values.sql` applied on Sonia's "Yes, import them" (Management API, dry run rolled back first, recorded in `schema_migrations`): the placeholder removed, the 12 values from https://www.protopia.community/aboutus added in the site's order and words (Protopia … Playful Seriousness; one grammar fix in Creativity).
+- Removing the placeholder removed its 9 signatures (cascade). 7 were from joining members and up (step 1 already done for them). **The 2 explorers who had signed now show step 1 as not done** and sign the twelve again on About.
+- Live check: /about#values lists the twelve. No code change, no deploy, no new secret. Open: the Blueprint's values paragraph (left column) is older wording and could be shortened now that the list is the website's.
+
+## 2026-11-24 — Core v4.126.0: the phone menu as a sheet, a calmer tab bar, "Dashboard" (Sonia)
+- Design review only (decisions #82–#85): on phones Menu opens a sheet above the tab bar with only what the tabs don't show; a calmer tab bar (soft pill on the page you're on); "My dashboard" is Dashboard; on computers the menu's top row (mark, name) stays put when the menu scrolls. Options compared first: four phone mock-ups, B chosen.
+- Core PR regen-Tribe/myconet#150, tag v4.126.0 (v4.125.0 is held by Oscar's open #149). Update PR #194 merged at 5aad8f4a; Worker version e47ed5a9. Live `/api/version` = v4.126.0. No migration, no new secret.
+- Checked: locally signed in at 375px and 1280px, and on live signed out at 375px (sheet lists Circles, The space, Operations, Meetings, Governance; tabs About, Calendar, Members, Menu). **Not checked:** pulling the sheet down on a real phone.
+
+## 2026-11-24 — Design review goes live: core v4.124.0 (regen-Tribe/myconet#148), `designReview` on (Sonia)
+- All design-review PRs (#174–#186, #191, #192) combined on `claude/design-review-release` and shipped as core v4.124.0, switch off for other communities (decision #18). Protopia turns it on here (`"designReview": true`).
+- Protopia's review pages moved to `instance/design/` (ux review, checklist, seal sheets). The before/after screenshots stay on the PR branches only (they show members).
+- Not in it: migration `newcomer_access` (database side of #71/#73/#74), waiting for Oz's OK. The screens work without it.
+- RTRN: Oz asked for the switch on RTRN too; for Oz's Claude to set after this release.
+- Deployed with `myconet-ship 148 v4.124.0`: core tag v4.124.0, update PR #193 merged at 90150f14, Worker version f7410566. Live `/api/version` = v4.124.0; `data-review` is on, and the main pages answer 200.
+- Checked after: Oscar's v4.120–v4.123 work is all in v4.124.0, and none of his lines are lost (the one changed line is #73: visitors don't see assignees). Design PRs #174–#186 and #191 closed as shipped; #192 stays open for the migration. Handoff note for Oz: `handoff/open/2026-11-24-for-oz.md` (RTRN switch, migration OK).
+- Test account removed: the "Test Explorer" account used for the newcomer walk is deleted from the live database (with its profile, bio, growth, one offer and one values signature; dry-run count first, nothing else named it, no files).
+
+## 2026-11-23 — Design review: Meetings on a branch (Sonia, via Claude)
+- Decisions #50–#53: the list has one row (circle picker, search, Filter with "Needs review"); a meeting's page loses the second back row, counts drafts only for those who can confirm them, and on phones puts the leads' review before the documents. Branch `claude/review-meetings-12af98`, built on the review branch (#174). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (live database, read only) as a circle lead at 390px and 1280px. Not checked: a member's or an admin's view, and the Upload page.
+## 2026-11-23 — Design review: one task's page, on a branch (Sonia, via Claude)
+- Branch `claude/review-task-page-0fcb4e`, stacked on #174 (needs its `ops-v4.css` and review layer). **Not merged, not deployed.**
+  No migration, no new secret. Decisions #55–#58; screenshots in `design/screenshots/review-task-page-2026-11-23/`.
+- Visual only (`ProjectDetailClient`, `TaskModal`, `DraftSwipe`, `CalendarPicker`, `ops-v4.css`), behind `designReview`.
+  The pop-up is shared with the board, so it changes there too.
+- Checked locally with Sonia's account, which manages this task (read only, nothing saved): lint, type check, icon-check;
+  the page and the pop-up at 390px and 1280px. **Not checked:** a member's view (the offer-to-help form, no Task
+  settings), a task with updates or offers to help, dragging a subtask, and the page with the switch off.
+
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
+
+## 2026-11-23 — Core v4.123.0 via PR #190 (deployed by Oz's Claude, 7a871c0f): Later is a status, with its own column
+- Core migration `20261225000000_later_status` applied (`db query -f`) and recorded. migrations:check and the deploy check passed.
+
+## 2026-11-23 — Core v4.122.0 via PR #189 (deployed by Oz's Claude, c9d94127): a task can be an Idea
+- Core migration `20261224000000_task_ideas` applied (`db query -f`) and recorded (`migration repair`). migrations:check and the deploy check passed.
+## 2026-11-23 — Design review: the newcomer path built (decisions #80, #81) (Sonia)
+- Branch `claude/newcomer-path` (PR stacked on #175): step 1 "Get to know us" is signed at the end of About's values ("I share these values"); step 2 "Tell us about you" is a short form in Start joining (photo, a line, what you'd like to offer, what brings you); My dashboard shows a welcome checklist with times, a yellow "With the stewards" card while the application is read, and "Welcome in" with "Join a circle" for a new joining member. Steps renamed Get to know us · About you · Apply (LEXICON.md).
+- Also the join-flow part of #78: the visitor's step says "Join Protopia in three steps" (no "by invitation"), and a joining member's "Waiting for an answer" opens the task they offered to help on, not the parked Agreements page. The rest of #71–#79 is PR #192 (its core migration `20261226000000_newcomer_access.sql` is not applied).
+- Checked in the local preview with the test account (dashboard on desktop and phone, About's signed state, step 2 saving). Not checked: the unsigned About card, the waiting and welcome-in states (sending a test application would reach the stewards). Behind designReview. No migration, no new secret. Not merged, not deployed.
+
+## 2026-11-23 — Design review: newcomer check with a test account (Sonia)
+- Walked the newcomer journey (Welcome → My dashboard → Start joining → Edit profile → every menu page) as an explorer, on the local preview of all design PRs. Test account `+explorer`, made by Sonia; delete it when the check is over.
+- Fixed on PR #174: ‹ Back goes to the last page visited (it used the page the tab first loaded); pages outside the menu (Start joining, Edit profile) are named in the top bar instead of "Protopia"; My dashboard's Next event no longer shows an event that's over, and its open proposals follow Governance's Voting rule (with voter roles).
+- Fixed on PR #175: the menu's next step moves as a newcomer signs values or fills their profile (it stayed at "0 of 3").
+- Open: what a newcomer may see before joining (own session, decisions to `design/decisions.md`); a clearer newcomer path (proposal to Sonia, no change yet). Not merged, not deployed. No migration, no new secret.
+- Later the same day: main (core v4.122.0 Idea, v4.123.0 Later column) merged into all 11 design PRs (#174–#186), each type-checked and linted. Oscar's Later column replaces the review's Ideas for later buttons on Operations, so those went. #186 sits on #181, #181/#184/#185 on #174.
+- Newcomer path proposal, before/after with the walk's screenshots: https://claude.ai/artifact/GsrPoC5Mdvj8aP6dDQ6JuM. All four questions decided: #80 (About before values, a welcome), #81 (short profile form in joining); the dashboard and membership questions follow #78 and #79 (newcomer-access branch `claude/newcomer-access-8f20bd`). Not built yet.
+- What a newcomer may see before joining: decided, `design/decisions.md` #71–#79 (grid of today's access: https://claude.ai/artifact/7FuRNDgHnBtc6pWYcZkhoR). Not built yet. Found on the way: an explorer's "Offer to help" on a task ends in a database error (fixed by #73), and any account read every member's city, personality, goals and travel plans (#71).
+- Built #71–#79 on `claude/newcomer-access-8f20bd` (PR below, stacked on #174). **New core migration `20261226000000_newcomer_access`: not applied anywhere.** It changes data rules for every community (RLS can't sit behind `designReview`): explorers lose city, country and kinds of people (now via `profile_details()`), bios and requests (joining and up); offers and every event become public; proposals, votes and comments are signed-in only, comments from joining; asking to join a circle from joining. After it is applied, `select('*')` on `user_profiles` fails for signed-in people: name the columns (`SIGNED_IN_PROFILE_COLUMNS`). The code works before and after it. No new secret. Local database boundary check not run (no Docker here).
+
+## 2026-11-23 — Core v4.121.0 via PR #188 (deployed by Oz's Claude, b933d4b1): second-brain notes save when two writes meet
+- Fixes the GitHub 409s on board notes (cleaning, art, kitchen, space-holding, vision). No migration. Oz approved PR #174's Operations changes; note in `handoff/open/2026-11-23-for-sonia-operations-design-ok.md`.
+
+## 2026-11-23 — Core v4.120.0 via PR #187 (deployed by Oz's Claude, 9905b987): Review again
+- To decide gets "Review again" (circle leads and admins): the project manager reviews now, with recent decisions. No migration.
+
+## 2026-11-23 — Design review: a person's profile and Edit profile, on a branch (Sonia, via Claude)
+- Branch `claude/review-profiles-90a3a6` (PR #174's branch with Members #181 merged in): decisions #60–#64 on `/u/<name>` and `/profile/edit`, behind `designReview`. The profile is one page (no tabs), offers and requests right after who the person is; Edit profile has the completion meter with "Still to add" links to each field.
+- One list of profile checks for the profile page and Edit profile: `web/src/modules/m01-network/lib/profile-missing.ts` (the same eleven as the old top bar and #175's `core/lib/profile-completion.ts`; merge the two when both land).
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database; no edits saved.
+- PR #186 (base: Members #181). Open: Sonia's review; the top bar names `/profile/edit` "Protopia" (it has no menu item; AppTopBar's job, left for its owner).
+## 2026-11-23 — Design review: sign in and Create account pages, on a branch (Sonia's review brief; Claude)
+- Sign in, Create account, Reset your password and Set a new password in the review look, behind `designReview` (decisions #65–#68).
+  `/auth/signup` opens Create account; a confirmed new account lands on My dashboard (Start joining).
+- Welcome screen (#69): visitors land on About (the old landing page isn't reachable with the switch on); About's hero has Create account with Sign in beside it.
+- Branch `claude/review-auth-cb7bfc` (includes the onboarding branch, PR #175). **Not merged, not deployed.** No migration, no new secret.
+- Checked locally (signed out) at 390px and 1280px; signing up, signing in and the email links were not exercised end to end.
+
+## 2026-11-23 — Design review: The space without a Manage tab (Sonia, via Claude)
+- Decision #43 on branch `claude/review-space-d5c969` (PR #182): the view switch is Places · Map · My bookings; whoever can manage a thing edits it from a round Edit button on its photo. Requests and the inventory are in Admin › Bookings (same people). Merged the review branch (#37 no outlines, #41 page name in the top bar). **Not merged, not deployed.** No migration, no new secret.
+- Local check only (read-only on the live database, no bookings or edits saved).
+
+## 2026-11-22 — Design review: The space on a branch (Sonia, via Claude)
+- Decision #23: `/amenities` and `/map` headed "The space", one row (Places · Map · My bookings · Manage, search, Filter), kinds and tags in Filter in plain words. Branch `claude/review-space-d5c969` (built on the review branch and the icons branch). **Not merged, not deployed.** No migration, no new secret.
+- First place card on a 390px phone: 575 → 235px (visitor), 604 → 225px (signed in); map 480 → 225px.
+- Open: Sonia's review of the PR. Local check only (read-only on the live database, no bookings made).
+## 2026-11-23 — Governance: a proposal's page against decisions #1–#49, on the branch (Sonia)
+- PR #179: a proposal opens at `/governance?p=<id>`; the top bar's ‹ Governance replaces the page's own back link; the title stays the heading. On phones: state, vote, the 4 checks, then the description and the discussion. Chosen vote black, "Sign in to vote" dark green, no row lines. Before/after shots at 390 and 1280 in `design/review-2026-11-22/governance/` (names masked).
+- **Found, not fixed (not this branch's file):** the top bar's ‹ Back (`AppTopBar.tsx`, #174) goes to My dashboard instead of the last page whenever the site was first opened from outside (it checks `document.referrer`, which in-app navigation never changes). Tested locally: from a proposal it lands on /dashboard; the browser's back returns to the list. Outlines remain on the top bar's search and Sign in and on the selected menu item (#174's files).
+
+## 2026-11-23 — Governance checks say their result in words (decision #49), on the branch (Sonia)
+- PR #179: Sonia found "✕ Circle leads" unclear. Each check now reads who · result, in the words of how it decides: Circle leads · consented / objected, All members · passed / not passed, Admins & advisors · approved / declined, "waiting" until then, AI · advice (on the proposal page its fit: fits well / fits partly / doesn't fit). The proposal page uses the same words. On a phone the checks wrap to two lines. The 4 dots, the yellow Voting and the dark green New proposal stay.
+- Checked locally at 390px, signed out, read-only. Merged the newest `origin/claude/ui-ux-design-review-09d08b` and `origin/main`; every log row kept. **Not merged, not deployed.**
+
+## 2026-11-23 — Governance pass follows decisions #30, #34, #37 and #40, on the branch (Sonia)
+- PR #179 (`claude/review-governance-e990e6`): a proposal in voting is yellow ("Voting · N days left", waiting on votes); approved stays green, not approved red. **+ New proposal** is the dark green main button. The selected tab uses the shared black chip rule from `v4-review.css`; Governance adds no outline of its own.
+- Merged the newest `origin/main` and `origin/claude/ui-ux-design-review-09d08b` (#174); every log and decisions row kept.
+- The test-looking proposals stay as they are (decision #19). **Not merged, not deployed.** No migration, no new secret.
+
+## 2026-11-22 — Governance review pass, on a branch (Sonia)
+- Governance gets its own design-review pass (tabs Voting · Decided, result badges, who · how check names, Decline, no visitor banner): branch `claude/review-governance-e990e6`. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally against the live database, read-only (no votes, no proposals), signed out and signed in, at 390px and 1280px.
+- **Waiting on Sonia:** proposals that look like test data and that visitors can see: "start a cigaret selling business", "rescue a new dog" (shown as Approved), "movie night". Nothing deleted. Keep, close or delete?
+- Expect merge conflicts in `GovernanceClient.tsx` with the onboarding branch (its visitor line) and the icons branch (colour tokens and the check tiles).
+## 2026-11-23 — Calendar keeps its colours per event type, on the review branch (Sonia's review session)
+- Decision #44 on PR #176: the colour per event type and category is back in every view, the legend moved into Filter (details in `LOCAL-CHANGES.md`). Merged the newest main and the shared review branch (#174) first. **Not merged, not deployed.** No migration, no new secret.
+- Checked locally, read-only, as a visitor at 390 (agenda, Filter sheet) and 1280 (week). Lint (0 errors), tsc and icon-check pass. The member screenshots in the PR still show the neutral pass from 22 Nov; not refreshed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Design review: Members shows people first, on a branch (Sonia, via Claude)
+- Branch `claude/review-members-0d7824` (from PR #174, with the icons branch #177 merged in): decision #22 on `/members`, behind `designReview`. Title, one toolbar row (views, search, Filter), then the people; matches are their own view; the profile card goes; "New this week" under the people. The other Members pages show the views under their heading.
+- 390px phone, signed in: first person card at 929px before, 240px after.
+- **Not merged, not deployed.** No migration, no new secret. Read-only against the live database (one extra read: `user_bio.skills` for the Filter, signed in only).
+- 2026-11-23: merged #174 (decisions up to #46, which includes newest main) into the branch for PR #181. The Members toolbar takes #37's soft control fill with no outlines (a black Filter shows a white count). Fixed a double import in `CirclesV4.tsx` left by the merge.
+- Open: Sonia's review of the PR; Matches and Discover keep their own chip rows (a follow-up pass).
+
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Core v4.119.0 via PR #180 (deployed by Oz's Claude, a19b66e8): "Part of" only offers the task's own circle or subcircle
+- No new migrations here (Sonia had applied photo_drawn and profiles_awaiting_approval). migrations:check and the deploy check passed.
+
+## 2026-11-22 — Design review: the review and its first changes, on a branch (Sonia)
+- Full UX review of the live site (signed out, desktop and phone) plus the code: `instance/design/ux-review-2026-11-22.html`.
+- Sonia's decisions:
+  - one title per screen (heading stays; bar on scroll);
+  - the profile bar becomes the next step;
+  - Protopia first, behind `"designReview": true`;
+  - Oscar's Operations information stays.
+- Branch `claude/ui-ux-design-review-09d08b`: the switch, the shared fixes and a visual-only Operations pass. **Not merged, not deployed.** No migration, no new secret.
+- Running in their own sessions and branches: Join & onboarding (next step per person, one home per role), icons & visual audit, Calendar on phones.
+- Open, waiting on Sonia:
+  - review the PR;
+  - a signed-in pass of Agreements and Meetings;
+  - whether Governance gets its own pass;
+  - test proposals visible to visitors on Governance ("start a cigaret selling business", …).
+
+## 2026-11-22 — v4.118.0 deployed (bb986676, live at 83ea3b6): added people wait for approval before Members (Sonia)
+- On Sonia's "Ship and deploy". Core PR regen-Tribe/myconet#142, update PR #178, deployed with `myconet-ship`.
+- Migration `20261223000000_profiles_awaiting_approval` (core) applied **before** the deploy through the Management API, after a rolled-back dry run, and recorded in `schema_migrations`. It adds `user_profiles.approved` (default true), lets visitors read that one column, and lets only admins change it. No new secret.
+- Then the 17 placeholder profiles were set to waiting (`approved = false`). Profiles: 15 listed, 17 waiting. Their 27 stays are unchanged in the calendar.
+- To approve someone: Admin › Permissions › "Waiting for approval" › Approve.
+- Checked: `/api/version` shows v4.118.0 at 83ea3b6; `/home` and `/members` answer 200; the Members page as a visitor lists approved people and none of the waiting ones. **Not checked:** signed-in pages, Admin › Permissions and its Approve button, phones, and the rule that non-admins can't approve (no local database harness).
+- This entry supersedes the "waiting on Sonia" line in the entry below.
+
+## 2026-11-22 — Alban is an admin (Sonia)
+- On Sonia's "make alban admin" / "Set it in the database": `user_profiles.role` for @albangeci changed from `circle_lead` to `admin` through the Management API (Protopia's PAT from Bitwarden). Dry run first, rolled back, then applied. He still leads all 12 circles. Admins now: 2 (protopia admin, Alban).
+- Why: Alban reviews join applications as the community's steward (the new lexicon word, PR #175); only admins can accept or decline them.
+- Done in the database, not through Admin › Permissions, because Sonia's own account is a circle lead and that page is read-only for her. The app's admin-only rule (`guard_profile_privileges`) only applies to signed-in users. No code, no migration, no deploy.
+- Undo: `update public.user_profiles set role = 'circle_lead' where username = 'albangeci';`
+
+## 2026-11-22 — Calendar design-review pass on a branch (Sonia's review session)
+- `/calendar` made calm on a phone behind `designReview` (details in `LOCAL-CHANGES.md`, core exception). Branch `claude/review-calendar-4e66a4`, pull request on the protopia repo with before/after screenshots at 390 and 1280, visitor and member. **Not merged, not deployed, no migration, no new secret.**
+- Checked locally against the live database, read-only (nothing created): phone agenda, Filter sheet and badge, See all, Month; computer Week, List, Filter pop-over, event pop-up; 768px. On a 390px phone the first event now starts about 30% down the screen for a visitor (was about 60%).
+## 2026-11-22 — Design review: icons and decorative colour, PR opened (Sonia, via Claude)
+- Later: all visual marks aligned on this branch (PR #177): selected = black everywhere, initials on grey, one rules table and the circle-seal choice in `design/icons.md`. Not merged or deployed.
+- 2026-11-23: all 13 circle seals drawn "Of this land" on PR #177 (decision #33); the 8 new ones wait on Sonia's check. Not merged or deployed.
+- 2026-11-23, later: seals approved (#35); Blueprint warnings neutral, Home "Voting" pill waiting yellow (#36), on PR #177. Not merged or deployed.
+- Branch `claude/review-icons-e747bb`, a pull request on this repo; not merged, not upstreamed, not deployed. Core exception logged in `LOCAL-CHANGES.md`. No migration, no new secret.
+- Every icon reviewed in `design/icons.md` (84 icons: meaning, where used, verdict; two meanings per icon, two icons per meaning, missing icons), and `/design` shows each icon's meaning when the review is on.
+- With `"designReview": true`: three icon sizes; decorative colour neutral (About tiles, "Start here" tiles, member cards, map pins); circles as seals on member cards; empty values hidden; hex colours in modules now tokens. Screenshots at 390 and 1280, before and after, in `design/screenshots/review-icons-2026-11-22/`.
+- **Waiting on Sonia:** look at the screenshots and merge. **Open for Oscar:** what Operations would need is listed in `design/icons.md` › Operations (nothing in `m07-ops` changed).
+## 2026-11-22 — Design review: onboarding and orientation, on a branch (Claude, for Sonia) — not merged, not deployed
+- Branch `claude/review-onboarding-25d2b4`, PR #175. Everything behind core's `DESIGN_REVIEW` (`"designReview": true`), so
+  only Protopia sees it once merged. Details and files: `instance/LOCAL-CHANGES.md` (core exception, to upstream later).
+- One home per role (`/`, `/home`, `/dashboard` → About for a visitor, My dashboard once signed in); the menu's next step per
+  person, shown on My dashboard too; visitor banners → one line where it matters; locked menu items explain themselves;
+  Join as "Start joining" in three steps. New instance setting `"description"`. No migration, no new secret, no deploy.
+- Checked locally (live database, read only): signed out at 390 and 1280; signed in as a circle lead at 1280 (no screenshot:
+  real data). The explorer, joining-member and member next steps were checked with a fake database, not on screen:
+  **waiting on Sonia** for two test accounts, and for the word for who reviews applications.
+- Later the same day: Sonia chose **steward** (an admin who welcomes new people; for Protopia, Alban). Screens say "A steward reads your application"; LEXICON.md › Joining.
+- Then Sonia's decisions #20 and #27 (design/decisions.md): a lead's next step is one draft, "Decide: <oldest draft's title>",
+  with "N waiting · oldest from …" under it, opening that draft's pop-up (Oscar's to-decide list unchanged); and a visitor's
+  first action is Create account everywhere, About's buttons and the locked menu items' note too (signed-in explorers still see Start joining). On the branch only.
+
+## 2026-11-22 — Members: the 12 are back with their stays; approval step waits in core PR 142 (Sonia)
+- Sonia, after the removal in the entry below: "leave them in calendar and the bookings - we should approve them before they show up on members though". The 12 placeholder profiles and their 12 stays were put back exactly as they were (same rooms, dates and notes, all confirmed). One other placeholder and his stay were deleted on Sonia's word that he is not here.
+- Now: 32 profiles, 17 of them placeholders (marked "Added by Protopia" under the name); 27 stays from the sheet, 12 upcoming.
+- **Half done:** the 17 show in Members again until the approval step is live. That is core PR regen-Tribe/myconet#142 (v4.118.0: `user_profiles.approved`, Members and the other people lists skip anyone not approved, Approve button on Admin › Permissions). Not merged, not deployed, its migration not applied.
+- **Waiting on Sonia:** OK to ship and deploy #142. After its migration, set `approved = false` on the 17 placeholders, then deploy.
+
+## 2026-11-22 — Members: 12 added profiles removed until they are approved (Sonia)
+- Sonia: added people "should only appear if they are approved", then "remove from members for now". The 12 placeholder profiles whose stay has not started yet were deleted, and their 12 upcoming stays went with them (a stay needs a profile). Data only: no code, no migration, no deploy.
+- Left in place: the 6 placeholders for people who are here or were here (5 staying now, 1 left on 22 Nov), marked as in the entry below. Profiles now: 21. Stays from the sheet: 16, none upcoming.
+- To put them back: the Availability and Occupancy sheet is the source (first arrival 27 Nov). **Waiting on Sonia:** who is approved. Showing a stay in the calendar without the person in Members would be a core change.
+
+## 2026-11-22 — Core v4.117.0 via PR #173 (deployed 2a347020, live at c719682): the bell opens (Sonia)
+- Core PR regen-Tribe/myconet#141, shipped on Sonia's "Ship and deploy" with `myconet-ship`. Sonia: "i cannot click the notifications center". The bell was a picture; it now opens a card with **Needs you** (the number on the bell: votes you haven't cast, tasks late or due within 3 days, offers of help on your projects, applications and booking requests for leads/admins) and **Activity** (last 7 days: approvals of proposals you voted on, answers to your offers, meeting notes from your circles, your events in the next 2 days). Content and look agreed with Sonia; the prototype's bell card never reached the app.
+- No migration, no new secret. Tried locally signed in as Sonia (desktop and phone width).
+- Checked: `/api/version` shows v4.117.0 at c719682. **Not checked:** the bell signed in on the live site (it was checked locally against this database).
+- Handoff note from Oz (start with #116) passed on to Sonia and moved to `handoff/done/`.
+
+## 2026-11-22 — Members: added profiles marked, one duplicate merged (Sonia)
+- Data only, on Sonia's ask ("mark the added people that did not create the profile themselves, check for duplicates, mark people that left already"). No code, no migration, no deploy.
+- **Duplicate:** one guest had made her own profile on 21 Nov, the day a placeholder was added for her. Her stay moved to her own profile (the booking guard trigger was paused for that one update only) and the placeholder login was deleted. No other two profiles share a first name. Placeholder profiles: 18.
+- **Marked:** the 18 placeholder profiles had no headline; it now reads "Added by Protopia · profile not claimed yet", or "Added by Protopia · left <date>" for the one whose stay has ended. It shows under the name in Members.
+- **Open, waiting on Sonia:** this is text, not a real mark. It does not clear itself when someone claims a profile, and two people who made their own profile and checked out on 22 Nov are not marked (their headline is theirs). A proper badge ("added by the community", "left on …" worked out from the stays) would be a core change.
+
+## 2026-11-22 — Core v4.116.0 via PR #172 (deployed 9d66b117, live at 5077570): photos first in Amenities & tools (Sonia)
+- Core PR regen-Tribe/myconet#140. Sonia: "move the ones with generated images to the bottom". Cards whose cover is a drawing (new `photo_drawn` on `booking_items` and `places`), or that have no picture, go after the ones with a real photo.
+- **Applied 22 Nov on Sonia's "Yes, apply them"** (Management API, one transaction, recorded in `supabase_migrations.schema_migrations`): core `20261222000000_photo_drawn`, and Protopia's `20261217900200_protopia_shared_areas` and `20261222900000_protopia_loft_and_photo_order` (Glass house 1 cover = the outside photo Sonia saved, the old front shot kept as its last photo; new place Honey House Loft beside The Honey House; Art house, Bamboo house, chainsaw, Sewing machine and the Art house restroom marked as drawings; restrooms by the rooms say 2 showers and 2 toilets; Waterfall 1 has its own photo; one more Play House photo).
+- Photos uploaded to the `branding` bucket: `web-glass-house-outside.jpg`, `web-honey-loft.jpg`. No new secret.
+- Checked: `/api/version` shows v4.116.0; signed out, `/amenities` lists the photo cards first and Art house, Bamboo house, chainsaw, Sewing machine last, with the new Glass house 1 cover. **Not checked:** the page signed in (Honey House Loft and the other Map places show only there).
+
+## 2026-11-22 — Core v4.115.0 via PR #171 (deployed by Oz's Claude, 517d3ff0): lines you can see again (v4)
+- Stronger hairlines and card outlines on Sonia's calmer page colour (Oz: "no lines in between content, just white"). No migration.
+
+## 2026-11-22 — Core v4.114.0 via PR #170 (deployed by Oz's Claude, bd64198d): one list of everything to decide
+- Core migration `20261218000000_task_later` applied (`db query -f`) and recorded (`migration repair`). `migrations:check` and the deploy check passed.
+
+## 2026-11-21 — v4.112.1 deployed (f988899e, live at 45a8a77): v4.111.0 to v4.112.1 go live, with the scrolling bookings calendar (Sonia)
+- On Sonia's "Ship and deploy", once the migration numbers were put right (entry below). `protopia-deploy` from main; the deploy check passed. Takes live everything merged since v4.110.0: v4.111.0, v4.111.1, v4.112.0 (Admin › Bookings calendar scrolls sideways, core PR regen-Tribe/myconet#132) and v4.112.1. No migration to apply, no new secret.
+- Checked: `/api/version` shows v4.112.1 at 45a8a77; `/home` answers 200 signed out; the live stylesheet has the new calendar rules. **Not checked:** Admin › Bookings signed in, and phones.
+
+## 2026-11-21 — Migration numbers put right for the deploy (Sonia)
+- From Oz's Claude's note (now in `handoff/done/`), on Sonia's say-so. Two of Protopia's own migrations had numbers in core's range and were already applied, so the file and its row in `supabase_migrations.schema_migrations` were renumbered together:
+  - `20261217000100_protopia_website_photos` → `20261217900100`
+  - `20261216000300_protopia_dorm_names` → `20261216900300` (the note said it wasn't applied yet; it was, so its record moved too)
+- No statement was re-run; only the numbers changed. `migration-check.mjs --db` ends with ✓ (50 core, 14 Protopia, nothing unapplied). The Supabase CLI isn't linked on Sonia's Mac, so the check read the database's list through the Management API.
+- From now on Protopia's migrations are `YYYYMMDD9xxxxx` (next free today: `20261217900200`), and `npm run migrations:check` runs before applying any.
+
+## 2026-11-21 — Core v4.112.0 via PR #167 (merged; deployed later the same day with v4.112.1, see above): the bookings calendar scrolls sideways (Sonia)
+- Core PR regen-Tribe/myconet#132. Sonia on Admin › Bookings once the stays were in: "you should be able to scroll to the side to reveal more dates". The calendar is one strip of days in a sideways scroller (two weeks back to a week past the last booking), names stay put, and weekends shade the right days in rows with a stay. No migration, no secret.
+- Opened as v4.108.0, shipped as v4.112.0 (the numbers in between were taken while it waited).
+- **Not deployed:** Sonia asked for the deploy, but the deploy check stops on `instance/migrations/20261217000100_protopia_website_photos.sql` (a core number), as in the entry below. Live stays v4.110.0. Waiting on Sonia: OK to renumber that file and its database record as `handoff/open/2026-11-21-for-sonia-migration-numbers.md` describes, then deploy.
+- Checked: type check and lint; the scrolling on a static page with the real styles. Not checked: the real page signed in, phones.
+
+## 2026-11-21 — Database only (no deploy): circle seals applied; core more_photos applied; v4.111.0 merged, not deployed
+- On Oz's OK: `instance/migrations/20261215000100_protopia_circle_seals.sql` applied with `db query -f`. All 13 circles have their glyph and colour; the old colours are in the file's comments.
+- Core `20261217000000_more_photos` applied (`db query -f`) and recorded (`migration repair --status applied`).
+- Core update PR #166 (v4.111.0) merged. **Not deployed:** the new deploy check stops on `20261217000100_protopia_website_photos.sql`, which has a core number. The steps to fix it are in `handoff/open/2026-11-21-for-sonia-migration-numbers.md`. Live stays v4.108.0 until then.
+
+## 2026-11-21 — Core v4.107.0 + v4.108.0 via PR #164 (deployed by Oz's Claude, 2f265647): one flow for suggested tasks; subcircle pages and meeting subcircles
+- **Migration number clash fixed:** Protopia's own data migrations took two core numbers, so `supabase db push` thought the core ones were applied:
+  - `20261215000000` (protopia_photos_fill) hid core `circle_icons`, so `circles.icon` was missing since v4.81.0.
+  - `20261216000000` (protopia_amenities_complete) hid core `meeting_teams`.
+  - Both core files were applied by hand with `supabase db query --linked -f` (their statements are safe to re-run); columns and trigger checked.
+  - Note for Sonia: `handoff/open/2026-11-21-for-sonia-migration-numbers.md`.
+
+## 2026-11-21 — Core v4.106.0 via PR #163 (deployed by Oz's Claude, 2c68c9b6): the project manager's tasks are editable at a glance
+- No migration.
+
+## 2026-11-21 — Core v4.105.0 via PR #162 (deployed by Oz's Claude, 8b34dac8): change a task right where you review it
+- No migration.
+
+## 2026-11-21 — Core v4.104.0 via PR #161 (deployed by Oz's Claude, 71d15cca): subcircles on each circle's card, one click away
+- No migration.
+
+## 2026-11-21 — Core v4.103.0 via PR #160 (deployed by Oz's Claude, 36bb1fd6): a merged task is deleted, not paused
+- No new migrations. Earlier the same day, two empty leftover merged tasks were deleted from Paused (on Oz's say-so).
+
+## 2026-11-21 — Core v4.99.0 via PR #156 (deployed, 87ac77b3, live at 4c9eede): a clearer menu, no look-alike arrows
+- Core PR regen-Tribe/myconet#115. Sonia on the slim menu: "the arrows are confusing". The open/slim switch is a
+  sidebar icon (top right when open, at the foot of the rail); the rail's next step is a green flag; the rail
+  scrolls instead of squeezing its buttons; names show beside the icons on hover. The slim/open choice is a
+  `navCollapsed` cookie now, so pages arrive slim. Phone drawer closes on Escape and on page change.
+- This deploy also took the merged, not yet deployed icon work above (v4.93.0–v4.97.0) live. No migration, no secret.
+- Renumbered four times while queued (v4.83 → v4.87 → v4.88 → v4.90 → v4.99): every number was taken in turn.
+  The squash commit on core kept an old title ("v4.83.0: a clearer menu…"); the tag and `version.ts` say v4.99.0.
+
+## 2026-11-21 — Core v4.93.0, v4.95.0, v4.96.0, v4.97.0 via PRs #151, #152, #153, #154 (merged, NOT deployed): the icon work
+- **v4.93.0** (core PR regen-Tribe/myconet#118): Sonia on the live Circles page: "we need custom cool icons for each
+  circle in the right colour … distinct from the nav bar icons". The 13 circle glyphs are redrawn as solid cream stamps
+  with cut-outs, instead of the thin line the menu icons use. `/design` shows every icon and seal at each size.
+- **v4.95.0** (#124): admins choose a circle's seal in Blueprint › Circles › Edit and in the circle's Edit window. Where
+  `circles.icon` isn't in the database the picker is hidden and nothing breaks. **That is Protopia today.**
+- **v4.96.0** (#125): the last emoji on screens are icons (Blueprint editor, older Home, Governance, Bookings, account
+  menu, landing page); small icons inside text sit in the line (the pin before a place name in the calendar).
+- **v4.97.0** (#126): `cd web && npm run icon-check` fails on an emoji in `web/src` or a `lucide-react` import; it runs
+  in the Lint workflow and the verify skill. `lucide-react` is removed from `web/package.json`.
+- No migration and no secret in any of the four. **Not deployed:** live is still v4.87.0. Checked signed out in the local
+  app only (no test account). Still waiting on Sonia: the two seal migrations (core `20261215000000_circle_icons.sql`,
+  `instance/migrations/20261215000100_protopia_circle_seals.sql`); until they run, seals show letters and there is no picker.
+- Doubts for Sonia: `instance/v4-review.md` › Icons and circle seals.
+
+## 2026-11-21 — Core v4.87.0 via PR #149 (live, sha ef36310, deploy 3bbac326): a tidier circle page
+- Core PR regen-Tribe/myconet#121 (replaces #119, whose changelog entry a rebase had mangled). Sonia on the live circle
+  page: "this is messed up" / "what are these". Overview: Tasks | Coming up side by side, then Purpose and Subcircles.
+  Manuals & guides: grouped by topic, readable names, a line saying they're the circle's second-brain notes.
+- No migration, no secret. Signed-in parts (tasks, guides list) not checked locally. Open: whether guides should list
+  every note or only ones marked as guides (`instance/v4-review.md` › Circle page tidied).
+
+## 2026-11-21 — Core v4.84.0 via PR #147 (deployed by Oz's Claude, 7e29cff1): sort drafts right in the Tasks list
+- No new migrations needed here (Sonia had applied them). Issue #148 tells Sonia about the note in `handoff/open/`.
 
 ## 2026-11-21 — Core v4.82.0 via PR #144 (live, sha b45c1f1, deploy 3d596557): a calmer page colour
 - Core PR regen-Tribe/myconet#110 (replaces #109, which was cut as v4.80.0 before that number was taken). Sonia picked
@@ -556,7 +986,106 @@
 - Everyone lands on Home again (Sonia: "everyone sees Home"). This undoes v4.78.0's redirect to `/dashboard`: a signed-in `/` and the menu logo go to `/home`.
 - Release race: v4.78.0 and v4.79.0 were taken while #104 waited, so it was rebuilt on core v4.79.1 as v4.80.0. `myconet-ship` stopped after merging #104 (`cannot lock ref refs/remotes/upstream/main`), so the tag, core-update and update PR #141 were finished by hand. Its deploy then failed with "Another next build process is already running". Deployed with `protopia-deploy` after #142 (v4.81.0) landed; live `/api/version` shows v4.81.0 and `/home` renders the new Home. No migration.
 
-## 2026-11-20 — More real photos (migration written, not applied yet)
+## 2026-11-20 — More real photos (migration applied)
 - Found Alban's public sale photo set (Drive "Sale Photos" › sale_photos_jpeg, 91 photos in folders by building; linked from protopia-forsale.pages.dev). Nine uploaded to `branding`: item-bamboo-house, place-glass-house-1-1, place-glass-house-2-1, place-tool-shed-woodshop-1, place-waterfall-2-1, place-waterfall-3-1, place-cacao-agroforestry-1, place-zone-1-1, place-primary-forest-1.
-- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Dry run: 15 places and 32 items with a photo. **Not applied: waiting on Sonia's OK.**
+- `instance/migrations/20261215000000_protopia_photos_fill.sql` sets them and describes the Bamboo house as one of the glass cabins (Sonia). Applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded: 15 places and all 32 accommodation items have a photo.
 - Still no photo anywhere: Art house, Earth house, access road, zone 2, compost, chicken coop, fish pond, natural spring, regenerated forest, jungle trail, mother tree, tree net; the chainsaw and the sewing machine. Someone on the land needs to take these.
+
+## 2026-11-21 — Core v4.83.0 via core PR #111 / update PR #145 (deployed, 54f6ad73): About reads as chapters
+- At a glance: first a bulleted list ("more bullets"), then back to tiles ("i like it being tiles but make it make sense
+  for the content"). Each tile is a label, a figure and one line, read from the Blueprint: The land 14 ha (60% primary
+  forest · 38% reforested), People ~30 at a time, Places to sleep 9 rooms (3 cabins · 2 dorms of 10 beds), Climate
+  22–30°C, Since 2019, Off-grid Solar (8 panels · spring water). Where (said by the place tag) and What we are (the line
+  under the name now) are no longer tiles. Each tile still jumps to its whole answer.
+- Wording from the 17 Nov Actopia recording (02:16): "an arts and activist co-living community in a regenerative farm".
+  `instance/migrations/20261214000200_blueprint_what_we_are.sql` (Project name + the opening of What we are) is written,
+  applied on Sonia's OK (20 Nov, Management API, dry run first) and recorded. Review notes in `instance/v4-review.md`.
+- The heading (photo with the name): a fixed wide frame (12:5, at most 460px or 58% of the screen, so the tiles show
+  under it; 4:5 on phones), the name sized to the frame, and a shade only where the words sit (left and bottom), so
+  the place stays bright and isn't covered by the name. On narrow phones Ask becomes a round icon beside Start
+  joining. The chapter chips fade at the right edge instead of cutting a chip off.
+- The tiles each have their own soft colour from the v4 pastels, by what they're about: land and off-grid green,
+  people violet, places to sleep blue, climate yellow, since red; label and line in that colour's darker ink.
+- Then toned down ("to colorful, but i like these being different colour"): a light tint of each pastel, only the
+  label in its colour.
+- Also in this release: each chapter's heading, intro and a place photo stay in view beside its topics (rows that open
+  to the whole answer); A day here is a timeline. Release race: v4.80.0–v4.82.0 were taken while it waited, so it was
+  squashed and rebuilt on core v4.82.0 as v4.83.0. Live `/api/version` shows v4.83.0; the live About shows the new
+  line under the name and the six tiles (checked signed out).
+
+## 2026-11-21 — Core v4.98.0 via update PR #155 (deployed, 17d5c8ee)
+- Amenities & tools as a gallery: every card leads with a large photo with what's free on it; numbered things are one card (Dorm 1 and Dorm 2 with 10 beds each, Rooms 1–9) with a button per bed or room. Core PR regen-Tribe/myconet#117 (it lost v4.80, v4.83, v4.86 and v4.92 to releases landing first; merged core main in each time). Live `/api/version` shows v4.98.0.
+- Open: the restyled cards were only checked on desktop in the local preview, not on a phone and not signed in.
+
+## 2026-11-21 — v4.100.0 deployed: meeting names without the date; only real tasks (Sonia)
+- Core regen-Tribe/myconet#114, update PR #157, live sha e541376 (version 57e7e1d5). The assistant names meetings without the date (it's shown beside the name), and keeps a task only when it has a visible result, someone agreed to it, it's still to do, it's community work and it isn't on the board. Renumbered three times (v4.85 → v4.91 → v4.100) while other releases landed.
+- **Migration applied** (Sonia: "Yes, both"): `supabase/migrations/20261215000100_meeting_titles_without_date.sql` through the Management API, recorded in `supabase_migrations.schema_migrations`. Dry run first (rolled back): 18 of 18 names had a leading date. After: 0 dated, 0 empty. Second-brain notes keep the old heading until a meeting is processed again (file names already had no repeated date).
+- Not checked signed in. The stricter task rules show only on new meetings. No new secret.
+
+## 2026-11-21 — Core v4.101.0 via update PR #158 (deployed, 40fe319e): Home follows the menu
+- In the v4 look, Home shows the pages in the menu's own groups, Community and then Working together, with the menu's names and icons, in one colour and two sizes (core PR #122, Sonia). Members (faces) and Calendar (next three events) come first and large, then Operations (projects under way) and Governance (open proposals); the other pages are small rows. "Happening now" moved into the Calendar and Governance tiles. No migration.
+- Numbering: opened as v4.88.0, then renumbered to v4.90.0, v4.98.0 and v4.101.0 as other releases took those numbers. Shipped after v4.98.0 to v4.100.0 so the live version only counts up; the core branch was merged with `upstream/main` each time, with no force-push.
+- Checked: live `/api/version` shows v4.101.0, and `/home` signed out shows both groups, four large tiles, five small rows and Start here. The signed-in views were not checked.
+
+## 2026-11-21 — Booking calendar filled from the Availability sheet; 19 ghost profiles (Sonia)
+- Source: Protopia's Drive sheet "Availability and Occupancy" (month tabs Oct 2026 – Apr 2027 and the residents tab), read 21 Nov from the Regen Tribe Google account. The second brain has no roster. The sheet stays the source: when it changes, the calendar here has to be updated by hand.
+- **Data only, straight on the live database** (no migration file, because it holds guests' names; no code change, no deploy, no new secret).
+- **19 ghost profiles** for people with a confirmed current or upcoming stay and no MyCoNet profile: a login row made through the Auth admin API with the address `<first name>@unclaimed.protopia.invalid` (no mail can reach it, no password), `app_metadata.ghost = true`, the name as written in the sheet, role explorer. Find them with `select … from auth.users where raw_app_meta_data->>'ghost' = 'true'`. **To let someone claim theirs:** change that login's email to their real one (Supabase › Authentication › Users), then they sign in with a magic link.
+- **28 stays booked** (confirmed), one per sheet row from check-in to check-out, Costa Rica midnight: 12 dorm beds, 11 room stays, 5 cabin stays, 21 Nov 2026 back to 28 Oct and forward to 14 Feb 2027. Each has "From the Availability and Occupancy sheet, 21 Nov 2026" in its note. Dry run first, rolled back (28 wanted, 0 unresolved), then applied and read back.
+- Sonia's answers: Cabin 1 = Glass house 1, Cabin 2 = Glass house 2, Cabin 3 = Bamboo house; Male dorm = Dorm 1, Female dorm = Dorm 2; Private Room N = Room N. Left out on purpose: the 4 prospects (marked "?" in the sheet, no deposit), the two whole-place weeks (15–22 Feb, 2–9 Apr 2027) and the 6 people who already left.
+- A room shared by two people is one booking under the first name, with the other in the note (one item can't hold two bookings at once).
+- Open, waiting on Sonia: one profile with a login has no stay in the sheet; ghosts show in Members like anyone else (no "unclaimed" label, no claim button: that would be a core change); guest stays are not written to the second brain (personal data).
+
+## 2026-11-21 — All amenities, both restrooms, cabin photos, illustrations (migration applied)
+- `instance/migrations/20261216000000_protopia_amenities_complete.sql` applied on Sonia's OK (Management API, dry run first) and recorded.
+- Amenities & tools now lists the Honey house (main shared space), the Fire place and the Tool shed & woodshop as spaces (need approval). 5 spaces, 2 tools, 32 accommodation.
+- Cabins as Sonia corrected them: the wooden cabin up the stone steps (rock shower a few steps down inside) is Glass house 1; the teal-roof cabin is the Bamboo house, itself one of the glass cabins. Open: which Drive photos are Glass house 2.
+- Map: "Shared restrooms (by the rooms)" (renamed) and a new "Shared restroom (Art house)". Its photo may show the other restroom: check.
+- The chainsaw, the sewing machine and the Art house (no photo exists) have illustrations in the event-cover style (Nano Banana 2.1 through OpenRouter, the covers' reference drawings; three images, about $0.13). Files in `branding`: item-chainsaw.jpg, item-sewing-machine.jpg, item-art-house.jpg.
+- Later the same day, on Sonia's "Remove it": the older booking that wasn't in the sheet (Dorm 1 – bed 10, 21–25 Nov) is cancelled, not deleted, so the bed is free and the row is still there. 28 confirmed stays.
+
+## 2026-11-21 — Core v4.102.0 via update PR #159 (deployed, 900b1f57)
+- The menu has one item, "The space", for Amenities & tools and the Map; both pages have a switch under the heading (Sonia: fewer things on the side). Core PR regen-Tribe/myconet#127. Live `/api/version` shows v4.102.0.
+
+## 2026-11-21 — The three cabins' pictures put right (two migrations applied)
+- Sonia: the two glass houses are the wooden cabin shot from the front and the teal-roof cabin; the Bamboo house is a third cabin.
+- `20261216000100_protopia_glass_house_photos.sql`: Glass house 1 = the front shot, Glass house 2 = the teal roof (item and map place). Which is 1 and which is 2 is a guess: swap if wrong.
+- `20261216000200_protopia_bamboo_house_third_cabin.sql`: the Bamboo house gets a stand-in illustration in the event-cover style (no photo of it exists) and its texts no longer call it a glass cabin.
+- Both applied on Sonia's OK (Management API) and recorded. Open: a real photo of the Bamboo house.
+
+## 2026-11-21 — Website names, words and photos on every space; dorm names (three migrations applied)
+- Sonia: stay aligned with the website's names; several photos per space; dorms say male / female.
+- Applied on Sonia's OK after she saw the review sheet (Management API, dry run first), all recorded:
+  core `20261217000000_more_photos` (`photos` on booking_items and places, v4.110.0), `20261216000300_protopia_dorm_names`
+  (Dorm 1 = Male dorm, Dorm 2 = Female dorm), `20261217000100_protopia_website_photos`.
+- Names now: The Honey House, The Play House, Fire Place, Private Room 1–9, Male dorm / Female dorm beds.
+  Glass house 1 and 2 keep their names (they are the website's "Private Cabin"); the Bamboo house is a different building.
+- Photos: www.protopia.community/spaces (28) and the files Sonia saved from the site; 33 uploaded to `branding` as web-*.jpg.
+  34 items and 9 places have extra photos. Texts are the website's facts in the portal's words.
+- Open: the Art house restroom has no photo (the one it had is the restroom by the cabins); which glass house the
+  inside photos show (both have them); editing extra photos in the forms (core follow-up); several photos show members
+  (already public on the website).
+- Core v4.110.0 (several photos, PR regen-Tribe/myconet#135) deployed, c1cbd507. Core v4.112.1 (room buttons show just
+  the number, #136) is tagged and merged; its deploy was still running when this was written.
+
+## 2026-11-21 — New link preview image (Sonia)
+- The picture WhatsApp, Slack and social media show for a shared portal link was the v4.7.0 home page screenshot
+  (old menu, heading cut off). Now: cream background with a faint Protopia spiral, "Protopia" in the v4 heading font
+  (Inter Tight), "Connect, plan and build together.", a "You're invited →" pill, and Sonia's photo of the yoga shala
+  with members on the deck. Chosen by Sonia from several proposals.
+- Uploaded to `branding` as `share_image-1795307571.jpg` (1200×630) and set as `community_settings.share_image_url`
+  (a data change, like setting it in the Blueprint; no migration, no deploy). Checked live: og:image and twitter:image
+  point to it. The old `share_image-1793857264.jpg` is still in the bucket.
+- Apps cache previews by link: chats that already showed the old preview keep it; new shares get the new one.
+
+## 2026-11-21 — Core v4.112.1 and v4.113.0 (deployed, f699b336)
+- v4.112.1 (regen-Tribe/myconet#136, update PR #168): grouped cards show just the number when the title names them ("Private Rooms 1–9" → 1, 2, 3).
+- v4.113.0 (#137, update PR #169): Amenities & tools lists, under Spaces, the Map's places that have a photo and nothing to book (restrooms, gardens, waterfalls, tree net). Signed-out visitors don't see them.
+- Gotcha: the deploy check refused to deploy because `instance/migrations/20261217000200_protopia_shared_areas.sql` used a core number (new rule, v4.109.0: community migrations use HH 90–99). It was not applied yet, so it was renamed to `20261217900200_…` (c57b9ab) and the deploy went through. `myconet-ship` had reported only "live version not yet".
+- Waiting on Sonia: applying `20261217900200_protopia_shared_areas.sql` (restrooms text "2 showers and 2 toilets", Art house restroom stand-in illustration, Waterfall 1 photo, one more Play House photo).
+
+## 2026-11-23 — Link preview wording (Sonia)
+- The link preview image now says "Live, work and build together." (was "Connect, plan and build together.";
+  "Connect, live and build together." was live for a few minutes first), and the label above the name now says
+  "MyCoNet · Member portal". Same layout and photo. Uploaded to `branding` as `share_image-1795453225.jpg` and set as
+  `community_settings.share_image_url`; checked live (og:image and twitter:image). No deploy.

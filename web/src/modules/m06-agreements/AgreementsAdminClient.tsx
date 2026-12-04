@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { modLabel } from '@/core/lib/module-label'
 
 const STATUS_META: Record<string, { label: string; color: string }> = {
-  pending:   { label: 'Pending',   color: '#f59e0b' },
+  pending:   { label: 'Proposed',  color: '#f59e0b' },
   accepted:  { label: 'Accepted',  color: '#22c55e' },
   active:    { label: 'Active',    color: '#3b82f6' },
   rejected:  { label: 'Declined',  color: '#ef4444' },
@@ -14,15 +14,15 @@ const STATUS_META: Record<string, { label: string; color: string }> = {
 
 const NEXT_ACTIONS: Record<string, { label: string; next: string; bg: string }[]> = {
   pending:  [
-    { label: '✓ Accept',      next: 'accepted',  bg: '#22c55e' },
-    { label: 'Decline',       next: 'rejected',  bg: '#ef4444' },
+    { label: '✓ Accept',      next: 'accepted',  bg: 'var(--rv-good, #22c55e)' },
+    { label: 'Decline',       next: 'rejected',  bg: 'var(--rv-bad, #ef4444)' },
   ],
   accepted: [
-    { label: 'Mark active',   next: 'active',    bg: '#3b82f6' },
-    { label: 'Decline',       next: 'rejected',  bg: '#ef4444' },
+    { label: 'Mark active',   next: 'active',    bg: 'var(--rv-primary, #3b82f6)' },
+    { label: 'Decline',       next: 'rejected',  bg: 'var(--rv-bad, #ef4444)' },
   ],
   active:   [
-    { label: 'Mark complete', next: 'completed', bg: '#94a3b8' },
+    { label: 'Mark complete', next: 'completed', bg: 'var(--rv-neutral-solid, #94a3b8)' },
   ],
   rejected:  [],
   completed: [],
@@ -82,7 +82,7 @@ export default function AgreementsAdminClient({ agreements: initial }: Props) {
 
       {/* Header */}
       <div style={{ marginBottom: 36 }}>
-        <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#1d4ed8', background: '#1d4ed815', padding: '3px 10px', borderRadius: 20, marginBottom: 14 }}>
+        <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--rv-neutral, #1d4ed8)', background: 'var(--rv-neutral-bg, #1d4ed815)', padding: '3px 10px', borderRadius: 20, marginBottom: 14 }}>
           {modLabel('06', 'Agreements — Admin Review')}
         </div>
         <h1 style={{ fontFamily: 'var(--display)', fontSize: 32, color: 'var(--ink)', marginBottom: 6 }}>
@@ -98,18 +98,20 @@ export default function AgreementsAdminClient({ agreements: initial }: Props) {
         {(['pending', 'accepted', 'active', 'completed', 'rejected', 'all'] as const).map(f => (
           <button key={f} onClick={() => setFilter(f)} style={{
             fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 20,
-            border: '1px solid var(--rule)', cursor: 'pointer', transition: 'all 120ms',
+            // The chosen tab's border isn't var(--rule): v4 paints every button bordered with var(--rule) as a surface
+            // (globals.css, !important), which turned the chosen tab white on white
+            border: `1px solid ${filter === f ? 'var(--ink)' : 'var(--rule)'}`, cursor: 'pointer', transition: 'all 120ms',
             background: filter === f ? 'var(--ink)' : 'var(--surface)',
             color: filter === f ? 'var(--bg)' : 'var(--ink-3)',
           }}>
-            {f.charAt(0).toUpperCase() + f.slice(1)} ({counts[f] ?? 0})
+            {f === 'all' ? 'All' : STATUS_META[f].label} ({counts[f] ?? 0})
           </button>
         ))}
       </div>
 
       {displayed.length === 0 ? (
         <div style={{ background: 'var(--bg-2)', border: '1px solid var(--rule)', borderRadius: 'var(--radius-lg)', padding: '48px 24px', textAlign: 'center' }}>
-          <p style={{ color: 'var(--ink-4)', fontSize: 14 }}>No {filter === 'all' ? '' : filter} proposals.</p>
+          <p style={{ color: 'var(--ink-4)', fontSize: 14 }}>{filter === 'all' ? 'No agreements yet.' : `No ${STATUS_META[filter]?.label.toLowerCase() ?? filter} agreements.`}</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

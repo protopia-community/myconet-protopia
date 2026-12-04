@@ -1,6 +1,7 @@
 import { createClient } from '@/core/lib/supabase/server'
-import { profileColumns } from '@/core/lib/public-profile'
+import { profileColumns, withProfileDetails, loadBios } from '@/core/lib/public-profile'
 import DiscoverClient from '@/modules/m01-network/DiscoverClient'
+import { LISTED } from '@/core/lib/listed'
 
 export default async function DiscoverPage() {
   const supabase = await createClient()
@@ -8,7 +9,8 @@ export default async function DiscoverPage() {
 
   let profilesQuery = supabase
     .from('user_profiles')
-    .select(profileColumns(!!user, 'id, username, first_name, last_name, headline, city, country, avatar_url, user_types'))
+    .select(profileColumns(!!user, 'id, username, first_name, last_name, headline, avatar_url'))
+    .match(LISTED)
     .order('created_at', { ascending: false })
 
   if (user) profilesQuery = profilesQuery.neq('id', user.id)
@@ -16,7 +18,7 @@ export default async function DiscoverPage() {
   const [profilesRes, biosRes, myBioRes] = await Promise.all([
     profilesQuery,
     user
-      ? supabase.from('user_bio').select('*')
+      ? loadBios(supabase, null).then(data => ({ data }))
       : Promise.resolve({ data: [] }),
     user
       ? supabase.from('user_bio').select('*').eq('user_id', user.id).maybeSingle()
@@ -28,7 +30,8 @@ export default async function DiscoverPage() {
 
   return (
     <DiscoverClient
-      profiles={(profilesRes.data ?? []) as any}
+      // City, country and kinds of people: joining members and up only (decision #71)
+      profiles={(user ? await withProfileDetails(supabase, profilesRes.data as unknown as { id: string }[]) : profilesRes.data ?? []) as any}
       bioMap={bioMap}
       myBio={(myBioRes as any).data ?? null}
       isLoggedIn={!!user}

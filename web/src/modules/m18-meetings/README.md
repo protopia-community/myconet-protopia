@@ -4,14 +4,23 @@ Built by Sonia for Protopia (Nov 16). Meeting recordings are transcribed and sum
 [Fireflies.ai](https://fireflies.ai); the notes (summary, action items by person, transcript) show at
 `/meetings`. **Off unless the community turns it on** in `instance/config.jsonc`: `"modules": ["meetings"]`.
 
-## Two ways in
+## Three ways in
 
-1. **Upload** (`/meetings/upload`, joining members and above): the browser puts the audio in the private
+Only the server adds meetings (service role): people can't insert rows themselves
+(`20270113000000_meetings_added_by_server.sql`), so nobody can hand the agent a row it would treat as ready.
+`/meetings/upload` (**Add a meeting**, joining members and above) offers a recording or a transcript
+(`lib/new-meeting.ts`: the same people and fields for both).
+
+1. **A recording** (`/meetings/upload`, joining members and above): the browser puts the audio in the private
    `meeting-audio` bucket under the person's id → `/api/meetings/upload` records the meeting
    (`status: processing`) and sends Fireflies a 2-hour signed link → Fireflies calls
    `/api/fireflies-webhook?key=FIREFLIES_WEBHOOK_SECRET` when done → the row gets the summary,
    action items and transcript (`status: done`, or `error`).
-2. **Recorded in Fireflies directly**: Fireflies' webhook calls
+2. **A transcript someone already has** (same page, "A transcript": pasted, or a .txt/.md/.vtt/.srt file read in the
+   browser) → `/api/meetings/transcript` records it as `status: done`, `source: app_transcript`, with no Fireflies.
+   It's in Meetings at once; the sweep (every 2 minutes) runs the pipeline on it like any other ready meeting.
+   An optional day is stored at noon UTC, so it's the same day in every time zone. Up to 400,000 characters.
+3. **Recorded in Fireflies directly**: Fireflies' webhook calls
    `/api/fireflies-ingest?key=PROTOPIA_INGEST_SECRET` → a new row with `source: fireflies_direct`,
    `needs_review: true`. A meeting already in (an upload, by its `client_reference_id`, or the same Fireflies id)
    gets its notes refreshed instead, and is read again when the summary is new (v4.32.1), so a community's filter
@@ -43,7 +52,8 @@ historical), `SUPABASE_SERVICE_ROLE_KEY` (the webhooks write with it: `core/lib/
 | `NotesText.tsx` | The documents' markdown (headings, bullets, bold, links) as React elements |
 | `lib/fireflies.ts` | Fireflies GraphQL: `uploadAudio`, `fetchTranscript`, transcript text, action-item parsing |
 | `lib/access.ts` | Pages: module on + joining or above |
-| `app/meetings/**`, `app/api/meetings/upload`, `app/api/fireflies-webhook`, `app/api/fireflies-ingest`, `app/api/fireflies-events` | Routes |
+| `lib/new-meeting.ts` | Who may add a meeting and the fields both ways share |
+| `app/meetings/**`, `app/api/meetings/upload`, `app/api/meetings/transcript`, `app/api/fireflies-webhook`, `app/api/fireflies-ingest`, `app/api/fireflies-events` | Routes |
 
 ## The meeting pipeline (v4.21.0)
 
@@ -69,11 +79,15 @@ the AI themselves: a Worker gets only about 30 s after replying, too little for 
 2. **People:** `lib/people.ts` matches the name to a member (full name, username, a first name only one
    member has). No match is normal (not everyone has an account): the task keeps "(for Name)" and no
    assignee, and the email lists them as "not on MyCoNet yet".
-3. **No duplicates:** `meeting_action_links` (meeting + normalised title) is claimed before each task is
+3. **Only real tasks** (v4.100.0): Fireflies' action items are checked against the transcript; a task is kept
+   only when it is a piece of work with a visible result, someone agreed to it, it is still to do, it is the
+   community's work and it isn't on the board yet. When in doubt the agent leaves it out.
+   **No duplicates:** `meeting_action_links` (meeting + normalised title) is claimed before each task is
    written, so a re-run or a repeated webhook adds only new tasks. A task a lead declines or deletes keeps its link
    (with no task, v4.33.0), so it isn't drafted again.
 4. **Name** (v4.23.0): the same AI call names the meeting from the title people gave and the content;
-   the title becomes `17.11.2026 <name>` (date in `COMMUNITY_TIME_ZONE`), what they called it stays in
+   the title is just `<name>`, no date (v4.100.0; the date is shown beside it, and `lib/title.ts` takes a date
+   off older names on screen), what they called it stays in
    `original_title` (shown small on the meeting page; the AI reads it, not its own earlier name).
    **Second brain** (`lib/second-brain.ts`): `<knowledge.meetingsFolder>/YYYY-MM-DD <name>.md` in `knowledge.repo`
    (default `operations/meetings`; Protopia `community coordination operations/meetings`), committed by
@@ -120,7 +134,8 @@ under `next dev` a send reports an error.
 ## Database
 
 Migration `supabase/migrations/20261121000000_meetings.sql`: `meeting_transcripts` (read: joining members
-and above; writes through the server routes) and the private `meeting-audio` bucket (each person's own folder).
+and above; writes only through the server routes since `20270113000000_meetings_added_by_server.sql`) and the
+private `meeting-audio` bucket (each person's own folder).
 Migration `20261124000000_meeting_pipeline.sql`: meeting `visibility` + pipeline columns, `private.in_circle()`
 and the Circle-only policy, `meeting_action_links`, `agent_actions` (service role).
 Migration `20261125000000_meeting_fireflies_notes.sql`: `fireflies_notes` jsonb (the documents' tabs).

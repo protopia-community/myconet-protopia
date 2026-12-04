@@ -4,20 +4,24 @@
  * `bookings_guard` trigger — the database has the final say.
  */
 
-import { isJoiningOrAbove } from '@/core/lib/roles'
+import { isAdmin, isJoiningOrAbove } from '@/core/lib/roles'
+import type { IconName } from '@/core/components/v4/icons'
 import type { Booking, BookingCategory, BookingItem, BookingStatus, PersonLite } from '../types'
 
 export const CATEGORIES: BookingCategory[] = ['accommodation', 'tools', 'spaces']
 
 export const CATEGORY_META: Record<BookingCategory, {
-  label: string; emoji: string; color: string
+  label: string
+  /** From the shared icon set (core/components/v4/icons.ts) */
+  icon: IconName
+  color: string
   /** Accommodation is booked by night (check-in/check-out dates); the rest by time. */
   unit: 'night' | 'time'
   suggestedTags: string[]
 }> = {
-  accommodation: { label: 'Accommodation', emoji: '🏡', color: '#b45309', unit: 'night', suggestedTags: ['guest room', 'tent site', 'cabin', 'bunk', 'family'] },
-  tools:         { label: 'Tools',         emoji: '🔧', color: '#0369a1', unit: 'time',  suggestedTags: ['power tools', 'garden', 'kitchen', 'vehicle', 'workshop'] },
-  spaces:        { label: 'Spaces',        emoji: '🏛', color: '#7c3aed', unit: 'time',  suggestedTags: ['meeting room', 'kitchen', 'outdoor', 'studio', 'workshop'] },
+  accommodation: { label: 'Accommodation', icon: 'bed', color: '#b45309', unit: 'night', suggestedTags: ['guest room', 'tent site', 'cabin', 'bunk', 'family', 'desk', 'private-bathroom'] },
+  tools:         { label: 'Tools',         icon: 'wrench', color: '#0369a1', unit: 'time',  suggestedTags: ['power tools', 'garden', 'kitchen', 'vehicle', 'workshop'] },
+  spaces:        { label: 'Spaces',        icon: 'building', color: '#7c3aed', unit: 'time',  suggestedTags: ['meeting room', 'kitchen', 'outdoor', 'studio', 'workshop'] },
 }
 
 export const STATUS_META: Record<BookingStatus, { label: string; color: string }> = {
@@ -56,6 +60,14 @@ export function canManageItem(item: Pick<BookingItem, 'circle' | 'created_by'>, 
   return role === 'circle_lead' && (!item.circle || leadCircles.includes(item.circle) || item.created_by === userId)
 }
 
+/** Who approves or declines its requests: whoever manages it, or only admins when the item says so. */
+export function canDecideItem(item: Pick<BookingItem, 'circle' | 'created_by' | 'admins_approve'>, userId: string | null, role: string, leadCircles: string[]): boolean {
+  return canManageItem(item, userId, role, leadCircles) && (!item.admins_approve || isAdmin(role))
+}
+
+/** "Bookings need an admin’s approval" / "a lead’s": who the request waits for. */
+export const approverLabel = (item: Pick<BookingItem, 'admins_approve'>) => (item.admins_approve ? 'an admin’s' : 'a lead’s')
+
 export const canBook = (role: string) => isJoiningOrAbove(role)
 
 /** Pending and confirmed bookings hold the item. */
@@ -68,11 +80,16 @@ export function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): bo
 export function personName(p: PersonLite | null): string {
   return p?.first_name ?? p?.username ?? 'A member'
 }
+/** First and last name, for the team's calendar (two guests with the same first name are told apart) */
+export function personFullName(p: PersonLite | null): string {
+  return [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim() || p?.username || 'A member'
+}
 
-const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-const time = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+// Day before month, 24-hour clock: the same way the rest of the portal writes dates (m20-stays/lib/show)
+const day = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+const time = (d: Date) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
-/** "Thu, Nov 5 → Sun, Nov 8 · 3 nights" or "Thu, Nov 5 · 2:00 PM – 5:00 PM". Local time — call after mount. */
+/** "Thu 5 Nov → Sun 8 Nov · 3 nights" or "Thu 5 Nov · 14:00 – 17:00". Local time — call after mount. */
 export function fmtBookingRange(b: Pick<Booking, 'starts_at' | 'ends_at'>, category: BookingCategory): string {
   const s = new Date(b.starts_at), e = new Date(b.ends_at)
   if (CATEGORY_META[category].unit === 'night') {

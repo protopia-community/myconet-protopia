@@ -33,7 +33,7 @@ export default async function ProjectDetailPage({ params, searchParams }: {
       .eq('status', 'pending')
       .order('created_at', { ascending: false }),
     supabase.from('deliverables')
-      .select('id, project_id, title, status, due_date, due_time, circle, source, needs_review, source_meeting_id, source_item, assignee_id, assignee_name, team_id, created_by, priority, notes, progress, from_agreement_id, user_profiles!deliverables_assignee_id_fkey(first_name, username)')
+      .select('id, project_id, title, status, due_date, due_time, circle, source, needs_review, source_meeting_id, source_item, assignee_id, assignee_name, team_id, created_by, priority, notes, progress, from_agreement_id, tags, created_at, user_profiles!deliverables_assignee_id_fkey(first_name, username)')
       .eq('project_id', id)
       .order('created_at', { ascending: true }),
     supabase.from('project_subscriptions')
@@ -130,7 +130,8 @@ export default async function ProjectDetailPage({ params, searchParams }: {
       project={project}
       updates={(updatesRes.data ?? []) as unknown as ProjectUpdate[]}
       pendingProposals={(pendingProposalsRes.data ?? []) as unknown as CollaborationAgreement[]}
-      deliverables={(deliverablesRes.data ?? []) as unknown as import('@/modules/m07-ops/types').Deliverable[]}
+      // Visitors don't see who a task is assigned to (decision #73)
+      deliverables={((deliverablesRes.data ?? []) as any[]).map(d => (user ? d : { ...d, assignee_id: null, assignee_name: null, user_profiles: null })) as unknown as import('@/modules/m07-ops/types').Deliverable[]}
       myProposal={myProposal}
       userId={userId}
       userRole={userRole}

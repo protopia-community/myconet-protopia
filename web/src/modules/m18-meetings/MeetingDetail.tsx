@@ -1,6 +1,11 @@
 'use client'
 
+import { CircleSeal } from '@/core/components/v4/CircleSeal'
+import { CirclePicker } from '@/core/components/v4/CirclePicker'
 import { DraftSwipe } from '@/modules/m07-ops/DraftSwipe'
+import { DecisionList } from '@/modules/m07-ops/DecisionList'
+import type { DecisionRow } from '@/modules/m07-ops/lib/decisions'
+import type { TaskPerson, TaskProjectOption, TaskTeamOption } from '@/modules/m07-ops/TaskModal'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -8,10 +13,11 @@ import { useCircles } from '@/core/components/CirclesProvider'
 import { fmtTaskWhen, taskDate } from '@/core/lib/tasks'
 import NotesText from './NotesText'
 import SummaryCards from './SummaryCards'
-import type { Meeting, MeetingTask } from './types'
-import { DESIGN } from '@/core/lib/instance'
-import { Button, Icon, StatusPill, Tag, InlineIcon } from '@/core/components/v4'
+import type { Meeting } from './types'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { Button, Icon, Tag, InlineIcon, Result } from '@/core/components/v4'
 import './meetings-v4.css'
+import { withoutDate } from './lib/title'
 
 const V4 = DESIGN === 'v4'
 
@@ -26,14 +32,18 @@ const btn = (primary = false): React.CSSProperties => ({
 })
 // A date-only meeting_date is a local day: "2026-11-18" read as UTC showed Nov 17 west of Greenwich
 const fmtDay = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? taskDate(iso) : new Date(iso)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const ago = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 /** The leads' bar: circle, Circle only, run the pipeline, confirm drafts, email again */
-function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn }: { m: Meeting; drafts: number; onBoard?: number; emailOn: boolean; secondBrainOn: boolean }) {
-  const circles = useCircles()
+function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn, teams = null }: { m: Meeting; drafts: number; onBoard?: number; emailOn: boolean; secondBrainOn: boolean; teams?: TaskTeamOption[] | null }) {
   const router = useRouter()
   const [circle, setCircle] = useState(m.circle ?? '')
   const [circleOnly, setCircleOnly] = useState(m.visibility === 'circle')
+  // Its subcircle (v4.108.0): one of the chosen circle's, or the whole circle
+  const [team, setTeam] = useState(m.team_id ?? '')
+  const circleTeams = (teams ?? []).filter(t => t.circle === circle)
+  const pickCircle = (c: string) => { setCircle(c); if (team && !(teams ?? []).some(t => t.id === team && t.circle === c)) setTeam('') }
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const ready = m.status === 'done'
@@ -61,9 +71,10 @@ function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn }: { m: Meetin
     } finally { setBusy(null) }
   }
 
+  const teamChanged = !!teams && (team || null) !== (m.team_id ?? null)
   const saveSettings = (process: boolean) =>
-    act('settings', { circle: circle || null, visibility: circle && circleOnly ? 'circle' : 'community', process }, process ? 'settings+process' : 'settings')
-  const changed = (circle || null) !== m.circle || (circleOnly ? 'circle' : 'community') !== m.visibility
+    act('settings', { circle: circle || null, ...(teamChanged ? { team_id: team || null } : {}), visibility: circle && circleOnly ? 'circle' : 'community', process }, process ? 'settings+process' : 'settings')
+  const changed = (circle || null) !== m.circle || (circleOnly ? 'circle' : 'community') !== m.visibility || teamChanged
 
   if (V4) {
     // v4: the leads' review as numbered steps. The first step not done yet gets the one green next button.
@@ -89,7 +100,7 @@ function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn }: { m: Meetin
       </li>
     )
     const tasksStatus = m.processed_at
-      ? `${onBoard} on the board${drafts ? ` · ${drafts} to confirm` : ''}`
+      ? `${onBoard} on the board${drafts ? ` · ${drafts} ${DESIGN_REVIEW ? `draft${drafts === 1 ? '' : 's'} to confirm` : 'to confirm'}` : ''}`
       : m.needs_review ? 'Nothing on the board yet' : 'The assistant hasn’t read it yet'
     return (
       <section className="v4-card mt4-lead" aria-label="For leads">
@@ -101,10 +112,13 @@ function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn }: { m: Meetin
           {step(1, 'Circle', circleDone && !changed, (
             <>
               <div className="mt4-step__row">
-                <select className="v4-select" value={circle} onChange={e => setCircle(e.target.value)} aria-label="Circle">
-                  <option value="">No circle yet</option>
-                  {circles.slugs.map(c => <option key={c} value={c}>{circles.meta(c).label}</option>)}
-                </select>
+                <CirclePicker size="sm" value={circle} onChange={pickCircle} emptyLabel="No circle yet" />
+                {teams && circleTeams.length > 0 && (
+                  <select className="v4-select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Subcircle">
+                    <option value="">The whole circle</option>
+                    {circleTeams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                )}
                 <label className="v4-check mt4-only">
                   <input type="checkbox" checked={circleOnly && !!circle} disabled={!circle} onChange={e => setCircleOnly(e.target.checked)} />
                   <span><b>Circle only</b> · only this circle’s members can read it</span>
@@ -156,10 +170,7 @@ function LeadBar({ m, drafts, onBoard = 0, emailOn, secondBrainOn }: { m: Meetin
     <div style={{ marginTop: 18, padding: '14px 16px', borderRadius: 12, border: '1px solid color-mix(in srgb, var(--m18) 30%, var(--rule))', background: 'color-mix(in srgb, var(--m18) 5%, var(--surface))', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m18)' }}>For leads</div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <select value={circle} onChange={e => setCircle(e.target.value)} aria-label="Circle" style={{ fontSize: 13, padding: '7px 9px', borderRadius: 8, border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)' }}>
-          <option value="">No circle yet</option>
-          {circles.slugs.map(c => <option key={c} value={c}>{circles.meta(c).emoji} {circles.meta(c).label}</option>)}
-        </select>
+        <CirclePicker size="sm" value={circle} onChange={setCircle} emptyLabel="No circle yet" />
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: circle ? 'var(--ink-2)' : 'var(--ink-4)', cursor: circle ? 'pointer' : 'default' }}>
           <input type="checkbox" checked={circleOnly && !!circle} disabled={!circle} onChange={e => setCircleOnly(e.target.checked)} />
           <InlineIcon name="lock" />Circle only
@@ -210,14 +221,14 @@ function DocTabs({ m, brainNote }: { m: Meeting; brainNote: string | null }) {
   if (f.outline) tabs.push({ key: 'outline', label: 'Outline', body: <NotesText text={f.outline} /> })
   if (f.bullet_gist || f.shorthand_bullet) tabs.push({
     key: 'bullets', label: 'Bullet points',
-    body: <>{f.bullet_gist && <NotesText text={f.bullet_gist} />}{f.bullet_gist && f.shorthand_bullet && <hr style={{ border: 0, borderTop: '1px solid var(--rule)', margin: '14px 0' }} />}{f.shorthand_bullet && <NotesText text={f.shorthand_bullet} />}</>,
+    body: <>{f.bullet_gist && <NotesText text={f.bullet_gist} />}{f.bullet_gist && f.shorthand_bullet && <hr style={DESIGN_REVIEW ? { border: 0, margin: '10px 0' } : { border: 0, borderTop: '1px solid var(--rule)', margin: '14px 0' }} />}{f.shorthand_bullet && <NotesText text={f.shorthand_bullet} />}</>,
   })
   if (f.topics?.length || f.keywords?.length) tabs.push({
     key: 'topics', label: 'Topics & keywords',
     body: <>{[['Topics discussed', f.topics], ['Keywords', f.keywords]].filter(([, v]) => (v as string[] | undefined)?.length).map(([label, v]) => (
       <div key={label as string} style={{ marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 8 }}>{label as string}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{(v as string[]).map(x => <span key={x} style={chip}>{x}</span>)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{(v as string[]).map(x => DESIGN_REVIEW ? <span key={x} className="v4-tag">{x}</span> : <span key={x} style={chip}>{x}</span>)}</div>
       </div>
     ))}</>,
   })
@@ -233,6 +244,20 @@ function DocTabs({ m, brainNote }: { m: Meeting; brainNote: string | null }) {
   const [open, setOpen] = useState<string | null>(tabs[0] && tabs[0].key !== 'transcript' ? tabs[0].key : null)
   if (!tabs.length) return null
   const current = tabs.find(t => t.key === open)
+  // Design review (#13, #31, #37): a section heading like the others, tabs with the one soft fill (chosen = black),
+  // the open document a white card on the page, and topics as tags
+  if (DESIGN_REVIEW) return (
+    <div className="mt4-o-docs">
+      <div className="v4-sec"><h2>Meeting documents</h2></div>
+      <div role="tablist" className="mt4-doctabs">
+        {tabs.map(t => (
+          <button key={t.key} type="button" role="tab" aria-selected={open === t.key} className={`v4-chip${open === t.key ? ' v4-chip--on' : ''}`}
+            onClick={() => setOpen(o => (o === t.key ? null : t.key))}>{t.label}</button>
+        ))}
+      </div>
+      {current && <div role="tabpanel" className="v4-card mt4-doc">{current.body}</div>}
+    </div>
+  )
   return (
     <>
       <div style={sectionStyle}>Meeting documents</div>
@@ -247,37 +272,58 @@ function DocTabs({ m, brainNote }: { m: Meeting; brainNote: string | null }) {
   )
 }
 
-export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, secondBrainOn, brainNote }: {
-  meeting: Meeting; tasks: MeetingTask[]; canManage: boolean; emailOn: boolean; secondBrainOn: boolean; brainNote: string | null
+export default function MeetingDetail({ meeting: m, tasks: loaded, taskOptions = null, decider, teams = null, canManage, emailOn, secondBrainOn, brainNote }: {
+  meeting: Meeting; tasks: DecisionRow[]; canManage: boolean; emailOn: boolean; secondBrainOn: boolean; brainNote: string | null
+  /** For changing an action item right here (v4.105.0); null when the viewer may change none */
+  taskOptions?: { people: TaskPerson[]; projectOptions: TaskProjectOption[]; teams: TaskTeamOption[] } | null
+  /** Who decides the project manager's suggestions here (v4.114.0): admins and the circle's leads, as on the board */
+  decider?: { role: string; leadCircles: string[] }
+  /** The circles' subcircles, for the leads' Subcircle picker (v4.108.0); null when the community hasn't the column */
+  teams?: TaskTeamOption[] | null
 }) {
   const router = useRouter()
   const circles = useCircles()
   const meta = m.circle && circles.has(m.circle) ? circles.meta(m.circle) : null
+  const tasks = loaded
   const drafts = tasks.filter(t => t.needs_review).length
+  // The drafts this person can confirm (decision #45: leads for their circles, admins for all)
+  const myDrafts = tasks.filter(t => t.needs_review && t.can_decide).length
+  const canDecide = (c: string) => decider?.role === 'admin' || (decider?.role === 'circle_lead' && decider.leadCircles.includes(c))
 
   const byPerson: Record<string, string[]> = {}
   for (const item of m.action_items ?? []) (byPerson[item.speaker || 'Action items'] ??= []).push(item.text)
 
   if (V4) {
     const notice = !canManage && m.needs_review ? (
-      <div className="v4-card v4-note"><Icon name="clock" /><span>The assistant wasn’t sure this is a community meeting, so a lead is checking it before anything goes on the board.</span></div>
+      <div className={`v4-card v4-note${DESIGN_REVIEW ? ' mt4-wait' : ''}`}><Icon name="clock" /><span>The assistant wasn’t sure this is a community meeting, so a lead is checking it before anything goes on the board.</span></div>
     ) : null
     return (
       <div className="v4-page v4-page--wide mt4">
-        <div className="mt4-back">
-          <Link href="/meetings" className="v4-back"><Icon name="left" size={14} />Meetings</Link>
-          {meta && <Link href={`/meetings?circle=${m.circle}`} className="v4-back">{meta.label} meetings</Link>}
-        </div>
+        {/* Design review (#41): the top bar has ‹ Meetings; the circle's meetings are one tap on its tag */}
+        {!DESIGN_REVIEW && (
+          <div className="mt4-back">
+            <Link href="/meetings" className="v4-back"><Icon name="left" size={14} />Meetings</Link>
+            {meta && <Link href={`/meetings?circle=${m.circle}`} className="v4-back">{meta.label} meetings</Link>}
+          </div>
+        )}
         <header className="v4-ph">
           <div className="v4-tags mt4-tags">
-            {meta ? <span className="mt4-ctag" style={{ ['--c' as string]: meta.color }}><i className="mt4-dot" aria-hidden />{meta.label.charAt(0).toUpperCase() + meta.label.slice(1)}{m.circle_source === 'agent' ? <span className="mt4-by"> · chosen by the assistant</span> : null}</span>
+            {meta && DESIGN_REVIEW ? (
+              <Link href={`/meetings?circle=${m.circle}`} className="mt4-ctag mt4-ctag--seal mt4-ctag--link no-min-height" title={`All ${cap(meta.label)} meetings`}>
+                <CircleSeal slug={m.circle} size={16} />{cap(meta.label)}{m.circle_source === 'agent' ? <span className="mt4-by"> · chosen by the assistant</span> : null}
+              </Link>
+            ) : meta ? <span className={`mt4-ctag${DESIGN_REVIEW ? ' mt4-ctag--seal' : ''}`} style={{ ['--c' as string]: meta.color }}>{DESIGN_REVIEW ? <CircleSeal slug={m.circle} size={16} /> : <i className="mt4-dot" aria-hidden />}{meta.label.charAt(0).toUpperCase() + meta.label.slice(1)}{m.circle_source === 'agent' ? <span className="mt4-by"> · chosen by the assistant</span> : null}</span>
               : m.processed_at ? <Tag>Community-wide</Tag> : null}
             <Tag icon="calendar">{fmtDay(m.meeting_date ?? m.created_at)}</Tag>
             {m.attendees.length > 0 && <span className="v4-tag" title={m.attendees.join(', ')}><Icon name="users" size={13} />{m.attendees.length} {m.attendees.length === 1 ? 'person' : 'people'}</span>}
             {m.visibility === 'circle' && <Tag icon="lock">Circle only</Tag>}
+            {DESIGN_REVIEW && myDrafts > 0 && (
+              // Waiting on you (#34, #45): yellow, and one tap to the drafts
+              <a href="#mt4-tasks" className="v4-result v4-result--attention mt4-draftlink no-min-height"><Icon name="alert" size={12} />{myDrafts} draft{myDrafts === 1 ? '' : 's'} to confirm</a>
+            )}
           </div>
-          <h1 className="v4-ph__title">{m.title}</h1>
-          {m.original_title && m.original_title !== m.title && <p className="v4-ph__sub">Recorded as “{m.original_title}”</p>}
+          <h1 className="v4-ph__title">{withoutDate(m.title)}</h1>
+          {m.original_title && withoutDate(m.original_title) !== withoutDate(m.title) && <p className="v4-ph__sub">Recorded as “{m.original_title}”</p>}
           {m.attendees.length > 0 && <p className="v4-hint mt4-people">{m.attendees.join(', ')}</p>}
         </header>
 
@@ -285,40 +331,28 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
         {m.status === 'error' && <div className="v4-card v4-note"><Icon name="alert" /><span>This recording couldn’t be transcribed.{m.error ? ` (${m.error})` : ''}</span></div>}
 
         <div className="mt4-split">
-          <div>
+          <div className="mt4-main">
             {notice}
             {m.status === 'done' && (
               <>
-                {m.summary && <div className="v4-card mt4-sumcard"><h2 className="mt4-h">Summary</h2><SummaryCards text={m.summary} accent={meta?.color} /></div>}
+                {m.summary && <div className="v4-card mt4-sumcard"><h2 className="mt4-h">Summary</h2><SummaryCards text={m.summary} accent={DESIGN_REVIEW ? undefined : meta?.color} /></div>}
 
-                <div className="v4-sec"><h2>Action items{drafts ? ` · ${drafts} to confirm` : ''}</h2><span className="v4-hint">They become tasks on the board</span></div>
+                <div className="mt4-o-tasks">
+                {DESIGN_REVIEW ? (
+                  // Design review (#45, LEXICON): these are tasks; the ones waiting are drafts, counted for those who confirm them
+                  <div className="v4-sec" id="mt4-tasks"><h2>Tasks</h2>{myDrafts > 0 ? <Result tone="attention">{myDrafts} draft{myDrafts === 1 ? '' : 's'} to confirm</Result> : tasks.length > 0 ? <span className="v4-hint">On the board</span> : null}</div>
+                ) : (
+                  <div className="v4-sec"><h2>Action items{drafts ? ` · ${drafts} to confirm` : ''}</h2><span className="v4-hint">They become tasks on the board</span></div>
+                )}
                 {tasks.length === 0 ? (
                   <p className="v4-hint">{m.processed_at ? 'No tasks came out of this meeting.' : m.needs_review ? 'Nothing on the board: this meeting is waiting for a lead.' : 'The assistant hasn’t read this meeting yet.'}</p>
                 ) : (
-                  <div className="v4-list">
-                    {tasks.map(t => {
-                      const who = t.assignee ?? (t.person_name ? `${t.person_name} (not on MyCoNet yet)` : 'Not assigned yet')
-                      return (
-                        <div key={t.deliverable_id} className="v4-row mt4-task">
-                          <span className="v4-row__lead"><span className="v4-avatar">{(t.assignee ?? t.person_name ?? '?').slice(0, 1).toUpperCase()}</span></span>
-                          <Link href={t.project_id ? `/operations/${t.project_id}?task=${t.deliverable_id}` : `/operations?task=${t.deliverable_id}`} className="v4-row__main mt4-tlink">
-                            <b className={t.status === 'done' ? 'mt4-done' : undefined}>{t.title}</b>
-                            <small>{who}{t.due_date ? ` · ${fmtTaskWhen(t.due_date, t.due_time)}` : ''}{t.project_title ? ` · subtask of “${t.project_title}”` : ''}</small>
-                            {t.item_text && t.item_text !== t.title && <small className="mt4-quote">“{t.item_text.slice(0, 120)}”</small>}
-                          </Link>
-                          <span className="v4-row__trail">
-                            {t.needs_review
-                              ? <DraftSwipe taskId={t.deliverable_id} canDecide={!!t.can_decide} onApproved={() => router.refresh()} onDeclined={() => router.refresh()} />
-                              : <StatusPill status={t.status === 'done' ? 'done' : 'todo'} label={t.status === 'done' ? 'Done' : 'On the board'} />}
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <DecisionList rows={tasks} options={taskOptions} canDecide={canDecide} />
                 )}
+                </div>
 
                 {Object.keys(byPerson).length > 0 && (
-                  <details className="v4-card mt4-ff">
+                  <details className="v4-card mt4-ff mt4-o-ff">
                     <summary>Action items as Fireflies wrote them</summary>
                     {Object.entries(byPerson).map(([person, items]) => (
                       <div key={person} className="mt4-ffp">
@@ -334,12 +368,15 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
             )}
           </div>
 
-          <div>
-            {canManage && <LeadBar m={m} drafts={drafts} onBoard={tasks.length} emailOn={emailOn} secondBrainOn={secondBrainOn} />}
+          <div className="mt4-side">
+            {/* Design review (#45): the drafts this person can confirm, so a lead of another circle gets no Confirm all */}
+            {canManage && <LeadBar m={m} drafts={DESIGN_REVIEW ? myDrafts : drafts} onBoard={tasks.length} emailOn={emailOn} secondBrainOn={secondBrainOn} teams={teams} />}
+            <div className="mt4-o-files">
             <div className="v4-sec"><h2>Files</h2></div>
             <div className="v4-list">
               <div className="v4-row"><span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="file" /></span></span><span className="v4-row__main"><b>Meeting notes</b><small>{m.visibility === 'circle' ? 'This circle can read' : 'Members can read'}</small></span></div>
               <div className={`v4-row${m.transcript ? '' : ' mt4-off'}`}><span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name={m.transcript ? 'mic' : 'lock'} /></span></span><span className="v4-row__main"><b>Transcript</b><small>{m.transcript ? 'You can read it (in the documents)' : 'Only circle leads and admins'}</small></span></div>
+            </div>
             </div>
             {m.notes_url && !canManage && (
               <a href={m.notes_url} target="_blank" rel="noreferrer" className="mt4-brain"><Icon name="brain" size={15} /><span>Saved in the second brain</span><Icon name="right" size={14} /></a>
@@ -356,8 +393,8 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
         <Link href="/meetings" style={{ color: 'var(--m18)', textDecoration: 'none' }}>← Meetings</Link>
         {meta && <Link href={`/meetings?circle=${m.circle}`} style={{ color: meta.color, textDecoration: 'none' }}>{meta.emoji} {meta.label} meetings</Link>}
       </div>
-      <h1 style={{ fontFamily: 'var(--display)', fontSize: 27, color: 'var(--ink)', lineHeight: 1.15, margin: '16px 0 8px' }}>{m.title}</h1>
-      {m.original_title && m.original_title !== m.title && (
+      <h1 style={{ fontFamily: 'var(--display)', fontSize: 27, color: 'var(--ink)', lineHeight: 1.15, margin: '16px 0 8px' }}>{withoutDate(m.title)}</h1>
+      {m.original_title && withoutDate(m.original_title) !== withoutDate(m.title) && (
         <div style={{ fontSize: 12, color: 'var(--ink-4)', marginBottom: 6 }}>Recorded as “{m.original_title}”</div>
       )}
       <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>
@@ -413,7 +450,7 @@ export default function MeetingDetail({ meeting: m, tasks, canManage, emailOn, s
                       <span style={{ fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{t.project_title ? `Subtask of “${t.project_title}”` : 'On the board'} ↗</span>
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 3 }}>
-                      {t.assignee ?? (t.person_name ? `${t.person_name} (not on MyCoNet yet)` : 'No one assigned')}
+                      {t.assignee ?? (t.person_name ? `${t.person_name} (not on the portal yet)` : 'No one assigned')}
                       {t.due_date && ` · ${fmtTaskWhen(t.due_date, t.due_time)}`}
                       {t.item_text && t.item_text !== t.title && <span style={{ color: 'var(--ink-4)' }}> · “{t.item_text.slice(0, 120)}”</span>}
                     </div>

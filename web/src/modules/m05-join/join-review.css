@@ -1,0 +1,254 @@
+/* Join with the design review (JoinReview.tsx, JoinPathView.tsx). Only under html[data-review].
+   Text sizes 11/13/15/18/24/40 only; radii: pill, card 20px, inner 12px; breakpoints 640 / 960 / 1280. */
+
+html[data-review] .jr { max-width: 880px; display: grid; gap: 20px; }
+html[data-review] .jr .v4-ph { margin-bottom: 0; }
+html[data-review] .jr-card { padding: 20px; display: grid; gap: 18px; }
+html[data-review] .jr-h { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin: 0; color: var(--ink, #111317); }
+html[data-review] .jr-hint { font-size: 13px; color: var(--ink-3, #6b7180); margin: 0; }
+html[data-review] .jr-link { border: 0; background: none; padding: 0; font: inherit; color: var(--ink, #111317); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* The track: three marks joined by a line; done = filled ink with a check, now = ink ring */
+html[data-review] .jr-path { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+html[data-review] .jr-path li { position: relative; display: grid; justify-items: center; }
+html[data-review] .jr-path li + li::before { content: ''; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: var(--rule, #e3e6ec); z-index: 0; }
+html[data-review] .jr-path li.done + li::before { background: var(--ink, #111317); }
+html[data-review] .jr-path li > * { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: none; cursor: default; }
+html[data-review] .jr-path li > button, html[data-review] .jr-path li > a { cursor: pointer; }
+html[data-review] .jr-path__n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--surface, #fff); color: var(--ink-4, #9aa0ad); box-shadow: inset 0 0 0 1.5px var(--rule, #e3e6ec); }
+html[data-review] .jr-path li.now .jr-path__n { color: var(--ink, #111317); box-shadow: inset 0 0 0 2px var(--ink, #111317), 0 0 0 4px var(--bg, #f1f4fc); }
+html[data-review] .jr-path li.done .jr-path__n { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] .jr-path__t { font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jr-path li.now .jr-path__t, html[data-review] .jr-path li.done .jr-path__t { color: var(--ink, #111317); font-weight: 600; }
+
+/* One quiet line at the point of use (signed out) */
+html[data-review] .jr-line { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jr-line a { color: var(--ink, #111317); font-weight: 600; }
+
+/* Sent and waiting: a result badge (square corners, an icon) and one line */
+html[data-review] .jr-state { display: grid; gap: 8px; justify-items: center; text-align: center; }
+html[data-review] .jr-state p { margin: 0; font-size: 13px; color: var(--ink-3, #6b7180); max-width: 46ch; }
+html[data-review] .jr-result { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: var(--bg-2, #f6f7fa); color: var(--ink-2, #3a3f4a); box-shadow: inset 0 0 0 1px var(--rule, #e3e6ec); }
+
+/* The open step */
+html[data-review] .jr-step { display: grid; gap: 14px; border-top: 1px solid var(--rule, #e3e6ec); padding-top: 18px; }
+html[data-review] .jr-acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+html[data-review] .jr-values { display: grid; gap: 8px; }
+html[data-review] .jr-value { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; text-align: left; border: 0; border-radius: 12px; padding: 12px 14px; background: var(--bg-2, #f6f7fa); font: inherit; color: var(--ink, #111317); cursor: pointer; box-shadow: inset 0 0 0 1px transparent; }
+html[data-review] .jr-value.on { background: var(--surface, #fff); box-shadow: inset 0 0 0 1px var(--rule, #e3e6ec); }
+html[data-review] .jr-value b { display: block; font-size: 15px; font-weight: 600; }
+html[data-review] .jr-value small { display: block; font-size: 13px; color: var(--ink-3, #6b7180); margin-top: 2px; line-height: 1.45; }
+html[data-review] .jr-box { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--surface, #fff); box-shadow: inset 0 0 0 1.5px var(--ink-4, #9aa0ad); margin-top: 1px; }
+html[data-review] .jr-value.on .jr-box { background: var(--ink, #111317); color: #fff; box-shadow: none; }
+html[data-review] .jr-me { display: flex; gap: 12px; align-items: center; }
+html[data-review] .jr-me b { display: block; font-size: 15px; font-weight: 600; }
+html[data-review] .jr-me small { display: block; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jr-av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: grid; place-items: center; background: var(--bg-2, #f6f7fa); color: var(--ink-2, #3a3f4a); font-size: 18px; font-weight: 600; }
+html[data-review] .jr-checks { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; }
+html[data-review] .jr-checks li { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jr-checks li.on { color: var(--ink, #111317); }
+html[data-review] .jr-field { display: grid; gap: 6px; }
+html[data-review] .jr-field > span { font-size: 15px; font-weight: 600; color: var(--ink, #111317); }
+html[data-review] .jr-field small { font-size: 13px; font-weight: 400; color: var(--ink-4, #9aa0ad); }
+html[data-review] .jr-field textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--rule, #e3e6ec); background: var(--surface, #fff); padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink, #111317); resize: vertical; }
+html[data-review] .jr-error { margin: 0; font-size: 13px; color: var(--red-ink, #ae3a35); }
+
+/* What each step opens */
+html[data-review] .jr-stages { display: grid; gap: 10px; margin-top: 10px; }
+@media (min-width: 640px) { html[data-review] .jr-stages { grid-template-columns: repeat(3, 1fr); } }
+html[data-review] .jr-stage { padding: 16px; display: grid; gap: 4px; align-content: start; }
+html[data-review] .jr-stage.here { box-shadow: inset 0 0 0 2px var(--ink, #111317); }
+html[data-review] .jr-stage__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+html[data-review] .jr-stage__head b { font-size: 15px; font-weight: 600; }
+html[data-review] .jr-stage > small { font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jr-you { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink, #111317); }
+html[data-review] .jr-stage ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+html[data-review] .jr-stage li { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jr-foot { font-size: 13px; color: var(--ink-4, #9aa0ad); margin: 10px 0 0; }
+
+/* My dashboard (explorers): the track under the next step */
+html[data-review] .jr-dash { padding: 16px 12px 14px; margin-top: 12px; }
+
+/* Steps 1 and 2 of the newcomer path (design/decisions.md #80, #81) */
+html[data-review] .jr-text { font-size: 15px; line-height: 1.55; color: var(--ink-2, #3a3f4a); max-width: 62ch; margin: 0; }
+html[data-review] .jr-photo { cursor: pointer; border-radius: 14px; }
+html[data-review] .jr-photo:focus-within { outline: 2px solid var(--ink, #111317); outline-offset: 4px; }
+html[data-review] .jr-field input { width: 100%; box-sizing: border-box; height: 44px; border-radius: 12px; border: 0; background: var(--ctl, #e3e8f4); padding: 0 12px; font: inherit; font-size: 15px; color: var(--ink, #111317); }
+html[data-review] .jr-field textarea { border: 0; background: var(--ctl, #e3e8f4); }
+html[data-review] :is(.jr-field input, .jr-field textarea):focus { outline: none; background: var(--surface, #fff); box-shadow: inset 0 0 0 2px var(--ink, #111317); }
+html[data-review] .jr-offers { border: 0; padding: 0; margin: 0; }
+html[data-review] .jr-offers legend { font-size: 15px; font-weight: 600; color: var(--ink, #111317); padding: 0; margin-bottom: 6px; }
+html[data-review] .jr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-review] .jr-later { font-size: 15px; color: var(--ink-3, #6b7180); text-decoration: underline; text-underline-offset: 3px; }
+
+/* My dashboard for newcomers (design/decisions.md #80, #81): the checklist, waiting on the stewards, welcome in */
+html[data-review] .nc-check { display: grid; gap: 14px; padding: 22px; }
+html[data-review] .nc-h { font-family: var(--display); font-size: 24px; font-weight: 400; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+html[data-review] .nc-sub { margin: 0; font-size: 15px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .nc-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+html[data-review] .nc-steps li + li { border-top: 1px solid var(--bg-3, #e8ecf5); }
+html[data-review] .nc-steps a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 2px; color: inherit; text-decoration: none; }
+html[data-review] .nc-n { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--ctl, #e3e8f4); color: var(--ink-2, #3a3f4a); }
+html[data-review] .nc-steps li.done .nc-n { background: var(--ink, #111317); color: #fff; }
+html[data-review] .nc-steps li.now .nc-n { background: var(--rv-primary, #2f6b48); color: #fff; }
+html[data-review] .nc-t { display: grid; gap: 1px; min-width: 0; }
+html[data-review] .nc-t b { font-size: 15px; font-weight: 600; }
+html[data-review] .nc-t small { font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .nc-steps li.done .nc-t b { color: var(--ink-3, #6b7180); }
+html[data-review] .nc-min { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--ctl, #e3e8f4); color: var(--ink-2, #3a3f4a); white-space: nowrap; }
+html[data-review] .nc-go { width: fit-content; }
+/* What's in the portal, as four small tiles (Sonia, 27 Nov), then the way in; the card fits one phone screen */
+html[data-review] .nc-here { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html[data-review] .nc-here a, html[data-review] .nc-here li > span { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center; height: 100%; padding: 10px; border-radius: 14px; background: var(--bg-2, #f4f6fb); color: inherit; text-decoration: none; }
+html[data-review] .nc-here a:hover { background: var(--ctl, #e3e8f4); }
+html[data-review] .nc-here .v4-tile { width: 28px; height: 28px; border-radius: 9px; background: var(--surface, #fff); }
+html[data-review] .nc-here .v4-tile .v4-icon { width: 15px; height: 15px; }
+html[data-review] .nc-here b { font-size: 14px; font-weight: 600; min-width: 0; }
+html[data-review] .nc-here small { grid-column: 1 / -1; font-size: 12px; line-height: 1.3; color: var(--ink-3, #6b7180); }
+html[data-review] .nc-here li.off b { color: var(--ink-3, #6b7180); }
+html[data-review] .nc-join { margin: 6px 0 -6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3, #6b7180); }
+@media (max-width: 639px) {
+  html[data-review] .nc-check { gap: 10px; padding: 18px 16px; }
+  html[data-review] .nc-h { font-size: 22px; }
+  html[data-review] .nc-sub { font-size: 14px; }
+  html[data-review] .nc-steps a { padding: 8px 2px; }
+  /* The step titles say enough on a phone */
+  html[data-review] .nc-t small { display: none; }
+}
+html[data-review] .nc-foot { margin: 0; font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .nc-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+html[data-review] .nc-wait { display: grid; gap: 4px; padding: 20px 22px; border-radius: 20px; background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); }
+html[data-review] .nc-wait small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+html[data-review] .nc-wait h2 { font-family: var(--display); font-size: 24px; font-weight: 400; letter-spacing: -.03em; margin: 0; color: var(--ink, #111317); }
+html[data-review] .nc-wait p { margin: 0; font-size: 15px; }
+html[data-review] .nc-in { display: grid; gap: 4px; margin-bottom: 12px; }
+html[data-review] .nc-in h2 { font-family: var(--display); font-size: 32px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; margin: 0; }
+html[data-review] .nc-in p { margin: 0; font-size: 15px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .nc-open { margin-top: 0; }
+/* globals.css (v4) gives every field its own box with !important; here fields are the soft control fill, no outline (#37) */
+html[data-review] .jr-field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea) { border: 0 !important; background: var(--ctl, #e3e8f4) !important; box-shadow: none !important; }
+html[data-review] .jr-field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea):focus { background: var(--surface, #fff) !important; box-shadow: inset 0 0 0 1.5px var(--ink-3, #6b7180) !important; }
+
+/* Start joining as one focused flow (FocusShell; Sonia, 24 Nov): heading, track, one step per card, Back · Continue */
+html[data-review] .jf { display: grid; gap: 20px; }
+html[data-review] .jf-head { display: grid; gap: 6px; padding-top: 8px; }
+html[data-review] .jf-head h1 { font-family: var(--display); font-size: 40px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; margin: 0; color: var(--ink, #111317); }
+@media (max-width: 639px) { html[data-review] .jf-head h1 { font-size: 24px; letter-spacing: -.03em; } }
+html[data-review] .jf-head p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jf .jr-path { padding: 4px 0; }
+html[data-review] .jf-card { padding: 24px; }
+@media (max-width: 639px) { html[data-review] .jf-card { padding: 20px 16px; } }
+html[data-review] .jf-step { display: grid; gap: 16px; }
+html[data-review] .jf-step h2 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 0; color: var(--ink, #111317); }
+html[data-review] .jf-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #6b7180); margin-bottom: -10px; }
+html[data-review] .jf-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jf-values { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+html[data-review] .jf-values li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; }
+html[data-review] .jf-values li + li { border-top: 1px solid var(--bg-3, #e8ecf5); }
+html[data-review] .jf-values b { display: block; font-size: 15px; font-weight: 600; color: var(--ink, #111317); }
+html[data-review] .jf-values p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3, #6b7180); }
+html[data-review] .jf-n { width: 28px; height: 28px; border-radius: 999px; display: inline-grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 600; background: var(--ctl, #e3e8f4); color: var(--ink-2, #3a3f4a); }
+html[data-review] .jf-more { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 15px; font-weight: 600; color: var(--ink, #111317); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html[data-review] .jf-ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--green-ink, #2f6b48); }
+html[data-review] .jf-warn { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--yellow, #fff0b3); color: var(--yellow-ink, #7a5b00); font-size: 13px; line-height: 1.5; }
+html[data-review] .jf-warn .jr-link { color: inherit; }
+html[data-review] .jf-q { display: grid; gap: 8px; }
+html[data-review] .jf-q label { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--ink, #111317); }
+html[data-review] .jf-q label small { font-size: 13px; color: var(--ink-4, #9aa0ad); }
+html[data-review] .jf-q .jr-field { display: block; }
+/* The bar under every step: Back on the left, the way forward on the right */
+html[data-review] .jf-nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--bg-3, #e8ecf5); }
+html[data-review] .jf-nav--end { justify-content: flex-end; }
+html[data-review] .jf-nav--center { justify-content: center; border-top: 0; padding-top: 4px; }
+html[data-review] .jf-nav__end { display: inline-flex; gap: 10px; align-items: center; margin-left: auto; }
+html[data-review] .jf-done { justify-items: center; text-align: center; padding: 12px 0; }
+html[data-review] .jf-done__mark { width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; background: var(--green, #dcefe2); color: var(--green-ink, #2f6b48); }
+/* Under the card: read more, and what joining opens (folded) */
+html[data-review] .jf-foot { display: grid; gap: 12px; justify-items: start; }
+html[data-review] .jf-opens { width: 100%; }
+html[data-review] .jf-opens summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink-2, #3a3f4a); width: fit-content; }
+html[data-review] .jf-opens ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+html[data-review] .jf-opens li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface, #fff); }
+html[data-review] .jf-opens li.here { box-shadow: inset 0 0 0 1.5px var(--ink, #111317); }
+html[data-review] .jf-opens li b { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+html[data-review] .jf-opens li small { font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jf-opens li span { font-size: 13px; color: var(--ink-2, #3a3f4a); }
+html[data-review] .jf-you { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+html[data-review] .jf-opens p { margin: 8px 0 0; font-size: 13px; color: var(--ink-4, #9aa0ad); }
+
+/* About you as three short screens (decisions #89, #90): a three-dash progress, then one screen at a time */
+html[data-review] .jf-parts { list-style: none; margin: -6px 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; max-width: 280px; }
+html[data-review] .jf-parts li { height: 4px; border-radius: 999px; background: var(--ctl-hover, #d8deee); }
+html[data-review] .jf-parts li.done, html[data-review] .jf-parts li.now { background: var(--ink, #111317); }
+html[data-review] .jf-step fieldset.jr-field { border: 0; padding: 0; margin: 0; min-width: 0; }
+html[data-review] .jf-step fieldset.jr-field > legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--ink, #111317); }
+html[data-review] .jf-help { display: block; font-size: 13px !important; font-weight: 400; color: var(--ink-3, #6b7180) !important; margin-top: 2px; }
+html[data-review] .jf-two { display: grid; gap: 10px; }
+@media (min-width: 640px) { html[data-review] .jf-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-review] .jf-two small { font-size: 13px; color: var(--ink-3, #6b7180); }
+html[data-review] .jf-asks { display: grid; gap: 8px; justify-items: start; }
+html[data-review] .jf-ask { display: flex; gap: 6px; align-items: center; width: 100%; }
+html[data-review] .jf-ask input { flex: 1 1 auto; min-width: 0; }
+html[data-review] .jf-x { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3, #6b7180); display: grid; place-items: center; cursor: pointer; }
+html[data-review] .jf-x:hover { background: var(--ctl, #e3e8f4); }
+html[data-review] .jf-add { font-size: 15px; }
+html[data-review] .jf-step .pp-own input { height: 40px !important; border-radius: 999px !important; }
+html[data-review] .nc-only { max-width: 640px; }
+
+/* On a phone Start joining reads like an app (Sonia, 25 Nov; decision #96): inside a step the heading shrinks to one
+   line, the track is compact, the step fills the screen, and Back · Continue stay in a bar at the bottom */
+@media (max-width: 639px) {
+  html[data-review] .jf { gap: 12px; }
+  html[data-review] .jf--step .jf-head { padding-top: 0; }
+  html[data-review] .jf--step .jf-head h1 { font-size: 18px; letter-spacing: -.01em; font-family: inherit; font-weight: 600; }
+  html[data-review] .jf--step .jf-head p { display: none; }
+  html[data-review] .jf--step .jr-path__n { width: 24px; height: 24px; font-size: 11px; }
+  html[data-review] .jf--step .jr-path li + li::before { top: 11px; }
+  html[data-review] .jf--step .jr-path__t { font-size: 11px; }
+  html[data-review] .jf--step .jf-card { padding: 20px 16px 0; border-radius: 20px 20px 0 0; min-height: calc(100dvh - 64px - 120px); margin: 0 -16px; display: flex; flex-direction: column; }
+  /* The bar sits at the bottom of the screen even when a step is short, like an app */
+  html[data-review] .jf--step .jf-card > .jf-step { flex: 1; display: flex; flex-direction: column; }
+  html[data-review] .jf--step .jf-card > .jf-step > * + * { margin-top: 16px; }
+  html[data-review] .jf--step .jf-card > .jf-step > .jf-nav { margin-top: auto; }
+  html[data-review] .jf--step .jf-step h2 { font-size: 24px; }
+  html[data-review] .jf--step .jf-nav { position: sticky; bottom: 0; z-index: 4; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--surface, #fff); border-top: 1px solid var(--bg-3, #e8ecf5); flex-wrap: nowrap; }
+  html[data-review] .jf--step .jf-nav .v4-btn--next { flex: 1 1 auto; justify-content: center; }
+  html[data-review] .jf--step .jf-foot { display: none; }
+}
+
+html[data-review] .jf-sub { padding: 0; margin: -8px 0 4px; font-size: 13px; color: var(--ink-3, #6b7180); }
+/* Step 1: the values as names; tap one to read what it means, so the list fits one phone screen (#100) */
+html[data-review] .jf-values--fold li { padding: 0; }
+html[data-review] .jf-values--fold details { width: 100%; }
+html[data-review] .jf-values--fold summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; cursor: pointer; }
+html[data-review] .jf-values--fold summary::-webkit-details-marker { display: none; }
+html[data-review] .jf-values--fold summary .v4-icon { color: var(--ink-4, #9aa0ad); transition: transform .15s; flex-shrink: 0; }
+html[data-review] .jf-values--fold details[open] summary .v4-icon { transform: rotate(180deg); }
+html[data-review] .jf-values--fold li { align-items: start; }
+html[data-review] .jf-values--fold details p { margin: 0 0 10px; }
+html[data-review] .jf-values--fold .jf-n { width: 24px; height: 24px; font-size: 11px; } html[data-review] .jf-values--fold li { grid-template-columns: 24px minmax(0, 1fr); padding: 2px 0; }
+@media (max-width: 639px) { html[data-review] .jf--step .jf-card > .jf-step > h2 { margin-top: 4px; } html[data-review] .jf--step .jf-card > .jf-step > .jf-parts { margin-top: 10px; } }
+
+/* One screen = one phone screen (Sonia, 25 Nov; decision #102): inside a step the page never scrolls. The top bar, the
+   compact track and the step's title stay; only the step's own content scrolls, between the title and the button bar */
+@media (max-width: 639px) {
+  html[data-review] .fx:has(.jf--step) { height: 100dvh; overflow: hidden; }
+  html[data-review] .fx-main:has(.jf--step) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; }
+  html[data-review] .jf--step { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  html[data-review] .jf--step .jf-head { display: none; }
+  html[data-review] .jf--step .jr-path { flex: none; padding-top: 2px; }
+  html[data-review] .jf--step .jf-card { flex: 1; min-height: 0; overflow: hidden; }
+  html[data-review] .jf--step .jf-card > .jf-step { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* Inside that scrolling area the bar can't reach past the card's padding: its old -16px sides let a swipe drag the
+     whole step sideways (Sonia, 27 Nov: "when I scroll the margin goes to the right") */
+  html[data-review] .jf--step .jf-card > .jf-step > .jf-nav { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  html[data-review] .jf--step .jf-eyebrow { display: none; }
+  html[data-review] .jf--step .jf-card > .jf-step > h2 { margin-top: 0; }
+  html[data-review] .jf--step .jf-text { font-size: 15px; }
+  /* Step 1's twelve values fit: shorter rows */
+  html[data-review] .jf--step .jf-values--fold summary { min-height: 32px; }
+}
+
+/* An opened value keeps its number beside its name, not halfway down the text (Sonia, 25 Nov) */
+html[data-review] .jf-values--fold li { align-items: start; }
+html[data-review] .jf-values--fold .jf-n { margin-top: 5px; }

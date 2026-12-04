@@ -1,16 +1,24 @@
 'use client'
+import { sectionUrl } from '@/core/lib/section-return'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { isMenuActive, menuGroups } from '@/core/lib/nav'
-import { Icon } from '@/core/components/v4'
+import { Icon, type IconName } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { useProfileCompletion } from '@/core/contexts/ProfileCompletion'
 import { VERSION } from '@/core/lib/version'
-import { COMMUNITY_NAME, DESIGN } from '@/core/lib/instance'
+import { COMMUNITY_NAME, DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
+import BellPanel from '@/core/components/shell/BellPanel'
+import ReportDialog, { Capturing, captureScreen } from '@/core/components/shell/ReportDialog'
+import { profileDetailsOf } from '@/core/lib/public-profile'
+
+// Design review (#70): the pages visited in this tab, so ‹ Back goes to the last one. document.referrer can't tell:
+// it stays the page the tab first loaded from while the app moves between pages without reloading.
+const visited: string[] = []
 
 function computeCompletion(
   p: { first_name?: string | null; avatar_url?: string | null; headline?: string | null; city?: string | null; user_types?: string[] | null } | null,
@@ -34,7 +42,13 @@ function computeCompletion(
   return Math.round(checks.filter(Boolean).length / checks.length * 100)
 }
 
-export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed }: {
+export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopNavToggle, navCollapsed, role, signedIn = false, me = null }: {
+  /** The viewer's role from layout.tsx (the bell shows what fits it) */
+  role?: string
+  /** What the server already knows (layout.tsx), so the bar is right from the first paint: no "Sign in" on a phone or
+   *  "? Member" on a computer for a second while the browser asks Supabase (Sonia's QA, 29 Nov) */
+  signedIn?: boolean
+  me?: { name: string; avatar: string | null; username: string | null } | null
   onMobileNavToggle?: () => void
   mobileNavOpen?: boolean
   onDesktopNavToggle?: () => void
@@ -42,16 +56,22 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 }) {
   const router = useRouter()
   const pathname = usePathname()
-  const pageTitle = DESIGN === 'v4'
-    ? menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))?.name ?? COMMUNITY_NAME
-    : ''
+  const menuTitle = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))?.name
+  // A page outside the menu (Start joining, Edit your profile…) is named by its own page heading, read below
+  const pageTitle = DESIGN === 'v4' ? menuTitle ?? (DESIGN_REVIEW ? '' : COMMUNITY_NAME) : ''
+  const titleRef = useRef<HTMLSpanElement>(null)
   const { logo_url } = useBranding()
   const [user, setUser] = useState<User | null>(null)
-  const [displayName, setDisplayName] = useState('')
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [username, setUsername] = useState<string | null>(null)
+  // Until the browser's own check answers, trust the server's
+  const [authKnown, setAuthKnown] = useState(false)
+  const [displayName, setDisplayName] = useState(me?.name ?? '')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(me?.avatar ?? null)
+  const [username, setUsername] = useState<string | null>(me?.username ?? null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [isDark, setIsDark] = useState(false)
+  // Report a bug: the picture of the screen taken when it was clicked (undefined = the dialog is closed)
+  const [report, setReport] = useState<{ screenshot: string | null } | undefined>(undefined)
+  const [capturing, setCapturing] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -67,11 +87,13 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     const supabase = createClient()
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user)
+      setAuthKnown(true)
       if (data.user) {
         Promise.all([
           supabase.from('user_profiles')
-            .select('first_name, last_name, avatar_url, headline, city, user_types, username')
+            .select('first_name, last_name, avatar_url, headline, username')
             .eq('id', data.user.id).single(),
+          profileDetailsOf(supabase, data.user.id),
           supabase.from('user_bio')
             .select('values_principles, skills, goals, places_traveling')
             .eq('user_id', data.user.id).maybeSingle(),
@@ -81,8 +103,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           supabase.from('user_requests')
             .select('id', { count: 'exact', head: true })
             .eq('user_id', data.user.id).eq('is_active', true),
-        ]).then(([profileRes, bioRes, offersRes, requestsRes]) => {
-          const p = profileRes.data
+        ]).then(([profileRes, details, bioRes, offersRes, requestsRes]) => {
+          const p = profileRes.data ? { ...profileRes.data, ...details } : null
           if (p) {
             setDisplayName([p.first_name, p.last_name].filter(Boolean).join(' ') || 'Member')
             setAvatarUrl(p.avatar_url ?? null)
@@ -100,6 +122,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null)
+      setAuthKnown(true)
       if (!session?.user) { setDisplayName(''); setAvatarUrl(null); setUsername(null); setProfilePct(null) }
     })
     return () => subscription.unsubscribe()
@@ -116,6 +139,43 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     return () => { ro.disconnect(); root.style.removeProperty('--topbar-h') }
   }, [])
 
+  // Design review (#41, Sonia 23 Nov): the page name lives in the top bar, with a back button, on every page.
+  // A page heading that only repeats that name is hidden (kept for screen readers); an inner page's own title
+  // (a task, a person, a meeting) stays. Pages render their heading late, so keep looking while the page is open.
+  useEffect(() => {
+    if (!DESIGN_REVIEW || typeof MutationObserver === 'undefined') return
+    const main = document.querySelector('main')
+    if (!main) return
+    const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
+    const mark = () => {
+      // Outside the menu, the page's own heading (PageHeader's h1) names it in the bar
+      const own = pageTitle ? null : main.querySelector<HTMLHeadingElement>('h1.v4-ph__title')
+      const name = pageTitle || own?.textContent?.trim() || COMMUNITY_NAME
+      if (!pageTitle && titleRef.current && titleRef.current.textContent !== name) titleRef.current.textContent = name
+      main.querySelectorAll('h1').forEach(h => h.classList.toggle('v4-h1--in-bar', h === own || (!!pageTitle && norm(h.textContent) === norm(pageTitle))))
+    }
+    mark()
+    const mo = new MutationObserver(mark)
+    mo.observe(main, { childList: true, subtree: true, characterData: true })
+    return () => mo.disconnect()
+  }, [pathname, pageTitle])
+
+  // Keep the list of pages visited in this tab: a step back removes the last one
+  useEffect(() => {
+    if (visited[visited.length - 2] === pathname) visited.pop()
+    else if (visited[visited.length - 1] !== pathname) visited.push(pathname)
+  }, [pathname])
+
+  function goBack() {
+    // The last page in this tab. Opened from outside (a link in an email): one level up, so a proposal goes back
+    // to Governance and a task to Operations; a menu page goes to My dashboard.
+    if (visited.length > 1) { router.back(); return }
+    const section = menuGroups(COMMUNITY_NAME).flatMap(g => g.items).find(i => isMenuActive(i.href, pathname))
+    const inner = section && pathname !== section.href || (typeof window !== 'undefined' && window.location.search.length > 1)
+    // A section page with filters comes back with them (core/lib/section-return)
+    router.push(inner && section ? sectionUrl(section.href) : '/dashboard')
+  }
+
   function toggleTheme() {
     const next = isDark ? 'light' : 'dark'
     document.documentElement.setAttribute('data-theme', next)
@@ -131,6 +191,16 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     router.refresh()
   }
 
+  // Report a bug: close the menu, take the picture of the page as they see it, then open the dialog over it
+  async function reportBug() {
+    setMenuOpen(false)
+    setCapturing(true)
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const screenshot = await captureScreen()
+    setCapturing(false)
+    setReport({ screenshot })
+  }
+
   function openMenu() {
     if (closeTimer.current) clearTimeout(closeTimer.current)
     setMenuOpen(true)
@@ -140,9 +210,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     closeTimer.current = setTimeout(() => setMenuOpen(false), 120)
   }
 
+  const isIn = authKnown ? !!user : signedIn
   const initials = displayName.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?'
 
-  const showBar = user && profilePct !== null && profilePct < 100
+  // Design review: the profile bar isn't on every page; finishing your profile is the menu's next step when it matters
+  const showBar = !DESIGN_REVIEW && user && profilePct !== null && profilePct < 100
 
   // The v4 look: the menu has every page, so this is only about you. Badges stay here until
   // profiles show them; v4 is light mode only (DESIGN-SYSTEM.md › v4).
@@ -151,25 +223,27 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     { label: 'Edit profile', href: '/profile/edit', icon: '' },
     { label: 'Change password', href: '/account/password', icon: '' },
     { label: 'Achievements', href: '/achievements', icon: '' },
+    { label: 'Report a bug', action: reportBug, icon: '' },
     'divider',
     { label: 'Sign out', action: signOut, icon: '', danger: true },
-  ].filter(Boolean) as (string | { label: string; href?: string; action?: () => void; icon: string; danger?: boolean })[] : [
-    username ? { label: 'View my profile', href: `/u/${username}`, icon: '👤' } : null,
-    { label: 'Edit profile', href: '/profile/edit', icon: '✏️' },
-    { label: 'Change password', href: '/account/password', icon: '🔒' },
-    { label: 'Dashboard', href: '/dashboard', icon: '⊞' },
-    { label: 'Members', href: '/members', icon: '🌐' },
-    { label: 'Circles', href: '/circles', icon: '🧭' },
-    { label: 'Achievements', href: '/achievements', icon: '✦' },
-    { label: 'Governance', href: '/governance', icon: '☉' },
-    { label: 'Calendar', href: '/calendar', icon: '🗓' },
-    { label: 'Accommodation', href: '/accommodation', icon: '🏡' },
-    { label: 'Resources', href: '/resources', icon: '🔑' },
+  ].filter(Boolean) as (string | { label: string; href?: string; action?: () => void; icon: IconName | ''; danger?: boolean })[] : [
+    username ? { label: 'View my profile', href: `/u/${username}`, icon: 'user' } : null,
+    { label: 'Edit profile', href: '/profile/edit', icon: 'pencil' },
+    { label: 'Change password', href: '/account/password', icon: 'lock' },
+    { label: 'Dashboard', href: '/dashboard', icon: 'grid' },
+    { label: 'Members', href: '/members', icon: 'users' },
+    { label: 'Circles', href: '/circles', icon: 'circles' },
+    { label: 'Achievements', href: '/achievements', icon: 'star' },
+    { label: 'Governance', href: '/governance', icon: 'scale' },
+    { label: 'Calendar', href: '/calendar', icon: 'calendar' },
+    { label: 'Accommodation', href: '/accommodation', icon: 'bed' },
+    { label: 'Resources', href: '/resources', icon: 'key' },
     'divider',
-    { label: isDark ? 'Light mode' : 'Dark mode', action: toggleTheme, icon: isDark ? '☀' : '◑' },
+    { label: 'Report a bug', action: reportBug, icon: 'flag' },
+    { label: isDark ? 'Light mode' : 'Dark mode', action: toggleTheme, icon: isDark ? 'sun' : 'moon' },
     'divider',
-    { label: 'Sign out', action: signOut, icon: '→', danger: true },
-  ].filter(Boolean) as (string | { label: string; href?: string; action?: () => void; icon: string; danger?: boolean })[]
+    { label: 'Sign out', action: signOut, icon: 'logout', danger: true },
+  ].filter(Boolean) as (string | { label: string; href?: string; action?: () => void; icon: IconName | ''; danger?: boolean })[]
 
   return (
     <header ref={headerRef} className="topbar" style={{
@@ -230,7 +304,13 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
           <button type="button" className="topbar-v4-menu" onClick={onMobileNavToggle} aria-label="Open the menu" aria-expanded={mobileNavOpen}>
             <Icon name="menu" size={18} />
           </button>
-          <span className="topbar-v4-title">{pageTitle}</span>
+          {/* My dashboard is home: nothing to go back to */}
+          {DESIGN_REVIEW && pathname !== '/dashboard' && (
+            <button type="button" className="topbar-v4-back" onClick={goBack} aria-label="Back to the last page">
+              <Icon name="left" size={20} />
+            </button>
+          )}
+          <span className="topbar-v4-title" ref={titleRef}>{pageTitle}</span>
         </>
       )}
 
@@ -282,22 +362,11 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 
       {/* Right */}
       <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto', flexShrink: 0 }}>
-        {/* Bell */}
-        <div style={{
-          width: 32, height: 32, borderRadius: '50%',
-          display: 'grid', placeItems: 'center',
-          background: 'var(--bg-2)', color: 'var(--ink-2)',
-          position: 'relative', cursor: 'pointer', flexShrink: 0,
-        }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-            <path d="M10 21a2 2 0 0 0 4 0" />
-          </svg>
-          <div style={{ position: 'absolute', top: 7, right: 8, width: 7, height: 7, borderRadius: '50%', background: 'var(--m9)', border: '2px solid var(--surface)' }} />
-        </div>
+        {/* Bell: what needs you and recent activity (BellPanel) */}
+        {user && role && <BellPanel userId={user.id} role={role} />}
 
         {/* User pill + dropdown */}
-        {user ? (
+        {isIn ? (
           <div
             ref={menuRef}
             onMouseEnter={openMenu}
@@ -356,7 +425,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 
                 {menuItems.map((item, i) => {
                   if (item === 'divider') return <div key={i} style={{ height: 1, background: 'var(--rule)', margin: '4px 0' }} />
-                  const it = item as { label: string; href?: string; action?: () => void; icon: string; danger?: boolean }
+                  const it = item as { label: string; href?: string; action?: () => void; icon: IconName | ''; danger?: boolean }
                   const style: React.CSSProperties = {
                     display: 'flex', alignItems: 'center', gap: 10,
                     padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
@@ -365,7 +434,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
                     background: 'none', border: 'none', textDecoration: 'none',
                     transition: 'background 100ms',
                   }
-                  const iconEl = it.icon ? <span style={{ fontSize: 13, width: 18, textAlign: 'center', flexShrink: 0 }}>{it.icon}</span> : null
+                  const iconEl = it.icon ? <span style={{ width: 18, display: 'inline-grid', placeItems: 'center', flexShrink: 0 }}><Icon name={it.icon} size={15} /></span> : null
                   const labelEl = <span>{it.label}</span>
 
                   if (it.action) {
@@ -389,7 +458,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
             )}
           </div>
         ) : (
-          <Link href="/auth/login" style={{
+          <Link href="/auth/login" className="topbar-signin" style={{
             fontSize: 13, color: 'var(--ink-2)', padding: '5px 12px',
             borderRadius: 8, border: '1px solid var(--rule)',
             fontWeight: 500, textDecoration: 'none',
@@ -399,6 +468,9 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
         )}
       </div>
       </div>
+
+      {report && <ReportDialog screenshot={report.screenshot} onClose={() => setReport(undefined)} />}
+      {capturing && <Capturing />}
 
       {/* Profile completion bar */}
       {showBar && (

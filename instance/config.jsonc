@@ -7,6 +7,9 @@
   "id": "protopia",
   // Shown where the portal names the community until the Blueprint has a name
   "displayName": "Protopia",
+  // One sentence that describes the community, used wherever the portal says what it is (About, sign in).
+  // Empty = the Blueprint's own line. The design review: one description, set once (Sonia, 2026-11-22).
+  "description": "An arts and activist co-living community in a regenerative farm",
 
   // Where the portal will live (no trailing slash)
   "appUrl": "https://myconet-protopia.protopiaregenhood.workers.dev",
@@ -30,9 +33,99 @@
   // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
   "design": "v4",
 
+  // The 22 Nov design review on top of v4 (design/ux-review-2026-11-22.html, core DESIGN_REVIEW).
+  // Protopia tries it first; other communities turn it on once it's ready (Sonia, 2026-11-22).
+  "designReview": true,
+
+  // Protopia hosts people on site: Edit profile asks what brings you, daily work, experience with work exchange,
+  // ideas to start here, diet and allergies, and "Keep me posted" (core HOSTING_QUESTIONS; needs the design review).
+  // "Coming to Protopia", step 2 (Sonia, 2026-11-28). Diet and allergies are read only by the person, admins, the
+  // hospitality lead and the kitchen: instance/migrations/20270103900000_protopia_hosting_duties.sql
+  "hostingQuestions": true,
+  // Who sees each section of a profile, chosen per section with an eye on Edit profile (Sonia, 28 Nov 2026; on in the
+  // code 29 Nov, decision #134). Migration 20270111000000_profile_visibility.sql is applied; the database switch goes with
+  // the deploy: `update public.community_settings set section_visibility = true where id;`. Off: both back to false.
+  "sectionVisibility": true,
+  // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
+  // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
+  // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND
+  // `update public.community_settings set join_at_once = false where id;` on the database, then deploy.
+  "joinAtOnce": true,
+  // Member tiers: on site / extended community, and who sees whom (Sonia, 28 Nov). ON since 29 Nov, when Sonia said
+  // go. Goes with community_settings.member_tiers = true (instance/migrations/20270108900000_protopia_member_tiers.sql).
+  // To turn it off: false here AND `update public.community_settings set member_tiers = false where id;`, then deploy.
+  "tiers": true,
+
   // Only admins edit the Blueprint (Sonia, 2026-11-20). Core v4.66.0; the database rule is
   // instance/migrations/20261210100000_blueprint_admins_only.sql
   "blueprintEditors": "admins",
+
+  // What a stay costs on top of each place's own rates (core: m15-bookings/lib/pricing.ts). A copy of
+  // Key Facts – Public, tab Rates (read 2026-11-27); the sheet is the home of these facts. The total people
+  // see when booking is an estimate that whoever approves the stay confirms.
+  // OPEN (Sonia, 2026-11-27): how stays are charged per room, and how volunteer contributions lower the
+  // price, will be recalculated; the discounts are percentages today and may not stay that way.
+  "stays": {
+    "currency": "USD",
+    "vatPercent": 13,
+    "longStay": [{ "months": 2, "percent": 10 }, { "months": 3, "percent": 20 }, { "months": 4, "percent": 25 }],
+    "notes": [
+      "Work-trade under 20 hours a week: USD 150 off a month for every 5 hours a week (5 hours: USD 150, 10 hours: USD 300, 15 hours: USD 450).",
+      "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is paid before you arrive: we remind you 3 days before.",
+      "From 20 hours a week of work-trade, a dorm bed is yours in exchange: you pay only USD 20 a day for food.",
+      "Apprentices contribute differently: ask the team."
+    ],
+
+    // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
+    // booking link and Finish booking. "requests": on since 28 Nov, when Sonia asked to see it (false turns the module off).
+    // In the database: the reference prefix (PROTO-4821, stay_settings) and the hospitality lead (the circle with the
+    // "hosting" duty). Secrets, never here: TURNSTILE_SECRET_KEY, STAYS_SMTP_PASSWORD, STAYS_DAILY_SECRET.
+    "requests": true,
+    // A Google Meet booking page, sent when there's more to talk about (Alban's Google Calendar booking page)
+    "meetLink": "",
+    // Deposit: this much, or this percent of the total, whichever is less (as the notes above say)
+    "deposit": { "max": 500, "percent": 50 },
+    // How long a confirmed stay holds its room for Finish booking
+    "holdDays": 3,
+    // Protopia's Wise account details, shown with copy buttons only when an admin hasn't pasted a Wise payment link
+    // for the stay. Each line: { "label": "Account holder", "value": "…" }. Empty = "not set up yet" (admins only)
+    "wise": { "details": [] },
+    // What a guest agrees to before paying, in Finish booking: the values (from the Blueprint), then the Community
+    // Agreements and the stay agreement, read live from the second brain (knowledge.repo) and filled for the stay.
+    // Each note's front-matter version is kept with the stay. Sonia, 28 Nov: drafts v0.5 and v0.2, reviewed with her
+    "agreements": {
+      "title": "Community Agreements",
+      "note": "community coordination operations/sops/community-agreements.md",
+      "stayNote": "hospitality/stay-agreement.md",
+      "version": "", "url": ""
+    },
+    // Work-trade (Sonia, 28 Nov: "20 usd a day for volunteers for now everywhere for 20h of work for food (full dorm bed
+    // exchange)"; to align with Alban): from fromHours a week the hours pay for a dorm bed, the person pays perDay for food.
+    // Another place costs its price less a dorm bed's, plus the food (web/src/modules/m20-stays/lib/work-trade.ts)
+    // Under fromHours (Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h =
+    // 300usd"): every full everyHours a week take offPerMonth off the price, pro rata by nights (a month = 30 nights).
+    // 5–9 hours: USD 150 off a month, 10–14: 300, 15–19: 450; from 20 the dorm bed rule above
+    "food": { "perDay": 20, "fromHours": 20, "everyHours": 5, "offPerMonth": 150 },
+    // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
+    "sheetName": "Alban's sheet",
+    // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks
+    // after a stay ends (Sonia, 29 Nov: "leave a review after stay should be high on the list"). Empty = never asked
+    "reviewUrl": "",
+    // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
+    // the public link stays closed; signed-in "Plan a stay" still works
+    "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",
+    // Stays' emails, from Protopia's Gmail (password: the STAYS_SMTP_PASSWORD secret). With no secret, each message
+    // is written into the stay's log instead
+    "email": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465 },
+    // Where the team's emails go (new request, "I paid", changes wanted, cancelled, a hold that ran out, the morning
+    // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
+    // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
+    // hospitality lead(s), as before
+    "teamEmail": "protopiaregenhood@gmail.com",
+    // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
+    // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
+    "dailyHour": 6
+  },
 
   // The small square mark in the menu, beside "Protopia on MyCoNet" (core v4.70.1): the spiral cut from the
   // logo, stored in the branding bucket (Sonia, 2026-11-20)
@@ -47,9 +140,10 @@
   // Ask and Do read the second brain (v4.74.0; Oscar 2026-11-20: "on for both", tiered — members the meeting notes
   // and boards, leads and admins also the hand-written notes).
   "assistant": { "secondBrain": true },
-  "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board" },
+  "knowledge": { "repo": "protopia-community/protopia-second-brain", "branch": "main", "meetingsFolder": "community coordination operations/meetings", "boardFolder": "community coordination operations/board", "reportsFolder": "community coordination operations/reports" },
 
   // Meeting notes email to the leads of the circles involved, from Protopia's Gmail.
   // Stays off until the MEETINGS_SMTP_PASSWORD secret (a Gmail app password) is set.
+
   "meetings": { "notesEmail": { "from": "protopiaregenhood@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }
 }

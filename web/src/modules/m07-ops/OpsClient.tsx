@@ -1,18 +1,24 @@
 'use client'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { PROJECT_KANBAN_COLUMNS } from '@/core/lib/project-status'
 
 // The main board's columns: the Kanban ones, then Paused (v4.33.6), so paused and merged projects can be seen and
 // dragged back. Projects only: a task can't be paused, so tasks can't be dropped there.
+// Focus mode (Protopia's board review, 28 Nov: "only shows to do, in progress, to review and done instead of all status
+// columns"): the columns where work happens. A switch on the board, off by default; the full board stays as it is.
+const FOCUS_COLUMNS = ['backlog', 'in_progress', 'review', 'done']
+// Done stays the last column, on the far right (v4.127.0: Oscar, "we should be able to see the done column on the far
+// right of the ops board"), so Paused sits just before it.
 const BOARD_COLUMNS: { key: string; label: string; color: string }[] = [
-  ...PROJECT_KANBAN_COLUMNS,
+  ...PROJECT_KANBAN_COLUMNS.filter(c => c.key !== 'done'),
   { key: 'paused', label: 'Paused', color: '#a1a1aa' },
+  ...PROJECT_KANBAN_COLUMNS.filter(c => c.key === 'done'),
 ]
 import { canMoveProject, projectEditBlock, type CircleDirectory, type PermissionNotice } from '@/core/lib/ops-permissions'
 import { DeliverablesTab } from './DeliverablesTab'
@@ -23,14 +29,18 @@ import { NewTaskModal } from './NewTaskModal'
 import { fmtTaskWhen, isTaskOverdue, taskDate } from '@/core/lib/tasks'
 import { DraftSwipe } from './DraftSwipe'
 import type { Project, Deliverable, ProjectUpdate, SubscriberProfile, AgentSuggestion, PmAction } from './types'
-import { ProjectManagerPanel } from './ProjectManagerPanel'
+import { ToDecidePanel } from './DecisionList'
+import type { DecisionRow } from './lib/decisions'
 import { NameTag } from './NameTag'
-import { TaskModal, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
-import { PriorityBadge } from './Priority'
+import { TaskModal, onTaskChange, type TaskPerson, type TaskProjectOption, type TaskTeamOption } from './TaskModal'
+import { PriorityPicker } from './Priority'
+import { TagPills, tagSuggestions } from './TagPicker'
+import { ProjectModal } from './ProjectModal'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
-import { Button, Chip, ChipRow, PageHeader, InlineIcon } from '@/core/components/v4'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { Button, Chip, ChipRow, Count, PageHeader, InlineIcon, Icon } from '@/core/components/v4'
 import { CircleFilter, parseCircleParam, setCircleParam } from '@/core/components/v4/CircleFilter'
+import { rememberSectionUrl } from '@/core/lib/section-return'
 import './ops-v4.css'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -58,6 +68,8 @@ interface OpsClientProps {
   /** ?circle= : the board opens filtered to it (the circles' Project manager buttons) */
   initialCircle: string | null
   pmSuggestions: AgentSuggestion[]
+  /** Everything to decide (v4.114.0): drafts and tasks with the project manager's suggestions */
+  decisions?: DecisionRow[]
   pmActions: PmAction[]
   /** Open this task's pop-up on arrival (/operations?task=<id>) */
   initialTaskId?: string | null
@@ -263,7 +275,7 @@ function TaskKanbanCard({ task, canMove, onOpen, projectTitle, onDragStart, onDr
           {task.needs_review && <DraftSwipe taskId={task.id} canDecide={canMove} onApproved={onApproved} onDeclined={onDeclined} />}{task.title}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <PriorityBadge priority={task.priority} />
+          <PriorityPicker taskId={task.id} priority={task.priority} canEdit={canMove} />
           {projectTitle && <span title="Part of task" style={{ fontSize: 9, fontWeight: 600, color: 'var(--ink-3)', background: 'var(--bg-2)', border: '1px solid var(--rule)', padding: '0 6px', borderRadius: 20, maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>▣ {projectTitle}</span>}
           {meta && (
             <span style={{ fontSize: 9, fontWeight: 600, color: meta.color, background: `${meta.color}15`, padding: '1px 6px', borderRadius: 20 }}>
@@ -318,8 +330,10 @@ function dragProps(id: string, canMove: boolean, onDragStart?: (id: string) => v
   }
 }
 
-function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watchers, teamName, onDragStart, onDragEnd, onBlockedDrag, isDragging }: {
+function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watchers, teamName, onOpen, onDragStart, onDragEnd, onBlockedDrag, isDragging }: {
   project: Project; subtaskCount: number; doneCount: number; canMove: boolean
+  /** Opens the task's window over the board; a ⌘/Ctrl-click or middle click still opens its full page */
+  onOpen?: () => void
   /** The lead first, then whoever has a subtask */
   people: Person[]
   watchers: SubscriberProfile[]
@@ -335,7 +349,8 @@ function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watc
   const isIdea = project.status === 'pending'
   const watchNames = watchers.map(s => s.first_name ?? s.username ?? 'Member')
   return (
-    <Link href={`/operations/${project.id}`} className="ops4-link">
+    <Link href={`/operations/${project.id}`} className="ops4-link"
+      onClick={e => { if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); onOpen() }}>
       <div className={`ops-card ops4-card${isDragging ? ' is-dragging' : ''}${canMove ? ' can-move' : ''}`} {...dragProps(project.id, canMove, onDragStart, onDragEnd, onBlockedDrag)}>
         <b className="ops4-title">{project.title}</b>
         {(meta || teamName) && (
@@ -344,6 +359,7 @@ function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watc
             {meta?.label}{teamName ? `${meta ? ' · ' : ''}${teamName}` : ''}
           </div>
         )}
+        {!!project.tags?.length && <div className="ops4-tags"><TagPills tags={project.tags} /></div>}
         {!isIdea && subtaskCount > 0 && (
           <div className="ops4-prog" role="img" aria-label={`${doneCount} of ${subtaskCount} subtasks done`}><i style={{ width: `${pct}%` }} /></div>
         )}
@@ -379,9 +395,10 @@ function V4TaskCard({ task, canMove, onOpen, projectTitle, onDragStart, onDragEn
         <b className="ops4-title">
           {task.needs_review && <DraftSwipe taskId={task.id} canDecide={canMove} onApproved={onApproved} onDeclined={onDeclined} />}{task.title}
         </b>
+        {!!task.tags?.length && <div className="ops4-tags"><TagPills tags={task.tags} /></div>}
         <div className="ops4-foot">
           <small>
-            <PriorityBadge priority={task.priority} />
+            <PriorityPicker taskId={task.id} priority={task.priority} canEdit={canMove} />
             {meta && !projectTitle ? <>{meta.label}</> : null}
             {task.due_date && <span className={late ? 'ops4-late' : undefined}>{meta && !projectTitle ? ' · ' : ''}{late ? 'late · ' : ''}{fmtTaskWhen(task.due_date, task.due_time)}</span>}
           </small>
@@ -399,39 +416,102 @@ export default function OpsClient({
   activeCount, deliverableCount, doneCount, atRiskCount,
   isAdmin, userId, userRole, leadCircles, sprintName,
   projectSubscribers, userProfiles, canPropose, circleDirectory, initialTab, meetingCounts,
-  initialCircle, pmSuggestions, pmActions, initialTaskId = null, people = [], projectOptions = [], teams = [],
+  initialCircle, pmSuggestions, pmActions, decisions = [], initialTaskId = null, people = [], projectOptions = [], teams = [],
   circleUnits = [], circleMembers = [], initialView = 'projects',
 }: OpsClientProps) {
   const circles = useCircles()
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<OpsTab>(initialTab)
+  // The tab and filters start from the browser's address, not the server's first render: after Back, Next can reuse the
+  // page it rendered before the filters were picked, but the address (kept current below) says what was on.
+  const sp = useSearchParams()
+  const at = {
+    tab: sp.get('tab'), circle: sp.get('circle'), view: sp.get('view'), team: sp.get('team'), due: sp.get('due'),
+    who: sp.get('who'), role: sp.get('role'), late: sp.get('late') === '1', drafts: sp.get('drafts') === '1',
+    focus: sp.get('focus') === '1', tag: sp.get('tag'),
+  }
+  const [activeTab, setActiveTab] = useState<OpsTab>(() => (['board', 'tasks', 'updates', 'circles'] as const).find(t => t === at.tab) ?? initialTab)
+  // Phones opening on the List (design review) waits on Oscar (handoff note, 2026-11-22); the board stays the default.
   const [notice, setNotice] = useState<PermissionNotice | null>(null)
   const [boardProjects, setBoardProjects] = useState<Project[]>(projects)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   // The circle filter: several circles at once ([] = all), kept in the address as ?circle=a,b (v4.68.0)
-  const [selectedCircles, setSelectedCircles] = useState<string[]>(() => parseCircleParam(initialCircle, s => circles.has(s)))
-  function pickCircles(next: string[]) { setSelectedCircles(next); setCircleParam(next) }
+  const [selectedCircles, setSelectedCircles] = useState<string[]>(() => parseCircleParam(at.circle ?? initialCircle, s => circles.has(s)))
+  // The subcircle filter (v4.127.0: Oscar, "to operations page plz add a subcircle filter"): '' is every subcircle.
+  // Changing circles drops a subcircle that isn't in them.
+  const [selectedTeam, setSelectedTeam] = useState(() => (at.team && teams.some(x => x.id === at.team) ? at.team : ''))
+  function pickCircles(next: string[]) {
+    setSelectedCircles(next); setCircleParam(next); rememberSectionUrl()
+    if (selectedTeam && next.length && !next.includes(teams.find(x => x.id === selectedTeam)?.circle ?? '')) setSelectedTeam('')
+  }
+  const teamChoices = teams.filter(x => !selectedCircles.length || selectedCircles.includes(x.circle))
   // One circle chosen: new tasks start in it, and the project manager panel shows it (as with the old single filter)
   const selectedCircle = selectedCircles.length === 1 ? selectedCircles[0] : null
   // Who decides the project manager's suggestions for a circle: admins and that circle's leads
   const canDecide = (c: string) => userRole === 'admin' || (userRole === 'circle_lead' && leadCircles.includes(c))
   const pmCounts: Record<string, number> = {}
   for (const sg of pmSuggestions) if (canDecide(sg.circle)) pmCounts[sg.circle] = (pmCounts[sg.circle] ?? 0) + 1
-  const [myRole, setMyRole] = useState<'all' | 'lead' | 'member' | 'subscriber'>('all')
-  const [overdueOnly, setOverdueOnly] = useState(false)
+  const [myRole, setMyRole] = useState<'all' | 'lead' | 'member' | 'subscriber'>(() => (['lead', 'member', 'subscriber'] as const).find(r => r === at.role) ?? 'all')
+  const [overdueOnly, setOverdueOnly] = useState(at.late)
+  // Due within (Oscar: "a button on the operations filters that says due within (drop down) days"): null is any time;
+  // 0 is today; N is today up to N days from now
+  const [dueWithin, setDueWithin] = useState<number | null>(() => { const n = Number(at.due); return at.due !== null && [0, 3, 7, 14, 30, 90].includes(n) ? n : null })
+  // Whose tasks (Oscar: "only see tasks they are tagged with. They can also select another user to see the tasks that
+  // user is responsible for"): '' is everyone, otherwise a person's id; their own id reads "Me"
+  const [person, setPerson] = useState(at.who ?? '')
+  // Design review, phones: the board's filters live in one sheet behind a Filter button (Sonia, 23 Nov)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   // The board shows projects (with the tasks that have no project), or every task on its own (v4.38.0, ?view=tasks)
-  const [view, setView] = useState<'projects' | 'tasks'>(initialView)
+  const [view, setView] = useState<'projects' | 'tasks'>(at.view === 'tasks' ? 'tasks' : at.view === null ? initialView : 'projects')
   function pickView(v: 'projects' | 'tasks') {
     setView(v)
     const url = new URL(window.location.href)
     if (v === 'tasks') url.searchParams.set('view', 'tasks'); else url.searchParams.delete('view')
-    window.history.replaceState(null, '', url.toString())
+    // Keep Next's history state (a null state makes Back reload the page)
+    window.history.replaceState(window.history.state, '', url.toString())
+    rememberSectionUrl()
   }
   const [newTask, setNewTask] = useState(false)
-  const [draftsOnly, setDraftsOnly] = useState(false)
+  // Focus mode: only To do · In progress · Review · Done (?focus=1)
+  const [focus, setFocus] = useState(at.focus)
+  // One tag at a time ('' is every task), ?tag=
+  const [tagFilter, setTagFilter] = useState(at.tag ?? '')
+  const [draftsOnly, setDraftsOnly] = useState(at.drafts)
+  // The tab and filters live in the address too (Oscar: "when a user filters something on operations, and then clicks into
+  // a task where a new page opens, if the user presses back, … load the page the same way it was"), as ?circle= and ?view=
+  // already did. replaceState: no new history entry per change, so Back still leaves the board.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const put = (k: string, v: string | null) => { if (v) url.searchParams.set(k, v); else url.searchParams.delete(k) }
+    put('tab', activeTab === 'board' ? null : activeTab)
+    put('team', selectedTeam || null)
+    put('due', dueWithin === null ? null : String(dueWithin))
+    put('who', person || null)
+    put('role', myRole === 'all' ? null : myRole)
+    put('late', overdueOnly ? '1' : null)
+    put('drafts', draftsOnly ? '1' : null)
+    put('focus', focus ? '1' : null)
+    put('tag', tagFilter || null)
+    if (url.toString() !== window.location.href) window.history.replaceState(window.history.state, '', url.toString())
+    // … and the way back to the board from a task's page keeps them (the top bar's arrow, "← Operations")
+    rememberSectionUrl()
+  }, [activeTab, selectedTeam, dueWithin, person, myRole, overdueOnly, draftsOnly, selectedCircles, view, focus, tagFilter])
   const [boardTasks, setBoardTasks] = useState<Deliverable[]>(initialDeliverables)
-  const draftCount = initialDeliverables.filter(d => d.needs_review).length
+  // Fresh rows from the server (router.refresh() after a save anywhere on the page) replace the board's copy, so a card
+  // moves even when the change was made outside the board: the Drafts panel's task window, the List, another tab
+  // (Protopia board review, 28 Nov: "when we change status in task popup window it doesnt move it immediately")
+  const [seenRows, setSeenRows] = useState({ deliverables: initialDeliverables, projects })
+  if (seenRows.deliverables !== initialDeliverables || seenRows.projects !== projects) {
+    setSeenRows({ deliverables: initialDeliverables, projects })
+    setBoardTasks(initialDeliverables)
+    setBoardProjects(projects)
+  }
+  // A task saved or deleted in any task window on this page (TaskModal tells the page), at once
+  useEffect(() => onTaskChange(change => {
+    if (change.kind === 'deleted') setBoardTasks(prev => prev.filter(x => x.id !== change.id))
+    else setBoardTasks(prev => prev.some(x => x.id === change.task.id) ? prev.map(x => (x.id === change.task.id ? { ...x, ...change.task } : x)) : [...prev, change.task])
+  }), [])
+  const draftCount = boardTasks.filter(d => d.needs_review).length
   const projectsById = new Map(boardProjects.map(p => [p.id, p]))
   // Who may change a task: its project's leads, or for a task with no project the same rule by its circle
   // (core/lib/ops-permissions.ts; the database checks it again)
@@ -440,25 +520,30 @@ export default function OpsClient({
 
   // The task pop-up, on the board (a task with no project; /ops?task=<id> opens it too)
   const [openTask, setOpenTask] = useState<Deliverable | null>(() => (initialTaskId ? initialDeliverables.find(d => d.id === initialTaskId) ?? null : null))
+  // A bigger task's window (Protopia's board review: a pop-up first, then Open full page)
+  const [openProject, setOpenProject] = useState<Project | null>(null)
+  const openProjectLive = openProject ? boardProjects.find(p => p.id === openProject.id) ?? openProject : null
   function closeTask() {
     setOpenTask(null)
     // Leave the board's address as it was, without ?task=
     const url = new URL(window.location.href)
-    if (url.searchParams.has('task')) { url.searchParams.delete('task'); window.history.replaceState(null, '', url.toString()) }
+    if (url.searchParams.has('task')) { url.searchParams.delete('task'); window.history.replaceState(window.history.state, '', url.toString()) }
   }
 
   async function moveTask(taskId: string, newStatus: string) {
     const t = boardTasks.find(x => x.id === taskId)
     // Tasks have no Ideas column
-    if (!t || t.status === newStatus || newStatus === 'pending' || newStatus === 'paused') return
+    // A task can be an Idea (v4.122.0) or Later (v4.123.0); it still can't be paused
+    if (!t || t.status === newStatus || newStatus === 'paused') return
     const p = taskRef(t)
     const block = projectEditBlock(p, userId, userRole, leadCircles, circles)
     if (block) { setNotice(block); return }
-    setBoardTasks(prev => prev.map(x => x.id === taskId ? { ...x, status: newStatus } : x))
+    // Moving a draft confirms it (the database does it too: edit_confirms_draft)
+    setBoardTasks(prev => prev.map(x => x.id === taskId ? { ...x, status: newStatus, needs_review: false } : x))
     const supabase = createClient()
     const { data, error } = await supabase.from('deliverables').update({ status: newStatus }).eq('id', taskId).select('id')
     if (error || !data?.length) {
-      setBoardTasks(prev => prev.map(x => x.id === taskId ? { ...x, status: t.status } : x))
+      setBoardTasks(prev => prev.map(x => x.id === taskId ? { ...x, status: t.status, needs_review: t.needs_review } : x))
       setNotice({
         title: "That move didn't save",
         message: error?.message ?? 'The database didn’t allow this change for your account. Ask a lead of this circle or an admin to move it.',
@@ -491,11 +576,11 @@ export default function OpsClient({
   }
 
   const sprintLabel = sprintName ?? 'Operations'
-  const onTrackCount = initialDeliverables.filter(d => d.status === 'in_progress').length
+  const onTrackCount = boardTasks.filter(d => d.status === 'in_progress').length
   const totalProjects = boardProjects.filter(p => !p.is_chores && ['backlog', 'in_progress', 'review'].includes(p.status)).length
 
   const subtasksByProject = new Map<string, { total: number; done: number }>()
-  for (const d of initialDeliverables) {
+  for (const d of boardTasks) {
     if (!d.project_id) continue
     const e = subtasksByProject.get(d.project_id) ?? { total: 0, done: 0 }
     e.total += 1
@@ -505,13 +590,13 @@ export default function OpsClient({
 
   const overdueToday = new Date(); overdueToday.setHours(0, 0, 0, 0)
   const overdueProjectIds = new Set(
-    initialDeliverables
+    boardTasks
       .filter(d => d.project_id && d.due_date && !['done', 'review'].includes(d.status) && taskDate(d.due_date) < overdueToday)
       .map(d => d.project_id as string)
   )
 
   const myAssignedProjectIds = new Set(
-    userId ? initialDeliverables.filter(d => d.assignee_id === userId && d.project_id).map(d => d.project_id as string) : []
+    userId ? boardTasks.filter(d => d.assignee_id === userId && d.project_id).map(d => d.project_id as string) : []
   )
   const mySubscribedProjectIds = new Set(
     userId ? Object.entries(projectSubscribers).filter(([, subs]) => subs.some(s => s.user_id === userId)).map(([id]) => id) : []
@@ -521,11 +606,35 @@ export default function OpsClient({
     ...(userId ? boardProjects.filter(p => p.lead_user_id === userId || p.created_by === userId).map(p => p.id) : []),
   ])
 
+  // Due within: from today to the end of the last day in the range
+  const dueEnd = dueWithin === null ? null : (() => { const d = new Date(overdueToday); d.setDate(d.getDate() + dueWithin); d.setHours(23, 59, 59, 999); return d })()
+  const dueInRange = (due: string | null | undefined, time?: string | null) => {
+    if (!dueEnd || !due) return false
+    const d = taskDate(due, time)
+    return d >= overdueToday && d <= dueEnd
+  }
+  // A task card (project) counts when its own deadline or one of its open subtasks is due in the range
+  const dueProjectIds = new Set(dueEnd ? boardTasks.filter(d => d.project_id && d.status !== 'done' && dueInRange(d.due_date, d.due_time)).map(d => d.project_id as string) : [])
+
+  // A task card (project) counts for a person when they lead it or one of its subtasks is theirs
+  const personProjectIds = new Set(person ? boardTasks.filter(d => d.project_id && d.assignee_id === person).map(d => d.project_id as string) : [])
+
+  // Tags in use on the board, to filter by and to pick from in the task window
+  const tagOptions = tagSuggestions([...boardProjects, ...boardTasks])
+  const usedTags = tagOptions.filter(t => [...boardProjects, ...boardTasks].some(r => r.tags?.some(x => x.toLowerCase() === t.toLowerCase())))
+  const hasTag = (tags: string[] | null | undefined) => !tagFilter || !!tags?.some(x => x.toLowerCase() === tagFilter.toLowerCase())
+
   const filteredProjects = boardProjects.filter(p => {
     if (view === 'tasks' || p.is_chores) return false
+    if (!hasTag(p.tags)) return false
+    if (person && p.lead_user_id !== person && !personProjectIds.has(p.id)) return false
     if (overdueOnly && !overdueProjectIds.has(p.id)) return false
+    if (dueEnd && !dueProjectIds.has(p.id) && !dueInRange(p.deadline)) return false
     if (selectedCircles.length && !(p.circle && selectedCircles.includes(p.circle))) return false
-    if (myRole === 'lead') return p.lead_user_id === userId || p.created_by === userId
+    if (selectedTeam && p.team_id !== selectedTeam) return false
+    // I lead means the same in both views (Oscar asked what it showed: in Tasks it skipped the circles you lead): everything
+    // in a circle you lead, and any task you lead or created; an admin leads every circle
+    if (myRole === 'lead') return userRole === 'admin' || (!!p.circle && leadCircles.includes(p.circle)) || p.lead_user_id === userId || p.created_by === userId
     if (myRole === 'member') return myAssignedProjectIds.has(p.id)
     if (myRole === 'subscriber') return mySubscribedProjectIds.has(p.id)
     return true
@@ -542,17 +651,23 @@ export default function OpsClient({
   // Tasks view: every task is a card, tagged with its project
   const filteredTasks = boardTasks.filter(t => {
     if (t.project_id && view === 'projects') return false
+    if (!hasTag(t.tags)) return false
     const p = t.project_id ? projectsById.get(t.project_id) : null
     const circle = t.circle ?? p?.circle ?? null
     if (overdueOnly && !isTaskOverdue(t.due_date, t.due_time, t.status)) return false
+    if (dueEnd && !dueInRange(t.due_date, t.due_time)) return false
+    if (person && t.assignee_id !== person) return false
     if (selectedCircles.length && !(circle && selectedCircles.includes(circle))) return false
-    if (myRole === 'lead') return (!!circle && leadCircles.includes(circle)) || (!!p && (p.lead_user_id === userId || p.created_by === userId))
+    // A subtask counts for the subcircle it's given to, or its task's
+    if (selectedTeam && (t.team_id ?? p?.team_id ?? null) !== selectedTeam) return false
+    if (myRole === 'lead') return userRole === 'admin' || (!!circle && leadCircles.includes(circle)) || (!!p && (p.lead_user_id === userId || p.created_by === userId))
     if (myRole === 'member') return t.assignee_id === userId
     if (myRole === 'subscriber') return !!p && mySubscribedProjectIds.has(p.id)
     return true
   })
   // Tasks have no Ideas or Paused column
-  const columns = view === 'tasks' ? BOARD_COLUMNS.filter(c => c.key !== 'pending' && c.key !== 'paused') : BOARD_COLUMNS
+  const columns = (view === 'tasks' ? BOARD_COLUMNS.filter(c => c.key !== 'paused') : BOARD_COLUMNS)
+    .filter(c => !focus || FOCUS_COLUMNS.includes(c.key))
 
   const grouped = Object.fromEntries(
     BOARD_COLUMNS.map(col => [col.key, filteredProjects.filter(p => p.status === col.key)])
@@ -576,12 +691,14 @@ export default function OpsClient({
     <div className={DESIGN === 'v4' ? 'v4-page v4-page--wide v4-ops' : undefined} style={DESIGN === 'v4' ? undefined : { padding: '26px 32px 60px' }}>
 
 {DESIGN === 'v4' ? (
-        <PageHeader eyebrow={sprintName ? `Working together · ${sprintName}` : 'Working together'} title="Task board"
+        <PageHeader eyebrow={sprintName ? `Working together · ${sprintName}` : 'Working together'} title={DESIGN_REVIEW ? 'Operations' : 'Task board'}
           subtitle={<><b>{activeCount} task{activeCount !== 1 ? 's' : ''} on the go</b> · {deliverableCount - doneCount} open subtask{deliverableCount - doneCount !== 1 ? 's' : ''} · {doneCount} done</>}
           actions={<>
-            {isAdmin && <Button variant="secondary" icon="plus" onClick={() => setNewTask(true)}>Task of its own</Button>}
-            {isAdmin && <Button variant="next" href="/operations/new">New task</Button>}
-            {canPropose && !isAdmin && <Button variant="next" href="/operations/new">Suggest a task</Button>}
+            {/* One button (Oscar: "it should just be one button of new task"): the task window, empty, over the board */}
+            {isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} icon="plus" onClick={() => setNewTask(true)}>New task</Button>}
+            {canPropose && !isAdmin && <Button variant={DESIGN_REVIEW ? 'primary' : 'next'} href="/operations/new">Suggest a task</Button>}
+            {/* Read-only before joining, and saying how that changes (decisions #73, #79) */}
+            {DESIGN_REVIEW && !canPropose && !isAdmin && <Button variant="quiet" href={userId ? '/join' : '/auth/signup'}>{userId ? 'Suggest tasks once you’ve joined · Start joining' : 'Create account to help'}</Button>}
           </>} />
 ) : (<>
       {/* ── Page Head ─────────────────────────────────────────────────── */}
@@ -656,7 +773,32 @@ export default function OpsClient({
         )}
       </div>}
 
-{DESIGN === 'v4' ? (
+{DESIGN_REVIEW ? (
+        <div className="ops5-toolbar">
+          {/* Design review: one row. What the page shows (views) on the left; the lists that need someone on the right */}
+          <span className="v4-seg" role="group" aria-label="View">
+            <button type="button" aria-pressed={activeTab === 'board'} className={activeTab === 'board' ? 'on' : ''} onClick={() => setActiveTab('board')}><Icon name="board" size={16} />Board</button>
+            <button type="button" aria-pressed={activeTab === 'tasks' && !draftsOnly} className={activeTab === 'tasks' && !draftsOnly ? 'on' : ''} onClick={() => { setDraftsOnly(false); setActiveTab('tasks') }}><Icon name="tasks" size={16} />List</button>
+            <button type="button" aria-pressed={activeTab === 'updates'} className={activeTab === 'updates' ? 'on' : ''} onClick={() => setActiveTab('updates')}><Icon name="chat" size={16} />Updates</button>
+            <button type="button" aria-pressed={activeTab === 'circles'} className={activeTab === 'circles' ? 'on' : ''} onClick={() => setActiveTab('circles')}><Icon name="circles" size={16} />Circles</button>
+          </span>
+          <span className="ops4-spacer" />
+          {activeTab === 'board' && (
+            <button type="button" className={`ops5-need ops5-focus${focus ? ' on' : ''}`} aria-pressed={focus} onClick={() => setFocus(f => !f)}
+              title="Only To do, In progress, Review and Done">
+              <Icon name="target" size={16} />Focus{focus && <InlineIcon name="x" label="Show every column" />}
+            </button>
+          )}
+          {activeTab === 'board' && (
+            <button type="button" className="ops5-filterbtn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
+              <Icon name="filter" size={16} />Filter
+              {(() => { const n = (view === 'tasks' ? 1 : 0) + (selectedCircles.length ? 1 : 0) + (selectedTeam ? 1 : 0) + (dueWithin !== null ? 1 : 0) + (person ? 1 : 0) + (overdueOnly ? 1 : 0) + (myRole !== 'all' ? 1 : 0) + (tagFilter ? 1 : 0); return n > 0 ? <Count n={n} label={`${n} filters on`} /> : null })()}
+            </button>
+          )}
+          {/* Drafts to confirm lives in one place, the yellow panel below the toolbar (decision #48) */}
+          {/* Later is a board column since v4.123.0 (Oscar), so no Ideas for later button here */}
+        </div>
+) : DESIGN === 'v4' ? (
         <ChipRow>
           {/* One row for what the page shows: the board of tasks, the board of every subtask, the list, … */}
           <Chip on={activeTab === 'board' && view === 'projects'} onClick={() => { setActiveTab('board'); pickView('projects') }}>Tasks</Chip>
@@ -699,18 +841,68 @@ export default function OpsClient({
             </div>
           )}
 {DESIGN === 'v4' ? (
-          <div className="v4-opsfilters ops4-filters">
+          <>
+          {DESIGN_REVIEW && filtersOpen && <div className="ops5-backdrop" onClick={() => setFiltersOpen(false)} aria-hidden="true" />}
+          <div className={`v4-opsfilters ops4-filters${DESIGN_REVIEW ? ' ops5-sheet' : ''}${filtersOpen ? ' ops5-sheet--open' : ''}`} role={DESIGN_REVIEW && filtersOpen ? 'dialog' : undefined} aria-label={DESIGN_REVIEW ? 'Filter the board' : undefined}>
+            {DESIGN_REVIEW && <div className="ops5-sheet__head"><b>Filter the board</b><button type="button" className="v4-btn v4-btn--primary v4-btn--sm" onClick={() => setFiltersOpen(false)}>Done</button></div>}
+            {DESIGN_REVIEW && (
+              <span className="v4-seg ops5-cards" role="group" aria-label="Cards on the board">
+                <button type="button" aria-pressed={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => pickView('projects')}>Tasks</button>
+                <button type="button" aria-pressed={view === 'tasks'} className={view === 'tasks' ? 'on' : ''} onClick={() => pickView('tasks')}>All subtasks</button>
+              </span>
+            )}
             <CircleFilter
               options={circles.slugs.map(c => ({ slug: c, label: circles.meta(c).label, color: circles.meta(c).color, count: circleCount(c) }))}
               value={selectedCircles} onChange={pickCircles} mine={myCircles}
             />
+            {teamChoices.length > 0 && (
+              <select className="v4-select ops4-teamfilter" value={selectedTeam} onChange={e => setSelectedTeam(e.target.value)} aria-label="Subcircle">
+                <option value="">All subcircles</option>
+                {selectedCircles.length === 1
+                  ? teamChoices.map(x => <option key={x.id} value={x.id}>{x.name}</option>)
+                  : circles.slugs.filter(c => teamChoices.some(x => x.circle === c)).map(c => (
+                    <optgroup key={c} label={circles.meta(c).label}>
+                      {teamChoices.filter(x => x.circle === c).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                    </optgroup>
+                  ))}
+              </select>
+            )}
+            <select className="v4-select ops4-teamfilter" value={dueWithin ?? ''} onChange={e => setDueWithin(e.target.value === '' ? null : Number(e.target.value))} aria-label="Due within">
+              <option value="">Due: any time</option>
+              <option value="0">Due today</option>
+              {[3, 7, 14, 30, 90].map(n => <option key={n} value={n}>Due within {n} days</option>)}
+            </select>
+            {/* Signed in only: visitors don't see who a task is assigned to (decision #73) */}
+            {userId && (
+              <select className="v4-select ops4-teamfilter" value={person} onChange={e => setPerson(e.target.value)} aria-label="Whose tasks">
+                <option value="">Everyone’s tasks</option>
+                <option value={userId}>My tasks</option>
+                {people.length > 0 && (
+                  <optgroup label="Someone else’s">
+                    {people.filter(x => x.id !== userId).sort((a, b) => a.name.localeCompare(b.name)).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  </optgroup>
+                )}
+              </select>
+            )}
+            {(usedTags.length > 0 || tagFilter) && (
+              <select className="v4-select ops4-teamfilter" value={tagFilter} onChange={e => setTagFilter(e.target.value)} aria-label="Tag">
+                <option value="">All tags</option>
+                {[...new Set([...usedTags, ...(tagFilter ? [tagFilter] : [])])].map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            )}
+            {!DESIGN_REVIEW && (
+              <button type="button" aria-pressed={focus} className={`v4-chip${focus ? ' v4-chip--on' : ''}`} onClick={() => setFocus(f => !f)} title="Only To do, In progress, Review and Done">
+                Focus{focus && <> <InlineIcon name="x" label="Show every column" /></>}
+              </button>
+            )}
             {atRiskCount > 0 && (
               <button type="button" aria-pressed={overdueOnly} className={`v4-chip ops4-latechip${overdueOnly ? ' v4-chip--on' : ''}`} onClick={() => setOverdueOnly(v => !v)}>
-                {atRiskCount} late{overdueOnly && <> <InlineIcon name="x" label="Clear" /></>}
+                {DESIGN_REVIEW && <Icon name="alert" size={14} />}{atRiskCount} late{overdueOnly && <> <InlineIcon name="x" label="Clear" /></>}
               </button>
             )}
             <span className="ops4-spacer" />
-            {userId && (
+            {/* Everything · I lead · I'm in · I watch: from joining member (decision #73) */}
+            {userId && (!DESIGN_REVIEW || canPropose) && (
               <span className="v4-seg" role="group" aria-label="My role">
                 {(['all', 'lead', 'member', 'subscriber'] as const).map(r => (
                   <button key={r} type="button" aria-pressed={myRole === r} className={myRole === r ? 'on' : ''} onClick={() => setMyRole(r)}>
@@ -720,6 +912,7 @@ export default function OpsClient({
               </span>
             )}
           </div>
+          </>
 ) : (<>
           {/* Filters */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -787,13 +980,10 @@ export default function OpsClient({
           </div>
 </>)}
 
-        <ProjectManagerPanel
-          suggestions={pmSuggestions} actions={pmActions} circle={selectedCircles} canDecide={canDecide}
-          projects={projectOptions} teams={teams}
-          taskTitles={Object.fromEntries(initialDeliverables.map(d => [d.id, d.title]))}
-          onOpenTask={id => { const t = boardTasks.find(x => x.id === id) ?? initialDeliverables.find(x => x.id === id); if (t) setOpenTask(t) }}
-        />
-        <div className={DESIGN === 'v4' ? 'ops4-board' : undefined} style={DESIGN === 'v4' ? undefined : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+        {(!DESIGN_REVIEW || decisions.some(r => r.can_decide || r.can_edit) || pmActions.some(a => canDecide(a.circle))) && (
+          <ToDecidePanel rows={decisions} actions={pmActions} options={{ people, projectOptions, teams }} canDecide={canDecide} circle={selectedCircles} />
+        )}
+        <div className={DESIGN === 'v4' ? `ops4-board${focus ? ' ops4-board--focus' : ''}` : undefined} style={DESIGN === 'v4' ? undefined : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           {columns.map(col => {
             const cards = grouped[col.key] ?? []
             const taskCards = groupedTasks[col.key] ?? []
@@ -825,7 +1015,7 @@ export default function OpsClient({
                 }}
               >
                 <div className="ops4-colhead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{col.label}{DESIGN === 'v4' && col.key === 'paused' && <small className="ops4-colnote"> · not for a task of its own</small>}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{col.label}{DESIGN === 'v4' && !DESIGN_REVIEW && col.key === 'paused' && <small className="ops4-colnote"> · not for a task of its own</small>}{DESIGN_REVIEW && col.key === 'paused' && <span className="ops5-hint" title="For tasks with subtasks. A task of its own can't be paused." aria-label="For tasks with subtasks. A task of its own can't be paused."><Icon name="info" size={14} /></span>}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{cards.length + taskCards.length}</span>
                     <div style={{ width: 6, height: 6, borderRadius: '50%', background: col.color }} />
@@ -851,13 +1041,14 @@ export default function OpsClient({
                         seen.add(k); people.push({ id, name })
                       }
                       if (leadName) add(leadId, leadName)
-                      for (const d of initialDeliverables) if (d.project_id === p.id) add(d.assignee_id, d.user_profiles?.first_name ?? d.assignee_username ?? (!d.assignee_id ? d.assignee_name : null))
+                      for (const d of boardTasks) if (d.project_id === p.id) add(d.assignee_id, d.user_profiles?.first_name ?? d.assignee_username ?? (!d.assignee_id ? d.assignee_name : null))
                       return (
                         <V4ProjectCard
                           key={p.id} project={p} subtaskCount={stats.total} doneCount={stats.done}
                           canMove={canMoveProject(p, userId, userRole, leadCircles, circles)}
                           people={people} watchers={subs}
                           teamName={teams.find(t => t.id === p.team_id)?.name ?? null}
+                          onOpen={() => setOpenProject(p)}
                           onDragStart={(id) => setDraggingId(id)}
                           onBlockedDrag={userId ? () => setNotice(projectEditBlock(p, userId, userRole, leadCircles, circles)) : undefined}
                           onDragEnd={() => { setDraggingId(null); setDropTarget(null) }}
@@ -915,10 +1106,10 @@ export default function OpsClient({
 
       {activeTab === 'tasks' && (
         <DeliverablesTab
-          deliverables={initialDeliverables} projects={boardProjects} draftsOnly={draftsOnly} onDraftsOnly={setDraftsOnly}
+          deliverables={boardTasks} projects={boardProjects} draftsOnly={draftsOnly} onDraftsOnly={setDraftsOnly}
           canDecide={canEditTask}
           onOpen={setOpenTask}
-          onDecided={() => router.refresh()}
+          projectOptions={projectOptions} teams={teams}
         />
       )}
       {activeTab === 'updates' && (
@@ -943,11 +1134,42 @@ export default function OpsClient({
       )}
 
       <PermissionNoticeModal notice={notice} directory={circleDirectory} onClose={() => setNotice(null)} />
-      {newTask && (
+      {newTask && (DESIGN === 'v4' ? (
+        <TaskModal
+          task={{
+            id: '', title: '', status: 'backlog', project_id: null, assignee_id: null, due_date: null, progress: 0,
+            circle: (selectedCircle && circles.has(selectedCircle) ? selectedCircle : leadCircles[0]) ?? null,
+            team_id: selectedTeam || null, priority: 'none', notes: null,
+          }}
+          canManage
+          userId={userId}
+          people={people}
+          projects={projectOptions}
+          teams={teams}
+          tagSuggestions={tagOptions}
+          onClose={() => setNewTask(false)}
+          onSaved={t => { setBoardTasks(prev => [...prev, t]); setNewTask(false); router.refresh() }}
+          onDeleted={() => setNewTask(false)}
+        />
+      ) : (
         <NewTaskModal
           defaultCircle={selectedCircle ?? leadCircles[0] ?? null}
           onClose={() => setNewTask(false)}
           onAdded={() => { setNewTask(false); router.refresh() }}
+        />
+      ))}
+      {openProjectLive && (
+        <ProjectModal
+          key={openProjectLive.id}
+          project={openProjectLive}
+          subtasks={boardTasks.filter(t => t.project_id === openProjectLive.id)}
+          userId={userId} userRole={userRole} leadCircles={leadCircles}
+          people={people} teams={teams} tagSuggestions={tagOptions}
+          covered={!!openTask}
+          onClose={() => setOpenProject(null)}
+          onSaved={p => { setBoardProjects(prev => prev.map(x => (x.id === p.id ? p : x))); setOpenProject(null) }}
+          onOpenSubtask={setOpenTask}
+          onNotice={setNotice}
         />
       )}
       {openTask && (
@@ -958,6 +1180,7 @@ export default function OpsClient({
           people={people}
           projects={projectOptions}
           teams={teams}
+          tagSuggestions={tagOptions}
           onClose={closeTask}
           onSaved={t => { setBoardTasks(prev => prev.map(x => (x.id === t.id ? t : x))); closeTask(); router.refresh() }}
           onDeleted={id => { setBoardTasks(prev => prev.filter(x => x.id !== id)); closeTask(); router.refresh() }}

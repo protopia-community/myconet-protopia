@@ -1,6 +1,7 @@
 import { createClient } from '@/core/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
@@ -12,8 +13,10 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      // New signups set up their profile in the real editor
-      const dest = onboarding ? '/profile/edit' : redirectTo
+      // New signups set up their profile in the real editor; with the design review they land on
+      // My dashboard, whose next step is Start joining (design/decisions.md #25, #68)
+      // Joining at once: back to the onboarding, at the photo screen (decision #107)
+      const dest = onboarding ? (JOIN_AT_ONCE ? '/join?step=photo' : DESIGN_REVIEW ? '/dashboard' : '/profile/edit') : redirectTo
       return NextResponse.redirect(`${origin}${dest}`)
     }
     return NextResponse.redirect(`${origin}/auth/login?error=auth_failed`)

@@ -1,5 +1,5 @@
 'use client'
-import { Button, Icon, PageHeader, StatusPill as V4Pill } from '@/core/components/v4'
+import { Button, Icon, InlineIcon, PageHeader, StatusPill as V4Pill } from '@/core/components/v4'
 import { DESIGN } from '@/core/lib/instance'
 import { useState } from 'react'
 import { createClient } from '@/core/lib/supabase/client'
@@ -141,8 +141,8 @@ function ProjectCard({
             fontWeight: 700,
             letterSpacing: '0.06em',
             textTransform: 'uppercase' as const,
-            color: '#15803d',
-            background: '#15803d12',
+            color: 'var(--rv-good, #15803d)',
+            background: 'var(--rv-good-bg, #15803d12)',
             padding: '2px 8px',
             borderRadius: 20,
             flexShrink: 0,
@@ -648,7 +648,7 @@ export default function AgreementsClient({
                   /* Existing proposal — prevent duplicate submission */
                   (() => {
                     const STATUS_INFO: Record<string, { label: string; color: string; desc: string }> = {
-                      pending:   { label: 'Under review',  color: '#f59e0b', desc: 'Your proposal is waiting for the task lead to review it.' },
+                      pending:   { label: 'Proposed',      color: '#f59e0b', desc: 'Your proposal is waiting for the task lead to review it.' },
                       accepted:  { label: 'Accepted',      color: '#22c55e', desc: 'Your proposal was accepted. Keep an eye on Operations for next steps.' },
                       active:    { label: 'Active',        color: '#3b82f6', desc: 'This collaboration is active. Deliver what you promised!' },
                       completed: { label: 'Completed',     color: '#94a3b8', desc: 'This collaboration is marked complete. Well done.' },
@@ -714,7 +714,7 @@ export default function AgreementsClient({
                         lineHeight: 1.55,
                       }}
                     >
-                      <span style={{ marginRight: 6 }}>ℹ</span>
+                      <InlineIcon name="info" />
                       The project lead reviews proposals within 48 hours. If accepted, your agreement is logged and feeds Operations (tasks) and Contributions (points) automatically.
                     </div>
 

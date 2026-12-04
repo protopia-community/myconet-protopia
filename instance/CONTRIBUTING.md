@@ -44,7 +44,9 @@ git push -u origin your-name/short-description
 gh pr create --fill                # or open the PR on github.com
 ```
 
-In the PR, say what you changed, how you tested it, and include a screenshot for anything visible.
+In the PR, say what you changed, how you tested it, and include a screenshot for anything visible. Commit screenshot
+files under `instance/design/screenshots/<slug>-<date>/`, never `design/screenshots/` (that folder is core, and the Core
+drift check fails on every file there), and link them from the PR by commit sha.
 
 ## Where should the change go? Ask first: core too, or only Protopia?
 

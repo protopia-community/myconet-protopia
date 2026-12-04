@@ -5,6 +5,1322 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.163.3 — 2026-12-03 — Send the link again" on a fully paid stay sends "You're coming!
+
+Oscar, 3 Dec: Protopia needed to send Jimena's booking email again; her stay is `fully_paid`. The send-link route
+(`app/api/stays/admin/[id]/send-link`, M20) sent `toGuest.coming` only for `deposit_paid` and `arriving` (when nothing is
+due), and every other open stage fell through to `requestSent` / `waitingList`, so a fully paid stay got "we got your
+request". `fully_paid` now takes the same branch (balance if anything is still due, else "You're coming!"). No migration.
+
+## v4.163.2 — 2026-12-01 — WhatsApp opens with a hello, signed by whoever sends it
+
+Sonia (1 Dec): "can we have the wa.me link open the chat with a prepopulated message already?", then "do not include
+the booking proto-xxx name in the message: 'Hey Ana, Alban from Protopia here. Just saw your application'". Every
+WhatsApp button for a guest (People's rows, review strip and side panel, the stay page, Arriving and leaving, the
+Meet link) now opens the chat with `waHello()` (`m20-stays/lib/show.ts`): the guest's first name, the signed-in team
+member's first name and the community. "Just saw your application" only while the stay is still an application
+(Lead, Applied, In review, Call booked, Waitlist); a booked or arrived guest gets the hello alone. Never the stay's
+reference. `StayAccess` carries the viewer's first name (`me`, read with the role in `stayAccess()`). The team email's
+WhatsApp link goes to several people, so there the community writes ("Hey Ana, Protopia here. Just saw your
+application"). No migration.
+
+## v4.163.1 — 2026-11-30 — Stays: link emails say whether they went out, People follows a checked payment, a clearer cancel
+
+From the Protopia community repo (Protopia PRs #324, #325 and #326, 29 Nov 2026, Sonia), behind the same switch as
+v4.155.0 (`"stays": { "requests": true }`), **off by default**. No migration. Protopia's #286 (the next step) stays a
+Protopia exception and is not here.
+
+- **Honest link emails (#324):** `api/stays/request`, `api/stays/lost-link`, `api/stays/admin/[id]/link` and
+  `lib/mail.ts` report whether the email went out; Admin shows it (`admin/link-status.ts`).
+- **People (#325):** the side panel refreshes after Check payment; one estimate for every stay
+  (`admin/contacts-server.ts`, `StayPage`, `SheetTable`), labels on the Approve form.
+- **The last re-test items (#326):** Cancelling…, what a cancelled paid stay becomes (from the stay agreement), the
+  whole stay paid with both Wise links, VAT said once in Finish booking.
+
+## v4.163.0 — 2026-11-30 — Stays: work-trade under the full hours lowers the price; the stay page fits a 1024-wide screen
+
+From the Protopia community repo (Protopia PRs #319 and #321, 29 Nov 2026, Sonia), behind the same switches as
+v4.155.0, **off by default**. Protopia's #286 (the next step) stays a Protopia exception and is not here.
+
+- **Work-trade under the full hours (#319):** `lib/work-trade.ts › hoursOff` and `StayPrice.hoursOff`; new keys
+  `stays.food.everyHours` and `offPerMonth` (0 = off), passed by `scripts/instance.mjs`. Money (`lib/money.ts`), the
+  stay page, People's side panel and grid, and the booking all use it. Decision #146.
+- **Migration** `20270121000000_stays_booked_before_on_site.sql`: the room-booking import (`private.stay_from_booking`,
+  member tiers only) marks On site imports Booked before too and writes no deal note; existing rows are left alone
+  (each community decides in its own migration). Needs `20270119000000`, in core since v4.162.0.
+- **Stay page (#321):** fits 1024 wide, grouped phone numbers, "Own job or projects".
+
+## v4.162.0 — 2026-11-29 — Stays: Your account in the booking, one money breakdown, People on a phone, and the booking QA pass
+
+From the Protopia community repo (Protopia PRs #293, #299, #300, #306, #309, #311, #312, #314, #316, #317; 29 Nov
+2026, Sonia), behind the same switches as v4.155.0, **off by default**. Protopia's #286 (the next step) stays a
+Protopia exception and is not here.
+
+- **Your account (#306, #317):** a step in the booking (`book/BookFlow.tsx`, `lib/account.ts`,
+  `api/stays/link/[token]/account`); a guest's account joins Members only once their deposit is checked.
+- **Money (#309, #312):** `lib/money.ts` is the one breakdown (stay page, People's side panel, grid); `lib/clash.ts`
+  finds two requests for the same place and nights; `admin/estimate.ts`; admins change the money with
+  `api/stays/admin/[id]/money`; **Copy their private link** (`api/stays/admin/[id]/link`). Migration
+  `20270119000000_stays_booked_before.sql`: a `booked_before` flag on stays (left out of every money figure); used
+  only by Stays.
+- **Booking QA (#299, #314, #316):** VAT from `stays.vatPercent` on the place step and every total, Change back to the
+  summary, a steady step count, small photo copies (`book/Thumb.tsx`), the done screen with the reference.
+- **People (#311, #312):** phone layout, the side panel in the stay page's order, test accounts
+  (`lib/test-accounts.ts`, `presence = 'test'`) out of every list and count.
+- **Emails and screens (#293)** agree at each step; **the top bar (#300)** renders the signed-in name on the server
+  (`AppShell`, `AppTopBar`), for everyone.
+
+## v4.161.3 — 2026-11-29 — Balance reminders 3 days before arrival, then once more
+
+Protopia (Sonia, 29 Nov: "3 days before you arrive we sent email with a reminder if it wasnt paid - then we remind
+them one day after, then when they arrive we make sure in pern"). Stays' daily job (`/api/stays/daily`) sent one
+balance reminder 14 days before arrival. Now: the first 3 days before, a second a day later if still unpaid
+(`data.job = 'balance_due_again'`, normally 2 days before), none on the day itself (the team checks in person).
+Each once, however often the job runs (logged with its day). Stays already at Ready to arrive count too. Not for
+test stays (`presence = 'test'`) or stays with no money here. Files: `web/src/app/api/stays/daily/route.ts`, the
+stays README. No migration.
+
+## v4.161.2 — 2026-11-29 — Arrived can be undone, and the on-site numbers explain themselves
+
+From the re-test of v4.160.0 (booking flow and CRM test pass, 29 Nov).
+
+- **Arrived** (`ComingGoingList.tsx`) was one tap on a phone with no quick way back. Now an
+  **Undo** toast shows for 8 seconds (back to the status it had, only if the stay is still On site), and the stay
+  page's More names the way back **Not arrived yet (back to …)**: the status before On site from the stay's log (Ready to arrive
+  if the log doesn't say). Both moves are logged by the stage trigger. Arrived shows for admins only: the database
+  lets only them move a booked stay (`private.stays_guard`).
+- **Arriving & leaving's tab** said 8 while the lists said 4 + 5: one person arrives and leaves within the week. The
+  tab counts people once (`comingGoingCount`, companions included, as the list headings), both rows of such a person
+  carry "Leaves Fri 4 Dec" / "Arrives Mon 30 Nov", and a line under the lists says why the tab is smaller.
+- **On site now 11 against People's On site 9**: the dashboard (`private.on_site_now`) counts by dates (a booked
+  stay whose nights cover today, companions too, plus the team's "Marked on site"); People's chip counts stays whose
+  status is On site. Here: one guest arriving today not marked arrived yet, and one person marked on site whose stay
+  starts tomorrow. People now says so under its status chips, naming them (`onSiteByDates` in `status-ui.ts`), and
+  also who is On site but no longer counted by dates (last night passed, marked away).
+- Manage places › **Map** (and the old list) sorts names numerically.
+- Phones: room under Arriving & leaving for the floating assistant button; the stay page's More menu spans the
+  actions row instead of running off the screen's edge.
+
+Decision #138. No migration.
+
+## v4.161.1 — 2026-11-29 — Agreements' filters use the same words as the cards
+
+Found while checking v4.158.1 (#194, one word per idea) live: the cards on Agreements' admin page said Proposed and
+Declined, but the filter tabs above them still read "Pending" and "Rejected" (built from the database values).
+The tabs and the empty message now take their words from the same status list (`STATUS_META` in
+`m06-agreements/AgreementsAdminClient.tsx`), as LEXICON's **agreement** and **Accept / Decline** rows say. The chosen tab was white text on white: v4's rule that paints
+every button bordered with `var(--rule)` as a surface (`globals.css`, `!important`) also caught it, so the chosen tab now
+has a dark border of its own. No migration.
+
+## v4.161.0 — 2026-11-29 — Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab
+
+From the Protopia community repo (Protopia PRs #285, #289, #294, #297, #301; 29 Nov 2026, Sonia), behind the same
+switches as v4.155.0, **off by default**:
+
+- **Signatures (#297):** Finish booking's agreement step needs the full name and a drawn signature
+  (`m20-stays/book/SignatureBox.tsx`, `api/stays/link/[token]/finish`); the stay's page shows it. Migration
+  `20270118000000_stay_signatures.sql`: columns on the agreement record and a private bucket, used only by Stays.
+- **Daily jobs on a timer (#301):** `"stays": { "dailyHour": 6 }` (community time) makes the build point wrangler's
+  `main` at `web/worker.ts`, which adds `scheduled` to OpenNext's handler and an hourly Cron Trigger; the job runs at
+  that hour and calls `POST /api/stays/daily` with `STAYS_DAILY_SECRET`. Without `dailyHour` (or with Stays off) the
+  Worker entry and triggers are as before. The daily route leaves test stays (`presence = 'test'`) out of the team's
+  emails and summary, sends the summary once a day, and never chases money for stays with no total.
+- **Booking (#289, #294):** About you fits a laptop screen; Who sees you shows the person's profile and who sees
+  what; the private link asks for a password first; the stay page shows the team's deal and a full bar once here.
+- **Edit profile (#285, design review only):** one field layout, the eye (`sectionVisibility`) on every tab, your
+  own profile as members see it first.
+
+## v4.160.0 — 2026-11-29 — One calendar for who stays where
+
+Sonia's booking flow and CRM test pass (29 Nov) found two calendars giving different answers to "who is in which
+room". Why: Manage places' calendar (M15 `BookingsCalendar`) reads the room bookings and names each bar after the
+account that **made** the booking (`bookings.user_id`), first name only; a stay added by the team showed the team
+member ("Sonia" in Private Room 5 for another guest's stay), and a second guest sharing a room (two stays on one room
+booking, `20270114000000_stays_shared_beds.sql`) had no bar at all. Bookings draws the stays themselves.
+
+- **M15, behind Stays (`STAYS_ON`)**: Manage places › Rooms has no calendar any more and links to the Bookings
+  calendar; communities without Stays keep it. What stays is fixed: full names, "Booked" / "Waiting for approval"
+  instead of "Confirmed", dates day-first with a 24-hour clock (`fmtBookingRange`), beds and the inventory in number
+  order (1, 2 … 10), the range heading matches the days on screen, Tools & spaces says "booked today" and "Add a tool
+  or space". `bookings` now reads `last_name` with the person.
+- **M20 Bookings calendar** (`CalendarBoard`): bars on lines per bed (a shared room or a request over a booking gets
+  a second line under the room, "Shared"); a bar's name is sticky at the left edge and narrowed to the visible part;
+  the month arrows reset the sideways scroll to the 1st (or today); group and total labels wrap; dorm beds read
+  "Bed 3" under their group.
+- **Test accounts** (`presence = test`) are left out of the Calendar, Arriving & leaving, Work-trade and the tab
+  counts (`admin/test-accounts.ts`), the rule People uses.
+- **Arriving & leaving** (`ComingGoingList`): a name opens the side panel; **Arrived** sets the stay On site (the
+  stage trigger logs who and when); arrivals not marked yet stay listed as "Due"; a leaver whose roommate stays on
+  says so instead of "Free after".
+- Faster: the room bookings and the people are read together, and so are diet and phones.
+
+Decision #137. No migration.
+
+## v4.159.0 — 2026-11-29 — Report a bug, with a picture of the screen
+
+Sonia: "add a report a bug button to the top right dropdown, where a person can choose that it is a feature request;
+can it capture their screen in the moment of clicking, so we see what they mean?" and "maybe it just lands in our
+agents notes? … MyCoNet should remain as simple as possible".
+
+- **Report a bug** in the menu under your name (`AppTopBar`): closes the menu, takes a picture of the visible page
+  with `modern-screenshot` (loaded only on click; scrolled as the person sees it), then opens `ReportDialog`:
+  Something's wrong / Feature request, a text box, the picture with a box to leave it out.
+- **`/api/reports`**: POST saves the report as the person (RLS) and the picture in the private `bug-reports` bucket
+  (service role); PATCH lets an admin mark one done.
+- **Admin › Reports** (`/admin/reports`, a tab beside Questions): New, Bugs, Feature requests, Done; each with the
+  words, who sent it, the page (a link), the browser and the picture (signed link). The bell shows admins how many
+  are new.
+- **Second brain**: when it's on, each report is also a note in `knowledge.reportsFolder` (default
+  `operations/reports`, new key) so agents can pick it up, updated in place when marked done. The note has the words
+  and the page, never the picture or the person's name (a picture can show members' personal data): it links to
+  Admin › Reports.
+- **Migration** `20270117000000_bug_reports.sql`: the `bug_reports` table (send your own; admins read and update) and
+  the private `bug-reports` bucket (admins read; only the server writes).
+
+## v4.158.1 — 2026-11-29 — One word per idea on every screen
+
+Sonia, 28 Nov 2026: "review the lexicon and make sure each word / term we are using is uniform in all places". From a
+read-only audit of every screen against LEXICON.md (Protopia's Stays words went in that community's PR).
+
+- **The portal's name**: the menu's brand reads "{community} Portal" (was "on MyCoNet"), the footer, the browser tab
+  title, sign-in and new password, Home's hero and "This is the {community} Portal, your way in", the landing page's
+  lead, Events (the Google calendar sync), Meetings' notes email, the second brain's notes ("saved by the portal's
+  assistant"; a circle's README says "In the portal"). Someone with only a name on a task is "not on the portal yet".
+  The landing page's framework credit keeps MyCoNet.
+- **Joining**: "a steward" reads a join application everywhere (Home and the menu said "a circle lead"; Join said "the
+  community team"); the application reads Sent, then In review (was Under review / Reviewing).
+- **The assistant**, never "the agent", in the Do errors.
+- **Members**: "Who they are and what they offer" (was "Who's here", which isn't true for people away); the demo
+  screens say Members, not Residents.
+- **Agreements**: an offer waiting for an answer reads **Proposed** everywhere (was Pending, Pending review, Under review).
+- LEXICON.md: those rows say so; a cell pasted into the profile tabs row is removed.
+- Left for after #193 (it edits these files): AppTopBar's brand, DecisionList, TaskModal, ProjectDetailClient.
+
+## v4.158.0 — 2026-11-29 — Stays: extra charges for food, laundry and more, counted in what's still to pay
+
+Sonia: "we need a way to track food payments if they are not included in price." Until now only the free-text deal
+note could say it, and `stay_payments.kind` is deposit / balance / full.
+- **Migration `20270117000000_stay_charges.sql`** (each community applies it; live on Protopia since 29 Nov): `public.stay_charges` (stay, kind food / laundry /
+  other, amount > 0, currency, note, who added it). The team reads (admins and the hospitality lead), admins add and
+  remove (as payments); a trigger writes every add and removal into the stay's log. Safe to run again.
+- **The smallest shape:** a charge is what's owed; money for it comes in as an ordinary payment (Record and check,
+  "I paid", Wise) and is checked as now. There's no paid flag on a charge and no new payment kind: Still to pay is the
+  total plus charges, less checked payments (`lib/deal.ts › balanceDue`). Deposit paid / Fully paid still follow the
+  stay's total alone, so a food charge never moves a stay back.
+- **Where it counts:** the stay page (Extras line, Still to pay), People › Contacts (Balance due, To be paid) and its side panel,
+  Bookings › Arriving & leaving (to collect / still to pay), the guest's private page (Pay the rest, "with $140 for food"), the 14-day balance reminder and Send their link again.
+- **Deal and payment › Extra charges** (admins): the list with Remove, then Add a charge: food presets at
+  `stays.food.perDay` (Protopia: $20 a day, so a day, a week $140, the whole stay), or kind, amount and note.
+- **Food charges replace work-trade's automatic food** (Sonia: "food charges replace the auto food"). Before a deal
+  total, the work-trade price counts a work-trader's food in To be paid; once a stay has a food charge, that automatic food drops out
+  (a dorm bed leaves nothing, a nicer place leaves the difference) and the charges say what the food is. The stay page
+  and side panel say "food is in the extra charges instead". With a total set, the total plus charges is what's owed.
+- Until the migration is applied the reads find no table and every page works as before (no charges).
+
+## v4.157.0 — 2026-11-29 — Every circle field shows the circles' seals
+
+Sonia, reviewing the Operations board (28 Nov): "circles anywhere should show up with our custom icons". The task
+windows got a circle list with seals in the board review; the other circle fields were still plain selects (with
+emoji) or chip rows. Decision #134.
+
+- **`CirclePicker`** is a shared v4 part now (`web/src/core/components/v4/CirclePicker.tsx`, `circle-picker.css`,
+  on `/design`): a field with the chosen circle's seal, a list of every circle with its seal, keyboard arrows,
+  Home/End, Enter, Escape. `size="sm"` is a compact pill for table rows and toolbars. The list sits on `<body>`, so
+  tables and scrolling windows never cut it, and opens upward when there's more room. `isAllowed` keeps a circle
+  visible but greyed (the map: only the circles you lead). Same values as the old selects ('' or the slug).
+  `modules/m07-ops/CirclePicker.tsx` re-exports it.
+- Used in: the List's Circle column (`DeliverablesTab`, which also shows seals instead of emoji when you can't
+  edit), quick edit (`TaskQuickEdit`), **+ Task** (`NewTaskModal`, a circle still required), a task's settings
+  (`ProjectDetailClient`, its circle chips; the lead/admin checks unchanged), meeting upload (`UploadForm`, "Let
+  the assistant choose") and a meeting's review (`MeetingDetail`, both looks), the Calendar's circle list without
+  v4 (`EventsClient`), a new event (`EventFormModal`, its chips) and a place on the map (`PlaceFormModal`, its
+  chips; "None" for admins only).
+- A suggestion's **Put it in** (`DecisionList`) mixes circles, subcircles and tasks, so it's the v4 `ComboBox`
+  with each circle's seal and a search.
+- Operations' board filter was already `CircleFilter` with seals; unchanged.
+
+No migration.
+
+## v4.156.0 — 2026-11-29 — Operations board review: a window for every task, focus mode, tags, avatars and who added it
+
+Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; builds on Oscar's five-column board
+(v4.152.3), priority on the card (v4.153.0) and filters in the address (v4.147.0), which stay as they are.
+
+- **The card moves at once.** The board kept its own copy of the tasks and never took fresh rows from the server, so a
+  status changed in the Drafts panel's task window or the List left the card in its old column until a reload.
+  `OpsClient` now takes fresh rows after `router.refresh()`, and `TaskModal` announces every save and delete on the
+  page (`emitTaskChange` / `onTaskChange`), so every list showing the task updates straight away. The List tab reads
+  the board's copy too, and a change made in the List or in the Drafts panel's rows (`TaskQuickEdit`) is announced the
+  same way.
+- **One way to open a task** (Sonia: "a popup initially and then option to open full page (like asana)"). A task with
+  subtasks opened as a page and a task without them as a window. Its card now opens `ProjectModal` over the board: name,
+  status, lead, deadline, circle and subcircle, tags, description, "Added by", and its subtasks at the bottom (open one in
+  its window, tick it done, add one), with **Open full page** for offers, updates and events. ⌘/Ctrl-click still opens
+  the page. A subtask's window has **Open full page** too (its task's page with the subtask open). Same edit rule as the
+  task page (`projectEditBlock`; the database checks again); read-only for others.
+- **Focus mode**: a **Focus** button beside Filter (`?focus=1`) shows only To do · In progress · Review · Done, sharing
+  the width (`.ops4-board--focus`). Off by default; the five-column scrolling board is unchanged.
+- **Tags**: `tags text[]` on `deliverables` and `projects` (at most 10, 1–30 characters each, GIN indexes), migration
+  `20270115000000_task_tags.sql`. `TagPicker` in the task window, the new window and the task page's settings: type one,
+  or pick one already used on the board (Shopping list and Research are offered before there are any). Pills in delicate tints (one per tag name) on the
+  cards and the window's subtask rows; an **All tags** filter on the board (`?tag=`), counted on the phone's Filter button.
+- **Filters after a task's page.** The top bar's back arrow went back through the browser only when it knew the last page;
+  after a fresh load, or opening the same task twice, it went to plain `/operations`. The board now remembers its address
+  with filters for the tab (`core/lib/section-return.ts`: `rememberSectionUrl`, `sectionUrl`), used by the arrow's
+  fallback (`AppTopBar`) and the task page's "← Operations". Choosing All subtasks no longer replaces Next's history
+  state with null.
+- **Assigned to** (`PersonPicker`): a list with round avatars (photo, or initials; a photo that doesn't load shows the
+  initials), full names, "Me", a search box, and "Type a name…" as before. `loadTaskOptions` reads `avatar_url`.
+- **Circle** (`CirclePicker`): the task window and the new window choose a circle from a list with each circle's seal,
+  in the people picker's look (a native select can't show them). Other circle dropdowns (List, Drafts panel, meetings,
+  events, map) are a follow-up.
+- **Added by**: the task window and the new window say who added the task: a member (from `created_by`), or "the
+  assistant, from a meeting" (`source`). A task just added in the window shows it at once (the database fills `created_by`). Signed-in people only, like
+  assignees (decision #73).
+- `LEXICON.md`: tag, focus mode, added by, Open full page.
+- Second brain: tags and who added a task are task fields; when tasks reach the second brain they belong in its front
+  matter. Only meetings are written today, so that's a follow-up.
+
+A window only writes `tags` when it loaded them or tags were added, so a list that didn't read them can never clear
+them.
+
+Migration: `20270115000000_task_tags.sql` (adds two columns, a check function, two constraints, two indexes; safe to
+re-run). **Apply before deploying**: the board reads `tags`. Checked on a local Postgres 17: re-run, a valid save, and
+the three rejected cases (a blank tag, over 30 characters, over 10 tags).
+
+## v4.155.2 — 2026-11-29 — Dropdown arrows stay inside their frame
+
+Alban (28 Nov, on the meeting review's Circle and Subcircle pickers): the arrow is cut off at the right edge, "it's
+happening in many places". The browser's own arrow sits on the edge of the box, so pill (`.v4-select`) and rounded
+frames clipped it. One rule in `web/src/app/globals.css` now gives every single-choice `<select>` a drawn chevron
+12px inside the frame, with 34px of room for it on the right and an ellipsis for long labels (a lighter one in dark
+mode). It uses `!important` longhands so inline `background:` or `padding:` styles can't drop it; the v4 field rule
+sets `background-color` instead of the `background` shorthand for the same reason. Multi-select lists and the
+Radix `Select` (its own icon) are untouched. No migration.
+
+## v4.155.1 — 2026-11-29 — The migration check catches two files with the same number
+
+Two branches each added a core migration numbered `20270110000000` (Stays' lead stage and Profile visibility, on
+Protopia, 2026-11-28). `migrations:check` and the deploy check only compared core against a community's files, so
+they didn't see it; merged, `supabase db push` would have applied one and skipped the other without a word.
+`web/scripts/migration-check.mjs` (`checkMigrationFiles`) now also refuses two files with one number in the same
+folder (`supabase/migrations/` or `instance/migrations/`). `npm run migrations:check` and every deploy stop on it.
+`supabase/migrations/README.md` says so. No migration; no files renamed (Profile visibility's file was already
+renumbered `20270111000000` on its branch; Protopia's database has `20270110000000` as `stays_lead`).
+
+## v4.155.0 — 2026-11-29 — Stays, member tiers and who sees each part of a profile (communities that turn them on)
+
+From the Protopia community repo (protopia-community/myconet-protopia), where these were built behind switches as
+core exceptions between 26 and 29 Nov 2026 (Sonia; Protopia first). Sent together so the Core drift check is green
+again and core releases stop conflicting with Protopia. Every part is **off by default**:
+
+- **Stays (M20, `web/src/modules/m20-stays/`, README is the spec):** on only with `"stays": { "requests": true }` in
+  `instance/config.jsonc`; otherwise its pages answer 404 and nothing in the menu mentions it. Public booking link
+  (`/book`, Cloudflare Turnstile), a private link per request (`/stay/<token>`, inside the portal's menu when signed in), Admin › **People** (applications to
+  review, contacts as a grid with a side panel, Pipeline, Payments, Log, Months, Roles) and Admin › **Bookings**
+  (Calendar by bed, Arriving & leaving, Work-trade, Manage places), the stay page in sections, Finish booking
+  (agreements read from the second brain with a saved copy, deposit, "I paid", "You're coming!"), work-trade pricing
+  (`stays.food`) and a Work-trade list (Here now · Coming · Asking, hours set in the list), payments found by the
+  guest's full name in the reference as well as by the stay's code, a Calendar that scrolls sideways over three
+  months, shared rooms, a stay and its bed kept in step, team emails (to one shared inbox with
+  `stays.teamEmail`), a morning job (`POST /api/stays/daily`, `STAYS_DAILY_SECRET`) and an optional Wise payments
+  reader (`payments-reader/`, `STAYS_PAYMENTS_SECRET`). New settings: `stays.requests`, `meetLink`, `deposit`,
+  `holdDays`, `wise.details`, `agreements`, `turnstileSiteKey`, `email`, `teamEmail`, `food`, `sheetName`
+  (`instance.example/config.jsonc`). Secrets: `TURNSTILE_SECRET_KEY`, `STAYS_SMTP_PASSWORD`, `STAYS_DAILY_SECRET`,
+  `STAYS_PAYMENTS_SECRET`. The reference prefix lives in the database (`stay_settings.ref_prefix`, default `STAY`).
+- **Member tiers:** `"tiers": true` and `community_settings.member_tiers = true` (`core/lib/tiers.ts`,
+  `core/components/tiers/`). A room confirmed in Bookings makes a stay only with tiers on.
+- **Profile visibility:** `"sectionVisibility": true` and `community_settings.section_visibility = true`
+  (`core/lib/public-profile.ts`, `m01-network/SectionEye.tsx`).
+- With Stays on, `/admin/users` and `/admin/permissions` open People › Roles; Admin is Bookings, then People.
+
+**Migrations (13, core numbers):** `20270104000000_stays` to `20270116000000_stays_agreement_copies`, plus
+`20270108000000_member_tiers` and `20270111000000_profile_visibility`. They add tables, functions, two storage
+buckets (`stay-payments`, `stay-photos`) and two `community_settings` columns that default to false; nothing runs for a community that never
+switches them on. Database boundary tests in `supabase/tests/` (`run.sh`).
+
+## v4.154.1 — 2026-11-28 — Rename a bigger task, and change its description
+
+Oscar: "i am not able to edit the name of tasks" (Protopia, a project's page). `ProjectDetailClient` (M07): the project
+Settings panel saved status, deadline, circle, subcircle and "open for offers", never `title` or `description`, and no
+other screen changed them. It now has Name (required, up to 300 characters) and Description, saved with the rest, by the
+same people (`projectEditBlock`; the database checks again). Checked on RTRN as a circle lead in a rolled-back
+transaction: the update is allowed. No migration.
+
+## v4.154.0 — 2026-11-28 — Add a meeting from a transcript you already have
+
+Sonia, 28 Nov, after the code review: "anybody that has access to the meetings module should be able to add a meeting"
+and "we should add an option to add ready transcripts - not only audio - which wouldn't go to fireflies - it would go to
+meetings log right away".
+- **The hole** (review `docs/review/SUMMARY.md` row 1): `meeting_transcripts_insert` let any signed-in account
+  (explorers too) insert a row with any fields: `status 'done'`, a circle, a made-up transcript. The sweep then ran the
+  agent on it with the service role: draft tasks on the board, a second-brain note, an email to the leads. Nothing in
+  the app inserted that way (every meeting comes through a server route), so migration
+  `supabase/migrations/20270113000000_meetings_added_by_server.sql` drops the policy. Proven on a local Postgres:
+  `supabase/tests/meetings-boundary.sql`, 8 checks (visitor, explorer, member and admin can't insert; the server adds a
+  recording and a transcript; members read them, explorers don't). Without the migration, 3 of them fail.
+- **Who may add**: the same people who see Meetings (joining members and above), now in one place for both ways
+  (`m18-meetings/lib/new-meeting.ts › meetingAdder, meetingFields`); `/api/meetings/upload` uses it too.
+- **A transcript** (`/api/meetings/transcript`): title, who was there, an optional day (kept at noon UTC, so it's the
+  same day in every time zone), circle and Circle only like a recording, and the text (50 to 400,000 characters).
+  Saved as `status: done`, `source: app_transcript`; the sweep runs the pipeline on it within 2 minutes.
+- **The page** (`UploadForm.tsx`, "Add a meeting"): "A recording" | "A transcript" at the top; the transcript has a box
+  to paste into and a file picker (.txt, .md, .vtt, .srt, read in the browser, 5 MB at most); after adding, it opens the
+  meeting. The Meetings list's button is **Add meeting**.
+- Migration: `20270113000000_meetings_added_by_server.sql` (drops one policy; safe to re-run).
+
+## v4.153.0 — 2026-11-28 — High priority stands out on the board; Change a task's priority right on its card
+
+**High priority stands out on the board.** Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+**Change a task's priority right on its card.** Oscar: "we should be able to edit the prioity dircetly on the task card as a drop down". `PriorityPicker` (M07,
+`Priority.tsx`): for those who may edit the task (the card's `canMove` on the board, `canManage` on a project's page), a
+select dressed as the priority badge, saved at once to `deliverables.priority` (the database checks who may; a draft is
+confirmed, `edit_confirms_draft`); clicks and drags on it don't open or move the card. Others still see the badge. High
+keeps the `.prio-high` look (filled badge, tinted card). No migration.
+
+## v4.152.3 — 2026-11-28 — The board shows five columns, and scrolls sideways for the rest
+
+Oscar: "on the operations board, lets be able to see 5 collumns. and scroll left or right to see the other collumns".
+The board fitted every column (Later, Ideas, To do, In progress, Review, Paused, Done) into the page width. `ops-v4.css`
+(M07), computers only: each column is a fifth of the board (never under 150px), the rest scroll sideways with
+`scroll-snap` to whole columns. Phones keep one column at a time. No migration.
+
+## v4.152.2 — 2026-11-28 — High priority stands out on the board
+
+Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+## v4.152.1 — 2026-11-28 — Idea subtasks show as tasks on a task's page
+
+Oscar found an empty "Community member · Offers: · Wants:" card in the Ideas column of a project's page (Protopia,
+"Water-system improvements and testing"). The column holds offers to help (`collaboration_agreements`) and, since
+v4.122.0, subtasks with status `pending` (Ideas), but it drew every card as an offer. `ProjectDetailClient` (M07): offers
+draw as offer cards, Idea subtasks as subtask cards (open, drag, watch, as in the other columns). No migration.
+
+## v4.152.0 — 2026-11-28 — Joining at once, in six short screens (communities that turn it on)
+
+Sonia, 28 Nov 2026 ("ok, build it - remember that onboarding and wizard should be mobile optimized and vp size - do not
+overwhelm with info"), step 1 of Protopia's "Coming to Protopia" plan. Behind a new switch, `"joinAtOnce": true` in a
+community's config (off for everyone else), on top of the design review. Decision #107; words in `LEXICON.md` › Joining.
+
+- `/join` becomes the first onboarding (`m05-join/JoinNow.tsx`, `JoinNowPage.tsx`, `join-now.css`): Welcome · Sign up ·
+  Check your email · A photo and one line · What are you up to in this world? · A bit more about you · You're in.
+  Phone first: each screen is exactly the screen's height, one main button, "Skip for now" from the photo on.
+- Finishing calls `join_now()`: explorer → joining member, only where `community_settings.join_at_once` is on.
+- "Show me to other members" is `user_profiles.show_to_members`, the person's own (a trigger lets only them change it).
+  `core/lib/listed.ts › LISTED` replaces `.eq('approved', true)` on Members, search and counts; with the switch off it
+  is the same filter as before.
+- `user_profiles.invited_by` is filled at sign-up from `/join?invite=<username>` (a trigger reads the account's
+  metadata); only an admin can change it. The same trigger keeps the last name typed at sign-up.
+- An address that's already known (a guest an admin added) gets a set-password link instead of "already registered";
+  setting the password claims the profile and the onboarding carries on. `join_now()` also marks a claimed profile
+  approved, so listing is then the person's own choice.
+- `/auth/signup`, `/` for visitors, the confirmation link and the Dashboard's explorer card point to the new flow.
+
+**Migration:** `supabase/migrations/20270101000000_join_at_once.sql` (two columns, two triggers, `join_now()`,
+`community_settings.join_at_once`). A community that turns the switch on also sets `join_at_once = true` in its own
+migration. Apply before deploying: with the switch on, Members filters on the new column.
+
+## v4.151.0 — 2026-11-28 — Edit profile asks what brings you, daily work, experience, ideas, diet and allergies (communities that host people)
+
+Sonia, 28 Nov 2026 ("Coming to Protopia", step 2; Protopia first). Behind a new switch, `"hostingQuestions": true`,
+which needs the design review; off for every other community.
+
+- Edit profile (`web/src/app/profile/edit/page.tsx`): a **You and <community>** tab after Offers and requests, three
+  pastel groups, one open at a time (`modules/m01-network/HostingQuestions.tsx`, `hosting-questions.css`), and
+  **Keep me posted** on Links. Phone first: one line of help at most per question, nothing that scrolls sideways.
+- An idea's "Suggest as a task" adds it to the board's Ideas (`projects`, status `pending`, as "Suggest a task"
+  does) and links it from the idea. Explorers see "Suggest them as tasks once you've joined".
+- "Still to add", your profile's next step and the menu's "Finish your profile" count four more checks (what brings
+  you, daily work, diet and allergies, experience): `m01-network/lib/profile-missing.ts`, `core/lib/profile-completion.ts`.
+- Answers shared by the profile and, later, a stay request: `core/lib/hosting-questions.ts`.
+- **Migration** `20270103000000_profile_questions.sql`: `user_intake` (what brings you, daily work, experience, ideas,
+  keep me posted) and `user_food` (diet, allergies), each with its own row-level security; `circles.duties`
+  (`hosting`, `kitchen`) says which circle hosts and which cooks, and a community sets it in its own migration;
+  helpers `private.hosts_guests()` and `private.reads_food_needs()`. Proven on a local Postgres with fake people:
+  `bash supabase/tests/profile-questions-boundary.sh` (37 checks: the person reads and writes their own, admins and
+  hosting leads read both, the kitchen reads diet and allergies only, everyone else and visitors nothing).
+- Decision #108 (`design/decisions.md`), `LEXICON.md`, `instance.example/config.jsonc`.
+
+## v4.150.0 — 2026-11-28 — Pick your stay on a calendar that shows what's free, with prices and an estimated total
+
+Sonia: "improve the booking for the rooms, make it airbnb style with availability visible for people that
+would be booking… and a price list for each", then "I wanted the first option, estimated total".
+
+- **Availability calendar** (`m15-bookings/StayCalendar.tsx`, `stay-calendar.css`): in the v4 look, an
+  accommodation's pop-up replaces the "Booked times" list and the two date fields with two months (one on a
+  phone). Taken nights are crossed out; you can check out on the day the next stay starts; your own stay is
+  marked. No names: a "Who's staying" list under it is for whoever can manage the place. Tools and spaces,
+  and the older look, are unchanged.
+- **Prices**: `booking_items.stay_prices` (jsonb: `night`, `week`, `month`, and `two` for two people sharing),
+  set in the item's Edit form, shown on the card ("$70 a night") and in the pop-up. The community's rules on
+  top are new config, `"stays": { currency, vatPercent, longStay, notes }` (→ `NEXT_PUBLIC_STAY_RULES`).
+- **Estimated total** (`m15-bookings/lib/pricing.ts` › `estimateStay`): whole months, then whole weeks, then
+  nights; a few nights never cost more than the week they'd fill; long-stay discount on whole months; tax last.
+  Always labelled an estimate, and nothing is charged. One function, so a community that charges differently
+  changes it and its config, not the screens.
+- **Guests**: `bookings.guests` (how many people), asked when the place holds two or more; requests in
+  Admin › Bookings show it with "about $…".
+- **Only admins approve** (Sonia: "Admins only"): `booking_items.admins_approve`, a tick in the Edit form only
+  admins see. When on, a circle lead who manages the item can still edit it, but can't approve, decline or
+  change other people's bookings of it, and can't switch approval off. Off by default: nothing changes for
+  an item until an admin turns it on. The requests list and the texts ("needs an admin's approval") follow it.
+- Fix: archiving or restoring an item no longer drops its photos and pin until the next reload.
+
+**Migrations:** `20261230000000_stay_prices.sql` (two columns, two checks; no policy change) and
+`20261231000000_admins_approve.sql` (one column, a new `booking_items_guard` trigger, and `bookings_guard`
+rewritten with the admins-only case; no policy change). The page works before they're applied: prices, guest
+counts and the switch are read on their own. An admin can't save an item until the second one is applied.
+
+**Boundary check** (throwaway local Postgres 17, fake accounts, the baseline's functions and policies): on an
+admins-only item a circle lead who manages it is refused confirm, decline, cancelling someone else's booking,
+confirming their own, turning the switch off or on, and changing "needs approval"; they can still edit the
+item, cancel their own booking and approve requests for other items. A member can still only cancel their
+own. An admin can do all of it.
+
+**Second brain:** prices and stay requests are not written there yet. Follow-up: a note per place under the
+community's knowledge folder with its prices and a link back to the portal, kept in step when an admin edits it.
+
+## v4.149.1 — 2026-11-28 — Joining asks "What are the areas you have experience with?"
+
+Sonia (27 Nov): "\"happy to share any?\" not clear what this means, seems like too much", and "\"what are the areas
+you have experience with?\" replaces what you're good at" (decision #105). Start joining's fourth About you screen
+has the new title and no share row; its picks are saved to `user_bio.skills` only, and joining no longer creates or
+removes `user_offers` rows (`modules/m05-join/JoinReview.tsx`, `app/join/page.tsx` no longer loads offers). Edit
+profile uses the same question and keeps its share row, so offers still come from skills there. Words in
+`LEXICON.md`, `design/decisions.md` #105. No migration.
+
+## v4.149.0 — 2026-11-28 — An explorer's Dashboard says what the portal holds, and pages stop sliding sideways on phones
+
+Sonia, testing on her phone (27 Nov): "this gives little background to what the protopia portal is - we should say what
+people can find here, also always make sure we fit in one screen"; "on mobile when i scroll the margin goes to the right
+so it is not mobile optimized"; "that goes for all screens - it scrolls to the sides".
+
+- **Explorer's Dashboard card** (`m00-dashboard/DashboardV4.tsx`, styles in `m05-join/join-review.css`): the card opens
+  with "<community>'s portal", one line on what it's for (the visitor Welcome's words), then four tiles: Members,
+  Calendar, The space (links) and Work together ("Tasks and decisions, once you've joined", greyed). Below them,
+  "Join in two short steps" and the steps; on a phone the steps show their titles only. The "Or look around first" line
+  is gone (the tiles replace it), and the greeting is one line while this card shows. At 390×660 (an iPhone with
+  Safari's bars) the whole card sits above the bottom tab bar. Decision #104.
+- **No sideways panning on phones** (`app/globals.css`): every page scrolls inside `main.v4-main`, whose
+  `overflow-y: auto` made it a scroller both ways, so on iPhone Safari a slightly diagonal swipe dragged the page
+  sideways. Under 640px it now scrolls vertically only (`overflow-x: hidden`, `overscroll-behavior-x: none`), the
+  root clips sideways too, and chip rows and strips keep their sideways swipe to themselves.
+- **Start joining's steps** (`join-review.css`): the step's own scroll area also scrolled sideways, because the bottom
+  bar reached 16px past it on each side. That area is vertical-only now and the bar stays inside it.
+
+No migration.
+
+## v4.148.1 — 2026-11-27 — "I lead" shows the same in both board views
+
+Oscar asked what "I lead" showed. In Tasks (project cards) it kept only projects with `lead_user_id` or `created_by` = you,
+skipping the circles you lead; in All subtasks it also kept your circles. `OpsClient` (M07): both now keep a card when you
+are an admin, its circle is one you lead (`lead_circles`), or you lead or created its task. No migration.
+
+## v4.148.0 — 2026-11-27 — Add subtasks from a task's window
+
+Oscar: "when I open a task in the operations page, draft confirm section, id like to be able to add a subtask to the task
+pop up page that opens when I am editing a task". Only a project (a "bigger task") holds subtasks, so — Oscar's choice —
+`TaskModal` (M07) gets a **Subtasks** section for those who may edit the task. For a task of its own, the first subtask
+creates a project from it (its title, notes as description, circle, subcircle, due date as deadline, its person as lead or
+else the one adding; status backlog), files the task under it, then adds the subtask: the same shape as accepting the
+project manager's new_project suggestion. For a subtask, new ones go into its project. The window stays open (a list of
+what was added, a link to the new page, "Part of" now showing it) and the page refreshes behind it. Moving a draft
+confirms it (edit_confirms_draft). Tested on RTRN as a circle lead in a rolled-back transaction. No migration.
+
+## v4.147.0 — 2026-11-27 — Operations remembers its filters when you come back
+
+Oscar: "when a user filters something on operations, and then clicks into a task where a new page opens, if the user
+presses back, can you please load the page the same way it was (with the filter on)". `OpsClient` (M07): the tab and the
+filters (?tab= ?team= ?due= ?who= ?role= ?late=1 ?drafts=1, beside the existing ?circle= and ?view=) are written to the
+address with `history.replaceState` as they change (no extra history entries), and every one starts from
+`useSearchParams()` — the browser's current address — not the server's first render, which Next can reuse on Back from
+before the filters were picked. Closing a task keeps Next's history state. Built in a community checkout: `next build`
+passes. No migration.
+
+## v4.146.0 — 2026-11-27 — One New task button, opening the task window over the board
+
+Oscar: "when we click add a new task button or task of its own, it should just be one button of new task and it should
+open a pop up over the current screen with that task and all fields that can be edited for it". `OpsClient` (M07): the
+v4 header's "Task of its own" and "New task" (→ /operations/new) become one **New task** that opens `TaskModal` in a new
+mode (an empty task, `id: ''`): the same fields as editing a task, starting in the board's chosen circle and subcircle;
+it inserts the task (progress 0) instead of updating, has no Delete or Watch, and saves with **Add task**. A line under
+the fields explains Part of and links "Start a bigger task →" (/operations/new) for a task with a description and its own
+page. The old look (design not v4) keeps its two buttons and `NewTaskModal`. No migration.
+
+## v4.145.0 — 2026-11-27 — Circle leads can change who leads their circle
+
+Oscar: "add the ability for admin and circle leads to edit the circle lead list". Until now only an admin could, in
+Admin › Permissions (`guard_profile_privileges` refuses role / `lead_circles` changes by anyone else).
+**Migration `20261229000000_set_circle_lead.sql`**: `public.set_circle_lead(p_user, p_circle, p_lead)`, security definer,
+for signed-in people only. The caller must be an admin or a `circle_lead` of that circle. Adding: only a `member` or
+`circle_lead` (others are changed by an admin in Permissions); a member becomes `circle_lead`. Removing: the circle comes
+off, and with none left the person goes back to `member`; a lead (not an admin) can't remove the circle's last lead. The
+existing `leads_are_members` trigger keeps circle membership in step. Tested on RTRN in a rolled-back transaction (8
+cases). UI: `CircleLeadsEditor.tsx` (M17), used in the circle page's Leads section (`CirclesV4.tsx`); the page reloads
+its lead list after a change.
+
+## v4.144.0 — 2026-11-27 — See your own tasks, or someone else's, on the board
+
+Oscar: "add a drop down on the operation board in filters so the user can only see tasks they are tagged with. They can
+also select another user to see the tasks that user is responsible for". `OpsClient` (M07): a select after Due, for
+signed-in people only (visitors don't see assignees, decision #73): Everyone's tasks · My tasks · then everyone else by
+name (the same people list as the task pickers). All subtasks: tasks assigned to that person. Tasks: cards they lead, or
+with a subtask assigned to them. It counts on the phone's Filter button. No migration.
+
+## v4.143.0 — 2026-11-27 — Filter the board by when things are due
+
+Oscar: "add a button on the operations filters that says due within (drop down) days - so user can set a range of when
+things will be done". `OpsClient` (M07): a **Due** select in the board's filter bar (and the phone's Filter sheet, where it
+counts as a filter on the Filter button): Any time · Today · within 3 / 7 / 14 / 30 / 90 days. The range runs from today
+to the end of the last day. In All subtasks a card shows when its due date is in range; in Tasks, when the task's
+deadline or one of its open subtasks is. Overdue tasks stay under the "late" chip, not in the range. No migration.
+
+## v4.142.0 — 2026-11-27 — Any edit to a draft confirms it
+
+Oscar: "any time a task is edited, it should lose the draft pill", after "Resolve the Micronet email-link issue" showed Done
+and Draft together. Dragging a card on the board (`OpsClient`), changing a status on a project's page
+(`ProjectDetailClient`) and the assignee's own update (`update_my_task`) changed the task but kept `needs_review`; the Edit
+fields, the task window and the assistant already cleared it.
+**Migration `20261228000000_edit_confirms_draft.sql`**: a `before update` trigger on `deliverables` clears `needs_review`
+when a signed-in person changes the title, status, circle, subcircle, parent, person, priority, due date or time, notes
+or progress of a draft. Service-role work (the meeting pipeline, the board review) doesn't count, and an update that sets
+`needs_review` itself (approve, Undo, Later) is kept. Tested on RTRN in rolled-back transactions. The board and the
+project page also drop the pill at once. Existing tasks that are already Done and still a Draft keep their pill until
+someone edits or approves them.
+
+## v4.141.2 — 2026-11-25 — Small touches in Start joining
+
+Sonia's phone test, 25 Nov. `join-review.css`: folded values align to the top so the number stays beside the name when
+opened. `JoinReview`: the first request's placeholder invites skill sharing ("we want to empower skill sharing"). No migration.
+
+## v4.141.1 — 2026-11-25 — I agree to honor these values; Each step of Start joining fits your phone screen; Join the community, not an application
+
+**I agree to honor these values.** Sonia (decision #101). `JoinReview` step 1 and `SignValues` (About's values chapter): "I agree to honor these values" /
+"I agree"; done: "You agreed to honor these values"; Send's hint: "first agree to honor the values". LEXICON updated.
+No migration.
+
+**Each step of Start joining fits your phone screen.** Sonia (decision #102). `join-review.css`: under 640px inside a step, `.fx` is 100dvh with no page scroll; the step's content
+scrolls inside its card between the title and the button bar; "Start joining" and the eyebrow hide; values rows shorter.
+`pill-picker.css`: groups two across on a phone. `HomePicker`: loads the list on focus and scrolls the field into view once,
+instead of on every keystroke. No migration.
+
+**Join the community, not an application.** Sonia (decision #103). Newcomer words: "Join the community" (button), "You've asked to join" (after), "A steward welcomes you
+within a week", "Ask to join again" after a decline; the Dashboard's waiting card and the menu's next step say the same.
+Admin › Applications is unchanged. LEXICON updated. No migration.
+
+## v4.141.0 — 2026-11-25 — Rename a task right where you edit it
+
+Oscar: "I want to be able to edit the name of the task that is being suggested in the drafts to confirm edits".
+`TaskQuickEdit` (M07) gets a Name box above the fields. It saves `deliverables.title` on blur or Enter, if changed and
+not empty (an empty name goes back to the old one); Escape restores it. Like every field there, saving confirms a
+draft. `TaskChange` and `EDITABLE_SELECT` (`lib/task-edit.ts`) carry `title`, and the row's title follows the save. No
+migration.
+
+## v4.140.0 — 2026-11-25 — The home picker says "city"; Start joining, one question per screen
+
+**The home picker says "city".** Sonia: "call it city, not town" (decision #98). `HomePicker` placeholders: "Type a city", "Add another city". LEXICON entry for
+"Where do you call home?". No migration.
+
+**Start joining, one question per screen.** Sonia, 25 Nov (decisions #99, #100). `JoinReview`: About you is seven screens (`PARTS`, `LAST_PART`), each saving its
+own answer; the title is the question (`PillPicker hideLabel`). Step 1's values fold (`<details>`). `focus-shell.css`:
+Sponic's feel (18px cards, soft shadow, 48px buttons and fields) in MyCoNet's colours, pastel value numbers and photo
+placeholder. `join-review.css`: on a phone the step card is a flex column so the button bar sits at the bottom. No migration.
+
+## v4.139.0 — 2026-11-25 — Pick your home town from a list, and add more than one
+
+Sonia, 25 Nov (decision #97). `HomePicker` (core/components/v4) over GeoNames' cities15000 (CC BY 4.0, credited under the
+field), served from our own `/places/towns.json` (built by `scripts/build-towns.mjs`), loaded when the field is first used.
+Up to five places, kept in `user_profiles.city` / `country` paired with " · " (`core/lib/homes.ts`): no migration. Used in
+Start joining and Edit profile; profiles and Admin › Applications show "Lisbon, Portugal · Barcelona, Spain"; matching
+compares each place. Also from the screen-by-screen run: suggestions scroll above the phone's bottom bar, shorter
+placeholder and screen title.
+
+## v4.138.0 — 2026-11-25 — Start joining like a phone app, with clean pills
+
+Sonia's phone test (decision #96). `join-review.css`: under 640px, inside a step the heading is one line, the track compact,
+the card fills the screen and `.jf-nav` is a sticky bottom bar (safe-area aware). `pill-picker.css`: no borders or outlines;
+soft fills; picked = ink. "What best describes you?" uses pastel pills (`.pp-pill`) in Start joining, Edit profile and
+`/design`. Cut hints that repeat the question. No migration.
+
+## v4.137.0 — 2026-11-25 — Why a draft is suggested, in a small pop-up
+
+Oscar: "on the drafts to confirm section, on the operations page - when im looking at a draft - id like to be able to
+see a simple pop up that shows why this is being suggested with out taking me to another page". `DecisionList` (M07):
+a **Why?** button on a row's source line opens `ModalShell` in a portal with the task, the action item's text and its
+speaker, the meeting (title and date), the meeting's `summary` (read from `meeting_transcripts` when the pop-up opens,
+cut at 900 characters) and the reasons of any suggestion on the task. A link to the meeting's notes stays at the bottom
+for whoever wants it. No migration.
+
+## v4.136.0 — 2026-11-25 — A task opens over the list you're on
+
+Oscar: "when I click on a task in the drafts to confirm section, id like the pop up to happen with the existing screen in
+the background. Currently its taking me to another page". `DecisionList` (M07) catches a plain click on a row's title,
+loads the task (the board's select) and opens `TaskModal` in a portal over the page. Cmd/Ctrl/Shift-click and middle-click
+still follow the link. Saving updates the row and remounts its Edit fields; saving a draft in the window confirms it, so
+its pill reads Approved and the Drafts to confirm count drops, as with a slide right. Deleting the task removes the row
+and takes it out of the counts. No migration.
+
+## v4.135.0 — 2026-11-25 — Before joining, the Dashboard shows only the way in; A friendlier skills and interests picker, in pastels
+
+**Before joining, the Dashboard shows only the way in.** Sonia's phone test of the two-step join (decision #94). `DashboardV4`: with the joining checklist or the "With the stewards"
+card, no featured task, next event, proposals or circles column (`.nc-only`). `DESCRIBES` in `core/lib/skills-interests.ts`
+is the earlier "Who are you in this network?" list, flattened, with the same stored values (`label` added). Start joining and
+Edit profile ask "Where do you call home?". No migration.
+
+**A friendlier skills and interests picker, in pastels.** Sonia, 25 Nov: "take it as Spotka has it", "popular here should just have a fire emoji", "more pastel colours" (decision
+#95). `PillPicker` rebuilt after Spotka's full-size picker (sponic repo, `apps/garden/app/app.js`): Your picks · N with
+Review, Search all, one pastel card per group (name, one line, N picked, chevron), one open at a time, a dashed Something
+else? Each group has `desc`, `bg` and `line` in `core/lib/skills-interests.ts`; `pastel(i)` tints the describes-you cards.
+A `flame` icon (no emoji on screens) marks pills 3+ people have. On `/design`. No migration.
+
+## v4.134.0 — 2026-11-25 — Stewards see what the applicant told us
+
+Found in Sonia's live test of the two-step join (decision #93): with no Blueprint questions, an application showed only a
+name. `applications-server.ts` now loads each applicant's line, About, photo, place, what best describes them, skills,
+interests, values, offers and requests (`profile_details()` for place and kinds, as #71 allows stewards); `JoinAdminClient`
+shows them above any written answers, with "Open their profile →". The filter row uses the shared `Chip` (the chosen one
+was white on pale). `FocusShell` says "Back to Dashboard" once every join step is done. No migration.
+
+## v4.133.0 — 2026-11-25 — A note on a task, right where you edit it
+
+Oscar: "I would also like to be able to add a note in the area where I can update the fields for suggested tasks".
+`TaskQuickEdit` (M07) gets a Note box under the field grid, written to the task's existing `deliverables.notes`
+(the same field as the task pop-up's Notes). It saves on blur when the text changed, and, like every other field
+there, saving it confirms a draft. `EditableTask`, `TaskChange` and `EDITABLE_SELECT` (`lib/task-edit.ts`) carry
+`notes`; the decisions loader (`lib/decisions.ts`) reads it, and `MeetingTask` has an optional `notes`. If the
+assistant changes the note, the box is marked like the other fields. No migration.
+
+## v4.132.1 — 2026-11-25 — Declining a draft lowers the count
+
+Oscar: "when I decline something by sliding the pill left, on drafts to confirm, the count on the top row holding
+the suggestions should decrease". The panel head (`ToDecidePanel`, M07 `DecisionList.tsx`) counted drafts from the
+rows it was loaded with, so a pill slid in the list below never reached it. `DecisionList` now takes `onPill` and
+tells the panel when a pill is approved, declined or undone; the head leaves those out of its count. Each meeting
+group's own count also leaves out declined drafts (approved ones already dropped). No migration.
+
+## v4.132.0 — 2026-11-25 — Joining in two steps: Send at the end of About you
+
+Sonia, 25 Nov: "'Anything else?' why would we ask that?" The website form and About you already ask everything, so
+the Apply step goes (decision #93, option B). With the design review: `join-path.ts` gives two steps; About you's last
+screen ends with Send application, shows the Blueprint's own questions if a community has any, and waits for the values
+with a link to step 1. Old `?step=application` links open that screen. The menu, Dashboard, Welcome and About's
+"Step 1 of 2" say two steps. Without the design review, three steps as before. No migration.
+
+## v4.131.0 — 2026-11-25 — Good at, curious about: one picker, and a profile in seven tabs; A Welcome for visitors, and Start joining as one focused flow
+
+**Good at, curious about: one picker, and a profile in seven tabs.** Sonia, 25 Nov (Protopia join questions): people reach MyCoNet after the community's own website form, so
+joining asks only about you, each thing once. Design review only (`designReview`); communities without it keep
+the old pages. Decisions #89–#92 in `design/decisions.md`; words in `LEXICON.md`.
+
+- `core/lib/skills-interests.ts`: twelve groups of pills, shared by skills and interests; suggestions from what
+  people here pick together; "What best describes you?" words; values as names (`valueList`).
+- `core/components/v4/PillPicker.tsx` (+ `pill-picker.css`): groups first, then pills; your own; share → offers.
+- `m05-join/JoinReview.tsx`: About you as three screens (`?step=profile&part=2`), each saved on Continue.
+- `m01-network/ProfileReview.tsx` and `app/profile/edit/page.tsx`: the same seven tabs.
+- `m01-network/lib/match-score.ts`: a skill meeting a curiosity (up to 10) and the same group (up to 3).
+- Blueprint: the values prompt asks for "Name — two or three sentences" per line; Community values' fields are
+  Name and What it means; About splits a values answer on lines when it has them.
+
+No migration, no new secret. Stored as before: `user_bio.skills`, `interests`, `values_principles` (one name per
+line), `user_profiles.user_types`, `user_offers`, `user_requests`.
+
+**A Welcome for visitors, and Start joining as one focused flow.** Sonia's design review, 24 Nov: decisions #86–#88 (replace #69 and #80's "sign on About"). A Welcome at `/` for visitors;
+Start joining in a focused shell (no menu around it), step 1 shows and signs the values in place, About opens in a
+new tab, Apply says next to Send why it waits; the mark on sign-in. Design review only. No migration.
+
+## v4.130.2 — 2026-11-25 — A decided draft stays decided when you fold its meeting
+
+Oscar: "I just declined two suggestions in Vision circle… and when I collapse the row they turn back to draft". The
+decisions were saved: the declined tasks were gone and the confirmed ones confirmed. Only the label came back. Folding a
+meeting's group in Drafts to confirm / To decide unmounts its rows, and the Draft pill (`DraftSwipe`) kept what was
+decided in its own state, so a row drawn again started as "Draft".
+- The list (`DecisionList`, and the List's drafts in `DeliverablesTab`) keeps each pill's decision, Approved or
+  Declined with the log entry Undo needs, and hands it back through a new `decided` prop. A row drawn again reads
+  "Approved · Undo" or "Declined · Undo" until the page is reloaded.
+- `onDeclined` now passes the decline's log id.
+
+No migration.
+
+## v4.130.1 — 2026-11-24 — Working at the same time without clashing
+
+On 2026-11-20/21 about ten sessions and Oscar kept conflicting on the same three release files and twice claimed
+the same version (v4.65.0, v4.80.0). Nothing changes on screen.
+- **A change no longer picks its version.** It adds one note, `changes/<slug>.md` (`bump`, `title`, `public`, and the
+  CHANGELOG text). `web/scripts/release.mjs` (`npm run release`) takes the next free version after both the core tags
+  and `CHANGELOG.md`, writes `version.ts`, `CHANGELOG.md` and the `/changelog` entries, and deletes the notes.
+  `--dry-run` shows the result. `npm run upstream` refuses a change that edits those files or has no note, and the
+  new **Change notes** check does the same on pull requests.
+- **A release queue anyone can run:** `npm run ship -- <core PR>` (`web/scripts/ship.mjs`): one release at a time
+  (the lock `/tmp/myconet-ship.lock`), the newest core `main` merged into the PR, the release written, lint and type
+  check, merge, tag, the community's update PR, deploy, and a log entry. A real code conflict stops it with the
+  files named. `--dry-run` goes as far as the checks and changes nothing. If core added migrations since the
+  community's last core version (all of them, also from skipped releases), it stops before deploying and prints
+  the files and the resume command, `npm run ship -- --community <version> --migrations-applied`.
+- **The community's Core update** pushes its branch with `CORE_REPO_TOKEN` when it's set (it needs the `workflow`
+  scope: a release that changes `.github/workflows/` can't be pushed otherwise), prints the real error when the
+  push fails, and cuts long release notes so the PR body stays under GitHub's 65,536 characters.
+- **One file per log entry:** a community's new entries go in `instance/log/<date>-<slug>.md`; `instance/log.md`
+  stays as the archive. `npm run start-work` shows the newest entries.
+- **Rules written down:** module styles live in the module's folder (`DESIGN-SYSTEM.md`, `web/CONTRIBUTING.md`), and
+  "Working at the same time" in `CLAUDE.md` / `AGENTS.md`: one session per module, a draft PR before touching the
+  shell, `roles.ts`, `LEXICON.md` or migrations.
+
+No migration.
+
+## v4.130.0 — 2026-11-24 — Undo a decline until you reload; each draft shows its source
+
+Oscar: "after something is declined (slide left of draft pill) leave the undo button until the page is refreshed".
+- **Declining** a draft in Drafts to confirm / To decide, on a meeting's page and in the List's drafts goes through a
+  new route, `POST /api/ops/drafts/[id]`. It deletes the task as before, with the person's own session, but first keeps
+  the whole task in `agent_actions` (`draft_declined`), with its meeting links and followers.
+- **The pill reads "Declined · Undo" until the page is reloaded.** Undo puts the task back exactly: the row, its link to
+  the meeting's line, and its followers. Only the person who declined it can undo it.
+- **Approving** a draft there now keeps its pill too, reading "Approved · Undo". Before, the pill disappeared at once.
+- The board's cards keep their few seconds' Undo before a declined draft goes.
+- **Each draft's source** shows under its row: "From <the meeting> · date · said by <who>". The meeting links to its notes,
+  and the speaker is Fireflies' speaker on that action item (Oscar: "I don't see… the source of inspiration… on the row
+  with the draft I'm confirming"). The project manager's suggestions keep their own "Based on".
+
+No migration.
+
+## v4.129.0 — 2026-11-24 — Tasks remember when and by whom they last changed
+
+Oscar: "add tracking". Drafts he had confirmed seemed to come back, and nothing showed which tasks had changed:
+`deliverables.updated_at` was never kept current (projects' was), and no one was recorded.
+- Migration `20261226000000_change_tracking.sql`:
+  - `deliverables` and `projects` get `updated_by`.
+  - One trigger (`private.stamp_change`) stamps `updated_at` with the time and `updated_by` with the signed-in person
+    on every change. Null means the assistant or a background job.
+  - It replaces projects' own `set_projects_updated_at`.
+- Nothing changes on screen yet. It makes a task's history traceable.
+
+## v4.128.0 — 2026-11-24 — Each suggestion says what it's based on
+
+Oscar: "when I'm reading suggestions in the drafts to confirm section… I'd like to be able to see why it's suggesting
+this, and click a link to meeting notes explaining why". Under each project manager suggestion in Drafts to confirm /
+To decide (and on a meeting's page), below its **Why**, there's now **Based on**. For each task it's about:
+- the meeting it came from, as a link to that meeting's notes, with its date;
+- the line that was said, and who said it;
+- or, for a task added by hand, who added it and when.
+
+A meeting the viewer may not open shows without its name. No migration.
+
+## v4.127.0 — 2026-11-24 — Done on the far right, a subcircle filter, and new subcircles from a task
+
+Three Operations changes (M07, v4 look), from Oscar:
+- **Done is on the far right of the board** ("we should be able to see the done column on the far right"). The order is
+  Later · Ideas · To do · In progress · Review · Paused · **Done**. On a computer every column sits on one row, and a
+  narrow window scrolls the board sideways instead of wrapping Done and Paused onto a second row. Phones are
+  unchanged.
+- **A subcircle filter** ("to operations page plz add a subcircle filter"). Next to Circles, a **Subcircle** picker lists
+  the chosen circles' subcircles, or all of them grouped by circle. It narrows the board to tasks given to that
+  subcircle, and to subtasks given to it or inside one of its tasks. Changing the circles clears it if it no longer
+  fits.
+- **Make a subcircle from a task's fields** ("add a new subcircle from the drop downs in drafts to confirm"). The
+  **Subcircle** picker in Drafts to confirm, a meeting's action items and the project manager's suggestions ends with
+  **+ New subcircle…**. Type a name and the subcircle is made in the task's circle, with the task in it. Admins and that
+  circle's leads may; the database checks. The other rows offer it at once.
+
+No migration.
+
+## v4.126.0 — 2026-11-24 — Design review: the phone menu as a sheet, a calmer tab bar, "Dashboard"
+
+Only for communities with `"designReview": true`; nothing changes for the others. Decisions #82–#85.
+- **Phones:** the Menu tab opens a sheet that rises above the tab bar and lists only what isn't a tab (next step,
+  About, Circles, The space, Meetings, Governance, Admin, you). It closes with the Menu tab again, a pull down from
+  its top, a tap above it or Escape. The shade behind it now shows (it never did on phones).
+- **Phones:** a calmer tab bar: no rule line, grey icons and names, the page you're on in ink with a soft pill.
+- **Computers:** the community's mark and name stay at the top of the menu when the menu scrolls.
+- **Words:** "My dashboard" is **Dashboard** (menu, top bar, page, phone tab; `LEXICON.md`).
+
+## v4.124.0 — 2026-11-24 — The design review (off unless a community turns it on)
+
+Sonia's UI/UX review of 22–23 Nov 2026, as one release behind a new switch: `"designReview": true` in
+`instance/config.jsonc` (default off; `instance.example` has it false). With it off nothing changes. Rules:
+`DESIGN-SYSTEM.md` › design review layer (13 rules); decisions #1–#81 in `design/decisions.md`; words in `LEXICON.md`.
+- **Shell:** the page name lives only in the top bar, with ‹ Back (the last page; from outside, one level up). Pages
+  outside the menu are named by their own heading. The profile bar is gone; the menu's next step says what's next.
+- **Look:** six text sizes; pill families (Status for tasks only, Result, Tag with circle seal, Filter/Count); no
+  outlines, one soft control fill (`--ctl`), black when chosen, dark green main buttons; yellow means waiting, red only
+  Declined; icons in ink; initials on grey; circle seals.
+- **Pages:** Operations (one view switch, phone Filter sheet, "Drafts to confirm" for leads, Later column kept),
+  Members (people first), Calendar (calm on phones, colours per event type kept), The space (one row + Filter),
+  Governance (Voting · Decided, checks in words), Meetings (one row of controls), a task's page, a person's profile
+  and Edit profile, welcome / sign in / create account, About.
+- **Newcomers:** three steps, Get to know us (sign the values at the end of About) · About you (a short form) · Apply;
+  My dashboard's checklist, waiting and welcome-in states. Before joining, each lock says how to open it (#79):
+  public profile card and offers, read-only Operations, RSVP needs an account, Governance for signed-in people,
+  Meetings and booking at joining.
+- **Not in this release:** migration `newcomer_access` (the database side of #71/#73/#74) waits for review; the screens
+  work without it.
+- My dashboard: Next event skips events that are over; open proposals follow Governance's Voting rule.
+
+## v4.123.0 — 2026-11-23 — Later is a status, with its own column
+
+Oscar: "later button moves it to the later column (create the column one position left of idea column) and you can
+set that as the status. lets not longer hide them. its just a new status - later. and the ai should still have access to
+data in there in case it relates to new things coming in".
+- **A Later column** on the board, left of Ideas: Later · Ideas · To do · In progress · Review · Done (· Paused). It's
+  for tasks and for tasks with subtasks, and a task's own page has it for its subtasks too.
+- **Later is in every status picker**: To decide and a meeting's action items, the Tasks list, the task card, and a
+  task's page. Drag a card there, or set it.
+- **The Later button** in To decide sets the status to Later. Undo puts back the status it had.
+- **Nothing is hidden any more.** v4.114.0's "Ideas for later" list and chip are gone; those tasks are simply in
+  the Later column.
+- **The project manager reviews Later and Idea tasks too.** It won't move them into active work on its own, but when a
+  new task clearly relates to one it suggests a merge, a move or a new project with both. The assistant knows "later".
+- A Later task isn't counted as late.
+- **Fixed from v4.122.0:** on a task's own page, the Ideas column now shows subtasks set to Idea, not only proposals
+  waiting for a lead.
+- Migration `20261225000000_later_status.sql`:
+  - `deliverables` and `projects` accept `later`, and `update_my_task` accepts it.
+  - Tasks set aside with `later_at` become status `later`; neither community had any.
+  - `later_at` stays in the database, unused.
+
+## v4.122.0 — 2026-11-23 — A task can be an Idea
+
+Oscar: "in the status drop down of the to decide section on operations… there should be an idea option so it's put in
+their column". Until now only a task with subtasks could sit in the board's Ideas column; a task of its own could not.
+- Every status picker now starts with **Idea**: To decide and a meeting's action items (`TaskQuickEdit`), the Tasks list,
+  and the task card. A task of its own set to Idea sits in the board's **Ideas** column, and can be dragged there and
+  back.
+- The **All subtasks** board shows the Ideas column too.
+- An idea isn't counted as late.
+- The assistant knows it: "make it an idea" sets the status.
+- Migration `20261224000000_task_ideas.sql`: `deliverables.status` accepts `pending`, the same word as for projects.
+  The assignee's own update (`update_my_task`) accepts it too.
+
+Ideas are still on the board. **Later** (v4.114.0) takes a task off the board onto Ideas for later.
+
+## v4.121.0 — 2026-11-23 — Second-brain notes save when two writes meet
+
+The project manager's review of a circle sometimes failed to save its notes to the second brain. On Protopia, Cleaning,
+Art, Kitchen, Space Holding and Vision showed "second brain: GitHub 409 … is at <sha> but expected <sha>". To update a
+file, GitHub needs its current version. MyCoNet read that version just before saving, but GitHub can serve a version a
+few seconds old right after another write: a circle's README and the second brain's map, or two reviews at once. The
+save was then refused, and the circle's board note and README stayed out of date. Its suggestions were unaffected.
+- `saveNote` and `deleteFile` (`m18-meetings/lib/second-brain.ts`) read the file's version past any cache. On a 409
+  they retry, up to three times, with the version GitHub's refusal names, or a fresh read of it.
+
+No migration.
+
+## v4.120.0 — 2026-11-23 — Review again
+
+Oscar: "click a review all pending things and re suggest how to handle it… as the user accepts things, new suggestions
+might become clear for the PM agent… that function will evaluate everything pending taking into account the recent
+things the user has updated".
+- **Review again** in the board's To decide panel (M07), for circle leads and admins. It asks the project manager to
+  review now, without waiting for its 10-minute check, each circle the person may decide (following the circle
+  filter), three at a time with progress. It reads the boards as they are after what was just approved, declined,
+  edited or set aside for later, and replaces each circle's open suggestions. The page then reloads with them, and
+  says how many suggestions and changes it made.
+- **The review builds on recent decisions.** Besides what leads turned down (60 days, with what they wanted
+  instead), it now gets what they **accepted** in the last two weeks and its own changes they **undid**. It's told to
+  build on the first and never redo the second.
+- New route `POST /api/ops/board-review/now` (one circle, the circle's leads and admins), next to the sweep's.
+
+No migration.
+
+## v4.119.0 — 2026-11-22 — "Part of" offers only the task's own circle or subcircle
+
+Oscar: "tasks with subtasks should usually belong to a circle and sometimes to a sub circle. the drop down options under
+part of should only display options that are in the same circle or sub circle as are selected". Everywhere a task's
+parent is picked, the same rule (`lib/task-edit.ts` `partOfChoices`) applies: To decide and a meeting's action items
+(`TaskQuickEdit`), the Tasks list, and the task card.
+- **With a subcircle:** only that subcircle's open tasks.
+- **With a circle:** only that circle's.
+- **With neither:** every open task, and picking one sets the circle.
+
+The task's current parent always stays listed. Choosing a parent in a subcircle brings the subcircle too, and choosing
+another subcircle takes the task out of a parent that isn't that subcircle's. `loadTaskOptions` now reads projects'
+`team_id`. No migration.
+
+## v4.118.0 — 2026-11-22 — Approve people before they show in Members
+
+Sonia, after placeholder profiles were added on Protopia for guests with a stay: "leave them in calendar and the
+bookings - we should approve them before they show up on members though".
+- `user_profiles.approved` (boolean, default true; migration `20261223000000_profiles_awaiting_approval.sql`). False
+  means an admin added the profile and it is waiting. Nothing changes for a community that never sets it.
+- Left out while waiting: Members (list, newest, count), Discover, Matches, top-bar search, the people on Home, the
+  dashboard and the landing page, and the "buddies" on Join. Each of those queries adds `.eq('approved', true)`.
+- Unchanged: bookings and the bookings calendar, pickers (task assignee, circle members), and the profile page at
+  its own address. It is a listing switch, not a security boundary: the row stays readable.
+- Admin › Permissions: a "Waiting for approval" chip when anyone is waiting, "Not in Members yet" on the card, and
+  an Approve button (saved straight away). Only admins: `guard_profile_privileges` refuses the change from anyone
+  else, and visitors get read access to this one column so the public pages can filter on it.
+- There is no screen yet to set someone back to waiting or to add a waiting profile; that is done in the database.
+- **Apply the migration before deploying**: the lists filter on the new column.
+- Not checked: the guard change on a local database (the repo has no boundary harness yet), and the screens signed in.
+
+## v4.117.0 — 2026-11-22 — The bell opens
+
+Sonia: "i cannot click the notifications center". The bell in the top bar was a picture with a red dot that was always
+on; the redesign prototype's bell card (`design/redesign-prototype/app.js`, `bell()`) never reached the app.
+- The bell opens a card (`core/components/shell/BellPanel.tsx`, items from `core/lib/bell.ts`) with two sections:
+  - **Needs you** (the number on the bell): open proposals you haven't voted on, your tasks late or due within 3 days,
+    pending offers of help on projects you lead or started, join applications (leads) and booking requests (admins).
+  - **Activity** (last 7 days): proposals you voted on that were approved, your offers accepted or declined, meeting
+    notes from your circles (the newest two, then "N more"), and events you're going to in the next 2 days.
+- Nothing is stored for the bell: every item is read from the pages' own tables with the viewer's session (RLS).
+  Approval isn't stored either, so its time is the proposal's latest vote.
+- Governance's approval rule moved to `core/lib/proposal-checks.ts`, used by the Governance page and the bell.
+- `/governance?p=<id>` opens one proposal (the bell's vote links).
+- On phones the card spans the screen under the top bar.
+
+Second brain: no knowledge changes; it reads what the pages already hold. No migration.
+
+## v4.116.0 — 2026-11-22 — Photos first in Amenities & tools
+
+Sonia: "move the ones with generated images to the bottom". A community can fill a card with an illustration until
+someone takes a real photo; those cards opened the page because the list was by name.
+- New `photo_drawn` on `booking_items` and `places` (`supabase/migrations/20261222000000_photo_drawn.sql`): the cover
+  is a drawing, not a photo. A community sets it in its own migration.
+- Amenities & tools shows cards with a real photo first (things to book, then places from the Map), then the ones
+  with a drawing or no picture. An item that shows its place's picture follows that place's mark.
+- Uploading a photo in the item form clears the mark.
+- Read on its own, so a database without the column still loads (nothing sorts last).
+
+Second brain: no knowledge changes; it is an order on one screen. Migration: yes, additive.
+
+## v4.115.0 — 2026-11-22 — Lines you can see again (v4)
+
+Oscar: "there are no lines in between content, just white". Since v4.82.0's calmer page (Sonia), the page is nearly
+white, cards are white with no edge, and the line between rows was 5% grey, so content ran together. Sonia's page
+colour stays. Only the separations come back:
+- `--rule` goes from 9% to 14%, `--rule-soft` from 5% to 10%, and `--border` follows.
+- `.v4-card` and `.v4-list` get a faint outline.
+- The line between rows uses the stronger `--rule-soft`.
+
+Only communities with "design": "v4". No migration.
+
+## v4.114.0 — 2026-11-21 — One list of everything to decide
+
+Oscar: "all the things that need to be decided should show up on one list. in that list users should be able to see
+the fields, change any of them, tell the agent to do something, and a draft label that swipe right to accept or left to
+decline. and the label switches to approved or declined… idea for later list… this list should follow the style of the
+action items section".
+- **To decide** replaces the project manager panel on the board (Operations) and the two sections on a meeting's page.
+  It's one list, in the action items' style, of every task waiting on a decision: the drafts still to confirm, and the
+  tasks the project manager has open suggestions about, each once. The board groups it by meeting; a meeting's page
+  shows its own action items.
+- **Each row** is a task with:
+  - its fields, changed right there, and "✦ What should the assistant do?"
+  - the **Draft** pill: slide right to approve, left to decline. It then reads **Approved** (with Undo) or **Declined**.
+    A row with only a suggestion has no pill.
+  - **Later**: sets the task aside on **Ideas for later**, a new chip in Operations. It's off the board and out of the
+    project manager's review until someone brings it back.
+  - the project manager's **suggestions about it**, inside the row, with Accept, Dismiss and Put it in. A suggestion
+    about several tasks shows on each of them.
+- **Rows stay**, showing what was decided, until the page is reloaded. Below the list is what the assistant changed
+  itself in the last two weeks, with Undo.
+- Migration `20261218000000_task_later.sql` adds `deliverables.later_at`. It's read on its own, so a community that
+  hasn't applied it keeps its board.
+
+## v4.113.0 — 2026-11-21 — Places you don't book are listed under Spaces
+
+Sonia: "add the shared restroom… and any other shared area… and waterfalls and such to spaces too".
+- Amenities & tools (M15) Browse lists, under Spaces and All, the Map's places (`places`) that have a photo and no
+  bookable thing of their own (none pinned on them, none with the same name). One source: no copy in `booking_items`.
+  The card shows the photo, the kind and the description, and opens `/map?place=<slug>`. The Spaces count includes them.
+- Signed-out visitors don't see them: `places` is for signed-in people.
+
+## v4.112.1 — 2026-11-21 — Grouped cards: just the number when the title says what they are
+
+Amenities & tools (M15): a group named from its stem ("Private Room 1…9" → "Private Rooms 1–9") shows buttons
+1, 2, 3 instead of "Private room 1". Groups split at a dash ("Male dorm – bed 3") keep "Bed 3". It was tied to
+the word "room" before.
+
+## v4.112.0 — 2026-11-21 — The bookings calendar scrolls sideways through the dates
+
+Sonia, looking at Protopia's calendar once its stays were in: "you should be able to scroll to the side to reveal
+more dates". The calendar in Admin › Bookings (`m15-bookings/BookingsV4.tsx`, `BookingsCalendar`) was a fixed
+two-week window moved by Earlier / Later. It is now one strip of days, from two weeks back to a week past the last
+booking (at least eight weeks ahead, at most 400 days), in a sideways scroller that opens on today. The item names
+stay put (sticky), a guest's name stays in view inside a long bar, the first of a month shows the month's name, and
+the heading names the dates in view. Earlier, Later and Today scroll it by a week. Also fixes weekend shading in
+rows that have a stay: the day cells were placed by the grid, so they slid past the columns a bar covered. No
+migration. Second brain: nothing new is written (a display change; stays still aren't in the second brain).
+
+## v4.111.0 — 2026-11-21 — Core and community migrations never take the same number
+
+Oscar: "add instructions in the places they need to be so the numbering issue doesn't happen - it's important we stay
+in sync with working with core and other instances like RTRN". A community's database keeps one list of migrations
+for core's and its own together, and `supabase db push` skips any number already in it. Three Protopia migrations had
+taken core numbers, so three core changes were skipped without a word. Two columns were missing until it was found:
+`circles.icon` and `meeting_transcripts.team_id`.
+- **The rule:** a number is `YYYYMMDDHHMMSS`. **Core uses the hour 00–89, and a community's `instance/migrations/` uses
+  90–99**, e.g. `20261217900100_protopia_x.sql`. They can't meet, whatever order they're written or applied in. It's
+  written where people and agents look:
+  - `supabase/migrations/README.md` (new: the why and how)
+  - `instance.example/migrations/README.md` (new)
+  - `CLAUDE.md` and `AGENTS.md` (Rules for AI coding agents)
+  - `INSTANCES.md`, which used to say "numbered after the core ones" (the cause)
+  - `instance.example/README.md`
+- **`web/scripts/migration-check.mjs`:**
+  - Every `npm run deploy` (`deploy-check.mjs`) now checks the files and **stops on a clash**: a community migration
+    with a core number, or in core's range.
+  - **`npm run migrations:check`** also reads the linked database. It lists a number applied under another file's
+    name, and what isn't applied yet. Run it before `supabase db push`.
+  - Files numbered before 2026-12-17 keep their numbers, and their clashes are listed as notes.
+
+No migration.
+
+## v4.110.0 — 2026-11-21 — Several photos for a bookable thing and for a place
+
+Sonia: "you can also add more than 1 image".
+- Migration `20261217000000_more_photos.sql`: `booking_items.photos` and `places.photos` (text[], default empty).
+  `photo_url` stays the cover on cards and pins. Both are read separately, so a database without the columns
+  still loads its pages.
+- New `core/components/PhotoStrip.tsx`: the cover and the rest as a strip you swipe (scroll-snap), with arrows and
+  a "2 / 5" count. In the item's window (its own photos; without any, its place's) and in the place's card on the Map.
+- Not yet: adding or removing the extra photos in the edit forms. For now they are set by a community's migration.
+
+## v4.108.0 — 2026-11-21 — Subcircles have their own page, and their own meetings
+
+Oscar: "sub circles should have a subpage the same abilities as a circle subpage… like a russian doll effect so it's
+familiar… and a bread crumb on top so users can see their way back", and "set subcircles for meetings also so
+subcircles get their transcripts in their section".
+- **A subcircle's page** (M17, v4 look), at `/circles?c=<circle>&t=<subcircle>`, works like its circle's page one
+  level in. Its tabs:
+  - **Overview:** lead, people, open tasks, meeting notes and purpose.
+  - **People:** leads and members. Those who may manage it add people here.
+  - **Tasks:** the tasks and projects given to it.
+  - **Meetings:** the meeting notes set to it.
+
+  **Edit** is for those who may manage it. Every link to a subcircle now opens its page: the circle's Overview and
+  Subcircles tabs, and the subcircle list on each card (v4.104.0).
+- **A breadcrumb** on a circle's page (Circles › Kitchen) and on a subcircle's (Circles › Kitchen › Bakery) replaces
+  the "← Circles" link.
+- **Meetings can belong to a subcircle.** On a meeting's page, under Review this meeting, the leads now have a
+  **Subcircle** picker next to the circle, offering the chosen circle's subcircles or the whole circle. The meeting
+  then shows on that subcircle's page.
+- Migration `20261216000000_meeting_teams.sql` adds `meeting_transcripts.team_id` (subcircles only). Like a project's
+  subcircle, it sets the meeting's circle, and moving the meeting to another circle takes it off its subcircle
+  (`private.meeting_team_circle`). It's read on its own, so a community that hasn't applied it keeps its meeting and
+  circle pages.
+
+## v4.107.0 — 2026-11-21 — A meeting's page has the project manager too
+
+Oscar: "a privileged user [should] see project manager suggestions for all the things pending and have the same
+functionality in the meetings section, there should also be the ability to type to the agent what to do with it… that
+agent should be able to understand… circle, sub circle, person assigned, priority, date, status etc and change it".
+- **A meeting's page** (M18, v4 look) shows **Project manager · about these action items**, open, above the action
+  items. These are the board's open suggestions about this meeting's tasks, with the same Accept, Dismiss, Put it in,
+  field editing and Tell the assistant. Circle leads (for their circles) and admins decide; everyone else sees them.
+- **The board's project manager panel lists meetings' drafts too.** Under its suggestions, **Drafts to confirm** groups
+  every draft still waiting by meeting, newest first, with the meeting's circle and a count. Opening a meeting shows its
+  action items as the same rows as on its page (`ActionItemList`, shared), with the same fields, assistant line and
+  draft pill, plus a link to the meeting. They're loaded by one helper, `m18-meetings/lib/action-items.ts`, for both
+  pages, and only the drafts the viewer may change are listed.
+- **✦ What should the assistant do?** sits under a task's fields wherever they can be changed: in the project manager
+  panel and in a meeting's action items. Type what to do, like "give it to Ana, high priority, due Friday". The assistant
+  makes the change right there, with no chat pop-up. The fields reload with what changed marked, and a short list says
+  what it did. **Keep** it, or **Undo** puts it all back.
+- **The assistant (Do)** already changes a task's circle, subcircle, person, priority, due date and time, status and the
+  task it's part of. Now a change to a draft confirms it there too (Undo makes it a draft again), and on its cards a
+  team reads "subcircle".
+
+No migration.
+
+## v4.106.0 — 2026-11-21 — The project manager's tasks are editable at a glance
+
+Oscar didn't find the fields from v4.105.0 in the project manager panel: they were behind the "✎ Edit its tasks ·
+where they come from" link. Now, for a circle's leads and admins, each suggestion shows its tasks' fields (circle,
+subcircle, part of, person, priority, due, status) straight away, under what it suggests, marked "Draft · edit to
+confirm" for a draft. **Where this comes from** is back to a read-only view of each task's source. No migration.
+
+## v4.105.0 — 2026-11-21 — Change a task right where you review it
+
+Oscar: "on the project manager functionality, I want to be able to edit all the fields like circle, sub circle,
+person assigned to, priority, etc so we can edit it right away and move it along. i also want that same
+functionality in the meetings page - action items to confirm".
+- **New `TaskQuickEdit`** (M07): a task's Circle, Subcircle, Part of, Person, Priority, Due and Status as pickers.
+  Each change saves straight away and confirms a draft. Its placement rules live in `lib/task-edit.ts`, shared with
+  the Tasks list (v4.84.0) and the same as the task pop-up's: a subcircle or task brings its circle, and what no longer
+  fits the new circle is cleared.
+- **Project manager panel:** for a circle's leads and admins, **✎ Edit its tasks · where they come from** opens the
+  suggestion's tasks with their fields, next to the meeting each came from. Everyone else still sees the read-only
+  view.
+- **A meeting's action items** (v4 look): for those who may change a task, a draft shows its fields straight away, and
+  a confirmed one opens them with **Edit**. A changed or approved item stays in the list with its new values until the
+  page is reloaded.
+
+No migration.
+
+## v4.104.0 — 2026-11-21 — Subcircles on each circle's card, one click away
+
+Oscar: "showing the number of subcircles on each circle on the circles page… click the subcircle bubble and see the
+sub circles to be able to pick one directly and go to its page. or add a new subcircle". On the Circles page (M17,
+v4 look):
+- Each circle's card shows **N subcircles** beside open tasks and meetings, including 0, for everyone. Tasks and
+  meetings still need sign-in. The count used to be in the small line under the name, and only when there were some.
+- **Clicking the count** opens a small list of the circle's subcircles. Picking one opens the circle's Subcircles
+  tab (`?tab=subcircles&sub=<id>`), scrolled to that subcircle and outlined.
+- For the circle's leads and admins, the list ends with **Add a subcircle**. It opens the same tab with the
+  add form ready (`&add=1`).
+- Escape or a click outside closes the list. No migration.
+
+## v4.103.0 — 2026-11-21 — A merged task is deleted, not paused
+
+Oscar: "why are merged tasks in the pause column, lets just delete them". When the assistant merges one task into
+another (Do: `merge_projects`), the merged-away task used to be set to Paused with "(merged into …)" in its title.
+Now:
+- Its subtasks move into the other task, along with its updates, agreements, events and places.
+- Then it's deleted.
+- **Undo** puts it back whole, with everything that came from it.
+
+No migration. Protopia's two leftover merged tasks were empty and have been deleted by hand.
+
+## v4.102.0 — 2026-11-21 — The space: Amenities & tools and the Map behind one menu item
+
+Sonia: "we should also put the map and amenities and tools into 'the space' so we have less things on the side".
+- `nav.ts`: one item **The space** (`/amenities`, highlighted on `/map` too) replaces "Amenities & tools" and "Map".
+- New `core/components/SpaceTabs.tsx`: a switch under the heading of both pages (Amenities & tools | Map). It
+  replaces the "See the map" button in Browse. The pages keep their own headings and addresses.
+
+## v4.101.0 — 2026-11-21 — Home follows the menu (v4)
+
+Sonia: "this should be organized by the nav bar: community, then working together, and be less busy visually with
+different sizes but same colors; start from most attractive: meet members, calendar of events". In `HomeV4`
+(`web/src/modules/home/HomeV4.tsx`):
+- The pages come straight from `menuGroups` (`core/lib/nav.ts`), in its two groups with their labels and lines, and
+  with the menu's names and icons. A page added to the menu needs one line in `LINE` to show on Home.
+- Two sizes. Large first: Members (faces, head count), Calendar (the next three events), Operations (three projects
+  under way) and Governance (the open proposals and when they close). The rest are small rows; pages that open on
+  joining show a lock.
+- One colour: every icon tile and date block is the same grey.
+- "Happening now" is gone as a block; its events and votes live in the Calendar and Governance tiles.
+
+No migration.
+
+## v4.100.0 — 2026-11-21 — Meetings: names without the date; only real tasks (from Protopia, Sonia)
+
+- The assistant names a meeting without its date ("Kitchen lead handover", not "17.11.2026 Kitchen lead handover"):
+  the date is shown beside it. `lib/title.ts` (`withoutDate`) takes a date off the start or end of older or typed
+  names on the list, the meeting page and the second-brain note.
+- **Migration** `20261215000100_meeting_titles_without_date.sql`: takes the leading date off existing meeting names.
+- The assistant keeps a task only when it has a visible result, someone agreed to it, it is still to do, it is the
+  community's work and it isn't on the board yet. Fireflies' action items are checked against the transcript; when in
+  doubt, it's left out. The quote kept with a task is where it was agreed.
+
+## v4.99.0 — 2026-11-21 — A clearer menu: no look-alike arrows
+
+Sonia, on the slim menu: "the arrows are confusing". v4 only (`MenuV4`); `AppSideNav` is unchanged.
+- The open/slim switch is a `sidebar` icon (new in `v4/icons.ts`), the same in both states, with `aria-expanded`.
+  Open, it sits top right; in the rail it sits at the foot, above your photo. The rail's next step is a round
+  light-green `flag` button. Arrows now only mean "go there" (the next-step card, your name).
+- `.menu-v4 > * { flex-shrink: 0 }`: a rail taller than the window scrolls instead of flattening the next-step
+  button into an oval. Slightly tighter rail spacing.
+- The rail's names: one fixed label beside the hovered or focused icon (`.mv4-tip`, placed by `MenuV4`), instead
+  of the browser's slow `title` tooltip. Rail links carry `aria-label`, since their text is hidden.
+- The slim/open choice moved from `localStorage` to a `navCollapsed` cookie that `layout.tsx` reads, so the page
+  arrives slim instead of opening wide and shrinking. An older choice is moved over once.
+- Phone drawer (both menus): closes on Escape and when the page changes (back and forward too); in v4 the
+  keyboard focus moves to its close button when it opens.
+- No migration, no new setting, no new secret.
+- Second brain: this changes no knowledge (no decision, task, project, agreement, role, event or document), so
+  nothing lands there.
+
+## v4.98.0 — 2026-11-21 — Amenities & tools as a gallery
+
+Sonia, on a page of 20 near-identical dorm-bed cards: "this looks bad… the gallery needs to look amazing".
+- Browse cards lead with a 4:3 photo (the item's own, else its place's; without either a tinted tile with the
+  category's icon), with the availability as a badge on it and the name, facts and tags under it (`ItemMedia`).
+- Three or more items of one category whose names differ only in their last number show as one card
+  (`groupItems` in `BookingsV4.tsx`): "Dorm 1 – bed 1…10" is **Dorm 1** with 10 beds, "Room 1…9" is **Rooms 1–9**,
+  with "n of m free now" and a button per bed or room that opens it to book. No data changes.
+
+## v4.97.0 — 2026-11-21 — icon-check: one icon set, kept that way
+
+- **`cd web && npm run icon-check`** (`web/scripts/icon-check.mjs`): fails when a `.ts` or `.tsx` file under `web/src`
+  has an emoji outside a comment, or imports `lucide-react`. Allow list, with reasons, at the top of the script: the
+  changelog page (quotes old button names) and `m04-blueprint/lib/circle-setup.ts` (circle emoji for communities
+  without the v4 look). Text marks and arrows (✓ ✗ ☐ → ↕) pass.
+- Runs in the **Lint workflow** (step "Icons") and is part of the `verify` skill.
+- **`lucide-react` removed** from `web/package.json`: nothing imported it since v4.78.0 (`v4/lucide-compat.tsx` draws
+  the old names from the marker-line set).
+- New icon `info`; the two ℹ notes in Agreements use it. DESIGN-SYSTEM.md › v4 names the check. No migration.
+
+## v4.96.0 — 2026-11-21 — The last emoji on screens become icons
+
+v4.78.0 replaced emoji with the marker-line icons on most screens; these are the files it skipped. Every community.
+- **Screens:** the Blueprint editor (`BlueprintClient.tsx`: import buttons, warnings, fact tiles, side list, phone tabs,
+  light/dark switch), the older Home (`HomeClient.tsx`: module pills, access steps, badges, facts, the governance demo),
+  the older Governance body (`GovernanceClient.tsx`), the older Bookings screens (`BookingsClient`, `ItemModal`,
+  `ItemFormModal`), the older account menu (`AppTopBar.tsx`), the older dashboard's lock, the landing page's four
+  checks, and "Change time" on an event.
+- **The four governance checks** have one icon each everywhere: circles (consent), vote (majority), shield (expert
+  review), spark (AI check). They were ☉ ☑ △ ◇.
+- `CATEGORY_META` (`m15-bookings/lib/inventory.ts`): `emoji` is now `icon`, a name from the icon set (bed, wrench, building).
+- **Match reasons** on Members (`m01-network/lib/match-score.ts`) are words only ("Shared skill: carpentry").
+- **`InlineIcon` stays in its line of text:** `.v4-inl` is `inline-block`. The CSS reset makes every svg a block, so
+  outside a flex row the icon sat on a line of its own (place names in the calendar, among others).
+- Kept: text marks (✓ ✗ ☐ → ←), and circle emoji from the database for communities without the v4 look
+  (`circle-setup.ts`). No content, setting or permission changed. No migration.
+
+## v4.95.0 — 2026-11-21 — Admins choose a circle's seal
+
+The picker v4.81.0 left open ("set `circles.icon` in a community migration for now"). v4 only.
+- **`GlyphPicker`** (`core/components/v4/GlyphPicker.tsx`): every stamp as a seal in the circle's colour, or its first
+  letter. In **Blueprint › Circles › Edit** (`CirclesStep.tsx`, where v4 showed an emoji picker that no screen used)
+  and in the **circle's Edit window** on the Circles page (`UnitEditModal.tsx`, admins only: the `circles` table is
+  theirs to edit). The shared list is patched (`usePatchCircle`), so every screen shows the new seal at once.
+- **A new circle gets a first guess** from its name (`glyphFor`: "Kitchen" → pot, "Farming" → wheat); null shows the initial.
+- **Without the migration nothing breaks:** where `circles.icon` isn't there yet (`20261215000000_circle_icons.sql` not
+  applied) the picker doesn't show and `icon` is never sent; a failed write for that reason is skipped quietly
+  (`isMissingIconColumn`), and the rest of the circle still saves.
+- Blueprint › Circles shows each circle's seal in the list (v4); other communities keep the emoji and its picker.
+- `/design`: the picker with sample values. No migration, no new setting.
+
+## v4.93.0 — 2026-11-21 — Circle seals are stamps; the whole icon set on /design
+
+Sonia: "custom cool icons for each circle in the right colour … distinct from the nav bar icons".
+- **Circle glyphs redrawn as stamps** (`core/components/v4/circle-glyphs.ts`): solid cream shapes with details cut
+  out in the circle's colour, instead of the thin line the interface icons use. Same 13 keys (spiral, wheat, hammer,
+  pot, key, fire, megaphone, coins, broom, brush, ring, egg, bag), so nothing stored changes. `CIRCLE_GLYPH_LABEL`
+  names them for the pickers to come.
+- `Seal` (`CircleSeal.tsx`): the seal for a colour and a glyph you already have; `CircleSeal` uses it.
+- **`/design` shows every icon** at 16, 24 and 40px with its name, and every seal at 16, 24, 40 and 64px.
+- Icon review: `moon` redrawn (it was a thin sliver). The other twelve added in v4.78.0 hold up beside the originals.
+- DESIGN-SYSTEM.md › v4 › three layers: seals are stamps. No migration.
+
+## v4.88.0 — 2026-11-21 — Agents read the handoff notes first
+
+Oscar: "make sure sonias agent receives our messages and tells her so she cant miss it". `CLAUDE.md` and
+`AGENTS.md` now open with **Session start: handoff notes**. Every session first reads the community's
+`instance/handoff/open/`, and the agent's first reply tells the person who each note is from, quoting every line
+addressed to them, before anything else. Notes it has dealt with move to `done/`. Docs only.
+
+## v4.87.0 — 2026-11-21 — A tidier circle page
+
+Sonia, on the live v4.63.0 circle page: "this is messed up" (Overview) and "what are these" (Manuals & guides). v4 only.
+- Overview: Tasks and Coming up side by side; Purpose (when longer than its first line) and Subcircles (small cards)
+  below. The meeting-notes and project-manager links left the Overview (Meetings has "All notes →", Tasks the PM link).
+- Manuals & guides: a line saying they are the circle's notes in the second brain, grouped by topic (first subfolder)
+  with readable names ("running-at-100" → "Running at 100"); a topic's README is its "About …" entry.
+- A guide's page takes its title from the note's first heading and doesn't repeat it.
+
+## v4.84.0 — 2026-11-21 — Sort drafts right in the list
+
+Oscar: "on the drafts to confirm task board… set the status… talk with an ai in the bar… see circle, sub circle,
+task… and be able to change any of those. when user changes any of those, it is no longer a draft… leave the ones
+that are there showing the new status until a refresh".
+- In Operations › Tasks (M07), the list has **Circle**, **Subcircle** and **Part of** columns. For anyone who may
+  edit the task, those and **Status** are pickers right in the row. They follow the task pop-up's rules: a
+  subcircle or task brings its circle, and what no longer fits the new circle is cleared.
+- **✦ Tell the assistant** on each row sends a request to the assistant bar about that task.
+- Changing a draft confirms it. That covers the row's pickers, and changes the assistant makes to a draft task
+  (Do: rename, assign, date, status, move). Undoing a Do change makes it a draft again.
+- With **Only drafts to confirm** on, a confirmed or changed draft stays in the list, marked ✓ Confirmed with its new
+  values, until the page is reloaded. No migration.
+
 ## v4.83.0 — 2026-11-21 — About reads as chapters
 
 Only for communities with `"design": "v4"` (`AboutV4`). No migration.

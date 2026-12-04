@@ -1,5 +1,6 @@
 import { isTaskOverdue } from '@/core/lib/tasks'
 import { meetingCountsByCircle } from '@/modules/m18-meetings/lib/counts'
+import { loadDecisions } from '@/modules/m07-ops/lib/decisions'
 import { createClient } from '@/core/lib/supabase/server'
 import OpsClient from '@/modules/m07-ops/OpsClient'
 import { isOpsAdmin, isJoiningOrAbove } from '@/core/lib/roles'
@@ -7,7 +8,6 @@ import { promoteToMemberIfEligible } from '@/core/lib/promotions'
 import { isActiveProject } from '@/core/lib/project-status'
 import { fetchCircleDirectory } from '@/core/lib/ops-permissions'
 import type { SubscriberProfile } from '@/modules/m07-ops/types'
-import { loadProjectManager } from '@/modules/m07-ops/lib/pm-data'
 import { loadTaskOptions } from '@/modules/m07-ops/lib/task-options'
 import { MEMBER_SELECT, toMember } from '@/modules/m17-org/lib/org'
 
@@ -36,15 +36,16 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
 
   const { data: projects } = await supabase
     .from('projects')
-    .select('id, title, description, status, open_for_collaborators, circle, team_id, is_chores, needs, deadline, sprint_name, created_at, created_by, lead_user_id')
+    .select('id, title, description, status, open_for_collaborators, circle, team_id, is_chores, needs, deadline, sprint_name, created_at, created_by, lead_user_id, tags')
     .order('created_at', { ascending: false })
 
   const { data: deliverablesRaw } = await supabase
     .from('deliverables')
-    .select('id, project_id, title, assignee_id, assignee_name, team_id, created_by, priority, due_date, due_time, circle, needs_review, status, progress, notes, source, source_meeting_id, source_item, user_profiles(username, first_name)')
+    .select('id, project_id, title, assignee_id, assignee_name, team_id, created_by, priority, due_date, due_time, circle, needs_review, status, progress, notes, source, source_meeting_id, source_item, tags, created_at, user_profiles(username, first_name)')
     .order('due_date', { ascending: true })
 
-  const deliverables = (deliverablesRaw ?? []).map((d: any) => ({
+  // Visitors don't see who a task is assigned to (decision #73)
+  const deliverables = (deliverablesRaw ?? []).map((d: any) => (user ? d : { ...d, assignee_id: null, assignee_name: null, user_profiles: null })).map((d: any) => ({
     id: d.id as string,
     project_id: (d.project_id ?? null) as string | null,
     title: d.title as string,
@@ -64,6 +65,8 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
     needs_review: !!d.needs_review,
     status: (d.status as string) ?? 'backlog',
     progress: d.progress as number | null,
+    tags: (d.tags ?? []) as string[],
+    created_at: (d.created_at ?? null) as string | null,
     assignee_username: d.user_profiles?.username ?? null,
   }))
 
@@ -120,7 +123,8 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
 
   const sprintName = allProjects.find(p => p.sprint_name)?.sprint_name ?? null
   const circleDirectory = await fetchCircleDirectory(supabase)
-  const pm = user ? await loadProjectManager(supabase) : { suggestions: [], actions: [] }
+  // Everything to decide, as one list (v4.114.0): drafts and the project manager's suggestions, each task once
+  const pm = user ? await loadDecisions(supabase, { id: user.id, role: userRole, leadCircles }, { all: true }) : { rows: [], suggestions: [], actions: [] }
 
   return (
     <OpsClient
@@ -145,6 +149,7 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
       initialCircle={circle ?? null}
       pmSuggestions={pm.suggestions}
       pmActions={pm.actions}
+      decisions={pm.rows}
       initialTaskId={task ?? null}
       initialView={view === 'tasks' ? 'tasks' : 'projects'}
       {...await loadCircleMembers(supabase)}

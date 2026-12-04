@@ -14,5 +14,5 @@ Everything here is Protopia's own; the rest of the repo is MyCoNet core
 | Path | What |
 |---|---|
 | `config.jsonc` | Settings (name, URL, Cloudflare and Supabase IDs) |
-| `log.md` | Protopia's change log |
+| `log/` | Protopia's change log, one file per entry (`log/README.md`); `log.md` is the archive up to 2026-11-25 |
 | `CONTRIBUTING.md` | How to work on this repo (branches, PRs, core vs instance) |

@@ -3,21 +3,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/core/lib/supabase/client'
-import type { Booking, BookingCategory, BookingItem, BookingsTab, PersonLite } from './types'
+import type { Booking, BookingCategory, BookingItem, BookingsTab, PersonLite, AroundPlace } from './types'
 import { scopeForCategory, type BookingScope } from './lib/inventory'
 import {
-  CATEGORY_META, SCOPE_META, STATUS_META, bookingErrorMessage, canAddItems, canBook, canManageItem,
+  CATEGORY_META, SCOPE_META, STATUS_META, bookingErrorMessage, canAddItems, canBook, canDecideItem, canManageItem,
   fmtBookingRange, isHolding, personName,
 } from './lib/inventory'
 import { BOOKING_SELECT, ITEM_SELECT, toBooking, toItem } from './lib/queries'
 import { ItemModal } from './ItemModal'
 import { ItemFormModal, type ItemPayload } from './ItemFormModal'
 import { modLabel } from '@/core/lib/module-label'
-import { DESIGN } from '@/core/lib/instance'
+import { DESIGN, DESIGN_REVIEW } from '@/core/lib/instance'
+import { tagLabel } from './lib/tag-labels'
 import BookingsV4 from './BookingsV4'
+import { Icon, InlineIcon } from '@/core/components/v4'
 
 export default function BookingsClient({
-  scope, initialItems, initialBookings, userId, me, role, leadCircles, initialTab, initialCategory, initialItemId, admin = false, siteMapUrl = null,
+  scope, initialItems, initialBookings, userId, me, role, leadCircles, initialTab, initialCategory, initialItemId, admin = false, embedded = false, siteMapUrl = null, around = [],
 }: {
   scope: BookingScope
   initialItems: BookingItem[]
@@ -31,8 +33,12 @@ export default function BookingsClient({
   initialItemId: string | null
   /** Admin › Bookings (v4): only the requests and the inventory, at /admin/bookings */
   admin?: boolean
+  /** Inside another admin page (Stays › Rooms): no page header of its own */
+  embedded?: boolean
   /** The picture of the land for the Amenities map (v4.43.0) */
   siteMapUrl?: string | null
+  /** Map places with nothing to book, listed under Spaces */
+  around?: AroundPlace[]
 }) {
   const supabase = createClient()
   const [items, setItems] = useState(initialItems)
@@ -41,7 +47,7 @@ export default function BookingsClient({
   const [bookings, setBookings] = useState(initialBookings)
   const isManager = canAddItems(role)
   const [tab, setTab] = useState<BookingsTab>(admin ? 'manage' : initialTab === 'manage' && !isManager ? 'browse' : initialTab)
-  const path = admin ? '/admin/bookings' : scopeMeta.path
+  const path = admin ? (scope === 'stays' ? '/admin/bookings/rooms' : scope === 'resources' ? '/admin/bookings/tools' : '/admin/bookings') : scopeMeta.path
   const [category, setCategory] = useState<BookingCategory | null>(initialCategory)
   const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -81,14 +87,15 @@ export default function BookingsClient({
   const q = query.trim().toLowerCase()
   const shown = inCategory
     .filter(i => !tag || i.tags.includes(tag))
-    .filter(i => !q || [i.name, i.description ?? '', i.location ?? '', ...i.tags].some(s => s.toLowerCase().includes(q)))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    // Under the design review the tags' plain words match too ("women" finds `female`)
+    .filter(i => !q || [i.name, i.description ?? '', i.location ?? '', ...i.tags, ...(DESIGN_REVIEW ? i.tags.map(tagLabel) : [])].some(s => s.toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
 
   const myBookings = userId ? bookings.filter(b => b.user_id === userId && inScope(b)) : []
   const myUpcoming = now ? myBookings.filter(b => isHolding(b) && new Date(b.ends_at) > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : []
   const myPast = now ? myBookings.filter(b => !myUpcoming.includes(b)).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).slice(0, 20) : []
   const pending = bookings
-    .filter(b => b.status === 'pending' && inScope(b) && (() => { const it = itemById.get(b.item_id); return it && canManageItem(it, userId, role, leadCircles) })())
+    .filter(b => b.status === 'pending' && inScope(b) && (() => { const it = itemById.get(b.item_id); return it && canDecideItem(it, userId, role, leadCircles) })())
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
 
   const openItem = openId ? itemById.get(openId) ?? null : null
@@ -103,16 +110,16 @@ export default function BookingsClient({
       return { text: `In use until ${new Date(current.ends_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, color: '#b45309' }
     }
     if (holding.length) return { text: `Free now · next booking ${new Date(holding[0].starts_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`, color: '#16a34a' }
-    return { text: 'Free now', color: '#16a34a' }
+    return { text: 'Available now', color: '#16a34a' }
   }
 
-  async function book(item: BookingItem, startsAt: Date, endsAt: Date, note: string): Promise<string | null> {
+  async function book(item: BookingItem, startsAt: Date, endsAt: Date, note: string, guests = 1): Promise<string | null> {
     if (!userId) return 'Sign in to book.'
     const { data, error } = await supabase.from('bookings')
-      .insert({ item_id: item.id, user_id: userId, starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(), note: note || null })
+      .insert({ item_id: item.id, user_id: userId, starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(), note: note || null, ...(guests > 1 ? { guests } : {}) })
       .select(BOOKING_SELECT).single()
     if (error) return bookingErrorMessage(error)
-    setBookings(list => [...list, { ...toBooking(data), person: me }])
+    setBookings(list => [...list, { ...toBooking(data), person: me, guests }])
     return null
   }
 
@@ -122,7 +129,7 @@ export default function BookingsClient({
       setToast(error ? bookingErrorMessage(error) : 'That change didn’t save.')
       return
     }
-    const saved = toBooking(data[0])
+    const saved: Booking = { ...toBooking(data[0]), guests: b.guests }
     setBookings(list => list.map(x => (x.id === saved.id ? saved : x)))
     setToast(okMsg)
   }
@@ -140,6 +147,8 @@ export default function BookingsClient({
     }
     const { data, error } = await supabase.from('booking_items').update({ photo_url: url }).eq('id', item.id).select('id')
     if (error || !data?.length) return new Error('The photo didn’t save.')
+    // An uploaded photo is no longer a stand-in drawing (v4.116.0); older databases have no such column, so no error check
+    await supabase.from('booking_items').update({ photo_drawn: false }).eq('id', item.id)
     if (old) await supabase.storage.from('branding').remove([old])
     return url
   }
@@ -150,11 +159,11 @@ export default function BookingsClient({
       const { data, error } = await supabase.from('booking_items').update(payload).eq('id', existing.id).select(ITEM_SELECT)
       if (error) return bookingErrorMessage(error)
       if (!data?.length) return 'You can’t edit this item. Admins, and circle leads of its circle, can.'
-      let saved: BookingItem = { ...existing, ...toItem(data[0]) }
+      let saved: BookingItem = { ...existing, ...toItem(data[0]), stay_prices: payload.stay_prices, admins_approve: payload.admins_approve ?? existing.admins_approve }
       if (photo) {
         const res = await saveItemPhoto(saved, photo)
         if (res instanceof Error) return res.message
-        saved = { ...saved, photo_url: res }
+        saved = { ...saved, photo_url: res, photo_drawn: false }
       }
       setItems(list => list.map(i => (i.id === saved.id ? saved : i)))
       setForm(null)
@@ -168,11 +177,11 @@ export default function BookingsClient({
         ? 'Circle leads can only add items to circles they lead, or with no circle.'
         : bookingErrorMessage(error)
     }
-    let saved: BookingItem = toItem(data)
+    let saved: BookingItem = { ...toItem(data), stay_prices: payload.stay_prices, admins_approve: payload.admins_approve ?? false }
     if (photo && photo !== 'remove') {
       const res = await saveItemPhoto(saved, photo)
       if (res instanceof Error) setToast(res.message)
-      else saved = { ...saved, photo_url: res }
+      else saved = { ...saved, photo_url: res, photo_drawn: false }
     }
     if (!CATEGORIES.includes(saved.category)) {
       // Added from the other page's category — send them where it lives
@@ -224,7 +233,8 @@ export default function BookingsClient({
       setToast('That change didn’t save.')
       return
     }
-    const saved = toItem(data[0])
+    // Keep what ITEM_SELECT doesn't read back (photos, pin, prices)
+    const saved: BookingItem = { ...item, ...toItem(data[0]) }
     setItems(list => list.map(i => (i.id === saved.id ? saved : i)))
     setToast(saved.is_active ? 'Item restored' : 'Item archived — it’s hidden from members')
   }
@@ -243,7 +253,7 @@ export default function BookingsClient({
             role={role}
             canManage={canManageItem(openItem, userId, role, leadCircles)}
             onClose={() => setOpenId(null)}
-            onBook={(s, e, note) => book(openItem, s, e, note)}
+            onBook={(s, e, note, guests) => book(openItem, s, e, note, guests)}
             onEdit={() => setForm({ existing: openItem })}
             onToggleActive={() => toggleActive(openItem)}
           />
@@ -266,13 +276,13 @@ export default function BookingsClient({
       <BookingsV4
         modals={modals}
         vm={{
-          admin, heading: scopeMeta.heading, categories: CATEGORIES, activeItems, scopeItems, shown, bookings, itemById, tagsHere,
+          admin, embedded, scope, heading: scopeMeta.heading, categories: CATEGORIES, activeItems, scopeItems, shown, bookings, itemById, tagsHere,
           myUpcoming, myPast, pending, now, userId, role, leadCircles, isManager, canBookHere: canBook(role),
           tab, category, tag, query, toast, availability,
           setTab, setCategory, setTag, setQuery,
           open: setOpenId, add: () => setForm({ existing: null }), edit: i => setForm({ existing: i }),
           toggleActive, setStatus: (b, st, msg) => { void setStatus(b, st, msg) },
-          mapUrl, setPin: (i, x, y) => { void setPin(i, x, y) }, setMapPicture: f => { void setMapPicture(f) },
+          around, mapUrl, setPin: (i, x, y) => { void setPin(i, x, y) }, setMapPicture: f => { void setMapPicture(f) },
           isAdmin: role === 'admin', canManage: i => canManageItem(i, userId, role, leadCircles),
         }}
       />
@@ -300,7 +310,7 @@ export default function BookingsClient({
     const status = STATUS_META[b.status]
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 10, padding: '12px 14px' }}>
-        <div style={{ fontSize: 22 }}>{item ? CATEGORY_META[item.category].emoji : '📦'}</div>
+        <div style={{ color: 'var(--ink-2)', display: 'grid' }}><Icon name={item ? CATEGORY_META[item.category].icon : 'box'} size={22} /></div>
         <div style={{ flex: 1, minWidth: 180 }}>
           <button onClick={() => item && setOpenId(item.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 14, fontWeight: 700, color: 'var(--ink)', textAlign: 'left' }}>
             {item?.name ?? 'Removed item'}
@@ -345,7 +355,7 @@ export default function BookingsClient({
         </div>
       ) : !canBook(role) && (
         <div style={{ fontSize: 13, color: 'var(--ink-2)', background: 'var(--bg-2)', border: '1px solid var(--rule)', borderRadius: 10, padding: '10px 14px', marginBottom: 16 }}>
-          🔒 Booking opens when you’re a joining member. <Link href="/join" style={{ color: 'var(--bk-accent)', fontWeight: 600 }}>Start joining →</Link>
+          <InlineIcon name="lock" />Booking opens when you’re a joining member. <Link href="/join" style={{ color: 'var(--bk-accent)', fontWeight: 600 }}>Start joining →</Link>
         </div>
       )}
 
@@ -359,7 +369,7 @@ export default function BookingsClient({
         )}
         {isManager && (
           <button onClick={() => setTab('manage')} style={tabStyle(tab === 'manage')}>
-            Manage{pending.length > 0 && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: '#fff', background: '#d97706', borderRadius: 20, padding: '1px 7px' }}>{pending.length}</span>}
+            Manage{pending.length > 0 && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: '#fff', background: 'var(--rv-count, #d97706)', borderRadius: 20, padding: '1px 7px' }}>{pending.length}</span>}
           </button>
         )}
       </div>}
@@ -372,7 +382,7 @@ export default function BookingsClient({
               {CATEGORIES.length > 1 && <button onClick={() => { setCategory(null); setTag(null) }} style={pill(category === null)}>All</button>}
               {CATEGORIES.length > 1 && CATEGORIES.map(c => (
                 <button key={c} onClick={() => { setCategory(c); setTag(null) }} style={pill(category === c, CATEGORY_META[c].color)}>
-                  {CATEGORY_META[c].emoji} {CATEGORY_META[c].label}
+                  <InlineIcon name={CATEGORY_META[c].icon} />{CATEGORY_META[c].label}
                 </button>
               ))}
             </div>
@@ -411,13 +421,13 @@ export default function BookingsClient({
                     borderTop: `3px solid ${meta.color}`, borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6,
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: meta.color }}>{meta.emoji} {meta.label}</span>
-                      {item.requires_approval && <span style={{ fontSize: 10, color: 'var(--ink-4)' }}>✋ approval</span>}
+                      <span style={{ fontSize: 11, fontWeight: 700, color: meta.color }}><InlineIcon name={meta.icon} />{meta.label}</span>
+                      {item.requires_approval && <span style={{ fontSize: 10, color: 'var(--ink-4)' }}><InlineIcon name="hand" />approval</span>}
                     </div>
                     <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{item.name}</div>
                     {(item.location || item.capacity) && (
                       <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-                        {item.location && <>📍 {item.location}</>}{item.location && item.capacity ? ' · ' : ''}{item.capacity && <>👥 {item.capacity}</>}
+                        {item.location && <><InlineIcon name="pin" />{item.location}</>}{item.location && item.capacity ? ' · ' : ''}{item.capacity && <><InlineIcon name="users" />{item.capacity}</>}
                       </div>
                     )}
                     {item.tags.length > 0 && (
@@ -488,10 +498,10 @@ export default function BookingsClient({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {scopeItems
                 .filter(i => canManageItem(i, userId, role, leadCircles))
-                .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name))
+                .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }))
                 .map(i => (
                   <div key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 8, padding: '9px 12px', opacity: i.is_active ? 1 : 0.6 }}>
-                    <span>{CATEGORY_META[i.category].emoji}</span>
+                    <Icon name={CATEGORY_META[i.category].icon} size={16} />
                     <button onClick={() => setOpenId(i.id)} style={{ flex: 1, minWidth: 140, textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
                       {i.name}{!i.is_active && <span style={{ fontSize: 11, color: '#dc2626', marginLeft: 6 }}>archived</span>}
                     </button>
@@ -515,7 +525,7 @@ export default function BookingsClient({
           role={role}
           canManage={canManageItem(openItem, userId, role, leadCircles)}
           onClose={() => setOpenId(null)}
-          onBook={(s, e, note) => book(openItem, s, e, note)}
+          onBook={(s, e, note, guests) => book(openItem, s, e, note, guests)}
           onEdit={() => setForm({ existing: openItem })}
           onToggleActive={() => toggleActive(openItem)}
         />

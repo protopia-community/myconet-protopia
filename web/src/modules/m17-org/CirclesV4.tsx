@@ -1,4 +1,5 @@
 'use client'
+import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
 import { useEffect, useState } from 'react'
@@ -8,7 +9,6 @@ import { createClient } from '@/core/lib/supabase/client'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { CircleLeadName } from '@/core/components/CircleLeadName'
 import { AddCircleButton } from '@/modules/m04-blueprint/AddCircleButton'
-import { MeetingNotesLink } from '@/modules/m18-meetings/MeetingNotesLink'
 import { PmLink } from '@/modules/m07-ops/PmLink'
 import { Button, Chip, Icon, PageHeader, SectionHead, StatusPill, Tag, statusFromDb } from '@/core/components/v4'
 import type { CircleSlug } from '@/core/lib/circles'
@@ -17,6 +17,7 @@ import type { OrgMember, OrgPerson, OrgUnit } from './types'
 import type { JoinRequest } from './JoinRequests'
 import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
+import { AddCircleLead, RemoveLeadButton, useCircleLeads } from './CircleLeadsEditor'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
 import { isActiveProject } from '@/core/lib/project-status'
@@ -68,6 +69,23 @@ const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : is
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
+/** Where you are, and the way back (v4.108.0): Circles › a circle › a subcircle. The last is where you are. */
+function Crumbs({ trail }: { trail: { label: string; href?: string }[] }) {
+  const router = useRouter()
+  return (
+    <nav className="cv4-crumbs" aria-label="Breadcrumb">
+      {trail.map((x, i) => (
+        <span key={i} className="cv4-crumbs__item">
+          {i > 0 && <Icon name="right" size={12} className="cv4-crumbs__sep" />}
+          {x.href ? <Link href={x.href} onClick={e => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); router.push(x.href!) } }}>{x.label}</Link> : <b aria-current="page">{x.label}</b>}
+        </span>
+      ))}
+    </nav>
+  )
+}
+/** A subcircle's page */
+const subHref = (c: string, teamId: string) => `/circles?c=${encodeURIComponent(c)}&t=${teamId}`
+
 function Av({ name, url, color, size }: { name: string; url?: string; color?: string; size?: 'lg' }) {
   const cls = `v4-avatar cv4-av${size === 'lg' ? ' cv4-av--lg' : ''}`
   if (url) return <img className={cls} src={url} alt="" title={name} loading="lazy" />
@@ -85,6 +103,9 @@ export default function CirclesV4(p: Props) {
   const circles = useCircles()
   const params = useSearchParams()
   const open = params.get('c')
+  // A subcircle's own page (v4.108.0): /circles?c=<circle>&t=<subcircle>
+  const sub = params.get('t')
+  if (open && circles.has(open) && sub && p.units.some(u => u.id === sub && u.kind === 'team' && u.circle === open)) return <SubcirclePage key={sub} {...p} slug={open} teamId={sub} />
   if (open && circles.has(open)) return <CirclePage key={open} {...p} slug={open} />
   return <CircleCards {...p} />
 }
@@ -118,7 +139,18 @@ function useCircleFacts(p: Props) {
 
 function CircleCards(p: Props) {
   const circles = useCircles()
+  const router = useRouter()
   const f = useCircleFacts(p)
+  // The subcircles bubble on a card, open (v4.104.0): pick one to go to it, or add one
+  const [subsOf, setSubsOf] = useState<string | null>(null)
+  useEffect(() => {
+    if (!subsOf) return
+    const close = (e: Event) => { if (!(e.target as HTMLElement).closest?.('.cv4-subpick')) setSubsOf(null) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSubsOf(null) }
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', esc) }
+  }, [subsOf])
   const steward = circles.list.find(c => c.is_steward) ?? null
   const order = [...(steward ? [steward.slug] : []), ...circles.slugs.filter(c => c !== steward?.slug)]
   const mine = order.filter(f.inCircle)
@@ -129,7 +161,7 @@ function CircleCards(p: Props) {
       <PageHeader
         eyebrow="Community"
         title="Circles"
-        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
+        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{!DESIGN_REVIEW && mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
         actions={p.role === 'admin' ? <AddCircleButton /> : undefined}
       />
 
@@ -152,7 +184,7 @@ function CircleCards(p: Props) {
                 <CircleSeal slug={c} size={40} className="cv4-seal" />
                 <div className="cv4-card__name">
                   <b>{meta.label}</b>
-                  <small>{[c === steward?.slug ? 'Looks after every circle' : null, teams.length ? plural(teams.length, 'subcircle') : null].filter(Boolean).join(' · ') || 'Circle'}</small>
+                  <small>{c === steward?.slug ? 'Looks after every circle' : 'Circle'}</small>
                 </div>
                 <span className="v4-tags cv4-card__tags">
                   {asking > 0 && <Tag icon="hand">{asking} asking</Tag>}
@@ -170,7 +202,7 @@ function CircleCards(p: Props) {
                       <span className="cv4-avs">{leads.slice(0, 3).map(x => <Av key={x.id} name={x.name} url={f.avatar(x.id)} color={meta.color} />)}</span>
                       <span>{leads.map(l => first(l.name)).join(', ')}</span>
                     </span>
-                  ) : <span className="cv4-muted">{leadName ? `${leadName} (not on MyCoNet yet)` : 'No lead yet'}</span>}
+                  ) : <span className="cv4-muted">{leadName ? `${leadName} (not on the portal yet)` : 'No lead yet'}</span>}
                 </div>
                 <div className="cv4-fact">
                   <small>Members</small>
@@ -186,12 +218,45 @@ function CircleCards(p: Props) {
                 </div>
               </div>
 
-              {signedIn && (
-                <div className="cv4-stats">
+              {/* How many subcircles, for everyone (v4.104.0: Oscar wanted the number on each circle); tasks and meetings when signed in */}
+              <div className="cv4-stats">
+                {(() => {
+                  const label = <><Icon name="circles" size={15} /><b>{teams.length}</b> {teams.length === 1 ? 'subcircle' : 'subcircles'}</>
+                  const mayAdd = canLeadCircle(c, p.role, p.leadCircles)
+                  // Design review: "0 subcircles" on every card says nothing; leave it out
+                  if (!teams.length && !mayAdd) return DESIGN_REVIEW ? null : <span className="cv4-stat">{label}</span>
+                  // Inside the card's link: these are buttons that stop the card from opening, and go where they say
+                  const goTo = (e: React.MouseEvent, href: string) => { e.preventDefault(); e.stopPropagation(); setSubsOf(null); router.push(href) }
+                  const base = `/circles?c=${encodeURIComponent(c)}&tab=subcircles`
+                  return (
+                    <span className="cv4-subpick">
+                      <button type="button" className="cv4-stat cv4-stat--btn" aria-expanded={subsOf === c} aria-haspopup="menu"
+                        onClick={e => { e.preventDefault(); e.stopPropagation(); setSubsOf(subsOf === c ? null : c) }}>
+                        {label}<Icon name="down" size={13} />
+                      </button>
+                      {subsOf === c && (
+                        <span className="cv4-subpick__menu" role="menu">
+                          {teams.map(t => (
+                            <button key={t.id} type="button" role="menuitem" className="cv4-subpick__item" onClick={e => goTo(e, subHref(c, t.id))}>
+                              <span>{t.name}</span><small>{plural(f.membersOf(t.id).length, 'person', 'people')}</small>
+                            </button>
+                          ))}
+                          {!teams.length && <span className="cv4-subpick__empty">No subcircles yet</span>}
+                          {mayAdd && (
+                            <button type="button" role="menuitem" className="cv4-subpick__item cv4-subpick__add" onClick={e => goTo(e, `${base}&add=1`)}>
+                              <Icon name="plus" size={14} /><span>Add a subcircle</span>
+                            </button>
+                          )}
+                        </span>
+                      )}
+                    </span>
+                  )
+                })()}
+                {signedIn && <>
                   <span className="cv4-stat"><Icon name="tasks" size={15} /><b>{tasks}</b> open {tasks === 1 ? 'task' : 'tasks'}</span>
                   <span className="cv4-stat"><Icon name="calendar" size={15} /><b>{notes}</b> {notes === 1 ? 'meeting' : 'meetings'}{next && <em suppressHydrationWarning> · next {day(next.starts_at)}</em>}</span>
-                </div>
-              )}
+                </>}
+              </div>
             </Link>
           )
         })}
@@ -223,7 +288,6 @@ function CircleCards(p: Props) {
 
 function CirclePage(p: Props & { slug: string }) {
   const circles = useCircles()
-  const router = useRouter()
   const params = useSearchParams()
   const f = useCircleFacts(p)
   const c = p.slug
@@ -233,6 +297,8 @@ function CirclePage(p: Props & { slug: string }) {
   const leads = ppl.filter(x => x.lead)
   const teams = f.teamsOf(c)
   const manage = canLeadCircle(c, p.role, p.leadCircles)
+  // Admins and this circle's leads edit its lead list (set_circle_lead)
+  const leadEdit = useCircleLeads(c)
   const inIt = f.inCircle(c)
   const reqs = p.requests.filter(r => r.circle === c)
   const projects = p.projects.filter(x => x.circle === c)
@@ -260,6 +326,20 @@ function CirclePage(p: Props & { slug: string }) {
     if (t === 'overview') q.delete('tab'); else q.set('tab', t)
     window.history.replaceState(null, '', `/circles?${q.toString()}`)
   }
+
+  // From a card's subcircles bubble (v4.104.0): ?sub=<id> scrolls to that subcircle and marks it; ?add=1 opens
+  // "Add subcircle" for those who may. Both leave the address once used.
+  const picked = params.get('sub')
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('add') === '1') {
+      if (manage) p.onEdit(null, c)
+      q.delete('add'); window.history.replaceState(null, '', `/circles?${q.toString()}`)
+    }
+    if (picked) document.getElementById(`sub-${picked}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // Once, when the page opens
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Your own request to join this circle (members ask; leads answer)
   const [asked, setAsked] = useState<boolean | null>(null)
@@ -299,6 +379,8 @@ function CirclePage(p: Props & { slug: string }) {
 
   const joinAction = !p.userId ? null
     : inIt ? <Tag icon="check">You’re a member</Tag>
+    // Asking to join a circle opens at joining member (decision #77)
+    : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Ask to join once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
     : asked ? <Button variant="secondary" onClick={withdraw} disabled={busy === 'ask'}>Asked · withdraw</Button>
     : asked === false ? <Button onClick={() => setAsking(a => !a)}>Ask to join</Button>
     : null
@@ -344,16 +426,10 @@ function CirclePage(p: Props & { slug: string }) {
       </Link>
     )
   }
-  const quickLinks = (p.meetingCounts || p.pmCounts?.[c]) ? (
-    <div className="v4-tags cv4-links">
-      {p.meetingCounts && <MeetingNotesLink circle={c} count={p.meetingCounts[c]} color={meta.color} />}
-      <PmLink circle={c} count={p.pmCounts?.[c]} color={meta.color} />
-    </div>
-  ) : null
 
   return (
     <div className="v4-page v4-page--wide cv4" style={{ ['--c' as string]: meta.color }}>
-      <Link href="/circles" className="v4-back" onClick={e => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); router.push('/circles') } }}><Icon name="left" size={14} />Circles</Link>
+      <Crumbs trail={[{ label: 'Circles', href: '/circles' }, { label: meta.label }]} />
       <header className="v4-ph cv4-head">
         <div className="v4-ph__row">
           <div className="cv4-head__main">
@@ -395,7 +471,7 @@ function CirclePage(p: Props & { slug: string }) {
             <button type="button" className="v4-card cv4-tile" onClick={() => go('people')}>
               <small>Lead</small>
               {leads.length ? <span className="cv4-lead"><span className="cv4-avs">{leads.slice(0, 3).map(x => <Av key={x.id} name={x.name} url={f.avatar(x.id)} color={meta.color} />)}</span><b>{leads.map(l => first(l.name)).join(', ')}</b></span>
-                : <b className="cv4-muted">{leadName ? `${leadName} (not on MyCoNet yet)` : 'No lead yet'}</b>}
+                : <b className="cv4-muted">{leadName ? `${leadName} (not on the portal yet)` : 'No lead yet'}</b>}
             </button>
             <button type="button" className="v4-card cv4-tile" onClick={() => go('people')}>
               <small>Members</small>
@@ -420,53 +496,61 @@ function CirclePage(p: Props & { slug: string }) {
 
           <div className="cv4-split">
             <div>
-              {cu?.description && cu.description.replace(/\s+/g, ' ').trim() !== firstSentence(cu.description) && (
-                <>
-                  <SectionHead title="Purpose" />
-                  <div className="v4-card cv4-purpose"><p className="cv4-pre">{cu.description}</p></div>
-                </>
-              )}
-              {quickLinks}
-              {teams.length > 0 && (
-                <>
-                  <SectionHead title={`Subcircles · ${teams.length}`} />
-                  <div className="v4-list">
-                    {teams.map(t => (
-                      <button key={t.id} type="button" className="v4-row v4-row--click" onClick={() => go('subcircles')}>
-                        <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="users" /></span></span>
-                        <span className="v4-row__main"><b>{t.name}</b><small>{plural(f.membersOf(t.id).length, 'person', 'people')}</small></span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+              <div className="v4-sec"><h2>Tasks</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('tasks')}>All tasks →</button></div>
+              {!signedIn ? <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see this circle’s tasks.</p>
+                : taskItems.length ? <div className="v4-list">{taskItems.slice(0, 4).map(itemRow)}</div> : <p className="v4-hint">No open tasks.</p>}
             </div>
             <div>
-              <div className="v4-sec"><h2>Tasks</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('tasks')}>All tasks →</button></div>
-              {taskItems.length ? <div className="v4-list">{taskItems.slice(0, 4).map(itemRow)}</div> : <p className="v4-hint">No open tasks.</p>}
               <div className="v4-sec"><h2>Coming up</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('meetings')}>All meetings →</button></div>
-              {upcoming.length ? <div className="v4-list">{upcoming.slice(0, 3).map(eventRow)}</div> : <p className="v4-hint">Nothing on the calendar for this circle.</p>}
+              {upcoming.length ? <div className="v4-list">{upcoming.slice(0, 4).map(eventRow)}</div> : <p className="v4-hint">Nothing on the calendar for this circle.</p>}
             </div>
           </div>
+
+          {cu?.description && cu.description.replace(/\s+/g, ' ').trim() !== firstSentence(cu.description) && (
+            <>
+              <SectionHead title="Purpose" />
+              <div className="v4-card cv4-purpose"><p className="cv4-pre">{cu.description}</p></div>
+            </>
+          )}
+          {teams.length > 0 && (
+            <>
+              <div className="v4-sec"><h2>Subcircles · {teams.length}</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('subcircles')}>All subcircles →</button></div>
+              <div className="cv4-minis">
+                {teams.map(t => (
+                  <Link key={t.id} href={subHref(c, t.id)} className="v4-card v4-card--link cv4-mini">
+                    <b>{t.name}</b><small>{plural(f.membersOf(t.id).length, 'person', 'people')}</small>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
 
       {tab === 'guides' && (
         <>
           <SectionHead title="Manuals & guides" />
-          {!signedIn ? <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to read this circle’s guides.</p>
-            : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Guides open once you’ve <Link href="/join">joined</Link>.</p>
+          {!signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read this circle’s guides.</>}</p>
+            : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
             : p.extras?.guides == null ? <p className="v4-hint">This community hasn’t connected its second brain yet, so there are no guides to show.</p>
             : p.extras.guides.length ? (
-              <div className="v4-list">
-                {p.extras.guides.map(g => (
-                  <Link key={g.path} href={`/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(g.path)}`} className="v4-row v4-row--click">
-                    <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="book" /></span></span>
-                    <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
-                    <span className="v4-row__trail"><Icon name="right" size={14} /></span>
-                  </Link>
+              <>
+                <p className="v4-hint cv4-gap">What the {meta.label} circle keeps in the second brain (folder <code>{p.extras.guideFolder}/</code>): how it works, plans and references. Edit them there; they show here for everyone who has joined.</p>
+                {[...new Set(p.extras.guides.map(g => g.group))].map(grp => (
+                  <div key={grp ?? ''}>
+                    {grp && <h3 className="cv4-gtitle">{grp}</h3>}
+                    <div className="v4-list">
+                      {p.extras!.guides!.filter(g => g.group === grp).map(g => (
+                        <Link key={g.path} href={`/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(g.path)}`} className="v4-row v4-row--click">
+                          <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="book" /></span></span>
+                          <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
+                          <span className="v4-row__trail"><Icon name="right" size={14} /></span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 ))}
-              </div>
+              </>
             ) : <p className="v4-hint">No guides yet. Notes kept in the circle’s folder of the second brain (<code>{p.extras.guideFolder}/</code>) show here: how-tos, manuals, checklists.</p>}
         </>
       )}
@@ -491,7 +575,22 @@ function CirclePage(p: Props & { slug: string }) {
 
           <div className="v4-sec"><h2>{leads.length === 1 ? 'Lead' : 'Leads'}</h2>{p.role === 'admin' && <Link href="/admin/users" className="cv4-small">Manage leads →</Link>}</div>
           <div className="cv4-leadname"><CircleLeadName slug={c} canEdit={p.role === 'admin'} color={meta.color} /></div>
-          {leads.length ? <div className="cv4-people">{leads.map(personCard)}</div> : <p className="v4-hint">No lead on MyCoNet yet.</p>}
+          {leads.length ? (
+            <div className="cv4-people">
+              {leads.map(l => manage && p.userId ? (
+                <div key={l.id} style={{ position: 'relative' }}>
+                  {personCard(l)}
+                  <RemoveLeadButton name={l.name} busy={leadEdit.busy === l.id} onRemove={() => leadEdit.setLead(l.id, false)} />
+                </div>
+              ) : personCard(l))}
+            </div>
+          ) : <p className="v4-hint">No lead on the portal yet.</p>}
+          {manage && p.userId && (
+            <div className="cv4-add">
+              <AddCircleLead color={meta.color} people={p.people} existing={leads.map(l => l.id)} busy={leadEdit.busy} onAdd={x => leadEdit.setLead(x.id, true)} />
+              {leadEdit.error && <p className="v4-hint" style={{ color: '#b91c1c', marginTop: 6 }}>{leadEdit.error}</p>}
+            </div>
+          )}
 
           <SectionHead title={`Members · ${ppl.length - leads.length}`} />
           {ppl.length - leads.length > 0 ? (
@@ -524,10 +623,10 @@ function CirclePage(p: Props & { slug: string }) {
                 const tp = p.teamProjects.filter(x => x.team_id === t.id)
                 const tt = tasks.filter(x => x.team_id === t.id)
                 return (
-                  <article key={t.id} className="v4-card cv4-sub">
+                  <article key={t.id} id={`sub-${t.id}`} className={`v4-card cv4-sub${picked === t.id ? ' cv4-sub--picked' : ''}`}>
                     <div className="cv4-card__top">
                       <span className="cv4-ico cv4-ico--sm" aria-hidden="true"><Icon name="users" size={18} /></span>
-                      <div className="cv4-card__name"><b>{t.name}</b><small>Subcircle of {meta.label}</small></div>
+                      <Link href={subHref(c, t.id)} className="cv4-card__name cv4-sub__link"><b>{t.name}</b><small>Subcircle of {meta.label} · open it →</small></Link>
                       {canEditUnit(t, p.members, p.userId, p.role, p.leadCircles) && <Button size="sm" variant="secondary" icon="pencil" onClick={() => p.onEdit(t, c)}>Edit</Button>}
                     </div>
                     {t.description ? <p className="cv4-sub__about cv4-pre">{t.description}</p> : <p className="cv4-sub__about v4-hint">No purpose written yet.</p>}
@@ -582,8 +681,10 @@ function CirclePage(p: Props & { slug: string }) {
             {upcoming.length ? <div className="v4-list">{upcoming.slice(0, 12).map(eventRow)}</div> : <p className="v4-hint">Nothing on the calendar for this circle.</p>}
           </div>
           <div>
-            <SectionHead title={signedIn ? `Meeting notes · ${notesCount}` : 'Meeting notes'} action={p.meetingCounts ? { href: `/meetings?circle=${encodeURIComponent(c)}`, label: 'All notes →' } : undefined} />
-            {!signedIn ? <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to read meeting notes.</p>
+            <SectionHead title={signedIn && isJoiningOrAbove(p.role) ? `Meeting notes · ${notesCount}` : 'Meeting notes'} action={p.meetingCounts ? { href: `/meetings?circle=${encodeURIComponent(c)}`, label: 'All notes →' } : undefined} />
+            {/* Meetings open at joining member: say so instead of an empty list (decision #75) */}
+            {!signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read meeting notes.</>}</p>
+              : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
               : notes.length ? (
                 <div className="v4-list">
                   {notes.slice(0, 12).map(m => (
@@ -594,9 +695,192 @@ function CirclePage(p: Props & { slug: string }) {
                   ))}
                 </div>
               ) : <p className="v4-hint">No meeting notes yet.</p>}
-            {quickLinks}
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/* ─── /circles?c=slug&t=id: one subcircle, in tabs, like its circle (v4.108.0) ─────── */
+
+const SUB_TABS = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'people', label: 'People' },
+  { key: 'tasks', label: 'Tasks' },
+  { key: 'meetings', label: 'Meetings' },
+] as const
+type SubTabKey = typeof SUB_TABS[number]['key']
+
+/**
+ * A subcircle's page (v4.108.0: Oscar, "sub circles should have a subpage the same abilities as a circle subpage… like a
+ * russian doll effect so it's familiar… and a bread crumb on top so users can see their way back"). The circle's page,
+ * one level in: its purpose, its people (leads add people here), its tasks (given to the subcircle) and its meeting
+ * notes (meetings set to the subcircle). The breadcrumb leads back to the circle and to Circles.
+ */
+function SubcirclePage(p: Props & { slug: string; teamId: string }) {
+  const circles = useCircles()
+  const params = useSearchParams()
+  const f = useCircleFacts(p)
+  const c = p.slug
+  const meta = circles.meta(c)
+  const team = p.units.find(u => u.id === p.teamId)!
+  const members = f.membersOf(team.id)
+  const leads = members.filter(m => m.role === 'lead')
+  const others = members.filter(m => m.role !== 'lead')
+  const manage = canEditUnit(team, p.members, p.userId, p.role, p.leadCircles)
+  const inIt = !!p.userId && members.some(m => m.user_id === p.userId)
+  const signedIn = !!p.userId
+  const tasks = f.tasksOf(c).filter(t => t.team_id === team.id)
+  const projects = p.teamProjects.filter(x => x.team_id === team.id)
+  const notes = f.meetingsOf(c).filter(m => m.team_id === team.id)
+  const openCount = projects.length + tasks.filter(t => !t.project_id).length
+
+  const asked0 = params.get('tab')
+  const [tab, setTab] = useState<SubTabKey>(SUB_TABS.some(t => t.key === asked0) ? asked0 as SubTabKey : 'overview')
+  function go(t: SubTabKey) {
+    setTab(t)
+    const q = new URLSearchParams(window.location.search)
+    if (t === 'overview') q.delete('tab'); else q.set('tab', t)
+    window.history.replaceState(null, '', `/circles?${q.toString()}`)
+  }
+  const counts: Partial<Record<SubTabKey, number>> = { people: members.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notes.length : undefined }
+
+  const personCard = (m: OrgMember) => (
+    <Link key={m.user_id} href={m.person?.username ? `/u/${m.person.username}` : '#'} className="v4-card v4-card--link cv4-person">
+      <Av name={m.person!.name} url={f.avatar(m.user_id)} color={meta.color} size="lg" />
+      <span className="cv4-person__main">
+        <b>{m.person!.name}{m.user_id === p.userId ? ' (you)' : ''}</b>
+        <small>{m.role === 'lead' ? 'Subcircle lead' : m.title || 'Member'}</small>
+      </span>
+    </Link>
+  )
+  const taskRow = (t: CircleTask) => (
+    <Link key={t.id} href={t.project_id ? `/operations/${t.project_id}` : `/operations?task=${t.id}`} className="v4-row v4-row--click">
+      <span className="v4-row__main">
+        <b>{t.title}</b>
+        <small suppressHydrationWarning>{[t.project_title ? `in ${t.project_title}` : null, t.assignee_id === p.userId ? 'you' : t.assignee_name, t.due_date ? `due ${day(t.due_date)}` : null].filter(Boolean).join(' · ') || 'Not assigned yet'}</small>
+      </span>
+      <span className="v4-row__trail"><StatusPill status={statusFromDb(t.status)} /></span>
+    </Link>
+  )
+  const projectRow = (x: { id: string; title: string }) => (
+    <Link key={x.id} href={`/operations/${x.id}`} className="v4-row v4-row--click">
+      <span className="v4-row__main"><b>{x.title}</b>{signedIn && <small>{plural(tasks.filter(t => t.project_id === x.id).length, 'open subtask')}</small>}</span>
+      <span className="v4-row__trail"><Icon name="right" size={14} /></span>
+    </Link>
+  )
+  const noteRow = (m: typeof notes[number]) => (
+    <Link key={m.id} href={`/meetings/${m.id}`} className="v4-row v4-row--click">
+      <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="file" /></span></span>
+      <span className="v4-row__main"><b>{m.title || 'Meeting'}</b>{m.meeting_date && <small suppressHydrationWarning>{day(m.meeting_date)}</small>}</span>
+    </Link>
+  )
+  const taskList = (n?: number) => {
+    const rows = [...projects.map(projectRow), ...tasks.filter(t => !t.project_id).map(taskRow)]
+    return rows.length ? <div className="v4-list">{n ? rows.slice(0, n) : rows}</div> : <p className="v4-hint">No open tasks given to this subcircle.</p>
+  }
+  const noteList = (n?: number) => !signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read meeting notes.</>}</p>
+    : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
+    : notes.length ? <div className="v4-list">{(n ? notes.slice(0, n) : notes).map(noteRow)}</div>
+    : <p className="v4-hint">No meetings set to this subcircle yet. A lead sets a meeting’s subcircle on its page, under Review this meeting.</p>
+
+  return (
+    <div className="v4-page v4-page--wide cv4" style={{ ['--c' as string]: meta.color }}>
+      <Crumbs trail={[{ label: 'Circles', href: '/circles' }, { label: meta.label, href: `/circles?c=${encodeURIComponent(c)}&tab=subcircles` }, { label: team.name }]} />
+      <header className="v4-ph cv4-head">
+        <div className="v4-ph__row">
+          <div className="cv4-head__main">
+            <span className="cv4-ico cv4-ico--lg" aria-hidden="true"><Icon name="users" size={26} /></span>
+            <div>
+              <div className="v4-tags cv4-gap">
+                <span className="v4-tag"><i className="cv4-dot" />Subcircle of {meta.label}</span>
+                {inIt && <Tag icon="check">You’re in it</Tag>}
+                {manage && <Tag icon="shield">You can manage it</Tag>}
+              </div>
+              <h1 className="v4-ph__title">{team.name}</h1>
+              {team.description ? <p className="v4-ph__sub">{firstSentence(team.description)}</p> : manage && <p className="v4-ph__sub">Add this subcircle’s purpose with Edit.</p>}
+            </div>
+          </div>
+          <div className="v4-ph__actions">
+            {manage && <Button variant="secondary" icon="pencil" onClick={() => p.onEdit(team, c)}>Edit</Button>}
+          </div>
+        </div>
+      </header>
+
+      <div className="v4-chiprow cv4-tabs" role="tablist">
+        {SUB_TABS.map(t => <Chip key={t.key} on={tab === t.key} onClick={() => go(t.key)} count={counts[t.key] || undefined}>{t.label}</Chip>)}
+      </div>
+
+      {tab === 'overview' && (
+        <>
+          <div className="cv4-strip">
+            <button type="button" className="v4-card cv4-tile" onClick={() => go('people')}>
+              <small>Lead</small>
+              {leads.length ? <span className="cv4-lead"><span className="cv4-avs">{leads.slice(0, 3).map(m => <Av key={m.user_id} name={m.person!.name} url={f.avatar(m.user_id)} color={meta.color} />)}</span><b>{leads.map(m => first(m.person!.name)).join(', ')}</b></span>
+                : <b className="cv4-muted">No lead yet</b>}
+            </button>
+            <button type="button" className="v4-card cv4-tile" onClick={() => go('people')}>
+              <small>People</small>
+              <span className="cv4-lead"><b className="cv4-num">{members.length}</b><span className="cv4-avs">{members.slice(0, 6).map(m => <Av key={m.user_id} name={m.person!.name} url={f.avatar(m.user_id)} color={meta.color} />)}</span></span>
+            </button>
+            {signedIn && (
+              <button type="button" className="v4-card cv4-tile" onClick={() => go('tasks')}>
+                <small>Open tasks</small><b className="cv4-num">{openCount}</b>
+              </button>
+            )}
+            {signedIn && (
+              <button type="button" className="v4-card cv4-tile" onClick={() => go('meetings')}>
+                <small>Meeting notes</small><b className="cv4-num">{notes.length}</b>
+              </button>
+            )}
+          </div>
+          <div className="cv4-split">
+            <div>
+              <div className="v4-sec"><h2>Tasks</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('tasks')}>All tasks →</button></div>
+              {signedIn ? taskList(4) : <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see this subcircle’s tasks.</p>}
+            </div>
+            <div>
+              <div className="v4-sec"><h2>Meeting notes</h2><button type="button" className="cv4-link no-min-height" onClick={() => go('meetings')}>All notes →</button></div>
+              {noteList(4)}
+            </div>
+          </div>
+          {team.description && team.description.replace(/\s+/g, ' ').trim() !== firstSentence(team.description) && (
+            <>
+              <SectionHead title="Purpose" />
+              <div className="v4-card cv4-purpose"><p className="cv4-pre">{team.description}</p></div>
+            </>
+          )}
+          <SectionHead title={`Part of ${meta.label}`} action={{ href: `/circles?c=${encodeURIComponent(c)}`, label: `Open ${meta.label} →` }} />
+        </>
+      )}
+
+      {tab === 'people' && (
+        <>
+          <SectionHead title={leads.length === 1 ? 'Lead' : 'Leads'} />
+          {leads.length ? <div className="cv4-people">{leads.map(personCard)}</div> : <p className="v4-hint">No lead yet{manage ? ': choose one with Edit.' : '.'}</p>}
+          <SectionHead title={`Members · ${others.length}`} />
+          {others.length ? <div className="cv4-people">{others.map(personCard)}</div> : <p className="v4-hint">No members yet beside its {leads.length === 1 ? 'lead' : 'leads'}.</p>}
+          {manage ? (
+            <div className="cv4-add">
+              <AddCircleMember unitId={team.id} color={meta.color} people={p.people} existing={members.map(m => m.user_id)} onAdded={m => p.onMemberAdded(m, team.name)} />
+            </div>
+          ) : signedIn && !inIt && <p className="v4-hint">To join, ask a lead of {team.name} or of {meta.label} to add you.</p>}
+        </>
+      )}
+
+      {tab === 'tasks' && (
+        <>
+          <SectionHead title={`Open tasks · ${openCount}`} action={{ href: `/operations?circle=${encodeURIComponent(c)}`, label: 'On the board →' }} />
+          {signedIn ? taskList() : <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to see this subcircle’s tasks.</p>}
+        </>
+      )}
+
+      {tab === 'meetings' && (
+        <>
+          <SectionHead title={signedIn && isJoiningOrAbove(p.role) ? `Meeting notes · ${notes.length}` : 'Meeting notes'} action={p.meetingCounts ? { href: `/meetings?circle=${encodeURIComponent(c)}`, label: `All ${meta.label} notes →` } : undefined} />
+          {noteList()}
+        </>
       )}
     </div>
   )

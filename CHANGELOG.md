@@ -5,6 +5,20 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.164.0 — 2026-12-04 — The next step shows only what's yours (a community switch)
+
+Sonia (29 Nov): an admin's next step read "Decide: <a meeting draft assigned to someone else>", which looked like a
+vote and wasn't hers. `reviewMenuState` (`core/lib/menu-server.ts`) now ranks, for everyone joined: people waiting
+(applications, stay requests, booking requests, oldest first, with the person's name and avatar), a stay review
+(stage `left`, check-out in the last 14 days, only when the new `stays.reviewUrl` is set), late tasks (one by title,
+more as a count), a task due today or tomorrow, a profile under 60%; else no card. Drafts, votes and "Find a task to
+help on" left it. `NextStep` has `who` and `external`; `MenuV4` shows the photo or initial and clamps both lines;
+My dashboard hides its green box when there's no step. `loadStaysToReview` returns the oldest booker.
+Behind a new switch, `"nextStepMine": true` (`core/lib/instance.ts › NEXT_STEP_MINE`, needs the design review), off
+by default: without it `everyoneStep` keeps the earlier next step (drafts, votes, "Find a task to help on") and the
+card its two-line look (the one-line cut is `.mv4-next--mine`). Protopia turns it on. Decision #134 replaces #20 where
+the switch is on. No migration.
+
 ## v4.163.3 — 2026-12-03 — Send the link again" on a fully paid stay sends "You're coming!
 
 Oscar, 3 Dec: Protopia needed to send Jimena's booking email again; her stay is `fully_paid`. The send-link route

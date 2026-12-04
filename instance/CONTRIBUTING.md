@@ -13,8 +13,8 @@ folder is Protopia's own. Keeping it that way lets Protopia take every core upda
 ## Before you start
 
 Pull, then read what changed since you last worked here: `git log --since=<date> --stat`, the latest
-core releases (`git fetch upstream --tags && git log upstream/main -10`), and the top of
-`instance/log.md` and `instance/LOCAL-CHANGES.md`. Flag anything surprising to Oz or Sonia.
+core releases (`git fetch upstream --tags && git log upstream/main -10`),
+the newest `instance/log/` entries and the top of `instance/LOCAL-CHANGES.md`. Flag anything surprising to Oz or Sonia.
 
 ## Setup (once)
 
@@ -68,7 +68,7 @@ Protopia-only tables go in `instance/migrations/`.
 ## Work log discipline
 
 **Any change, PR, push, release or deploy here ends with the logs updated, the same day.** Deploys, migrations and
-new secrets (names only) go in `instance/log.md`; a community-only code change also in `instance/LOCAL-CHANGES.md`.
+new secrets (names only) go in a new `instance/log/<date>-<slug>.md` file (one per entry; `instance/log.md` is the archive); a community-only code change also in `instance/LOCAL-CHANGES.md`.
 Then the team's work log (Oscar's team: the agnetO vault, `projects/active/myconet/WORKLOG.md` + the root
 `WORKLOG.md`): what changed with its PR, tag or deploy id, the gotchas, and the open items with who each is waiting
 on. Never write that something is done unless a log or a live check says so. Same rules as core `CLAUDE.md`.

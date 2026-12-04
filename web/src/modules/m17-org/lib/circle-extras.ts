@@ -4,8 +4,9 @@
  * guides (the notes people keep in the circle's folder of the second brain). RLS decides what each person sees.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { listPaths, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
-import { kindOf, type GuideKind } from './guides'
+import { listPaths, readFile, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
+import { isResponsibilitiesSection, kindOf, linkedOrder, parseGuide, roleOf, splitSections, summaryOf, type GuideKind } from './guides'
+import { guideViewer, mayReadGuide } from './guide-access'
 
 export type CircleTask = {
   id: string; title: string; status: string; due_date: string | null; circle: string | null
@@ -16,13 +17,17 @@ export type CircleTask = {
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
 export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string; team_id?: string | null }
 /**
- * A note in the circle's folder. `kind` is role (roles/), sop (sops/) or guide; `group` is its topic (first
- * subfolder, null at the top; Roles and SOPs for those two), `sub` any deeper folders
+ * A note in the circle's folder that isn't a role's: `kind` is sop (sops/) or guide; `group` is its topic (first
+ * subfolder, null at the top; SOPs for sops/), `sub` any deeper folders
  */
 export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind }
+/** One of a role's responsibilities, as its card shows it */
+export type CircleResponsibility = { path: string; slug: string; title: string; summary: string; heldBy: string[]; timeDaily: string | null; timeWeekly: string | null; when: string | null }
+/** A role (roles/<role>/README.md, or an older roles/<role>.md) with its responsibilities, in the order its README lists them */
+export type CircleRole = { path: string | null; slug: string; title: string; summary: string; status: string | null; heldBy: string[]; team: string | null; responsibilities: CircleResponsibility[] }
 
-/** Roles first, then SOPs, then the notes at the top, then each topic */
-const GROUP_ORDER = (g: string | null) => g === 'Roles' ? 0 : g === 'SOPs' ? 1 : g === null ? 2 : 3
+/** SOPs first, then the notes at the top, then each topic */
+const GROUP_ORDER = (g: string | null) => g === 'SOPs' ? 0 : g === null ? 1 : 2
 
 /** "running-at-100" → "Running at 100" */
 export const readableName = (s: string) => { const t = s.replace(/\.md$/, '').replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -33,8 +38,10 @@ export type CircleExtras = {
   tasks: CircleTask[]
   upcoming: CircleEvent[]
   meetings: CircleMeeting[]
-  /** The open circle's guides; null when no second brain is set up (or no circle is open) */
+  /** The open circle's guides other than its roles; null when no second brain is set up (or no circle is open) */
   guides: CircleGuide[] | null
+  /** The open circle's roles, each with its responsibilities (only the notes the viewer may read) */
+  roles: CircleRole[] | null
   /** The open circle's folder in the second brain */
   guideFolder: string | null
 }
@@ -62,6 +69,46 @@ export function isGuidePath(path: string, folder: string): boolean {
   return !skip.some(s => path.startsWith(`${s}/`))
 }
 
+const titleOf = (title: string | undefined, body: string, file: string) => title || body.match(/^\s*#\s+(.+)/m)?.[1]?.trim() || readableName(file)
+
+/** A circle's roles and their responsibilities, read from the second brain (one read per note in roles/) */
+async function loadRoles(folder: string, paths: string[], viewer: { isLead: boolean; inCircle: boolean }): Promise<CircleRole[]> {
+  const notes = (await Promise.all(paths.slice(0, 80).map(async path => {
+    const raw = await readFile(path)
+    if (raw == null) return null
+    const { meta, body } = parseGuide(raw)
+    if (!mayReadGuide(meta.visibility, viewer)) return null
+    return { path, meta, body, kind: kindOf(path, folder, meta), role: roleOf(path, folder) }
+  }))).filter(x => !!x && !!x.role)
+  const roles = new Map<string, CircleRole & { order: string[] }>()
+  const roleFor = (slug: string) => {
+    if (!roles.has(slug)) roles.set(slug, { path: null, slug, title: readableName(slug), summary: '', status: null, heldBy: [], team: null, responsibilities: [], order: [] })
+    return roles.get(slug)!
+  }
+  for (const n of notes) {
+    if (n!.kind !== 'role') continue
+    const r = roleFor(n!.role!)
+    const parts = splitSections(n!.body)
+    Object.assign(r, {
+      path: n!.path, title: titleOf(n!.meta.title, n!.body, n!.role!), summary: summaryOf(parts.intro), status: n!.meta.status ?? null,
+      heldBy: n!.meta.held_by ?? [], team: n!.meta.team ?? null, order: linkedOrder(parts.sections.find(x => isResponsibilitiesSection(x.title))?.text ?? ''),
+    })
+  }
+  for (const n of notes) {
+    if (n!.kind !== 'responsibility') continue
+    const slug = n!.path.split('/').pop()!.replace(/\.md$/i, '')
+    const parts = splitSections(n!.body)
+    roleFor(n!.meta.role || n!.role!).responsibilities.push({
+      path: n!.path, slug, title: titleOf(n!.meta.title, n!.body, slug), summary: summaryOf(parts.intro, 160), heldBy: n!.meta.held_by ?? [],
+      timeDaily: n!.meta.time_daily ?? null, timeWeekly: n!.meta.time_weekly ?? null, when: n!.meta.when ?? null,
+    })
+  }
+  return [...roles.values()].filter(r => r.path || r.responsibilities.length).map(({ order, ...r }) => {
+    const at = (s: string) => { const i = order.indexOf(s); return i < 0 ? 999 : i }
+    return { ...r, responsibilities: r.responsibilities.sort((a, b) => at(a.slug) - at(b.slug) || a.title.localeCompare(b.title)) }
+  }).sort((a, b) => a.title.localeCompare(b.title))
+}
+
 export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedIn: boolean; canReadGuides: boolean; peopleIds: string[]; openCircle: string | null }): Promise<CircleExtras> {
   const now = new Date().toISOString()
   const [av, tasks, events, meetings] = await Promise.all([
@@ -86,22 +133,28 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
   for (const r of av.data ?? []) if (r.avatar_url) avatars[r.id] = r.avatar_url
 
   let guides: CircleGuide[] | null = null
+  let roles: CircleRole[] | null = null
   let guideFolder: string | null = null
   if (opts.openCircle && opts.canReadGuides && secondBrainOn()) {
     guideFolder = await circleFolderOf(supabase, opts.openCircle)
     try {
       const folder = guideFolder
-      guides = [...await listPaths()].filter(p => isGuidePath(p, folder)).map(path => {
+      const all = [...await listPaths()].filter(p => isGuidePath(p, folder))
+      // Leads-only and circle-only notes stay hidden from the others, here as on the note's own page
+      const { data: { user } } = await supabase.auth.getUser()
+      const viewer = user ? await guideViewer(supabase, user.id, opts.openCircle) : { isLead: false, inCircle: false }
+      roles = await loadRoles(folder, all.filter(p => roleOf(p, folder)), viewer)
+      guides = all.filter(p => !roleOf(p, folder)).map(path => {
         const parts = path.slice(folder.length + 1).split('/')
         const file = parts.pop()!
         const kind = kindOf(path, folder)
-        const group = kind === 'role' ? 'Roles' : kind === 'sop' ? 'SOPs' : parts.length ? readableName(parts[0]) : null
+        const group = kind === 'sop' ? 'SOPs' : parts.length ? readableName(parts[0]) : null
         const sub = parts.length > 1 ? parts.slice(1).map(readableName).join(' / ') : null
         // A topic's README is its introduction
         const name = /^README\.md$/i.test(file) ? `About ${group?.toLowerCase() ?? 'this circle'}` : readableName(file)
         return { path, name, group, sub, kind }
       }).sort((a, b) => GROUP_ORDER(a.group) - GROUP_ORDER(b.group) || (a.group ?? '').localeCompare(b.group ?? '') || Number(b.name.startsWith('About ')) - Number(a.name.startsWith('About ')) || (a.sub ?? '').localeCompare(b.sub ?? '') || a.name.localeCompare(b.name))
-    } catch { guides = null }
+    } catch { guides = null; roles = null }
   }
 
   return {
@@ -116,6 +169,7 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
     upcoming: (events.data ?? []) as CircleEvent[],
     meetings: ((meetings.data ?? []) as CircleMeeting[]).map(m => ({ ...m, team_id: teamOf.get(m.id) ?? null })),
     guides,
+    roles,
     guideFolder,
   }
 }

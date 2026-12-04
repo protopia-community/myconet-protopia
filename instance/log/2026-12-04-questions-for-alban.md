@@ -3,7 +3,7 @@
 Who: Claude, for Sonia. One WhatsApp message gathers every question older sessions left for Alban (the 4 Dec handoff,
 items P2 and P3). Sonia sends it herself; no agent sends it. Nothing in code, config, prices, Key Facts or the website
 was changed. Each question was first checked against the code, the config, Key Facts (read only) and the live website
-(protopia.community, read 4 Dec). Sonia then answered most of them herself (below), so the message is down to three.
+(protopia.community, read 4 Dec). Sonia then answered most of them herself (below), so the message is down to four short points.
 
 **State:** drafted 4 Dec, **not sent yet**.
 
@@ -18,6 +18,8 @@ was changed. Each question was first checked against the code, the config, Key F
    laundry $5/kg, the balance before arrival.
 3. **Orientation guide:** check-out time ("12:00 AM": noon?); used linen on departure (room or Honey House);
    emergencies, compost toilets, the Berkey filter.
+4. **Website:** Alban makes the Wix edits from one list, protopia-second-brain `marketing/wix-changes-for-alban.md`
+   (kept by the stay go-live session). The two website lines below were sent there to be added; Sonia sends him the list.
 
 ## Decided by Sonia, 4 Dec
 
@@ -33,7 +35,7 @@ was changed. Each question was first checked against the code, the config, Key F
 - **Stay documents** (for the second brain's `hospitality/orientation-guide.md`): guests may help but don't have to,
   a kitchen shift is encouraged; meals are cooked by the kitchen team and volunteers, guests help if they want; linen
   is changed free every 2 weeks unless the guest declines, never on demand.
-- **Website** (Wix, to change): the Guest Visit and Digital Nomad pages still say "10% off for 5 hours a week"; the
+- **Website** (Wix; Alban edits it from the list above): the Guest Visit and Digital Nomad pages still say "10% off for 5 hours a week"; the
   Volunteer section says private rooms "depending on availability" with no price difference.
 
 **Answers from Alban:** none yet.

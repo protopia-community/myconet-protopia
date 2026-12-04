@@ -22,27 +22,13 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/modules/m05-join/JoinNow.tsx`, `web/src/app/auth/login/page.tsx`.
 - Core later? yes
 
-## 2026-11-29 — Joining: Who sees you, then Confirm and join (Claude, for Sonia) · **core exception**
-- What: joining at once has a Who sees you screen before You're in (Shared / Private, then Confirm and join, which
-  saves the choice and joins); You're in shows the choice with Change instead of the switch. Decision #148; no migration.
-- Why only here for now: built in the community repo like the other joining and Stays work; goes to core in the next round.
-- Files: `web/src/modules/m05-join/{JoinNow.tsx,JoinNowPage.tsx,join-now-screens.ts,join-now.css}`,
-  `web/src/core/lib/who-sees.ts`, `design/decisions.md`, `changes/join-who-sees-you.md`.
-- Core later? yes
+## 2026-12-04 — Round 6 is in core v4.164.0–v4.166.0 (Claude, for Sonia)
+- #286/#334 (the next step shows only what's yours, now behind `"nextStepMine"`, on here), #333 (Pay with Wise fills in the
+  amount) and #331 (Who sees you, then Confirm and join) went to core as regen-Tribe/myconet#210, #209 and #211, released
+  as v4.164.0, v4.165.0 and v4.166.0; this repo took them in #337, #338 and #339. Their core-exception entries left this file.
 
 ## 2026-11-29 — Round 5 is in core v4.163.1 (Claude, for Sonia)
 - #324 (link emails say whether they went out), #325 (People panel follows a checked payment; one estimate for every stay) and #326 (the last re-test items: cancel feedback, VAT once per block, Whole stay links) went to core as regen-Tribe/myconet#207, released as v4.163.1; their core-exception entries left this file. Only #286 (the next step shows only what's yours) stays Protopia-only, by Sonia's choice.
-
-## 2026-11-29 — The next step shows only what's yours (Claude, for Sonia) · **core exception**
-- What: for everyone joined, the menu's and My dashboard's next step is, first match wins: a person waiting on you
-  (with name and photo), a review of a stay that just ended (`stays.reviewUrl`, empty for now), late tasks, a task due
-  today or tomorrow, a profile under 60%; else no card. Assistant drafts, votes and "Find a task" left it; the card is
-  one line of title and one of detail. Decision #133 replaces #20; no migration.
-- Why only here for now: Sonia, 29 Nov, "Protopia only for now"; to go to core later with the other exceptions.
-- Files: `web/src/core/lib/menu-server.ts`, `web/src/core/components/shell/MenuV4.tsx`, `web/src/app/globals.css`,
-  `web/src/modules/m00-dashboard/DashboardV4.tsx`, `web/src/modules/m20-stays/lib/{review-count,config}.ts`,
-  `web/scripts/instance.mjs`, `design/decisions.md`, `changes/next-step-relevant.md`; `instance/config.jsonc` (`stays.reviewUrl`).
-- Core later? yes
 
 ## 2026-11-29 — Round 4 is in core v4.163.0 (Claude, for Sonia)
 - What: #319 (work-trade under the full hours, migration 20270121000000) and #321 (the stay page at 1024 wide) went

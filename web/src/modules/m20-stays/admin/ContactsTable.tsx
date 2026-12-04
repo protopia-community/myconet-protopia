@@ -22,7 +22,7 @@ import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type
 import { actionRank, onSiteByDates, PHASES, rowStatus, stc } from './status-ui'
 import { ClashLine, PersonPanel } from './PersonPanel'
 import '../status.css'
-import { dates, day, money, smsLink, telLink, whatsappLink } from '../lib/show'
+import { dates, day, money, smsLink, telLink, waHello, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
@@ -212,7 +212,7 @@ function ReviewStrip({ review, joins, ctx, onOpen }: { review: ContactRow[]; joi
         {review.map(r => {
           const a = nextAction(r, ctx)
           const s = r.stay!
-          const wa = a.key === 'wa' ? whatsappLink(r.phone) : a.key === 'call' ? telLink(r.phone) : null
+          const wa = a.key === 'wa' ? whatsappLink(r.phone, rowHello(r, ctx)) : a.key === 'call' ? telLink(r.phone) : null
           return (
             <article key={r.key} className="rv-card" onClick={e => { if (!(e.target as HTMLElement).closest('a, button')) onOpen(r) }}>
               <span className="rv-who">{r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}<b>{r.name}</b></span>
@@ -249,6 +249,9 @@ export function ActionList({ rows, access, today, meetLink, holdDays, title, emp
 }
 
 /** One person's row (Cards) and, with `actionsOnly`, just their actions and panels (the side panel) */
+/** A row's WhatsApp opens with "Hey Ana, Alban from Protopia here. Just saw your application" (lib/show.ts waHello) */
+export const rowHello = (r: ContactRow, ctx: Ctx) => waHello({ guest: r.name.split(' ')[0], me: ctx.access.me, stage: r.stay?.stage })
+
 export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: ContactRow; ctx: Ctx; actionsOnly?: boolean; onOpen?: () => void; onDone?: () => void }) {
   const router = useRouter()
   const supabase = createClient()
@@ -275,7 +278,7 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
   const log = (kind: 'whatsapp' | 'call' | 'note', body: string) => s ? void supabase.from('stay_events').insert({ stay_id: s.id, kind, body }) : undefined
   const toggle = (p: Panel) => { setError(''); setPanel(panel === p ? '' : p) }
   // No WhatsApp on their stay: Call and Text instead, never wa.me
-  const wa = r.noWhatsapp ? null : whatsappLink(r.phone)
+  const wa = r.noWhatsapp ? null : whatsappLink(r.phone, rowHello(r, ctx))
   const stages = s ? STAGES.filter(x => x !== s.stage && canMoveStage(s.stage, x, access)) : []
 
   // The side panel: Approve and Decline in plain sight for an application (on a phone they were two screens down the
@@ -358,7 +361,7 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
     if (!s) return null
     return (
         <div className="ct-panel">
-          {panel === 'meet' && <MeetPanel r={r} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setMore(false); setDone('Meet link sent') }} />}
+          {panel === 'meet' && <MeetPanel r={r} me={access.me} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setMore(false); setDone('Meet link sent') }} />}
           {panel === 'link' && (
             <div className="ct-form">
               <span>Email {r.name.split(' ')[0]} {s.stage === 'confirmed' ? <>their link to <b>finish booking</b>{s.holdUntil ? ` (room held until ${day(s.holdUntil)})` : ''}</> : ['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 ? <>a reminder of the <b>{money(s.due, s.currency)}</b> still to pay</> : <>their <b>private link</b> to the request</>}?</span>
@@ -397,8 +400,8 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
   }
 }
 
-function MeetPanel({ r, meetLink, onSent }: { r: ContactRow; meetLink: string; onSent: (how: string) => void }) {
-  const text = `Hi ${r.name.split(' ')[0]}, here's a link to book a call with us: ${meetLink}`
+function MeetPanel({ r, me, meetLink, onSent }: { r: ContactRow; me?: string | null; meetLink: string; onSent: (how: string) => void }) {
+  const text = `${waHello({ guest: r.name.split(' ')[0], me })}Here's a link to book a call with us: ${meetLink}`
   const wa = r.noWhatsapp ? null : whatsappLink(r.phone, text)
   return (
     <div className="ct-form">

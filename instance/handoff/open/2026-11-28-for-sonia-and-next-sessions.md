@@ -60,7 +60,7 @@ live changes were authorised ("Yes, go live", "Yes, carry on") · Miro deletions
 | Joining at once, six screens (core v4.152.0) | ✅ live | **on** | Welcome shows Join the portal + Stay with us |
 | Stays: request, private link, team emails, WhatsApp to the lead | ✅ live | **on** (`stays.requests`) | Turnstile on `/book` |
 | Finish booking (agreements, deposit, "I paid") + `/api/stays/daily` | ✅ code live | on | **Never tested end to end**; config empty (section 7) |
-| Wise payments reader (#231) | code merged | — | Needs mailbox script, secret, Alban's Gmail filter |
+| Wise payments reader (#231) | code merged, table in the database | — | Inbox: protopiaregenhood (Sonia, 1 Dec). Needs Alban's Gmail filter, the script on protopiaregenhood, the secret |
 | Admin = **Bookings** · **People** · Applications (only while one waits) | ✅ live (#240) | with Stays | Statuses from the Miro board (section 4) |
 | Stay with us / Join the portal / Your stay buttons (#242) | ✅ live | with Stays | |
 | Booking: place first, then dates, alternatives (#244) | ✅ merged 18:02 | with Stays | Live (26beebeb) |
@@ -264,8 +264,10 @@ fix `migrations:check`: it didn't catch two core migrations with the same number
 - `stays.meetLink` (call booking link) · `stays.wise.details` and the Wise payment-link process · `stays.agreements`
   url and version.
 - A morning caller for `POST /api/stays/daily` (header `x-stays-key`, secret `STAYS_DAILY_SECRET`).
-- Payments reader: a payments Gmail account or forwarding to protopiaregenhood@gmail.com (Sonia asked why not just
-  forward: that works if the script runs on that inbox), the script, `STAYS_PAYMENTS_SECRET`, Alban's Gmail filter.
+- Payments reader: **runs on protopiaregenhood@gmail.com** (Sonia, 1 Dec: no separate payments account). Alban
+  forwards Wise's "you received" emails from protopiacr@gmail.com there with a Gmail filter (instructions sent by
+  Sonia); then the script on protopiaregenhood and `STAYS_PAYMENTS_SECRET`
+  (`instance/log/2026-12-01-payments-inbox.md`).
 - Stay emails from the portal's domain (today they come from protopiaregenhood@gmail.com via `STAYS_SMTP_PASSWORD`).
 - Wix "Stay with us" → `/book?via=website`.
 - Open with Sonia/Alban: ways to pay besides Wise; who the general manager is; a possible ID-law requirement; the

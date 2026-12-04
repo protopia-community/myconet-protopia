@@ -144,13 +144,14 @@ export async function claimOnFirstOpen(admin: SupabaseClient, stay: StayRow, per
 /** Is this signed-in person an admin, or the hospitality lead? (The database checks the same in its rules.) */
 export async function stayAccess(supabase: SupabaseClient, userId: string | null): Promise<StayAccess> {
   if (!userId) return { admin: false, host: false }
-  const { data: me } = await supabase.from('user_profiles').select('role, lead_circles').eq('id', userId).maybeSingle()
+  const { data: me } = await supabase.from('user_profiles').select('role, lead_circles, first_name').eq('id', userId).maybeSingle()
   if (!me) return { admin: false, host: false }
-  if (me.role === 'admin') return { admin: true, host: true }
+  const first = (me.first_name as string | null)?.trim() || null
+  if (me.role === 'admin') return { admin: true, host: true, me: first }
   if (me.role !== 'circle_lead') return { admin: false, host: false }
   // A lead of a circle with the "hosting" duty (step 2's circles.duties; the database's private.hosts_guests())
   const leads = (me.lead_circles ?? []) as string[]
   if (!leads.length) return { admin: false, host: false }
   const { data: hosting } = await supabase.from('circles').select('slug').contains('duties', ['hosting']).is('archived_at', null).in('slug', leads).limit(1)
-  return { admin: false, host: !!hosting?.length }
+  return { admin: false, host: !!hosting?.length, me: first }
 }

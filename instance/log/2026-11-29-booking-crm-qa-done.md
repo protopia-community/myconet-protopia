@@ -31,8 +31,9 @@ is the QA admin `qa-admin@example.com` (its password removed from the coordinato
 live as v4.163.1 (11531b67). Drift now lists only #286's files (MenuV4, menu-server, DashboardV4, globals.css,
 instance.mjs, stays config, decisions, its change note): Protopia only, by Sonia's choice.
 
+**Decided 1 Dec (Sonia, "Keep member"):** a guest who paid the deposit stays a member after cancelling (decision #147; already how the code behaves, no change).
+
 **Open:**
 - Sonia: merge `protopia-community/protopia-second-brain#1` (stay agreement v0.3, balance "before you arrive").
-- Sonia: a guest who paid the deposit and cancels before staying — back to the explorer role, or keep member?
 - Alban: extra days beyond a week (daily rate vs weekly cap).
 - `rpc/profile_details` 404 on admin pages (no migration defines it yet; the code falls back).

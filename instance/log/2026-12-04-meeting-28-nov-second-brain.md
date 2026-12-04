@@ -23,3 +23,17 @@ sweep gave up after 3 tries (`sweep_attempts` 3), so `notes_path` stayed empty.
     becomes a person's choice, which a later rerun keeps, and the note is rewritten with that circle.
   - No new tasks (still the same 11 drafts) and no email (the notes email is off: no SMTP secret).
 - The second-brain token works again (a board-status write had already succeeded at 01:25 UTC today).
+
+## Later the same morning: back under Community management (Sonia: "Yes, set it back")
+
+- On the meeting page, signed in as Sonia: circle **Community management** → Save (07:24 UTC; `circle_source` is now
+  `person`, so later reruns keep it), then **Look for new tasks again** so the note is written with that circle.
+- The rerun renamed it once more, to **"Community management: handover, Kanban and operations"**. The note moved:
+  `community coordination operations/meetings/2026-11-28 Community management handover, Kanban and operations.md`
+  (6d33c244) and its transcript beside it (ff0b59d2). The assistant removed the "Community coherence check…" copies
+  (a9a22bf7, d5de354e). Front matter: `circle: community-management`,
+  `circles: [community-management, incubator, farming, hospitality, vision-circle]`, `visibility: members`. No error.
+- Community management's circle README in the second brain now links the meeting (885e7da8).
+- **It added 2 draft tasks** (13 now): "Confirm San José accommodation and Monday departure arrangements" (hospitality,
+  due 30 Nov, already past) and "Add the purpose, mission, and vision source document to the task notes" (Vision /
+  Strategy). Both are drafts for a lead to confirm or remove; nothing was deleted.

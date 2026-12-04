@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.1',
+    date: '2026-12-04',
+    title: 'People\'s side panel shows log times in the community\'s time zone',
+    items: ['In People, the side panel\'s log shows the same times as the stay page (the community\'s time zone, not your device\'s).', 'People\'s cards on a phone show phone numbers grouped, like the grid and the stay page.'],
+  },
+  {
     version: 'v4.166.0',
     date: '2026-12-04',
     title: 'Joining asks who sees you, then you confirm',

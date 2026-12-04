@@ -208,3 +208,4 @@ a.cv4-role__name:hover b { text-decoration: underline; }
 .cv4-editor__mid { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .cv4-when { display: flex; align-items: center; gap: 6px; }
 .cv4-taglink { display: inline-flex; text-decoration: none; color: inherit; }
+.cv4-actions { display: flex; flex-wrap: wrap; gap: 8px; }

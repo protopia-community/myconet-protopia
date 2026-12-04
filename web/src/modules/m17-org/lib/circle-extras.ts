@@ -5,7 +5,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { listPaths, readFile, secondBrainOn } from '@/modules/m18-meetings/lib/second-brain'
-import { isResponsibilitiesSection, kindOf, linkedOrder, parseGuide, roleOf, splitSections, summaryOf, type GuideKind } from './guides'
+import { kindOf, linkedOrder, parseGuide, roleOf, splitSections, summaryOf, type GuideKind } from './guides'
 import { guideViewer, mayReadGuide } from './guide-access'
 
 export type CircleTask = {
@@ -21,10 +21,16 @@ export type CircleMeeting = { id: string; title: string | null; meeting_date: st
  * subfolder, null at the top; SOPs for sops/), `sub` any deeper folders
  */
 export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind }
-/** One of a role's responsibilities, as its card shows it */
+/** One of a role's responsibilities, as its row shows it */
 export type CircleResponsibility = { path: string; slug: string; title: string; summary: string; heldBy: string[]; timeDaily: string | null; timeWeekly: string | null; when: string | null }
-/** A role (roles/<role>/README.md, or an older roles/<role>.md) with its responsibilities, in the order its README lists them */
-export type CircleRole = { path: string | null; slug: string; title: string; summary: string; status: string | null; heldBy: string[]; team: string | null; responsibilities: CircleResponsibility[] }
+/**
+ * A role (roles/<role>/README.md, or an older roles/<role>.md) with the roles inside it (a lead's: roles/<lead>/<role>/)
+ * and its responsibilities, each in the order its README lists them. `key` is its folder under roles/.
+ */
+export type CircleRole = {
+  path: string | null; key: string; slug: string; title: string; summary: string; status: string | null; heldBy: string[]; team: string | null
+  timeDaily: string | null; timeWeekly: string | null; roles: CircleRole[]; responsibilities: CircleResponsibility[]
+}
 
 /** SOPs first, then the notes at the top, then each topic */
 const GROUP_ORDER = (g: string | null) => g === 'SOPs' ? 0 : g === null ? 1 : 2
@@ -71,43 +77,57 @@ export function isGuidePath(path: string, folder: string): boolean {
 
 const titleOf = (title: string | undefined, body: string, file: string) => title || body.match(/^\s*#\s+(.+)/m)?.[1]?.trim() || readableName(file)
 
-/** A circle's roles and their responsibilities, read from the second brain (one read per note in roles/) */
-async function loadRoles(folder: string, paths: string[], viewer: { isLead: boolean; inCircle: boolean }): Promise<CircleRole[]> {
-  const notes = (await Promise.all(paths.slice(0, 80).map(async path => {
+/** A circle's roles, the roles inside them and their responsibilities, read from the second brain (one read per note in roles/) */
+export async function loadRoles(folder: string, paths: string[], viewer: { isLead: boolean; inCircle: boolean }): Promise<CircleRole[]> {
+  const notes = (await Promise.all(paths.slice(0, 120).map(async path => {
     const raw = await readFile(path)
     if (raw == null) return null
     const { meta, body } = parseGuide(raw)
     if (!mayReadGuide(meta.visibility, viewer)) return null
-    return { path, meta, body, kind: kindOf(path, folder, meta), role: roleOf(path, folder) }
-  }))).filter(x => !!x && !!x.role)
-  const roles = new Map<string, CircleRole & { order: string[] }>()
-  const roleFor = (slug: string) => {
-    if (!roles.has(slug)) roles.set(slug, { path: null, slug, title: readableName(slug), summary: '', status: null, heldBy: [], team: null, responsibilities: [], order: [] })
-    return roles.get(slug)!
+    const role = roleOf(path, folder)
+    return role ? { path, meta, body, kind: kindOf(path, folder, meta), role } : null
+  }))).filter((x): x is NonNullable<typeof x> => !!x)
+  const roles = new Map<string, CircleRole & { order: string[]; hidden?: boolean }>()
+  const roleFor = (key: string) => {
+    if (!roles.has(key)) {
+      const slug = key.split('/').pop()!
+      roles.set(key, { path: null, key, slug, title: readableName(slug), summary: '', status: null, heldBy: [], team: null, timeDaily: null, timeWeekly: null, roles: [], responsibilities: [], order: [] })
+    }
+    return roles.get(key)!
   }
-  for (const n of notes) {
-    if (n!.kind !== 'role') continue
-    const r = roleFor(n!.role!)
-    const parts = splitSections(n!.body)
-    Object.assign(r, {
-      path: n!.path, title: titleOf(n!.meta.title, n!.body, n!.role!), summary: summaryOf(parts.intro), status: n!.meta.status ?? null,
-      heldBy: n!.meta.held_by ?? [], team: n!.meta.team ?? null, order: linkedOrder(parts.sections.find(x => isResponsibilitiesSection(x.title))?.text ?? ''),
+  for (const n of notes.filter(n => n.kind === 'role')) {
+    const parts = splitSections(n.body)
+    Object.assign(roleFor(n.role), {
+      path: n.path, title: titleOf(n.meta.title, n.body, n.role.split('/').pop()!), summary: summaryOf(parts.intro), status: n.meta.status ?? null,
+      heldBy: n.meta.held_by ?? [], team: n.meta.team ?? null, timeDaily: n.meta.time_daily ?? null, timeWeekly: n.meta.time_weekly ?? null,
+      order: linkedOrder(parts.sections.map(x => x.text).join('\n')),
     })
   }
-  for (const n of notes) {
-    if (n!.kind !== 'responsibility') continue
-    const slug = n!.path.split('/').pop()!.replace(/\.md$/i, '')
-    const parts = splitSections(n!.body)
-    roleFor(n!.meta.role || n!.role!).responsibilities.push({
-      path: n!.path, slug, title: titleOf(n!.meta.title, n!.body, slug), summary: summaryOf(parts.intro, 160), heldBy: n!.meta.held_by ?? [],
-      timeDaily: n!.meta.time_daily ?? null, timeWeekly: n!.meta.time_weekly ?? null, when: n!.meta.when ?? null,
+  for (const n of notes.filter(n => n.kind === 'responsibility')) {
+    const slug = n.path.split('/').pop()!.replace(/\.md$/i, '')
+    const parts = splitSections(n.body)
+    roleFor(n.role).responsibilities.push({
+      path: n.path, slug, title: titleOf(n.meta.title, n.body, slug), summary: summaryOf(parts.intro, 160), heldBy: n.meta.held_by ?? [],
+      timeDaily: n.meta.time_daily ?? null, timeWeekly: n.meta.time_weekly ?? null, when: n.meta.when ?? null,
     })
   }
-  return [...roles.values()].filter(r => r.path || r.responsibilities.length).map(({ order, ...r }) => {
+  const byOrder = <T extends { slug: string; title: string }>(order: string[], xs: T[]) => {
     const at = (s: string) => { const i = order.indexOf(s); return i < 0 ? 999 : i }
-    return { ...r, responsibilities: r.responsibilities.sort((a, b) => at(a.slug) - at(b.slug) || a.title.localeCompare(b.title)) }
-  // The biggest roles (most responsibilities, usually the lead's) first
-  }).sort((a, b) => b.responsibilities.length - a.responsibilities.length || a.title.localeCompare(b.title))
+    return xs.sort((a, b) => at(a.slug) - at(b.slug) || a.title.localeCompare(b.title))
+  }
+  // Roles inside a lead's go under it; a role inside one nobody may read (or that's missing) shows on its own
+  for (const r of roles.values()) {
+    const parent = r.key.includes('/') ? roles.get(r.key.split('/')[0]) : undefined
+    if (parent?.path) { parent.roles.push(r); r.hidden = true }
+  }
+  const finish = (r: CircleRole & { order: string[] }): CircleRole => {
+    const { order, ...rest } = r
+    return { ...rest, roles: byOrder(order, r.roles).map(x => finish(x as CircleRole & { order: string[] })), responsibilities: byOrder(order, r.responsibilities) }
+  }
+  const size = (r: CircleRole): number => r.responsibilities.length + r.roles.reduce((n, x) => n + 1 + size(x), 0)
+  return [...roles.values()].filter(r => !r.hidden && (r.path || r.responsibilities.length)).map(finish)
+    // The biggest roles (usually the lead's) first
+    .sort((a, b) => size(b) - size(a) || a.title.localeCompare(b.title))
 }
 
 export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedIn: boolean; canReadGuides: boolean; peopleIds: string[]; openCircle: string | null }): Promise<CircleExtras> {

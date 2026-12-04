@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.165.0',
+    date: '2026-12-04',
+    title: 'Pay with Wise opens with the amount filled in',
+    items: ['Stays (communities that turn it on): Pay with Wise opens the community\'s Wise page with the amount and your booking reference already filled in, for the deposit, the rest or the whole stay.', 'The team no longer has to make a Wise link for every stay; a link they paste still wins.'],
+  },
+  {
     version: 'v4.164.0',
     date: '2026-12-04',
     title: 'The next step shows only what\'s yours (a community switch)',

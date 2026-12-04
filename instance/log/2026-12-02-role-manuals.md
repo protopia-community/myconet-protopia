@@ -63,3 +63,9 @@
   Test account back to explorer, local keys file removed. Open (Sonia): the role *Dinner team* keeps "team" in its
   name, and a circle's **role** shares the word with the portal's roles (explorer … admin); LEXICON says how to tell
   them apart.
+- 2026-12-05, Community management's tab tidied (Sonia's yes): it showed eight "guides", three of which aren't
+  guides. Second brain (`claude/role-manuals`, 6cd3605): the how-to note moves to the top as `Roles and guides.md`;
+  the October who's-who notes (`roles-and-responsibilities.md`, `teammates.md`) go to a new `archive/` with a line
+  saying so, and their circles table moves into `Circles 101.md`; links follow (AGENTS, the main README, Ops README,
+  Kitchen README, Community programs, the website note). The tab now shows only the five community guides
+  (agreements, communication and conflict, everyday care, meetings and chores, safety and emergency). No portal change.

@@ -10,7 +10,7 @@ export type ResponsibilityItem = {
 /**
  * A role's roles and responsibilities, one row each: its name and what it is, the time it takes a day and/or a week
  * (else when it happens). A role also shows who holds it and how many responsibilities it has; a responsibility goes
- * with its role, so it shows a holder only when its own note names one. Used on the circle's Manuals & guides tab
+ * with its role, so it shows a holder only when its own note names one. Used on the circle's Roles & guides tab
  * and on the role's own page.
  */
 export default function ResponsibilityList({ items }: { items: ResponsibilityItem[] }) {

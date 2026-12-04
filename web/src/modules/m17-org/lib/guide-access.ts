@@ -1,5 +1,5 @@
 /**
- * Who may read and who may write a circle's manuals — server only. Writing is for the people who run the circle:
+ * Who may read and who may write a circle's roles and guides — server only. Writing is for the people who run the circle:
  * admins, its circle leads (role circle_lead with the circle in lead_circles) and the leads of its subcircles
  * (lead in org_unit_members on one of the circle's units). Every save is a commit in the second brain, so it can
  * be seen and undone there, and a row in agent_actions.

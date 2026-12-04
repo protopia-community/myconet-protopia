@@ -1,6 +1,6 @@
 /**
- * A circle's manuals, organised by role (client and server). Every manual is a note in the circle's folder of the
- * second brain, so people and agents can write it there (Obsidian, Claude, GitHub) or in the portal, and both see
+ * A circle's roles and guides (client and server; the words are in LEXICON.md, Sonia 4 Dec 2026). Every one is a note
+ * in the circle's folder of the second brain, so people and agents can write it there (Obsidian, Claude, GitHub) or in the portal, and both see
  * the same thing. A role is a set of responsibilities, like a circle has subcircles (agreed 28 Nov 2026):
  *
  *   <circle folder>/roles/<role>/README.md          a role: its description first, its holder and time, then (links)
@@ -8,27 +8,29 @@
  *   <circle folder>/roles/<lead>/<role>/README.md   a role inside a lead's (Sonia, 4 Dec: "the responsibilities are
  *                                                   roles"), like a subcircle: description, holder, time a day / week
  *   <circle folder>/roles/…/<x>.md                  one of a role's responsibilities: what it is, when, about how
- *                                                   long, and its SOP, step by step
- *   <circle folder>/<topic>/…md              any other guide (reference, plans), grouped by its first folder
+ *                                                   long, and its steps (its SOP: "steps" on screen)
+ *   <circle folder>/<topic>/…md              a guide: for everyone who uses the circle's spaces or work, not
+ *                                                   only a role's holder; grouped by its first folder
  *
  * The front matter says what the note is (`type: role | responsibility | guide`), who may read it (`visibility`),
- * for a role its subcircle (`team`), `status`, who holds it (`held_by`) and its time (`time_daily`, `time_weekly`),
- * and for a responsibility its `role`, time and `when`. Older notes (`roles/<role>.md`, `sops/<x>.md`) still read. The
+ * for a role its `subcircle`, `status`, who holds it (`held_by`) and its time (`time_daily`, `time_weekly`),
+ * and for a responsibility its `role`, time and `when`. Older notes still read: `roles/<role>.md` is a role, `team:` is the subcircle,
+ * and `sops/<x>.md` or `type: sop` is a guide (there's no separate SOP: a responsibility's steps are its SOP). The
  * portal reads the notes, never a database copy, so the second brain stays the one place the knowledge lives.
  */
 
-export type GuideKind = 'role' | 'responsibility' | 'sop' | 'guide'
+export type GuideKind = 'role' | 'responsibility' | 'guide'
 export type GuideVisibility = 'members' | 'circle' | 'leads'
 
 /** What a lead can start in the portal */
 export const NEW_KINDS: { id: GuideKind; label: string; help: string }[] = [
   { id: 'role', label: 'Role', help: 'A role on its own, such as Kitchen lead, or one of a lead’s roles, such as Stock and shopping: what it looks after, who holds it and the time it takes. Its responsibilities are added one by one.' },
   { id: 'responsibility', label: 'Responsibility', help: 'One thing a role does, such as the dinner check-in: what it is, when, about how long, and how to do it, step by step.' },
-  { id: 'guide', label: 'Other guide', help: 'Background a circle keeps: references, plans, how something works.' },
+  { id: 'guide', label: 'Guide', help: 'For everyone who uses the circle’s spaces or work, not only a role’s holder: house rules, how something works, references, plans.' },
 ]
 
-export const KIND_LABEL: Record<GuideKind, string> = { role: 'Role', responsibility: 'Responsibility', sop: 'SOP', guide: 'Guide' }
-export const KIND_ICON = { role: 'badge', responsibility: 'list', sop: 'list', guide: 'book' } as const
+export const KIND_LABEL: Record<GuideKind, string> = { role: 'Role', responsibility: 'Responsibility', guide: 'Guide' }
+export const KIND_ICON = { role: 'badge', responsibility: 'list', guide: 'book' } as const
 
 export const VISIBILITY: { id: GuideVisibility; label: string; help: string }[] = [
   { id: 'members', label: 'Members', help: 'Everyone who has joined' },
@@ -46,8 +48,8 @@ export interface GuideMeta {
   title?: string
   type?: GuideKind
   visibility?: GuideVisibility
-  /** Role: the subcircle it belongs to (its name) */
-  team?: string
+  /** Role: the subcircle it belongs to (its name); older notes say `team:` */
+  subcircle?: string
   /** Role: active · shared · vacant */
   status?: string
   /** Role or responsibility: who holds it now, as written */
@@ -72,8 +74,8 @@ const list = (v: string) => {
   if (t.startsWith('[')) return t.slice(1, -1).split(',').map(unquote).filter(Boolean)
   return [unquote(t)].filter(Boolean)
 }
-const KNOWN = ['title', 'type', 'visibility', 'team', 'status', 'held_by', 'role', 'time_daily', 'time_weekly', 'when', 'updated', 'updated_by'] as const
-const KINDS: GuideKind[] = ['role', 'responsibility', 'sop', 'guide']
+const KNOWN = ['title', 'type', 'visibility', 'subcircle', 'team', 'status', 'held_by', 'role', 'time_daily', 'time_weekly', 'when', 'updated', 'updated_by'] as const
+const KINDS: GuideKind[] = ['role', 'responsibility', 'guide']
 
 /** Splits a note into its front matter and body. A YAML list under a key (`held_by:` then `- x`) is read too. */
 export function parseGuide(raw: string): { meta: GuideMeta; body: string } {
@@ -91,7 +93,9 @@ export function parseGuide(raw: string): { meta: GuideMeta; body: string } {
     if (key === 'held_by') meta.held_by = items.length ? items : list(value)
     else {
       value = unquote(items[0] ?? value)
-      if (key === 'type') meta.type = KINDS.find(k => k === value)
+      // An older SOP is a guide now; `team:` is what the subcircle was called
+      if (key === 'type') meta.type = value === 'sop' ? 'guide' : KINDS.find(k => k === value)
+      else if (key === 'team' || key === 'subcircle') meta.subcircle = meta.subcircle ?? (value || undefined)
       else if (key === 'visibility') meta.visibility = (['members', 'circle', 'leads'].includes(value.toLowerCase()) ? value.toLowerCase() : undefined) as GuideVisibility | undefined
       else meta[key] = value || undefined
     }
@@ -109,7 +113,7 @@ export function buildGuide(meta: GuideMeta, body: string): string {
   out.push(...meta.rest.filter(l => l.trim()))
   if (meta.role) out.push(`role: ${meta.role}`)
   if (meta.visibility) out.push(`visibility: ${meta.visibility}`)
-  if (meta.team) out.push(`team: ${JSON.stringify(meta.team)}`)
+  if (meta.subcircle) out.push(`subcircle: ${JSON.stringify(meta.subcircle)}`)
   if (meta.status) out.push(`status: ${meta.status}`)
   if (meta.held_by?.length) out.push(`held_by: ${yamlList(meta.held_by)}`)
   if (meta.time_daily) out.push(`time_daily: ${JSON.stringify(meta.time_daily)}`)
@@ -145,7 +149,7 @@ export function kindOf(path: string, folder: string, meta?: Pick<GuideMeta, 'typ
   if (meta?.type) return meta.type
   const parts = path.slice(folder.length + 1).split('/')
   if (parts[0] === 'roles') return parts.length === 2 || /^README\.md$/i.test(parts[parts.length - 1]) ? 'role' : 'responsibility'
-  return parts[0] === 'sops' ? 'sop' : 'guide'
+  return 'guide'
 }
 
 /** Where a new note goes. A role goes inside `opts.parent` (a lead's role) when given; a responsibility in `opts.role`. */

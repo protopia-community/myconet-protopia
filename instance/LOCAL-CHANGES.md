@@ -22,7 +22,18 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `web/src/app/circles/guide/{page.tsx,edit/page.tsx}`, `web/src/app/api/circles/guides/route.ts`, `changes/role-manuals.md`.
 - Core later? yes
 
-## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception**
+## 2026-12-04 — Governance is for signed-in people: the database follows decision #74 (Claude, for Sonia)
+- What: visitors who aren't signed in can no longer read proposals, votes or comments, or call
+  `open_proposal_voter_roles()`; commenting opens at joining member. Explorers still read. Row rules only (the
+  calendar's event query embeds proposals, so no grant is revoked). The screen already said "Sign in to read proposals".
+- Why only here: the database half of closed PR #192, rebuilt as a Protopia migration (Sonia, 4 Dec). The same rule
+  suits every community: worth sending to core later as its own migration.
+- Files: `instance/migrations/20270122900000_protopia_governance_signed_in.sql`
+- Core later? yes
+
+## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception, sent to core**
+- Sent (4 Dec): regen-Tribe/myconet#215, open, not released. The note `changes/stay-guest-account.md` lives there now
+  and left this repo. This entry goes when the release reaches Protopia; the Core drift check stays red until then.
 - What: the private stay page remembers the person on this device; the portal's Sign up fills in their name and email
   and makes the account from the stay (no set-password email); Sign in fills in the email; an account confirmed
   another way stops showing as a placeholder when the stay link opens. No migration. Note: `changes/stay-guest-account.md`.

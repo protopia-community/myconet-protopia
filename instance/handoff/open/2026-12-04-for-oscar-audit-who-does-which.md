@@ -16,7 +16,8 @@ on 28 Nov. Details stay out of GitHub, as you asked.
    (the next free one); Sonia's session takes 20270123000000, so the two don't clash.
 2. **Two more items from the 28 Nov review that aren't in your list**, both still in today's code: **Sonia's session
    fixes them** in its own core PR, which ships **after yours**. It touches no file on your list (one migration, one
-   stays route). If you want the details, ask Sonia; they stay out of GitHub.
+   stays route). It's open as regen-Tribe/myconet#214 (Sonia said open it now); please ship yours first. If you want
+   the details, ask Sonia; they stay out of GitHub.
 3. **Next.js and pdf.js upgrades:** their own release after yours, with a click-test of both communities. Tell Sonia
    whether you want it; otherwise her session takes it.
 4. **Leaked-password protection:** skipped for now (Sonia).

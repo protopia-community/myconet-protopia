@@ -22,7 +22,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Files: `instance/migrations/20270122900000_protopia_governance_signed_in.sql`
 - Core later? yes
 
-## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception**
+## 2026-11-30 — A stay guest's Sign up fills in name and email (Claude, for Sonia) · **core exception, sent to core**
+- Sent (4 Dec): regen-Tribe/myconet#215, open, not released. The note `changes/stay-guest-account.md` lives there now
+  and left this repo. This entry goes when the release reaches Protopia; the Core drift check stays red until then.
 - What: the private stay page remembers the person on this device; the portal's Sign up fills in their name and email
   and makes the account from the stay (no set-password email); Sign in fills in the email; an account confirmed
   another way stops showing as a placeholder when the stay link opens. No migration. Note: `changes/stay-guest-account.md`.

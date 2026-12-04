@@ -5,6 +5,43 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.166.0 — 2026-12-04 — Joining asks who sees you, then you confirm
+
+Sonia (29 Nov), on You're in: "this is confusing - no button to firmly confirm my selection first?" The switch
+"Show me to other members" sat on the celebration screen, already on, and saved on every tap. Joining at once
+(`m05-join/JoinNow.tsx`) now has a seventh screen, `share`, between A bit more about you and You're in: two options
+(Shared / Private, words in `core/lib/who-sees.ts`: `SHOWN`, `PRIVATE`), shared picked by default where Stays or the
+eyes are on (#126), and **Confirm and join**, which writes `show_to_members` and then calls `join_now()`. Skip for
+now on A bit more about you goes to it too. You're in shows the choice and Change (Edit profile). Decision #148
+adds to #107 and #126. No migration.
+
+## v4.165.0 — 2026-12-04 — Pay with Wise opens with the amount filled in
+
+Sonia (1 Dec): "can we have it set for a specific receive amount based on the booking $ amount?" A new setting,
+`stays.wise.payMe` (a Wisetag such as `yourname`, or a `https://wise.com/pay/me/…` or `/pay/business/…` link), and
+`lib/wise-link.ts` builds each payment's link: `?amount=&currency=&description=`, the amount rounded to cents, the
+stay's currency, and the reference (`PROTO-4821 Maya Rivers`, cut to Wise's 40 characters, code first). Wise documents
+these for business links; for a personal Wisetag its payer page reads them too (read from Wise's page code, 1 Dec
+2026): with an amount and a currency the account receives, the amount step is filled in and locked. Finish booking
+(`book/FinishFlow.tsx`) uses an admin's pasted link first, then both pasted links for the whole stay, then the built
+link, then the account details. The stay page's Approve and People's Approve panel say the links are made for you
+when `payMe` is set; People's payment method reads Wise for an approved stay. `scripts/instance.mjs` checks the value.
+No migration.
+
+## v4.164.0 — 2026-12-04 — The next step shows only what's yours (a community switch)
+
+Sonia (29 Nov): an admin's next step read "Decide: <a meeting draft assigned to someone else>", which looked like a
+vote and wasn't hers. `reviewMenuState` (`core/lib/menu-server.ts`) now ranks, for everyone joined: people waiting
+(applications, stay requests, booking requests, oldest first, with the person's name and avatar), a stay review
+(stage `left`, check-out in the last 14 days, only when the new `stays.reviewUrl` is set), late tasks (one by title,
+more as a count), a task due today or tomorrow, a profile under 60%; else no card. Drafts, votes and "Find a task to
+help on" left it. `NextStep` has `who` and `external`; `MenuV4` shows the photo or initial and clamps both lines;
+My dashboard hides its green box when there's no step. `loadStaysToReview` returns the oldest booker.
+Behind a new switch, `"nextStepMine": true` (`core/lib/instance.ts › NEXT_STEP_MINE`, needs the design review), off
+by default: without it `everyoneStep` keeps the earlier next step (drafts, votes, "Find a task to help on") and the
+card its two-line look (the one-line cut is `.mv4-next--mine`). Protopia turns it on. Decision #134 replaces #20 where
+the switch is on. No migration.
+
 ## v4.163.3 — 2026-12-03 — Send the link again" on a fully paid stay sends "You're coming!
 
 Oscar, 3 Dec: Protopia needed to send Jimena's booking email again; her stay is `fully_paid`. The send-link route

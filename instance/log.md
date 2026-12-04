@@ -2,6 +2,10 @@
 
 > **Agents: check `instance/handoff/open/` first.** Notes left there are for whoever works in this repo next.
 
+> **This file is the archive (up to 2026-11-25). New entries go in [`instance/log/`](./log/README.md), one file per
+> entry: `instance/log/<date>-<slug>.md`.** Don't add to this file: sessions writing its top at once conflicted on
+> every merge.
+
 ## 2026-11-25 — Core v4.141.1 + v4.141.2, deployed: Join the community, honor values, one screen per step, polish (Claude, for Sonia)
 - v4.141.1 = regen-Tribe/myconet#169 (update PR #214), v4.141.2 = #171 (update PR #215). **GitHub Actions can't start on
   protopia-community** ("recent account payments have failed or your spending limit needs to be increased"): the Core update

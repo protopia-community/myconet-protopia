@@ -13,7 +13,7 @@ Carried over frames, and the newcomer journey proposal v14 (https://claude.ai/ar
 | Welcome guide (the "Start here" hub) | Notion site in another workspace (`cute-chill-e82`), https://cute-chill-e82.notion.site/Welcome-to-Protopia-4056f3bdb0c68195a48be8a8ffa95ea8 | Public. Last edited 26 Oct | Start-here steps, ACTopia intro questions, packing, getting here (points to Key Facts), food, first walkthrough, who to ask, daily rhythm, working online, shared systems, feedback, photos, before you leave. Links the Handbook three times (dead) and "the terms or Event Brief sent with your invitation" (no such document found) |
 | Welcome letter (PDF, "Your guest welcome guide") | Drive, https://drive.google.com/file/d/10d1gvcJUklrMn9fHy64pltN4ayApp7W2/view | Anyone with the link; owner `protopiacr` | Who comes, what's offered, packing (essential and optional), add-ons, meals and times, house rules ("Community Agreements"), entry requirements for Costa Rica, airports, bus and taxi, driving, check-in and check-out, payment on arrival, contacts |
 | Orientation (PDF, 10 pages, 14 sections) | Drive, https://drive.google.com/file/d/1NxjVqEo8zOqMmBh3T2ARz1wBUxd6C_A7/view (modified 26 Oct). Alex's file `~/Downloads/Protopia-Orientation.pdf` has the same name and size (590,479 bytes), so it is this one | Anyone with the link; owner `protopiacr` | How the place works: finding your way, the property and the neighbour's land, power, water, the Honey House, the kitchen in detail, rooms and quiet hours, animals, the Movement Space, music and nudity, the farm, the Kouwi and Cacao calls, living together, weekly rotating duties |
-| Handbook v4 (routines and the old Community Agreements) | Drive, https://drive.google.com/file/d/1L6xzUsS24uzJqxIYPh6zpo13CMTMuDhr/view | Nobody: in the owner's trash | Not readable. The welcome guide says it holds the routines, the Community Agreements, packing chapters, charging rules and the complaint route |
+| Handbook v4 (routines and the old Community Agreements) | The link in the welcome guide, https://drive.google.com/file/d/1L6xzUsS24uzJqxIYPh6zpo13CMTMuDhr/view, is in the trash. **The live copy** (81 pages, revised 6 Nov, with a `.md` text) is in the PROTOPIA Drive, `00 Brief/_Drafts/Handbook-v4-2026-10-25/` | Regen Tribe Google account (the PROTOPIA Drive); not Sonia's own account | Everything: Community Agreements approved by Alban on 25 Oct (pp.62–64), complaints and responses, booking and cancellation, volunteering, apprenticeship, arrival, packing, first day, safety, departure. Found later the same day (see below) |
 | Community Agreements, draft v0.2 | Sonia's Notion, https://app.notion.com/p/426e735b63d981a7b44ddacba539eabf | Private (Sonia) | Values, jungle life, living together, space care, food, animals, onboarding, off-boarding (empty), media, your information, work exchange, apprenticeship, price/deposit/cancelling, lease (empty), projects. A table of which parts apply to which stay |
 | Community Agreements by Google eSignature | An email per guest | The guest; text not seen by us | Unknown. Today the only place the old agreements are signed |
 | Key Facts – Public (sheet) | Drive, https://docs.google.com/spreadsheets/d/18jx1AfzNLBGgPBHM97q_StLFNP4A7I487hCWlIran5o/edit | Anyone with the link | The live numbers, each with a "last confirmed" date: Rates (rooms, volunteer and apprentice contributions, discounts, 13% VAT, deposit, balance, cancellation, partial weeks, laundry, no damage deposit), Programs (minimum stays, hours, meals, chores), Contacts, Practical (airports, bus, transfer prices, meal and activity times, check-in and out, quiet hours, reminders) |
@@ -116,3 +116,52 @@ Carried over frames, and the newcomer journey proposal v14 (https://claude.ai/ar
 
 Second brain: nothing written. Once agreed, each document belongs there as a versioned note (`visibility: members`), and each
 stay keeps the versions it agreed to.
+
+## Later the same day: the PROTOPIA Drive, and the drafts (Sonia's go-ahead)
+
+Sonia asked for the drafts as artifacts and as `.md` files for the brain (not in Notion), and to check the Drive. Read in the
+Regen Tribe Chrome (the PROTOPIA Drive is not open to Sonia's own Google account or our Drive connector), folder `00 Brief`:
+`INDEX.md` (the Drive's full document index), `LEGAL-REVIEW.md`, Handbook v4's `.md` text, and the Google Docs
+*TEMPLATE – Participation Terms and Community Agreements Acknowledgment*, *TEMPLATE – Welcome Letter*,
+*Getting to Protopia Community & Emergency* and *# PROTOPIA ORIENTATION* (the editable source of Alex's PDF).
+
+**What changes in the inventory above**
+- **Handbook v4 is alive** (see the table). Its Community Agreements were **approved by Alban on 25 Oct**: consent, no harassment,
+  private complaints to the general manager and owner, no retaliation, who can end a stay, sexual assault means leaving without a
+  refund, substances prohibited unless the whole community agrees an exception, prescribed medication allowed. Draft v0.2 had
+  missed all of this; v0.3 is built on it.
+- **The eSignature text exists:** the *Participation Terms and Community Agreements Acknowledgment* (interim, owner-approved
+  25 Oct, not legally reviewed): Protopia Community as the party, no countersignature, full refund if Protopia cancels, credit
+  transferable, no refund for leaving early, separate from the liability waiver. It is the base of the stay agreement.
+- **Already settled by Handbook v4** (Alban's confirmations of 22 and 25 Oct): balance due before or on arrival; cancel 30 days or
+  more ahead for credit, valid 12 months; meal and activity times as in Key Facts; chores optional for guests. The old welcome
+  letter PDF is superseded (INDEX.md). Still open: see the questions below.
+- **Also in the Drive, not used:** a *Liability Waiver – Legal review preparation* draft for Costa Rican counsel, the old venue
+  rental agreements (organiser-specific, outdated template), and `LEGAL-REVIEW.md`'s open questions (contracting party, labour
+  classification and CCSS for volunteers and apprentices, waivers, guest data).
+- **Laundry** is now a washer and dryer in La Cabanga: a named bag by the dirty-laundry sign in the Honey House, back in 1–2 days
+  (Sonia, 28 Nov). Price to confirm.
+
+**The drafts** (private Claude docs; nobody else can open them until shared)
+- Pre-arrival guide v0.1: https://claude.ai/artifact/D6YjEE2M1yMEsAR7jZfURN
+- Community Agreements v0.3: https://claude.ai/artifact/VRncihBb9rEamjq6nkGYDD (the Notion v0.2 is left as it was)
+- Stay agreement v0.1 (the "general contract": lease and work-trade in one, all marked for Alban and a lawyer):
+  https://claude.ai/artifact/EM6BXCW6uj9oMeRmLiCECJ
+- Orientation guide, what's missing (13 gaps, 3 disagreements): https://claude.ai/artifact/GNfEf1nb2NhN5cnY5TRoD5
+- **Second brain** (`protopia-community/protopia-second-brain`), branch `claude/stay-documents`, commit `4e9297f`, **not pushed**:
+  `hospitality/pre-arrival-guide.md`, `hospitality/stay-agreement.md`, `hospitality/orientation-guide.md`,
+  `community coordination operations/sops/community-agreements.md` (updated in place to v0.3), the hospitality README (which
+  document a guest gets when), and the laundry line updated in place in five notes. Front matter: `circle`, `visibility: members`,
+  `status: draft`, `version`, `updated`, `sources`.
+- No guests' or members' personal data in any draft; taxi drivers' private numbers left out (the Handbook keeps them out too).
+
+**Open questions, each with who it waits on**
+- **Sonia:** push the brain branch (and merge it, or open a PR)? Retire the Notion welcome guide and the old welcome letter?
+- **Alban:** guests and the weekly duties (Alex's orientation says everyone; the Handbook says optional); does "substances"
+  include alcohol; dirty linen at the Honey House entrance or in the room; check-out time; laundry price; volunteer
+  contribution $20 or $25 a day; ways to pay; balance before arrival (portal) or before or on arrival (Handbook); children;
+  where to book flights; take non-compostable rubbish home.
+- **Alban and a lawyer:** the legal entity and who signs; lease or lodging service; volunteer and apprentice classification and
+  CCSS; the liability waiver and "jungle compliance"; review route and refunds when a stay is ended for a breach; insurance.
+- **Alex:** add the orientation's missing sections (laundry, emergencies, the battery, who to ask, departure).
+- **Infrastructure:** mark first aid, fire equipment and the assembly point; write the compost toilet and Berkey how-tos.

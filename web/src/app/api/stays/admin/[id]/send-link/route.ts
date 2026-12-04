@@ -23,7 +23,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   let sent = 'request'
   if (stay.stage === 'confirmed') {
     await tellBooker(service, id, link => toGuest.confirmed(stay, link)); sent = 'finish booking'
-  } else if (['deposit_paid', 'arriving'].includes(stay.stage)) {
+  // Fully paid too (Oscar, 3 Dec: Jimena's fully paid stay would have been sent "we got your request"): "You're coming!"
+  } else if (['deposit_paid', 'fully_paid', 'arriving'].includes(stay.stage)) {
     const { data: pays } = await gate.mine.from('stay_payments').select('*').eq('stay_id', id)
     const { data: charges } = await gate.mine.from('stay_charges').select('amount').eq('stay_id', id)
     const due = balanceDue(stay.total_amount, (pays ?? []) as StayPaymentRow[], charges ?? []) ?? 0

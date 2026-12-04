@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.163.3',
+    date: '2026-12-03',
+    title: 'Send the link again" on a fully paid stay sends "You\'re coming!',
+    items: ['For a stay that\'s fully paid, the team\'s "Send the link again" now sends the guest the "You\'re coming!" email with their private link, not the "we got your request" one.'],
+  },
+  {
     version: 'v4.163.2',
     date: '2026-12-01',
     title: 'WhatsApp opens with a hello, signed by whoever sends it',

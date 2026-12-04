@@ -60,6 +60,7 @@ export function loadInstance() {
   if (sr) {
     if (sr.meetLink && !/^https:\/\//.test(sr.meetLink)) problems.push('stays.meetLink: an https:// link')
     if (sr.agreements?.url && !/^https:\/\//.test(sr.agreements.url)) problems.push('stays.agreements.url: an https:// link')
+    if (sr.wise?.payMe && !/^@?[A-Za-z0-9._-]{2,40}$|^https:\/\/(www\.)?wise\.com\/pay\/(me|business)\/[A-Za-z0-9._-]{2,60}\/?([?#].*)?$/.test(String(sr.wise.payMe).trim())) problems.push('stays.wise.payMe: a Wisetag ("yourname") or a https://wise.com/pay/me/… or /pay/business/… link')
     if (sr.deposit && !(Number(sr.deposit.max) >= 0 && Number(sr.deposit.percent) >= 0 && Number(sr.deposit.percent) <= 100)) problems.push('stays.deposit: { "max": 500, "percent": 50 }')
     if (sr.dailyHour !== undefined && sr.dailyHour !== false && !(Number.isInteger(sr.dailyHour) && sr.dailyHour >= 0 && sr.dailyHour <= 23)) problems.push('stays.dailyHour: the hour of the morning jobs in the community\'s time zone, 0–23 (false = off)')
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
@@ -116,7 +117,7 @@ function staysPublic(sr) {
     meetLink: sr.meetLink ?? '',
     deposit: { max: Number(sr.deposit?.max ?? 500), percent: Number(sr.deposit?.percent ?? 50) },
     holdDays: Number(sr.holdDays ?? 3),
-    wise: { details },
+    wise: { details, payMe: typeof sr.wise?.payMe === 'string' ? sr.wise.payMe.trim() : '' },
     turnstileSiteKey: sr.turnstileSiteKey ?? '',
     agreements: {
       version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements',

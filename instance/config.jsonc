@@ -91,9 +91,11 @@
     "deposit": { "max": 500, "percent": 50 },
     // How long a confirmed stay holds its room for Finish booking
     "holdDays": 3,
-    // Protopia's Wise account details, shown with copy buttons only when an admin hasn't pasted a Wise payment link
-    // for the stay. Each line: { "label": "Account holder", "value": "…" }. Empty = "not set up yet" (admins only)
-    "wise": { "details": [] },
+    // Wise. "payMe": Alban's Wisetag (wise.com/pay/me/albang80; Sonia, 1 Dec): each payment's Pay with Wise opens it with
+    // the amount, currency and the stay's reference filled in (web/src/modules/m20-stays/lib/wise-link.ts), unless an
+    // admin pasted a Wise link for the stay. "details": the account details, shown with copy buttons only when there's no
+    // link at all. Each line: { "label": "Account holder", "value": "…" }. Both empty = "not set up yet" (admins only)
+    "wise": { "payMe": "albang80", "details": [] },
     // What a guest agrees to before paying, in Finish booking: the values (from the Blueprint), then the Community
     // Agreements and the stay agreement, read live from the second brain (knowledge.repo) and filled for the stay.
     // Each note's front-matter version is kept with the stay. Sonia, 28 Nov: drafts v0.5 and v0.2, reviewed with her

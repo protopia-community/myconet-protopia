@@ -23,6 +23,16 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   `changes/next-step-relevant.md`; `instance/config.jsonc` (`nextStepMine`).
 - Core later? sent; this entry and #286's leave once Protopia takes the release
 
+## 2026-12-01 — Pay with Wise fills in the amount (Claude, for Sonia) · **core exception**
+- What: `stays.wise.payMe` (Alban's Wisetag, `albang80`); each payment in Finish booking opens it with the amount,
+  currency and the stay's reference filled in, unless an admin pasted a Wise link. The Approve forms say the links are
+  made for you. No migration.
+- Why only here for now: waiting for core: sent as regen-Tribe/myconet#209 (same files, byte for byte, apart from #286's
+  `reviewUrl` lines). This entry leaves once Protopia takes the release that has it.
+- Files: `web/src/modules/m20-stays/{lib/wise-link.ts,lib/config.ts,book/FinishFlow.tsx,admin/StayPage.tsx,admin/ContactsTable.tsx,admin/contacts-server.ts,README.md}`,
+  `web/scripts/instance.mjs`, `changes/stays-wise-amount-link.md`; `instance/config.jsonc` (`stays.wise.payMe`).
+- Core later? yes
+
 ## 2026-11-29 — Joining: Who sees you, then Confirm and join (Claude, for Sonia) · **core exception**
 - What: joining at once has a Who sees you screen before You're in (Shared / Private, then Confirm and join, which
   saves the choice and joins); You're in shows the choice with Change instead of the switch. Decision #148; no migration.

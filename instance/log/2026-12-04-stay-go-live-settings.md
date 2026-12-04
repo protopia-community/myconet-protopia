@@ -1,6 +1,8 @@
 # 2026-12-04 — Stays' go-live settings (for Sonia)
 
-Config only (`instance/config.jsonc`); goes live with the next deploy. No migration, no new secret.
+Config only (`instance/config.jsonc`). **Deployed** 4 Dec (Sonia: "Yes, deploy") with `protopia-deploy` from main
+`e5cf4618`, Worker version `4f6f9e48`; live checked: `/api/version` answers e5cf4618 and the review link is in the live
+bundle. No migration, no new secret.
 
 - **`stays.reviewUrl`**: Protopia Community's Google Maps listing (Sonia, 4 Dec: "there is a google location"), as its
   "write a review" link (`search.google.com/local/writereview?placeid=…`; the place id was checked: it opens Protopia

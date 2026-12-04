@@ -1,0 +1,1090 @@
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:819
+create policy "admins can read all applications" on public.applications as permissive for select to public
+  using (is_admin());
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:822
+create policy "admins can update any application" on public.applications as permissive for update to public
+  using (is_admin());
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:825
+create policy "only admins decide applications" on public.applications as restrictive for update to public
+  with check (((( SELECT private.my_role() AS my_role) = 'admin'::text) OR (status = 'pending'::text)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:828
+create policy "users can read own application" on public.applications as permissive for select to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:831
+create policy "users can reapply after rejection" on public.applications as permissive for update to public
+  using (((auth.uid() = user_id) AND (status = 'rejected'::text)))
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:835
+create policy "users can submit application" on public.applications as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:838
+create policy "users can update pending application" on public.applications as permissive for update to public
+  using (((auth.uid() = user_id) AND (status = 'pending'::text)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:841
+create policy "Anyone can view blueprints" on public.blueprints as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:844
+create policy "Users can insert own blueprint" on public.blueprints as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:847
+create policy "Users can update own blueprint" on public.blueprints as permissive for update to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:850
+create policy "anyone can browse active items" on public.booking_items as permissive for select to public
+  using ((is_active OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['admin'::text, 'circle_lead'::text]))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:853
+create policy "leads add items" on public.booking_items as permissive for insert to public
+  with check (((created_by = ( SELECT auth.uid() AS uid)) AND ((( SELECT private.my_role() AS my_role) = 'admin'::text) OR ((( SELECT private.my_role() AS my_role) = 'circle_lead'::text) AND ((circle IS NULL) OR (circle = ANY (private.my_lead_circles())))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:856
+create policy "leads delete items" on public.booking_items as permissive for delete to public
+  using (private.can_manage_item(id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:859
+create policy "leads edit items" on public.booking_items as permissive for update to public
+  using (private.can_manage_item(id))
+  with check (((( SELECT private.my_role() AS my_role) = 'admin'::text) OR ((( SELECT private.my_role() AS my_role) = 'circle_lead'::text) AND ((circle IS NULL) OR (circle = ANY (private.my_lead_circles())) OR (created_by = ( SELECT auth.uid() AS uid))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:863
+create policy "bookers and managers update bookings" on public.bookings as permissive for update to public
+  using (((user_id = ( SELECT auth.uid() AS uid)) OR private.can_manage_item(item_id)))
+  with check (((user_id = ( SELECT auth.uid() AS uid)) OR private.can_manage_item(item_id)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:867
+create policy "joining members book" on public.bookings as permissive for insert to public
+  with check (((user_id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:870
+create policy "members see bookings" on public.bookings as permissive for select to public
+  using (((user_id = ( SELECT auth.uid() AS uid)) OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:873
+create policy "admin can update any agreement" on public.collaboration_agreements as permissive for update to public
+  using ((auth.uid() IN ( SELECT user_profiles.id
+   FROM user_profiles
+  WHERE (user_profiles.role = ANY (ARRAY['admin'::text, 'project_lead'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:878
+create policy "admin can view all agreements" on public.collaboration_agreements as permissive for select to public
+  using ((auth.uid() IN ( SELECT user_profiles.id
+   FROM user_profiles
+  WHERE (user_profiles.role = ANY (ARRAY['admin'::text, 'project_lead'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:883
+create policy "joining users can submit agreements" on public.collaboration_agreements as permissive for insert to public
+  with check (((auth.uid() = user_id) AND (auth.uid() IN ( SELECT user_profiles.id
+   FROM user_profiles
+  WHERE (user_profiles.role <> 'explorer'::text)))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:888
+create policy "users can update own pending agreement" on public.collaboration_agreements as permissive for update to public
+  using (((auth.uid() = user_id) AND (status = 'pending'::text)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:891
+create policy "users can view own agreements" on public.collaboration_agreements as permissive for select to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:894
+create policy "Communities: authenticated insert" on public.communities as permissive for insert to public
+  with check ((auth.role() = 'authenticated'::text));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:897
+create policy "Communities: co-creator update" on public.communities as permissive for update to public
+  using (((auth.uid() = created_by) OR (EXISTS ( SELECT 1
+   FROM community_members
+  WHERE ((community_members.community_id = communities.id) AND (community_members.user_id = auth.uid()) AND (community_members.role = 'co_creator'::text) AND (community_members.status = 'active'::text))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:902
+create policy "Communities: public read" on public.communities as permissive for select to public
+  using (((visibility = 'public'::text) OR (auth.uid() = created_by)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:905
+create policy "Members: insert own" on public.community_members as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:908
+create policy "Members: read if authenticated" on public.community_members as permissive for select to public
+  using ((auth.role() = 'authenticated'::text));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:911
+create policy "Members: update own" on public.community_members as permissive for update to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:914
+create policy cv_read_all on public.community_values as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:917
+create policy cv_write_admin on public.community_values as permissive for all to public
+  using ((EXISTS ( SELECT 1
+   FROM user_profiles
+  WHERE ((user_profiles.id = auth.uid()) AND (user_profiles.role = ANY (ARRAY['admin'::text, 'circle_lead'::text]))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:922
+create policy "Anyone authenticated can read deliverable subscriptions" on public.deliverable_subscriptions as permissive for select to public
+  using ((auth.uid() IS NOT NULL));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:925
+create policy "Users can subscribe to deliverables" on public.deliverable_subscriptions as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:928
+create policy "Users can unsubscribe from deliverables" on public.deliverable_subscriptions as permissive for delete to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:931
+create policy del_read_all on public.deliverables as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:934
+create policy del_write_auth on public.deliverables as permissive for all to public
+  using ((auth.uid() IS NOT NULL))
+  with check ((auth.uid() IS NOT NULL));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:938
+create policy "deliverables deletes need a project manager" on public.deliverables as restrictive for delete to public
+  using (private.can_manage_project(project_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:941
+create policy "deliverables edits need a project manager" on public.deliverables as restrictive for update to public
+  using (private.can_manage_project(project_id))
+  with check (private.can_manage_project(project_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:945
+create policy "deliverables writes need a project manager" on public.deliverables as restrictive for insert to public
+  with check (private.can_manage_project(project_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:948
+create policy "signed-in users read rsvps" on public.event_rsvps as permissive for select to public
+  using (((( SELECT auth.uid() AS uid) IS NOT NULL) AND (EXISTS ( SELECT 1
+   FROM events e
+  WHERE (e.id = event_rsvps.event_id)))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:953
+create policy "users change their rsvp" on public.event_rsvps as permissive for update to public
+  using ((user_id = ( SELECT auth.uid() AS uid)))
+  with check ((user_id = ( SELECT auth.uid() AS uid)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:957
+create policy "users remove their rsvp" on public.event_rsvps as permissive for delete to public
+  using ((user_id = ( SELECT auth.uid() AS uid)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:960
+create policy "users rsvp for themselves" on public.event_rsvps as permissive for insert to public
+  with check (((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM events e
+  WHERE (e.id = event_rsvps.event_id)))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:965
+create policy "events are readable" on public.events as permissive for select to public
+  using ((is_public OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:968
+create policy "members can create events" on public.events as permissive for insert to public
+  with check (((created_by = ( SELECT auth.uid() AS uid)) AND (((kind = 'community'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))) OR ((kind = 'core'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:971
+create policy "members can create tasks" on public.events as permissive for insert to public
+  with check (((created_by = ( SELECT auth.uid() AS uid)) AND (kind = 'task'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:974
+create policy "owners and leads can delete events" on public.events as permissive for delete to public
+  using (((created_by = ( SELECT auth.uid() AS uid)) OR (( SELECT private.my_role() AS my_role) = 'admin'::text) OR ((( SELECT private.my_role() AS my_role) = 'circle_lead'::text) AND (circle = ANY (private.my_lead_circles())))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:977
+create policy "owners and leads can update events" on public.events as permissive for update to public
+  using (((created_by = ( SELECT auth.uid() AS uid)) OR (( SELECT private.my_role() AS my_role) = 'admin'::text) OR ((( SELECT private.my_role() AS my_role) = 'circle_lead'::text) AND (circle = ANY (private.my_lead_circles())))))
+  with check ((((created_by = ( SELECT auth.uid() AS uid)) OR (( SELECT private.my_role() AS my_role) = 'admin'::text) OR ((( SELECT private.my_role() AS my_role) = 'circle_lead'::text) AND (circle = ANY (private.my_lead_circles())))) AND ((kind = 'community'::text) OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:981
+create policy "editors add members" on public.org_unit_members as permissive for insert to public
+  with check (private.can_edit_org_unit(unit_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:984
+create policy "editors change members" on public.org_unit_members as permissive for update to public
+  using (private.can_edit_org_unit(unit_id))
+  with check (private.can_edit_org_unit(unit_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:988
+create policy "editors remove members" on public.org_unit_members as permissive for delete to public
+  using (private.can_edit_org_unit(unit_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:991
+create policy "org members are public" on public.org_unit_members as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:994
+create policy "circle leads add teams" on public.org_units as permissive for insert to public
+  with check (((kind = 'team'::text) AND (created_by = ( SELECT auth.uid() AS uid)) AND private.can_lead_circle(circle)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:997
+create policy "circle leads remove teams" on public.org_units as permissive for delete to public
+  using (((kind = 'team'::text) AND private.can_lead_circle(circle)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1000
+create policy "editors update units" on public.org_units as permissive for update to public
+  using (private.can_edit_org_unit(id))
+  with check ((private.can_edit_org_unit(id) AND ((kind = 'circle'::text) OR private.can_lead_circle(circle) OR (circle = ( SELECT o.circle
+   FROM org_units o
+  WHERE (o.id = org_units.id))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1006
+create policy "org chart is public" on public.org_units as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1009
+create policy "Anyone authenticated can read project subscriptions" on public.project_subscriptions as permissive for select to public
+  using ((auth.uid() IS NOT NULL));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1012
+create policy "Users can subscribe to projects" on public.project_subscriptions as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1015
+create policy "Users can unsubscribe from projects" on public.project_subscriptions as permissive for delete to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1018
+create policy "admin can post updates" on public.project_updates as permissive for insert to public
+  with check ((auth.uid() IN ( SELECT user_profiles.id
+   FROM user_profiles
+  WHERE (user_profiles.role = ANY (ARRAY['admin'::text, 'project_lead'::text, 'circle_lead'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1023
+create policy "anyone can view updates" on public.project_updates as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1026
+create policy "admin can update projects" on public.projects as permissive for update to public
+  using ((auth.uid() IN ( SELECT user_profiles.id
+   FROM user_profiles
+  WHERE (user_profiles.role = ANY (ARRAY['admin'::text, 'project_lead'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1031
+create policy "anyone can view projects" on public.projects as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1034
+create policy "circle leads can update projects in their circles" on public.projects as permissive for update to authenticated
+  using (((circle IS NOT NULL) AND (EXISTS ( SELECT 1
+   FROM user_profiles up
+  WHERE ((up.id = auth.uid()) AND (up.role = 'circle_lead'::text) AND (projects.circle = ANY (up.lead_circles)))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1039
+create policy "members can propose projects" on public.projects as permissive for insert to authenticated
+  with check (((status = 'pending'::text) AND (created_by = auth.uid()) AND (EXISTS ( SELECT 1
+   FROM user_profiles up
+  WHERE ((up.id = auth.uid()) AND (up.role = ANY (ARRAY['joining'::text, 'member'::text, 'advisor'::text])))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1044
+create policy "ops leads can create projects" on public.projects as permissive for insert to authenticated
+  with check (((created_by = auth.uid()) AND (EXISTS ( SELECT 1
+   FROM user_profiles up
+  WHERE ((up.id = auth.uid()) AND (up.role = ANY (ARRAY['admin'::text, 'circle_lead'::text, 'project_lead'::text])))))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1049
+create policy anyone_read_comments on public.proposal_comments as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1052
+create policy members_delete_comments on public.proposal_comments as permissive for delete to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1055
+create policy members_insert_comments on public.proposal_comments as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1058
+create policy anyone_read_votes on public.proposal_votes as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1061
+create policy members_delete_votes on public.proposal_votes as permissive for delete to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1064
+create policy members_insert_votes on public.proposal_votes as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1067
+create policy members_update_votes on public.proposal_votes as permissive for update to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1070
+create policy "vote changes follow layer eligibility" on public.proposal_votes as restrictive for update to public
+  with check ((((layer = 'sociocracy'::text) AND (( SELECT private.my_role() AS my_role) = 'circle_lead'::text)) OR ((layer = 'democracy'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))) OR ((layer = 'merit'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['advisor'::text, 'admin'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1073
+create policy "votes follow layer eligibility" on public.proposal_votes as restrictive for insert to public
+  with check ((((layer = 'sociocracy'::text) AND (( SELECT private.my_role() AS my_role) = 'circle_lead'::text)) OR ((layer = 'democracy'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))) OR ((layer = 'merit'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['advisor'::text, 'admin'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1076
+create policy anyone_read_proposals on public.proposals as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1079
+create policy members_insert_proposals on public.proposals as permissive for insert to public
+  with check ((auth.uid() = proposer_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1082
+create policy "proposals come from full members" on public.proposals as restrictive for insert to public
+  with check ((( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text])));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1085
+create policy proposer_update_proposals on public.proposals as permissive for update to public
+  using ((auth.uid() = proposer_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1088
+create policy "achievements must be earned" on public.user_achievements as restrictive for insert to public
+  with check (((( SELECT private.my_role() AS my_role) = 'admin'::text) OR (achievement_key = 'profile_complete'::text) OR ((achievement_key = 'community_joiner'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))) OR ((achievement_key = 'community_member'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text])))));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1091
+create policy users_insert_own_achievements on public.user_achievements as permissive for insert to public
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1094
+create policy users_read_own_achievements on public.user_achievements as permissive for select to public
+  using ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1097
+create policy "Anyone can view bios" on public.user_bio as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1100
+create policy "Users can delete their own bio" on public.user_bio as permissive for delete to public
+  using ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1103
+create policy "Users can insert their own bio" on public.user_bio as permissive for insert to public
+  with check ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1106
+create policy "Users can update their own bio" on public.user_bio as permissive for update to public
+  using ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1109
+create policy "Prefs: manage own" on public.user_community_prefs as permissive for all to public
+  using ((auth.uid() = user_id))
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1113
+create policy "Prefs: read if authenticated" on public.user_community_prefs as permissive for select to public
+  using ((auth.role() = 'authenticated'::text));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1116
+create policy "Connections: insert as sender" on public.user_connections as permissive for insert to public
+  with check ((auth.uid() = from_user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1119
+create policy "Connections: read own" on public.user_connections as permissive for select to public
+  using (((auth.uid() = from_user_id) OR (auth.uid() = to_user_id)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1122
+create policy "Connections: update own" on public.user_connections as permissive for update to public
+  using (((auth.uid() = from_user_id) OR (auth.uid() = to_user_id)));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1125
+create policy "Offers: manage own" on public.user_offers as permissive for all to public
+  using ((auth.uid() = user_id))
+  with check ((auth.uid() = user_id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1129
+create policy "Offers: public read" on public.user_offers as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1132
+create policy "Anyone can view profiles" on public.user_profiles as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1135
+create policy "Profiles: insert own" on public.user_profiles as permissive for insert to public
+  with check ((auth.uid() = id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1138
+create policy "Profiles: update own" on public.user_profiles as permissive for update to public
+  using ((auth.uid() = id));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1141
+create policy "admins can update any profile" on public.user_profiles as permissive for update to public
+  using (is_admin());
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1144
+create policy "Anyone can view requests" on public.user_requests as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1147
+create policy "Users can delete their own requests" on public.user_requests as permissive for delete to public
+  using ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1150
+create policy "Users can insert their own requests" on public.user_requests as permissive for insert to public
+  with check ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1153
+create policy "Users can update their own requests" on public.user_requests as permissive for update to public
+  using ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1156
+create policy vs_delete_own on public.value_signatures as permissive for delete to public
+  using ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1159
+create policy vs_read_all on public.value_signatures as permissive for select to public
+  using (true);
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1162
+create policy vs_write_own on public.value_signatures as permissive for insert to public
+  with check ((user_id = auth.uid()));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1167
+create policy "Avatar images are publicly accessible" on storage.objects as permissive for select to public
+  using ((bucket_id = 'avatars'::text));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1170
+create policy "Users can delete their own avatar" on storage.objects as permissive for delete to public
+  using (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1173
+create policy "Users can update their own avatar" on storage.objects as permissive for update to public
+  using (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:1176
+create policy "Users can upload their own avatar" on storage.objects as permissive for insert to public
+  with check (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:787 alter table public.applications enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:788 alter table public.blueprints enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:789 alter table public.booking_items enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:790 alter table public.bookings enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:791 alter table public.collaboration_agreements enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:792 alter table public.communities enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:793 alter table public.community_members enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:794 alter table public.community_values enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:795 alter table public.deliverable_subscriptions enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:796 alter table public.deliverables enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:797 alter table public.event_rsvps enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:798 alter table public.events enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:799 alter table public.org_unit_members enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:800 alter table public.org_units enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:801 alter table public.project_subscriptions enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:802 alter table public.project_updates enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:803 alter table public.projects enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:804 alter table public.proposal_comments enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:805 alter table public.proposal_votes enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:806 alter table public.proposals enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:807 alter table public.user_achievements enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:808 alter table public.user_bio enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:809 alter table public.user_community_prefs enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:810 alter table public.user_connections enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:811 alter table public.user_offers enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:812 alter table public.user_profiles enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:813 alter table public.user_requests enable row level security
+
+--- supabase/migrations/20261104000000_myconet_core_baseline.sql:814 alter table public.value_signatures enable row level security
+
+--- GRANT supabase/migrations/20261104000000_myconet_core_baseline.sql:26 grant usage on schema private to anon, authenticated;
+
+--- GRANT supabase/migrations/20261104000000_myconet_core_baseline.sql:1183 grant execute on function public.promote_to_member_if_eligible() to authenticated, service_role;
+
+--- supabase/migrations/20261104000200_circles.sql:18
+create policy "circles are public" on public.circles
+  for select to anon, authenticated using (true);
+
+--- supabase/migrations/20261104000200_circles.sql:20
+create policy "admins add circles" on public.circles
+  for insert to authenticated with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000200_circles.sql:22
+create policy "admins edit circles" on public.circles
+  for update to authenticated
+  using ((select private.my_role()) = 'admin')
+  with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000200_circles.sql:16 alter table public.circles enable row level security
+
+--- supabase/migrations/20261104000500_community_branding.sql:14
+create policy "community settings are public" on public.community_settings
+  for select to anon, authenticated using (true);
+
+--- supabase/migrations/20261104000500_community_branding.sql:16
+create policy "admins add community settings" on public.community_settings
+  for insert to authenticated with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000500_community_branding.sql:18
+create policy "admins edit community settings" on public.community_settings
+  for update to authenticated
+  using ((select private.my_role()) = 'admin')
+  with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000500_community_branding.sql:34
+create policy "branding images are public" on storage.objects
+  for select to public using (bucket_id = 'branding');
+
+--- supabase/migrations/20261104000500_community_branding.sql:36
+create policy "admins upload branding images" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'branding' and (select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000500_community_branding.sql:39
+create policy "admins replace branding images" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'branding' and (select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000500_community_branding.sql:42
+create policy "admins remove branding images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'branding' and (select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261104000500_community_branding.sql:12 alter table public.community_settings enable row level security
+
+--- supabase/migrations/20261105000000_portal_assistant.sql:23
+create policy "shareable documents are readable" on public.community_documents
+  for select to anon, authenticated
+  using (visibility = 'everyone' or (select private.my_role()) in ('admin', 'circle_lead'));
+
+--- supabase/migrations/20261105000000_portal_assistant.sql:26
+create policy "leads add documents" on public.community_documents
+  for insert to authenticated
+  with check ((select private.my_role()) in ('admin', 'circle_lead'));
+
+--- supabase/migrations/20261105000000_portal_assistant.sql:29
+create policy "leads edit documents" on public.community_documents
+  for update to authenticated
+  using ((select private.my_role()) in ('admin', 'circle_lead'))
+  with check ((select private.my_role()) in ('admin', 'circle_lead'));
+
+--- supabase/migrations/20261105000000_portal_assistant.sql:33
+create policy "leads remove documents" on public.community_documents
+  for delete to authenticated
+  using ((select private.my_role()) in ('admin', 'circle_lead'));
+
+--- supabase/migrations/20261105000000_portal_assistant.sql:21 alter table public.community_documents enable row level security
+
+--- GRANT supabase/migrations/20261105000000_portal_assistant.sql:69 grant execute on function public.assistant_count_question(text, integer) to anon, authenticated;
+
+--- supabase/migrations/20261105000200_assistant_questions.sql:22
+create policy "admins read questions" on public.assistant_questions
+  for select to authenticated using ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261105000200_assistant_questions.sql:24
+create policy "admins triage questions" on public.assistant_questions
+  for update to authenticated
+  using ((select private.my_role()) = 'admin')
+  with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261105000200_assistant_questions.sql:19 alter table public.assistant_questions enable row level security
+
+--- GRANT supabase/migrations/20261105000200_assistant_questions.sql:43 grant execute on function public.assistant_log_question(text, text, boolean) to anon, authenticated;
+
+--- supabase/migrations/20261111000000_calendar_feeds.sql:26
+create policy "admins manage calendar feeds" on public.calendar_feeds
+  for all to authenticated
+  using ((select private.my_role()) = 'admin')
+  with check ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261111000000_calendar_feeds.sql:24 alter table public.calendar_feeds enable row level security
+
+--- GRANT supabase/migrations/20261111000000_calendar_feeds.sql:155 grant execute on function public.calendar_feeds_claim(text, interval, uuid) to anon, authenticated;
+
+--- GRANT supabase/migrations/20261111000000_calendar_feeds.sql:156 grant execute on function public.calendar_feed_apply(text, uuid, jsonb, timestamptz, timestamptz, text) to anon, authenticated;
+
+--- supabase/migrations/20261112000000_event_categories.sql:18
+create policy "members can create events" on public.events as permissive for insert to public
+  with check (((created_by = ( SELECT auth.uid() AS uid)) AND (((kind = 'community'::text) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['joining'::text, 'member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))) OR ((kind = ANY (ARRAY['core'::text, 'daily'::text])) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['member'::text, 'circle_lead'::text, 'project_lead'::text, 'advisor'::text, 'admin'::text]))))));
+
+--- GRANT supabase/migrations/20261112000000_event_categories.sql:42 grant execute on function public.calendar_feeds_claim(text, interval, uuid) to anon, authenticated;
+
+--- supabase/migrations/20261113000000_auth_email_log.sql:23
+create policy "admins read the auth email log" on public.auth_email_log
+  for select to authenticated
+  using ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261113000000_auth_email_log.sql:21 alter table public.auth_email_log enable row level security
+
+--- GRANT supabase/migrations/20261113000000_auth_email_log.sql:70 grant execute on function public.auth_email_log_add(text, text, text, boolean, text) to anon, authenticated;
+
+--- supabase/migrations/20261114000000_event_notes_comments.sql:51
+create policy "signed-in users read event comments" on public.event_comments
+  for select to authenticated
+  using (exists (select 1 from public.events e where e.id = event_comments.event_id));
+
+--- supabase/migrations/20261114000000_event_notes_comments.sql:55
+create policy "full members comment on events" on public.event_comments
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and coalesce((select private.my_role()) in ('member', 'circle_lead', 'project_lead', 'advisor', 'admin'), false)
+    and exists (select 1 from public.events e where e.id = event_comments.event_id)
+  );
+
+--- supabase/migrations/20261114000000_event_notes_comments.sql:63
+create policy "authors and admins delete event comments" on public.event_comments
+  for delete to authenticated
+  using (user_id = (select auth.uid()) or coalesce((select private.my_role()) = 'admin', false));
+
+--- supabase/migrations/20261114000000_event_notes_comments.sql:48 alter table public.event_comments enable row level security
+
+--- GRANT supabase/migrations/20261114000000_event_notes_comments.sql:37 grant execute on function public.event_set_notes(uuid, text) to authenticated;
+
+--- supabase/migrations/20261115000000_is_admin_means_admin.sql:25
+create policy "circle admins read applications" on public.applications
+  for select to authenticated
+  using ((select private.my_role()) in ('admin', 'circle_lead'));
+
+--- supabase/migrations/20261115000100_public_profiles.sql:27
+create policy "signed-in users read bios" on public.user_bio
+  for select to authenticated
+  using (true);
+
+--- supabase/migrations/20261115000100_public_profiles.sql:34
+create policy "signed-in users read offers" on public.user_offers
+  for select to authenticated
+  using (true);
+
+--- supabase/migrations/20261115000100_public_profiles.sql:40
+create policy "signed-in users read requests" on public.user_requests
+  for select to authenticated
+  using (true);
+
+--- GRANT supabase/migrations/20261115000100_public_profiles.sql:21 grant select (id, username, first_name, last_name, avatar_url, headline, public_bio, website_url, instagram, linkedin, twitter, created_at) on public.user_profiles to anon;
+
+--- GRANT supabase/migrations/20261115000100_public_profiles.sql:67 grant execute on function public.public_circle_directory() to anon, authenticated;
+
+--- GRANT supabase/migrations/20261115000100_public_profiles.sql:83 grant execute on function public.eligible_voter_count() to anon, authenticated;
+
+--- GRANT supabase/migrations/20261115000100_public_profiles.sql:106 grant execute on function public.open_proposal_voter_roles() to anon, authenticated;
+
+--- supabase/migrations/20261115000200_growth_privacy.sql:20
+create policy "owners manage their growth" on public.user_growth
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+--- supabase/migrations/20261115000200_growth_privacy.sql:26
+create policy "people the owner chose read growth" on public.user_growth
+  for select to anon, authenticated
+  using (
+    user_id = (select auth.uid())
+    or visibility = 'anyone'
+    or ((select auth.uid()) is not null and (
+         visibility = 'explorers'
+         or (visibility = 'joining' and coalesce((select private.my_role()) in ('joining', 'member', 'circle_lead', 'project_lead', 'advisor', 'admin'), false))
+         or (visibility = 'full_members' and coalesce((select private.my_role()) in ('member', 'circle_lead', 'project_lead', 'advisor', 'admin'), false))))
+  );
+
+--- supabase/migrations/20261115000200_growth_privacy.sql:18 alter table public.user_growth enable row level security
+
+--- GRANT supabase/migrations/20261115000200_growth_privacy.sql:37 grant select on public.user_growth to anon;
+
+--- supabase/migrations/20261117000000_blueprint_leads_edit.sql:9
+create policy "leads create the community blueprint" on public.blueprints
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and coalesce((select private.my_role()) in ('admin', 'circle_lead'), false)
+  );
+
+--- supabase/migrations/20261117000000_blueprint_leads_edit.sql:16
+create policy "leads edit the blueprint" on public.blueprints
+  for update to authenticated
+  using (coalesce((select private.my_role()) in ('admin', 'circle_lead'), false))
+  with check (coalesce((select private.my_role()) in ('admin', 'circle_lead'), false));
+
+--- supabase/migrations/20261117000200_agreements_insert_pending_only.sql:11
+create policy "joining users submit pending agreements" on public.collaboration_agreements
+  for insert to public
+  with check (
+    auth.uid() = user_id
+    and status = 'pending'
+    and auth.uid() in (select id from public.user_profiles where role <> 'explorer')
+  );
+
+--- supabase/migrations/20261117000200_agreements_insert_pending_only.sql:23
+create policy "users can update own pending agreement" on public.collaboration_agreements
+  for update to public
+  using (auth.uid() = user_id and status = 'pending')
+  with check (auth.uid() = user_id and status = 'pending');
+
+--- GRANT supabase/migrations/20261118000000_event_times_everyone.sql:45 grant execute on function public.event_set_times(uuid, timestamptz, timestamptz, boolean) to authenticated;
+
+--- GRANT supabase/migrations/20261119000000_calendar_push.sql:57 grant execute on function public.calendar_push_mark(text, uuid, text, text) to anon, authenticated;
+
+--- GRANT supabase/migrations/20261119000000_calendar_push.sql:75 grant execute on function public.calendar_push_feeds(text) to anon, authenticated;
+
+--- GRANT supabase/migrations/20261120000000_events_from_photo.sql:30 grant execute on function public.can_add_events_from_photo() to authenticated;
+
+--- supabase/migrations/20261121000000_meetings.sql:39
+create policy meeting_transcripts_select on public.meeting_transcripts for select to authenticated
+  using (coalesce((select private.my_role()) in ('joining', 'member', 'circle_lead', 'project_lead', 'advisor', 'admin'), false));
+
+--- supabase/migrations/20261121000000_meetings.sql:42
+create policy meeting_transcripts_insert on public.meeting_transcripts for insert to authenticated
+  with check (created_by = (select auth.uid()));
+
+--- supabase/migrations/20261121000000_meetings.sql:49
+create policy meeting_audio_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'meeting-audio' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+--- supabase/migrations/20261121000000_meetings.sql:52
+create policy meeting_audio_select on storage.objects for select to authenticated
+  using (bucket_id = 'meeting-audio' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+--- supabase/migrations/20261121000000_meetings.sql:23 alter table public.meeting_transcripts enable row level security
+
+--- GRANT supabase/migrations/20261122000000_task_data.sql:99 grant execute on function public.chores_project(text) to authenticated;
+
+--- supabase/migrations/20261124000000_meeting_pipeline.sql:53
+create policy meeting_transcripts_circle_only on public.meeting_transcripts
+  as restrictive for select to authenticated
+  using (
+    visibility = 'community'
+    or (select private.my_role()) = 'admin'
+    or (select private.in_circle(circle))
+  );
+
+--- supabase/migrations/20261124000000_meeting_pipeline.sql:80
+create policy meeting_action_links_select on public.meeting_action_links for select to authenticated
+  using (exists (select 1 from public.meeting_transcripts t where t.id = meeting_id));
+
+--- supabase/migrations/20261124000000_meeting_pipeline.sql:102
+create policy agent_actions_admin_read on public.agent_actions for select to authenticated
+  using ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261124000000_meeting_pipeline.sql:76 alter table public.meeting_action_links enable row level security
+
+--- supabase/migrations/20261124000000_meeting_pipeline.sql:99 alter table public.agent_actions enable row level security
+
+--- GRANT supabase/migrations/20261124000000_meeting_pipeline.sql:49 grant execute on function private.in_circle(text) to authenticated;
+
+--- supabase/migrations/20261128000000_board_review.sql:28
+create policy agent_suggestions_read on public.agent_suggestions for select to authenticated using (true);
+
+--- supabase/migrations/20261128000000_board_review.sql:41
+create policy board_reviews_admin_read on public.board_reviews for select to authenticated
+  using ((select private.my_role()) = 'admin');
+
+--- supabase/migrations/20261128000000_board_review.sql:24 alter table public.agent_suggestions enable row level security
+
+--- supabase/migrations/20261128000000_board_review.sql:38 alter table public.board_reviews enable row level security
+
+--- GRANT supabase/migrations/20261130000000_task_notes.sql:29 grant execute on function public.update_my_task(uuid, text, text) to authenticated;
+
+--- supabase/migrations/20261205000000_circle_join_requests.sql:26
+create policy circle_join_read on public.circle_join_requests for select to authenticated
+  using (user_id = (select auth.uid()) or (select private.can_lead_circle(circle)));
+
+--- supabase/migrations/20261205000000_circle_join_requests.sql:31
+create policy circle_join_ask on public.circle_join_requests for insert to authenticated
+  with check (user_id = (select auth.uid()) and status = 'pending' and decided_by is null);
+
+--- supabase/migrations/20261205000000_circle_join_requests.sql:36
+create policy circle_join_withdraw on public.circle_join_requests for delete to authenticated
+  using (user_id = (select auth.uid()) and status = 'pending');
+
+--- supabase/migrations/20261205000000_circle_join_requests.sql:22 alter table public.circle_join_requests enable row level security
+
+--- GRANT supabase/migrations/20261205000000_circle_join_requests.sql:74 grant execute on function public.decide_circle_join(uuid, boolean) to authenticated;
+
+--- supabase/migrations/20261209000000_points_log.sql:29
+create policy points_log_read on public.points_log for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+
+--- supabase/migrations/20261209000000_points_log.sql:33
+create policy points_log_admin_award on public.points_log for insert to authenticated
+  with check ((select public.is_admin()) and source = 'manual' and awarded_by = (select auth.uid()));
+
+--- supabase/migrations/20261209000000_points_log.sql:26 alter table public.points_log enable row level security
+
+--- GRANT supabase/migrations/20261209000000_points_log.sql:38 grant select, insert on public.points_log to authenticated;
+
+--- GRANT supabase/migrations/20261209000000_points_log.sql:60 grant execute on function public.undo_points(uuid) to authenticated;
+
+--- GRANT supabase/migrations/20261209000000_points_log.sql:74 grant execute on function public.points_total(uuid) to authenticated;
+
+--- supabase/migrations/20261211000000_places.sql:47
+create policy "members see places" on public.places
+  for select to authenticated using (true);
+
+--- supabase/migrations/20261211000000_places.sql:51
+create policy "leads add places" on public.places
+  for insert to authenticated
+  with check (
+    (select private.my_role()) = 'admin'
+    or ((select private.my_role()) = 'circle_lead' and circle = any (private.my_lead_circles()))
+  );
+
+--- supabase/migrations/20261211000000_places.sql:59
+create policy "leads edit places" on public.places
+  for update to authenticated
+  using (
+    (select private.my_role()) = 'admin'
+    or ((select private.my_role()) = 'circle_lead' and circle = any (private.my_lead_circles()))
+  )
+  with check (
+    (select private.my_role()) = 'admin'
+    or ((select private.my_role()) = 'circle_lead' and circle = any (private.my_lead_circles()))
+  );
+
+--- supabase/migrations/20261211000000_places.sql:71
+create policy "leads remove places" on public.places
+  for delete to authenticated
+  using (
+    (select private.my_role()) = 'admin'
+    or ((select private.my_role()) = 'circle_lead' and circle = any (private.my_lead_circles()))
+  );
+
+--- supabase/migrations/20261211000000_places.sql:44 alter table public.places enable row level security
+
+--- GRANT supabase/migrations/20261211000000_places.sql:78 grant select, insert, update, delete on public.places to authenticated;
+
+--- GRANT supabase/migrations/20261223000000_profiles_awaiting_approval.sql:17 grant select (approved) on public.user_profiles to anon;
+
+--- GRANT supabase/migrations/20261229000000_set_circle_lead.sql:72 grant execute on function public.set_circle_lead(uuid, text, boolean) to authenticated;
+
+--- GRANT supabase/migrations/20270101000000_join_at_once.sql:39 grant select (show_to_members) on public.user_profiles to anon, authenticated;
+
+--- GRANT supabase/migrations/20270101000000_join_at_once.sql:40 grant select (invited_by) on public.user_profiles to authenticated;
+
+--- GRANT supabase/migrations/20270101000000_join_at_once.sql:137 grant execute on function public.join_now() to authenticated;
+
+--- supabase/migrations/20270103000000_profile_questions.sql:85
+create policy "people manage their own intake" on public.user_intake
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+--- supabase/migrations/20270103000000_profile_questions.sql:91
+create policy "hosts read intake" on public.user_intake
+  for select to authenticated
+  using ((select private.hosts_guests()));
+
+--- supabase/migrations/20270103000000_profile_questions.sql:116
+create policy "people manage their own food needs" on public.user_food
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+--- supabase/migrations/20270103000000_profile_questions.sql:122
+create policy "hosts and the kitchen read food needs" on public.user_food
+  for select to authenticated
+  using ((select private.reads_food_needs()));
+
+--- supabase/migrations/20270103000000_profile_questions.sql:80 alter table public.user_intake enable row level security
+
+--- supabase/migrations/20270103000000_profile_questions.sql:111 alter table public.user_food enable row level security
+
+--- GRANT supabase/migrations/20270103000000_profile_questions.sql:43 grant execute on function private.hosts_guests() to authenticated;
+
+--- GRANT supabase/migrations/20270103000000_profile_questions.sql:61 grant execute on function private.reads_food_needs() to authenticated;
+
+--- GRANT supabase/migrations/20270103000000_profile_questions.sql:82 grant select, insert, update, delete on table public.user_intake to authenticated;
+
+--- GRANT supabase/migrations/20270103000000_profile_questions.sql:113 grant select, insert, update, delete on table public.user_food to authenticated;
+
+--- supabase/migrations/20270104000000_stays.sql:54
+create policy "stay settings: admins and hosts read" on public.stay_settings
+  for select to authenticated using ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:57
+create policy "stay settings: admins edit" on public.stay_settings
+  for update to authenticated using ((select private.stays_admin())) with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:441
+create policy "stays: own, or the team" on public.stays for select to authenticated
+  using ((select private.stays_host()) or (select private.my_stay(id)));
+
+--- supabase/migrations/20270104000000_stays.sql:444
+create policy "stays: admins add" on public.stays for insert to authenticated
+  with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:448
+create policy "stays: the team changes" on public.stays for update to authenticated
+  using ((select private.stays_host())) with check ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:451
+create policy "stays: admins delete" on public.stays for delete to authenticated
+  using ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:455
+create policy "stay people: own stay, or the team" on public.stay_people for select to authenticated
+  using ((select private.stays_host()) or (select private.my_stay(stay_id)));
+
+--- supabase/migrations/20270104000000_stays.sql:458
+create policy "stay people: admins write" on public.stay_people for all to authenticated
+  using ((select private.stays_admin())) with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:462
+create policy "stay contacts: the team reads" on public.stay_contacts for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:465
+create policy "stay contacts: admins write" on public.stay_contacts for all to authenticated
+  using ((select private.stays_admin())) with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:469
+create policy "stay emergency: admins and the general manager" on public.stay_emergency for all to authenticated
+  using ((select private.stays_gm())) with check ((select private.stays_gm()));
+
+--- supabase/migrations/20270104000000_stays.sql:473
+create policy "stay staff: the team" on public.stay_staff for all to authenticated
+  using ((select private.stays_host())) with check ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:477
+create policy "stay payments: the team reads" on public.stay_payments for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:480
+create policy "stay payments: admins write" on public.stay_payments for all to authenticated
+  using ((select private.stays_admin())) with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:484
+create policy "stay events: the team reads" on public.stay_events for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:487
+create policy "stay events: the team writes" on public.stay_events for insert to authenticated
+  with check ((select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:490
+create policy "stay events: admins remove" on public.stay_events for delete to authenticated
+  using ((select private.stays_admin()));
+
+--- supabase/migrations/20270104000000_stays.sql:649
+create policy "stay payments: the team reads screenshots" on storage.objects for select to authenticated
+  using (bucket_id = 'stay-payments' and (select private.stays_host()));
+
+--- supabase/migrations/20270104000000_stays.sql:30 alter table public.stay_settings enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:424 alter table public.stays enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:425 alter table public.stay_people enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:426 alter table public.stay_contacts enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:427 alter table public.stay_emergency enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:428 alter table public.stay_staff enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:429 alter table public.stay_payments enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:430 alter table public.stay_events enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:431 alter table public.stay_links enable row level security
+
+--- supabase/migrations/20270104000000_stays.sql:432 alter table public.stay_request_log enable row level security
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:51 grant execute on function private.stays_admin(), private.stays_host(), private.stays_gm() to authenticated;
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:249 grant execute on function private.my_stay(uuid) to authenticated;
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:494 grant select, insert, update, delete on public.stays, public.stay_people, public.stay_contacts, public.stay_emergency, public.stay_staff, public.stay_payments, public.stay_events to authenticated;
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:496 grant select, update on public.stay_settings to authenticated;
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:605 grant execute on function public.stay_confirm(uuid, numeric, numeric, int, text, text, text), public.stay_decline(uuid, text), public.stay_payment_check(uuid, numeric) to authenticated;
+
+--- GRANT supabase/migrations/20270104000000_stays.sql:641 grant execute on function public.stays_profile_by_email(text) to service_role; -- ── Screenshots of payments: a private bucket, the team reads ───────────────── insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('stay-payments', 'stay-payments', false, 524288
+
+--- supabase/migrations/20270106000000_stays_incoming_payments.sql:36
+create policy "incoming payments: the team reads" on public.stay_incoming_payments for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270106000000_stays_incoming_payments.sql:40
+create policy "incoming payments: admins set aside" on public.stay_incoming_payments for update to authenticated
+  using ((select private.stays_admin())) with check ((select private.stays_admin()));
+
+--- supabase/migrations/20270106000000_stays_incoming_payments.sql:43
+create policy "incoming payments: admins delete" on public.stay_incoming_payments for delete to authenticated
+  using ((select private.stays_admin()));
+
+--- supabase/migrations/20270106000000_stays_incoming_payments.sql:31 alter table public.stay_incoming_payments enable row level security
+
+--- GRANT supabase/migrations/20270106000000_stays_incoming_payments.sql:33 grant select, update, delete on public.stay_incoming_payments to authenticated;
+
+--- supabase/migrations/20270108000000_member_tiers.sql:70
+create policy "presence: the team reads" on public.presence for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270108000000_member_tiers.sql:87
+create policy "presence log: the team reads" on public.presence_log for select to authenticated
+  using ((select private.stays_host()));
+
+--- supabase/migrations/20270108000000_member_tiers.sql:67 alter table public.presence enable row level security
+
+--- supabase/migrations/20270108000000_member_tiers.sql:84 alter table public.presence_log enable row level security
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:194 grant execute on function private.viewer_joined(), private.both_on_site(uuid) to authenticated;
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:225 grant execute on function public.set_presence(uuid, text, text, date, date) to authenticated;
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:242 grant execute on function public.tier_counts() to anon, authenticated;
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:257 grant execute on function public.my_tier() to authenticated;
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:292 grant execute on function public.people_on_site() to authenticated;
+
+--- GRANT supabase/migrations/20270108000000_member_tiers.sql:336 grant execute on function public.stayed_months(uuid) to authenticated;
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:8
+create policy "admins create the community blueprint" on public.blueprints for insert to authenticated
+  with check (user_id = (select auth.uid()) and coalesce((select private.my_role()) = 'admin', false));
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:11
+create policy "admins edit the blueprint" on public.blueprints for update to authenticated
+  using (coalesce((select private.my_role()) = 'admin', false))
+  with check (coalesce((select private.my_role()) = 'admin', false));
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:17
+create policy "cv_write_admin" on public.community_values for all to authenticated
+  using (coalesce((select private.my_role()) = 'admin', false))
+  with check (coalesce((select private.my_role()) = 'admin', false));
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:23
+create policy "admins add documents" on public.community_documents for insert to authenticated
+  with check ((select private.my_role()) = 'admin');
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:26
+create policy "admins edit documents" on public.community_documents for update to authenticated
+  using ((select private.my_role()) = 'admin') with check ((select private.my_role()) = 'admin');
+
+--- instance/migrations/20261210100000_blueprint_admins_only.sql:29
+create policy "admins remove documents" on public.community_documents for delete to authenticated
+  using ((select private.my_role()) = 'admin');
+

@@ -1,6 +1,6 @@
 /**
  * What the v4 Circles pages show beyond the org chart (v4.63.0) — server only: people's photos, each circle's
- * open tasks, its coming meetings (calendar events tagged with the circle), its meeting notes, and its manuals &
+ * open tasks, its coming meetings (calendar events tagged with the circle), its meeting notes, and its roles and
  * guides (the notes people keep in the circle's folder of the second brain). RLS decides what each person sees.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -17,8 +17,8 @@ export type CircleTask = {
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
 export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string; team_id?: string | null }
 /**
- * A note in the circle's folder that isn't a role's: `kind` is sop (sops/) or guide; `group` is its topic (first
- * subfolder, null at the top; SOPs for sops/), `sub` any deeper folders
+ * A guide: a note in the circle's folder that isn't a role's. `group` is its topic (first subfolder, null at the top;
+ * an older `sops/` folder counts as the top, since there's no separate SOP any more), `sub` any deeper folders
  */
 export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind }
 /** One of a role's responsibilities, as its row shows it */
@@ -28,12 +28,12 @@ export type CircleResponsibility = { path: string; slug: string; title: string; 
  * and its responsibilities, each in the order its README lists them. `key` is its folder under roles/.
  */
 export type CircleRole = {
-  path: string | null; key: string; slug: string; title: string; summary: string; status: string | null; heldBy: string[]; team: string | null
+  path: string | null; key: string; slug: string; title: string; summary: string; status: string | null; heldBy: string[]; subcircle: string | null
   timeDaily: string | null; timeWeekly: string | null; roles: CircleRole[]; responsibilities: CircleResponsibility[]
 }
 
-/** SOPs first, then the notes at the top, then each topic */
-const GROUP_ORDER = (g: string | null) => g === 'SOPs' ? 0 : g === null ? 1 : 2
+/** The notes at the top first, then each topic */
+const GROUP_ORDER = (g: string | null) => g === null ? 0 : 1
 
 /** "running-at-100" → "Running at 100" */
 export const readableName = (s: string) => { const t = s.replace(/\.md$/, '').replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -91,7 +91,7 @@ export async function loadRoles(folder: string, paths: string[], viewer: { isLea
   const roleFor = (key: string) => {
     if (!roles.has(key)) {
       const slug = key.split('/').pop()!
-      roles.set(key, { path: null, key, slug, title: readableName(slug), summary: '', status: null, heldBy: [], team: null, timeDaily: null, timeWeekly: null, roles: [], responsibilities: [], order: [] })
+      roles.set(key, { path: null, key, slug, title: readableName(slug), summary: '', status: null, heldBy: [], subcircle: null, timeDaily: null, timeWeekly: null, roles: [], responsibilities: [], order: [] })
     }
     return roles.get(key)!
   }
@@ -99,7 +99,7 @@ export async function loadRoles(folder: string, paths: string[], viewer: { isLea
     const parts = splitSections(n.body)
     Object.assign(roleFor(n.role), {
       path: n.path, title: titleOf(n.meta.title, n.body, n.role.split('/').pop()!), summary: summaryOf(parts.intro), status: n.meta.status ?? null,
-      heldBy: n.meta.held_by ?? [], team: n.meta.team ?? null, timeDaily: n.meta.time_daily ?? null, timeWeekly: n.meta.time_weekly ?? null,
+      heldBy: n.meta.held_by ?? [], subcircle: n.meta.subcircle ?? null, timeDaily: n.meta.time_daily ?? null, timeWeekly: n.meta.time_weekly ?? null,
       order: linkedOrder(parts.sections.map(x => x.text).join('\n')),
     })
   }
@@ -165,11 +165,13 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       const { data: { user } } = await supabase.auth.getUser()
       const viewer = user ? await guideViewer(supabase, user.id, opts.openCircle) : { isLead: false, inCircle: false }
       roles = await loadRoles(folder, all.filter(p => roleOf(p, folder)), viewer)
-      guides = all.filter(p => !roleOf(p, folder)).map(path => {
+      // An older sops/ folder's README only lists the notes beside it, which show here anyway
+      guides = all.filter(p => !roleOf(p, folder) && !/^sops\/README\.md$/i.test(p.slice(folder.length + 1))).map(path => {
         const parts = path.slice(folder.length + 1).split('/')
         const file = parts.pop()!
         const kind = kindOf(path, folder)
-        const group = kind === 'sop' ? 'SOPs' : parts.length ? readableName(parts[0]) : null
+        if (parts[0] === 'sops') parts.shift()
+        const group = parts.length ? readableName(parts[0]) : null
         const sub = parts.length > 1 ? parts.slice(1).map(readableName).join(' / ') : null
         // A topic's README is its introduction
         const name = /^README\.md$/i.test(file) ? `About ${group?.toLowerCase() ?? 'this circle'}` : readableName(file)

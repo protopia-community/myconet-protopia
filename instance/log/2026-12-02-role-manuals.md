@@ -50,3 +50,16 @@
   joining member reads only (edit page 404, API 403). Three more `agent_actions` test rows stay (`guide_add` "TEST
   Portal check role" and "TEST check step", `guide_edit` "TEST check step"), all on the deleted branch. Test account
   back to explorer, local keys file removed. Screenshots retaken in `instance/design/screenshots/role-manuals-2026-12-04/`.
+- 2026-12-04, the words settled with Sonia (LEXICON.md, "Roles and guides"): **role** (what one person looks after),
+  a lead's **roles**, **responsibility** (repeats), **steps** (the SOP, inside the responsibility), **guide** (for
+  everyone who uses the circle's spaces or work) and **task** (done once, on the board). The tab is **Roles & guides**
+  (was Manuals & guides); "manual" and "SOP" leave the screens; a role's `team:` is written `subcircle:` (older notes
+  still read); `sops/` notes and `type: sop` show as guides at the top (the `sops/` README, only a list, is left out);
+  **+ Other guide** is **+ Guide**; the editor's "How to do it (SOP)" is **Steps**. Second brain (`claude/role-manuals`,
+  c301024): the how-to note is now `community coordination operations/roles-and-guides.md` with the words on top, links
+  to it updated, the coordination circle's `sops/` README is "Community guides" (the folder keeps its name: the stay
+  agreement reads `sops/community-agreements.md`), AGENTS rule 11 says the SOP lives in the responsibility. Checked
+  locally signed in as a Kitchen circle lead (no saves): Kitchen's tab, Community management's guides, the editor.
+  Test account back to explorer, local keys file removed. Open (Sonia): the role *Dinner team* keeps "team" in its
+  name, and a circle's **role** shares the word with the portal's roles (explorer … admin); LEXICON says how to tell
+  them apart.

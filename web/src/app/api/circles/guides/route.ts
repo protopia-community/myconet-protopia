@@ -13,11 +13,11 @@ import {
 const MAX = 200_000
 const str = (v: unknown, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 const strs = (v: unknown) => (Array.isArray(v) ? v.map(x => str(x, 120)).filter(Boolean).slice(0, 20) : [])
-const KIND_WORD: Record<GuideKind, string> = { role: 'the role', responsibility: 'the responsibility', sop: 'the SOP', guide: 'the guide' }
+const KIND_WORD: Record<GuideKind, string> = { role: 'the role', responsibility: 'the responsibility', guide: 'the guide' }
 
 /**
- * Saves one of a circle's manuals into the second brain (a new note, or an edit). Body:
- * { circle, path?, base?, kind, title, body, visibility, role?, parent?, team?, status?, held_by?, time_daily?, time_weekly?, when?, topic? }.
+ * Saves one of a circle's roles, responsibilities or guides into the second brain (a new note, or an edit). Body:
+ * { circle, path?, base?, kind, title, body, visibility, role?, parent?, subcircle?, status?, held_by?, time_daily?, time_weekly?, when?, topic? }.
  * A role is `roles/<role>/README.md`, or `roles/<lead>/<role>/README.md` inside a lead's role (`parent` names the lead's
  * for a new one); a responsibility is a note beside its role's README (`role` names the role for a new one). A new role
  * or responsibility is also linked from the README above it, so the second brain stays readable without the portal.
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   if (!b || !circle) return NextResponse.json({ error: 'Which circle?' }, { status: 400 })
 
   const me = await guideViewer(supabase, user.id, circle)
-  if (!me.isLead) return NextResponse.json({ error: 'Only the circle’s leads, its subcircles’ leads and admins edit its manuals.' }, { status: 403 })
+  if (!me.isLead) return NextResponse.json({ error: 'Only the circle’s leads, its subcircles’ leads and admins edit its roles and guides.' }, { status: 403 })
 
   const rows = await loadCircleRows(supabase)
   const c = rows.find(r => r.slug === circle)
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   let role: string | null = null
   let parent: string | null = null
   if (path) {
-    if (!isGuidePath(path, folder)) return NextResponse.json({ error: 'That note isn’t one of this circle’s manuals.' }, { status: 400 })
+    if (!isGuidePath(path, folder)) return NextResponse.json({ error: 'That note isn’t one of this circle’s roles or guides.' }, { status: 400 })
     const current = await readFile(path)
     if (current == null) return NextResponse.json({ error: 'That note isn’t in the second brain any more.' }, { status: 404 })
     if (typeof b.base === 'string' && b.base !== current) {
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     ...meta,
     title, type: kind, visibility,
     role: isResp ? role ?? undefined : meta.role,
-    team: isRole ? str(b.team, 120) || undefined : meta.team,
+    subcircle: isRole ? str(b.subcircle, 120) || undefined : meta.subcircle,
     status: isRole ? (['active', 'shared', 'vacant'].includes(str(b.status)) ? str(b.status) : 'active') : meta.status,
     // A role is held by people; its responsibilities go with it
     held_by: isRole ? strs(b.held_by) : meta.held_by,

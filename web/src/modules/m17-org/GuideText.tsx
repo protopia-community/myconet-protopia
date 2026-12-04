@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * A manual's text (role manuals, SOPs, guides): the markdown people write in the second brain, as React elements
+ * A role's, responsibility's or guide's text: the markdown people write in the second brain, as React elements
  * only (never HTML, so nothing in a note can run on the page). Headings, paragraphs, bullet and numbered lists,
  * checklists (- [ ] / - [x]), quotes, simple tables, **bold**, _italic_, `code`, and links: web links open in a
  * new tab, and links to other notes ([text](sops/x.md), [[x]] or [[x|text]]) open that note in the portal.

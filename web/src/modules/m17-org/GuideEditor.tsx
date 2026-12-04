@@ -9,24 +9,24 @@ import {
 import GuideText from './GuideText'
 
 type Initial = {
-  kind: GuideKind; title: string; body: string; visibility: GuideVisibility; team: string; status: string; heldBy: string
+  kind: GuideKind; title: string; body: string; visibility: GuideVisibility; subcircle: string; status: string; heldBy: string
   role: string; parent: string; timeDaily: string; timeWeekly: string; when: string
 }
 
 const sectionsText = (sections: { title: string; text: string }[]) => joinSections({ h1: null, intro: '', sections }).trim()
 
 /**
- * The editor for a circle's manual, one column, phone first. A **role**: the lead's role it's part of (if any), its
+ * The editor for a circle's roles, responsibilities and guides, one column, phone first. A **role**: the lead's role it's part of (if any), its
  * description (the overview people read first), its subcircle, status, holders and time a day and/or a week, and the
  * rest of its note (first week, handing over, who to ask); the roles inside it and its responsibilities are added one
  * by one and keep their lists. A **responsibility**: its role, what it is, the time it takes a day and/or a week,
  * when, its steps and what done looks like (whoever holds the role holds it). **Other guides**: one text.
  * Text can be brought in from a .md, .txt or .pdf file. Saving writes the note into the second brain.
  */
-export default function GuideEditor({ circle, circleName, path, base, initial, teams, roles, leads }: {
+export default function GuideEditor({ circle, circleName, path, base, initial, subcircles, roles, leads }: {
   circle: string; circleName: string; path: string | null; base: string | null
   /** roles: every role a responsibility can go in (a lead's roles too); leads: the roles of their own a role can be part of */
-  initial: Initial; teams: string[]; roles: { slug: string; name: string }[]; leads: { slug: string; name: string }[]
+  initial: Initial; subcircles: string[]; roles: { slug: string; name: string }[]; leads: { slug: string; name: string }[]
 }) {
   const router = useRouter()
   // The note in parts: a new one starts from its template
@@ -53,7 +53,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
   const [kind, setKind] = useState<GuideKind>(initial.kind)
   const [title, setTitle] = useState(initial.title)
   const [visibility, setVisibility] = useState<GuideVisibility>(initial.visibility)
-  const [team, setTeam] = useState(initial.team)
+  const [subcircle, setSubcircle] = useState(initial.subcircle)
   const [status, setStatus] = useState(initial.status || 'active')
   const [heldBy, setHeldBy] = useState(initial.heldBy)
   const [role, setRole] = useState(initial.role || roles[0]?.slug || '')
@@ -140,7 +140,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           circle, path, base, kind, title, body: assembled(), visibility, topic, role, parent,
-          team, status, held_by: heldBy.split(',').map(s => s.trim()).filter(Boolean), time_daily: timeDaily, time_weekly: timeWeekly, when,
+          subcircle, status, held_by: heldBy.split(',').map(s => s.trim()).filter(Boolean), time_daily: timeDaily, time_weekly: timeWeekly, when,
         }),
       })
       const data = await res.json().catch(() => ({})) as { path?: string; error?: string }
@@ -216,12 +216,12 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
 
       {isRole && (
         <div className="cv4-editor__grid">
-          {teams.length > 0 && (
+          {subcircles.length > 0 && (
             <label className="v4-field">
               <span>Subcircle <small>optional</small></span>
-              <select className="v4-input" value={team} onChange={e => setTeam(e.target.value)}>
+              <select className="v4-input" value={subcircle} onChange={e => setSubcircle(e.target.value)}>
                 <option value="">The whole {circleName} circle</option>
-                {teams.map(t => <option key={t} value={t}>{t}</option>)}
+                {subcircles.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             </label>
           )}
@@ -268,7 +268,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
 
       <div className="v4-field">
         <div className="cv4-editor__bar">
-          <span>{isRole ? 'The rest of the role' : isResp ? 'How to do it (SOP)' : 'Text'}</span>
+          <span>{isRole ? 'The rest of the role' : isResp ? 'Steps' : 'Text'}</span>
           <span className="cv4-editor__tools">
             <Button size="sm" variant="secondary" icon={preview ? 'pencil' : 'eye'} onClick={() => setPreview(!preview)}>{preview ? 'Write' : 'Preview'}</Button>
             <Button size="sm" variant="secondary" icon="upload" onClick={() => file.current?.click()} disabled={!!reading}>Bring in a file</Button>
@@ -308,7 +308,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
         <div className="v4-seg cv4-seg" role="radiogroup" aria-label="Who can read it">
           {VISIBILITY.map(v => <button key={v.id} type="button" role="radio" aria-checked={visibility === v.id} title={v.help} className={visibility === v.id ? 'on' : ''} onClick={() => setVisibility(v.id)}>{v.id !== 'members' && <Icon name="lock" size={12} />}{v.label}</button>)}
         </div>
-        <small className="v4-hint">{VISIBILITY.find(v => v.id === visibility)!.help}. Never put passwords or private details in a manual.</small>
+        <small className="v4-hint">{VISIBILITY.find(v => v.id === visibility)!.help}. Never put passwords or private details in a note.</small>
       </div>
 
       {error && <p className="cv4-editor__error" role="alert"><Icon name="alert" size={14} /> {error}</p>}

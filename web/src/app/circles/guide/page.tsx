@@ -19,7 +19,7 @@ const findRole = (roles: CircleRole[], key: string): CircleRole | undefined =>
   roles.find(r => r.key === key) ?? roles.flatMap(r => r.roles).find(r => r.key === key)
 
 /**
- * One of a circle's manuals (v4.63.0; roles and responsibilities, editing in the portal): a note from the circle's
+ * One of a circle's roles, responsibilities or guides (v4.63.0; roles and responsibilities, editing in the portal): a note from the circle's
  * folder in the second brain, read through the portal so people don't need access to the repo. Joining members and
  * up read it; a note whose front matter says `visibility: circle` only the circle's people (and admins),
  * `visibility: leads` only its leads. A role shows its description first, who holds it and its time, then the roles
@@ -73,7 +73,7 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
   const restText = joinSections({ h1: null, intro: '', sections: parts.sections.filter(x => !(kind === 'role' && isListSection(x.title))) })
   const back = roleNote && roleTitle
     ? { href: guideHref(roleNote), label: roleTitle }
-    : { href: `/circles?c=${encodeURIComponent(c)}&tab=guides`, label: `${circle ? `${circle.emoji ?? ''} ${circle.name}`.trim() : 'Circle'} · Manuals & guides` }
+    : { href: `/circles?c=${encodeURIComponent(c)}&tab=guides`, label: `${circle ? `${circle.emoji ?? ''} ${circle.name}`.trim() : 'Circle'} · Roles & guides` }
 
   return (
     <div className="v4-page cv4">
@@ -83,7 +83,7 @@ export default async function CircleGuidePage({ searchParams }: { searchParams: 
           <div className="v4-tags cv4-gap">
             <span className="v4-tag"><Icon name={KIND_ICON[kind]} size={14} />{KIND_LABEL[kind]}</span>
             {roleNote && roleTitle && <Link className="cv4-taglink" href={guideHref(roleNote)}><span className="v4-tag"><Icon name="badge" size={14} />{roleTitle}</span></Link>}
-            {kind === 'role' && meta.team && <span className="v4-tag"><Icon name="circles" size={14} />{meta.team}</span>}
+            {kind === 'role' && meta.subcircle && <span className="v4-tag"><Icon name="circles" size={14} />{meta.subcircle}</span>}
             {meta.visibility && meta.visibility !== 'members' && <span className="v4-tag"><Icon name="lock" size={14} />{meta.visibility === 'leads' ? 'Leads only' : 'Circle only'}</span>}
           </div>
           <h1 className="v4-ph__title">{name}</h1>

@@ -11,7 +11,7 @@ import GuideEditor from '@/modules/m17-org/GuideEditor'
 import '@/modules/m17-org/circles-v4.css'
 
 /**
- * Write or change one of a circle's manuals (a role, one of its responsibilities, or another guide), for the
+ * Write or change one of a circle's notes (a role, one of its responsibilities, or a guide), for the
  * circle's leads, its subcircles' leads and admins. /circles/guide/edit?c=<circle>&path=<note> edits; without a path
  * it starts a new one (?kind=role|responsibility|guide, ?parent=<lead's role> for a role inside it, ?role=<role> for a
  * new responsibility of that role). Saving
@@ -33,7 +33,7 @@ export default async function GuideEditPage({ searchParams }: { searchParams: Pr
   const folder = await circleFolderOf(supabase, c)
   if (path && !isGuidePath(path, folder)) notFound()
 
-  const [raw, paths, { data: teams }] = await Promise.all([
+  const [raw, paths, { data: subcircles }] = await Promise.all([
     path ? readFile(path) : Promise.resolve(null),
     listPaths().catch(() => new Set<string>()),
     supabase.from('org_units').select('name').eq('circle', c).eq('kind', 'team').order('sort_order'),
@@ -56,7 +56,7 @@ export default async function GuideEditPage({ searchParams }: { searchParams: Pr
   return (
     <div className="v4-page cv4">
       <Link href={path ? `/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(path)}` : `/circles?c=${encodeURIComponent(c)}&tab=guides`} className="v4-back">
-        <Icon name="left" size={14} />{path ? title : `${circleLabel} · Manuals & guides`}
+        <Icon name="left" size={14} />{path ? title : `${circleLabel} · Roles & guides`}
       </Link>
       <header className="v4-ph"><div className="v4-ph__row"><div>
         <h1 className="v4-ph__title">{path ? 'Edit' : startKind === 'responsibility' ? 'New responsibility' : startKind === 'guide' ? 'New guide' : 'New role'}</h1>
@@ -72,7 +72,7 @@ export default async function GuideEditPage({ searchParams }: { searchParams: Pr
           title,
           body: parsed?.body ?? '',
           visibility: parsed?.meta.visibility ?? 'members',
-          team: parsed?.meta.team ?? '',
+          subcircle: parsed?.meta.subcircle ?? '',
           status: parsed?.meta.status ?? (startKind === 'role' ? 'active' : ''),
           heldBy: (parsed?.meta.held_by ?? []).join(', '),
           role: path ? roleOf(path, folder) ?? parsed?.meta.role ?? '' : role ?? '',
@@ -81,7 +81,7 @@ export default async function GuideEditPage({ searchParams }: { searchParams: Pr
           timeWeekly: parsed?.meta.time_weekly ?? '',
           when: parsed?.meta.when ?? '',
         }}
-        teams={(teams ?? []).map(t => t.name as string)}
+        subcircles={(subcircles ?? []).map(t => t.name as string)}
         roles={roles}
         leads={leads}
       />

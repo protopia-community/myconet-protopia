@@ -71,6 +71,9 @@ export async function POST(req: NextRequest) {
   // The portal writes the source the first time; a note people wrote keeps its own
   if (!next.rest.some(l => /^source:/.test(l))) next.rest = [...next.rest, 'source: myconet-portal']
   if (!next.rest.some(l => /^circle:/.test(l))) next.rest = [`circle: ${circle}`, ...next.rest]
+  // A link back to the note in the portal, like a meeting note's `meeting:`
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL
+  if (appUrl && !next.rest.some(l => /^portal:/.test(l))) next.rest = [...next.rest, `portal: ${appUrl}/circles/guide?c=${encodeURIComponent(circle)}&path=${encodeURIComponent(path)}`]
 
   const isNew = !str(b.path, 400)
   let url: string

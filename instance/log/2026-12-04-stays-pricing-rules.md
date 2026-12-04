@@ -1,4 +1,4 @@
-# 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia; PR open, not merged or deployed)
+# 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia; PR #341 open, not merged or deployed)
 
 What: Sonia's three pricing rules of 4 Dec (`2026-12-04-questions-for-alban.md`), built in `lib/work-trade.ts › stayPrice`
 (one function for the wizard, the private page, the team's stay page, People and the emails). Design decision #149;

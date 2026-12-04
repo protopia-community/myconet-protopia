@@ -24,7 +24,7 @@ screenshots went to Sonia privately (it shows members, so it isn't in the repo).
 
 **Not checked:** People's side panel following a checked payment: no test stay had a payment waiting to be checked.
 
-**Fixed:** core PR regen-Tribe/myconet#216 (open, not live): People's side panel Log in the community's time zone
+**Fixed:** core PR regen-Tribe/myconet#216, shipped as **v4.166.1** with Sonia's yes (`2026-12-04-core-v4-166-1.md`) and checked live signed in: People's side panel Log in the community's time zone
 (it used the browser's), and phone Cards group phone numbers.
 
 **Noted, not changed:** the payment step leaves a large empty gap before Back / Pay with Wise on a phone. Closing the

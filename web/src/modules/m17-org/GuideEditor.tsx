@@ -1,71 +1,126 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Chip, ChipRow, Icon } from '@/core/components/v4'
-import { GUIDE_KINDS, ROLE_STATUS, VISIBILITY, parseGuide, template, type GuideKind, type GuideVisibility } from './lib/guides'
+import { Button, Icon } from '@/core/components/v4'
+import {
+  KIND_ICON, NEW_KINDS, ROLE_STATUS, VISIBILITY, isDoneSection, isResponsibilitiesSection, isStepsSection, joinSections, parseGuide,
+  splitSections, template, type GuideKind, type GuideVisibility,
+} from './lib/guides'
 import GuideText from './GuideText'
 
-type Initial = { kind: GuideKind; title: string; body: string; visibility: GuideVisibility; team: string; status: string; heldBy: string; roles: string[] }
+type Initial = {
+  kind: GuideKind; title: string; body: string; visibility: GuideVisibility; team: string; status: string; heldBy: string
+  role: string; timeDaily: string; timeWeekly: string; when: string
+}
+
+const sectionsText = (sections: { title: string; text: string }[]) => joinSections({ h1: null, intro: '', sections }).trim()
 
 /**
- * The editor for a circle's manual (role manual, SOP or guide). One column, phone first: what it is, its title, the
- * role's facts (subcircle, held by, status) or the SOP's roles, the text (write, preview, start from the template,
- * or bring in a .md, .txt or .pdf file), and who may read it. Saving writes the note into the second brain.
+ * The editor for a circle's manual, one column, phone first. A **role**: its description (the overview people read
+ * first), its subcircle, status and holders, and the rest of its note (first week, handing over, who to ask); its
+ * responsibilities are added one by one and keep their list. A **responsibility**: its role, what it is, who holds
+ * it, the time it takes a day and/or a week, when, its steps and what done looks like. **Other guides**: one text.
+ * Text can be brought in from a .md, .txt or .pdf file. Saving writes the note into the second brain.
  */
 export default function GuideEditor({ circle, circleName, path, base, initial, teams, roles }: {
   circle: string; circleName: string; path: string | null; base: string | null
   initial: Initial; teams: string[]; roles: { slug: string; name: string }[]
 }) {
   const router = useRouter()
+  // The note in parts: a new one starts from its template
+  const start = useMemo(() => {
+    const s = initial.body ? splitSections(initial.body) : template(initial.kind, initial.title)
+    const pick = (f: (t: string) => boolean) => s.sections.find(x => f(x.title))
+    const steps = pick(isStepsSection), done = pick(isDoneSection), resp = pick(isResponsibilitiesSection)
+    const other = (skip: (t: string) => boolean) => sectionsText(s.sections.filter(x => !skip(x.title)))
+    return {
+      intro: s.intro, steps: steps?.text ?? '', stepsTitle: steps?.title ?? 'Steps', done: done?.text ?? '', doneTitle: done?.title ?? 'Done when',
+      resp: resp ? { title: resp.title, text: resp.text } : null,
+      roleMore: other(isResponsibilitiesSection),
+      respMore: other(t => isStepsSection(t) || isDoneSection(t)),
+      order: s.sections.map(x => x.title),
+    }
+  }, [initial])
+  // Sections stay where the note had them; new ones go at the end
+  const inOrder = (xs: { title: string; text: string }[]) => {
+    const at = (t: string) => { const i = start.order.indexOf(t); return i < 0 ? 999 : i }
+    return xs.map((x, i) => ({ x, i })).sort((a, b) => at(a.x.title) - at(b.x.title) || a.i - b.i).map(({ x }) => x)
+  }
+
   const [kind, setKind] = useState<GuideKind>(initial.kind)
   const [title, setTitle] = useState(initial.title)
-  const [body, setBody] = useState(initial.body || (path ? '' : template(initial.kind, initial.title || 'Title', circleName)))
   const [visibility, setVisibility] = useState<GuideVisibility>(initial.visibility)
   const [team, setTeam] = useState(initial.team)
   const [status, setStatus] = useState(initial.status || 'active')
   const [heldBy, setHeldBy] = useState(initial.heldBy)
-  const [sopRoles, setSopRoles] = useState<string[]>(initial.roles)
+  const [role, setRole] = useState(initial.role || roles[0]?.slug || '')
+  const [timeDaily, setTimeDaily] = useState(initial.timeDaily)
+  const [timeWeekly, setTimeWeekly] = useState(initial.timeWeekly)
+  const [when, setWhen] = useState(initial.when)
+  const [intro, setIntro] = useState(start.intro)
+  const [steps, setSteps] = useState(start.steps)
+  const [done, setDone] = useState(start.done)
+  const [roleMore, setRoleMore] = useState(start.roleMore)
+  const [respMore, setRespMore] = useState(start.respMore)
+  // A guide is one text, its heading included (as people wrote it)
+  const [text, setText] = useState(initial.body || (path ? '' : `# ${initial.title || ''}\n\n`))
   const [topic, setTopic] = useState('')
-  const [view, setView] = useState<'write' | 'preview'>('write')
+  const [preview, setPreview] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
-  const untouched = (k: GuideKind) => !body.trim() || body === template(k, title || 'Title', circleName)
-  const pickKind = (k: GuideKind) => {
-    if (!path && untouched(kind)) setBody(template(k, title || 'Title', circleName))
+  function pickKind(k: GuideKind) {
+    if (path) return
+    // A new role starts with its usual parts; a responsibility with its steps
+    if (k === 'role' && !roleMore.trim()) setRoleMore(sectionsText(template('role', title).sections))
     setKind(k)
   }
-  const changeTitle = (t: string) => {
-    // A new note's first heading follows the title while it's still the template's
-    if (!path && untouched(kind)) setBody(template(kind, t || 'Title', circleName))
-    setTitle(t)
+
+  /** The whole note, as it will be saved */
+  function assembled(): string {
+    if (kind === 'role') {
+      const more = splitSections(roleMore)
+      return joinSections({
+        h1: title.trim(), intro: [intro.trim(), more.intro].filter(Boolean).join('\n\n'),
+        sections: inOrder([...(start.resp ? [start.resp] : []), ...more.sections]),
+      })
+    }
+    if (kind === 'responsibility') {
+      const more = splitSections(respMore)
+      return joinSections({
+        h1: title.trim(), intro: [intro.trim(), more.intro].filter(Boolean).join('\n\n'),
+        sections: inOrder([{ title: start.stepsTitle, text: steps }, { title: start.doneTitle, text: done }, ...more.sections]),
+      })
+    }
+    return text
   }
 
   async function bringIn(f: File) {
     setError(null)
     const name = f.name.toLowerCase()
     try {
-      let text: string
+      let got: string
       if (/\.(md|markdown|txt)$/.test(name)) {
         const { meta, body: b } = parseGuide(await f.text())
-        text = b
+        got = b
         if (!title && meta.title) setTitle(meta.title)
       } else if (name.endsWith('.pdf')) {
         setReading('Reading the PDF…')
         const { extractPdfText } = await import('@/modules/m04-blueprint/lib/pdf-text')
-        text = (await extractPdfText(f, (p, n) => setReading(`Reading page ${p} of ${n}…`))).replace(/^\[Page \d+\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
+        got = (await extractPdfText(f, (p, n) => setReading(`Reading page ${p} of ${n}…`))).replace(/^\[Page \d+\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
       } else {
         setError('Bring in a .md, .txt or .pdf file. From Google Docs: File › Download › Markdown (.md).')
         return
       }
-      if (!title) {
-        const h = text.match(/^\s*#\s+(.+)/m)?.[1]?.trim()
-        setTitle(h || f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' '))
-      }
-      setBody(untouched(kind) ? text : `${body.replace(/\s*$/, '')}\n\n${text}`)
-      setView('write')
+      const h = got.match(/^\s*#\s+(.+)/m)?.[1]?.trim()
+      if (!title) setTitle(h || f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' '))
+      const add = (cur: string) => (cur.trim() ? `${cur.replace(/\s*$/, '')}\n\n${got}` : got)
+      if (kind === 'role') setRoleMore(add(roleMore))
+      else if (kind === 'responsibility') setSteps(add(steps))
+      else setText(add(text))
+      setPreview(false)
     } catch (e) {
       setError(`Couldn’t read that file: ${(e as Error).message}`)
     } finally {
@@ -80,8 +135,8 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
       const res = await fetch('/api/circles/guides', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          circle, path, base, kind, title, body, visibility, topic,
-          team, status, held_by: heldBy.split(',').map(s => s.trim()).filter(Boolean), roles: sopRoles,
+          circle, path, base, kind, title, body: assembled(), visibility, topic, role,
+          team, status, held_by: heldBy.split(',').map(s => s.trim()).filter(Boolean), time_daily: timeDaily, time_weekly: timeWeekly, when,
         }),
       })
       const data = await res.json().catch(() => ({})) as { path?: string; error?: string }
@@ -93,29 +148,56 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
     }
   }
 
-  const kindInfo = GUIDE_KINDS.find(k => k.id === kind)!
+  const kindInfo = NEW_KINDS.find(k => k.id === kind)
+  const isRole = kind === 'role', isResp = kind === 'responsibility'
+  const canSave = !busy && !!title.trim() && (isResp ? !!role && !!(intro.trim() || steps.trim()) : isRole ? !!(intro.trim() || roleMore.trim()) : !!text.trim())
+  const md = <small className="v4-hint">Markdown: <code>- item</code>, <code>1. step</code>, <code>- [ ] to do</code>, <code>**bold**</code>, <code>[[other note]]</code>.</small>
+
   return (
     <div className="cv4-editor">
-      <fieldset className="v4-field cv4-kinds">
-        <span>What is it?</span>
-        <div className="cv4-kinds__row">
-          {GUIDE_KINDS.map(k => (
-            <label key={k.id} className={`cv4-kind${kind === k.id ? ' on' : ''}`}>
-              <input type="radio" name="kind" checked={kind === k.id} onChange={() => pickKind(k.id)} />
-              <Icon name={k.id === 'role' ? 'badge' : k.id === 'sop' ? 'list' : 'book'} size={18} />
-              <b>{k.label}</b>
-            </label>
-          ))}
-        </div>
-        <small className="v4-hint">{kindInfo.help}</small>
-      </fieldset>
+      {!path && (
+        <fieldset className="v4-field cv4-kinds">
+          <span>What is it?</span>
+          <div className="cv4-kinds__row">
+            {NEW_KINDS.map(k => (
+              <label key={k.id} className={`cv4-kind${kind === k.id ? ' on' : ''}`}>
+                <input type="radio" name="kind" checked={kind === k.id} onChange={() => pickKind(k.id)} />
+                <Icon name={KIND_ICON[k.id]} size={18} />
+                <b>{k.label}</b>
+              </label>
+            ))}
+          </div>
+          {kindInfo && <small className="v4-hint">{kindInfo.help}</small>}
+        </fieldset>
+      )}
+
+      {isResp && (
+        <label className="v4-field">
+          <span>Part of the role</span>
+          {path ? <input className="v4-input" value={roles.find(r => r.slug === role)?.name ?? role} disabled />
+            : roles.length ? (
+              <select className="v4-input" value={role} onChange={e => setRole(e.target.value)}>
+                {roles.map(r => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+              </select>
+            ) : <small className="v4-hint">This circle has no roles yet. Add the role first, then its responsibilities.</small>}
+        </label>
+      )}
 
       <label className="v4-field">
-        <span>Title</span>
-        <input className="v4-input" value={title} onChange={e => changeTitle(e.target.value)} placeholder={kind === 'role' ? 'Kitchen lead' : kind === 'sop' ? 'Dinner check-in' : 'Food and sourcing'} maxLength={120} />
+        <span>{isRole ? 'Role' : isResp ? 'Responsibility' : 'Title'}</span>
+        <input className="v4-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={isRole ? 'Kitchen lead' : isResp ? 'Dinner check-in' : 'Food and sourcing'} maxLength={120} />
       </label>
 
-      {kind === 'role' && (
+      {(isRole || isResp) && (
+        <label className="v4-field">
+          <span>{isRole ? 'What the role looks after' : 'What it is'}</span>
+          <textarea className="v4-input cv4-editor__short" value={intro} onChange={e => setIntro(e.target.value)} rows={4}
+            placeholder={isRole ? 'Keeps the kitchen running: who cooks when, what’s in stock, and that everyone cooks safely.' : 'The lead’s one daily moment with the cooks: how many eat, what they cook, who has an allergy.'} />
+          <small className="v4-hint">{isRole ? 'The overview people read first, at the top of the role.' : 'One or two sentences: what it looks after and why.'}</small>
+        </label>
+      )}
+
+      {isRole && (
         <div className="cv4-editor__grid">
           {teams.length > 0 && (
             <label className="v4-field">
@@ -126,32 +208,72 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
               </select>
             </label>
           )}
-          <label className="v4-field">
-            <span>Held by <small>names, with commas</small></span>
-            <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder="Nobody yet" />
-          </label>
           <div className="v4-field">
             <span>Status</span>
             <div className="v4-seg cv4-seg" role="radiogroup" aria-label="Status">
               {Object.entries(ROLE_STATUS).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={status === id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{label}</button>)}
             </div>
+            <small className="v4-hint">Shared: each responsibility has its own holder.</small>
           </div>
+          <label className="v4-field">
+            <span>Held by <small>names, with commas</small></span>
+            <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder={status === 'shared' ? 'Each responsibility says' : 'Nobody yet'} />
+          </label>
         </div>
       )}
 
-      {kind === 'sop' && (
-        <div className="v4-field">
-          <span>Done by</span>
-          {roles.length ? (
-            <ChipRow>
-              {roles.map(r => {
-                const on = sopRoles.includes(r.slug)
-                return <Chip key={r.slug} on={on} onClick={() => setSopRoles(on ? sopRoles.filter(x => x !== r.slug) : [...sopRoles, r.slug])}>{r.name}</Chip>
-              })}
-            </ChipRow>
-          ) : <small className="v4-hint">This circle has no role manuals yet. Write one first, and its SOPs will show on it.</small>}
-        </div>
+      {isResp && (
+        <>
+          <div className="cv4-editor__grid">
+            <label className="v4-field">
+              <span>Held by <small>names, with commas</small></span>
+              <input className="v4-input" value={heldBy} onChange={e => setHeldBy(e.target.value)} placeholder="Nobody yet" />
+            </label>
+            <label className="v4-field">
+              <span>Time a day <small>if it’s daily</small></span>
+              <input className="v4-input" value={timeDaily} onChange={e => setTimeDaily(e.target.value)} placeholder="10 min" maxLength={60} />
+            </label>
+            <label className="v4-field">
+              <span>Time a week <small>if it’s weekly</small></span>
+              <input className="v4-input" value={timeWeekly} onChange={e => setTimeWeekly(e.target.value)} placeholder="1 hour" maxLength={60} />
+            </label>
+          </div>
+          <label className="v4-field">
+            <span>When <small>optional</small></span>
+            <input className="v4-input" value={when} onChange={e => setWhen(e.target.value)} placeholder="When the dinner team starts cooking" maxLength={160} />
+          </label>
+        </>
       )}
+
+      <div className="v4-field">
+        <div className="cv4-editor__bar">
+          <span>{isRole ? 'The rest of the role' : isResp ? 'How to do it (SOP)' : 'Text'}</span>
+          <span className="cv4-editor__tools">
+            <Button size="sm" variant="secondary" icon={preview ? 'pencil' : 'eye'} onClick={() => setPreview(!preview)}>{preview ? 'Write' : 'Preview'}</Button>
+            <Button size="sm" variant="secondary" icon="upload" onClick={() => file.current?.click()} disabled={!!reading}>Bring in a file</Button>
+          </span>
+          <input ref={file} type="file" accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void bringIn(f) }} />
+        </div>
+        {reading && <small className="v4-hint">{reading}</small>}
+        {preview ? <div className="v4-card cv4-guide cv4-editor__preview"><GuideText text={assembled().replace(/^\s*#\s+.+\r?\n/, '')} /></div> : (
+          <>
+            {isRole && <>
+              <textarea className="v4-input cv4-editor__text" value={roleMore} onChange={e => setRoleMore(e.target.value)} rows={16} spellCheck aria-label="The rest of the role" />
+              <small className="v4-hint">The first week, handing over, who to ask, open questions, history. The responsibilities are added on their own, from the role’s page.</small>
+            </>}
+            {isResp && <>
+              <label className="v4-field"><span className="cv4-editor__sub">Steps</span>
+                <textarea className="v4-input cv4-editor__mid" value={steps} onChange={e => setSteps(e.target.value)} rows={10} spellCheck placeholder={'1. How many people eat tonight?\n2. What are you cooking?\n3. …'} /></label>
+              <label className="v4-field"><span className="cv4-editor__sub">Done when</span>
+                <textarea className="v4-input cv4-editor__short" value={done} onChange={e => setDone(e.target.value)} rows={3} spellCheck placeholder="- Enough food for everyone, allergens labelled" /></label>
+              <label className="v4-field"><span className="cv4-editor__sub">More <small>optional: if something goes wrong, open questions</small></span>
+                <textarea className="v4-input cv4-editor__short" value={respMore} onChange={e => setRespMore(e.target.value)} rows={5} spellCheck placeholder={'## If something goes wrong\n\n- …'} /></label>
+            </>}
+            {!isRole && !isResp && <textarea className="v4-input cv4-editor__text" value={text} onChange={e => setText(e.target.value)} rows={22} spellCheck aria-label="Text" />}
+          </>
+        )}
+        {md}
+      </div>
 
       {kind === 'guide' && !path && (
         <label className="v4-field">
@@ -159,25 +281,6 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
           <input className="v4-input" value={topic} onChange={e => setTopic(e.target.value)} placeholder="Recipes" maxLength={60} />
         </label>
       )}
-
-      <div className="v4-field">
-        <div className="cv4-editor__bar">
-          <div className="v4-seg cv4-seg" role="tablist" aria-label="Text">
-            <button type="button" role="tab" aria-selected={view === 'write'} className={view === 'write' ? 'on' : ''} onClick={() => setView('write')}><Icon name="pencil" size={14} />Write</button>
-            <button type="button" role="tab" aria-selected={view === 'preview'} className={view === 'preview' ? 'on' : ''} onClick={() => setView('preview')}><Icon name="eye" size={14} />Preview</button>
-          </div>
-          <span className="cv4-editor__tools">
-            <Button size="sm" variant="secondary" icon="upload" onClick={() => file.current?.click()} disabled={!!reading}>Bring in a file</Button>
-            {!untouched(kind) && <Button size="sm" variant="secondary" icon="file" onClick={() => { if (confirm('Replace the text with the empty template?')) setBody(template(kind, title || 'Title', circleName)) }}>Template</Button>}
-          </span>
-          <input ref={file} type="file" accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void bringIn(f) }} />
-        </div>
-        {reading && <small className="v4-hint">{reading}</small>}
-        {view === 'write'
-          ? <textarea className="v4-input cv4-editor__text" value={body} onChange={e => setBody(e.target.value)} rows={22} spellCheck aria-label="Text" />
-          : <div className="v4-card cv4-guide cv4-editor__preview"><GuideText text={body.replace(/^\s*#\s+.+\r?\n/, '')} /></div>}
-        <small className="v4-hint">Markdown: <code>## Heading</code>, <code>- item</code>, <code>- [ ] to do</code>, <code>1. step</code>, <code>**bold**</code>, <code>[[other note]]</code>.</small>
-      </div>
 
       <div className="v4-field">
         <span>Who can read it</span>
@@ -189,7 +292,7 @@ export default function GuideEditor({ circle, circleName, path, base, initial, t
 
       {error && <p className="cv4-editor__error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
       <div className="cv4-editor__actions">
-        <Button icon="check" onClick={save} disabled={busy || !title.trim() || !body.trim()}>{busy ? 'Saving…' : 'Save'}</Button>
+        <Button icon="check" onClick={save} disabled={!canSave}>{busy ? 'Saving…' : 'Save'}</Button>
         <Button variant="secondary" href={path ? `/circles/guide?c=${encodeURIComponent(circle)}&path=${encodeURIComponent(path)}` : `/circles?c=${encodeURIComponent(circle)}&tab=guides`}>Cancel</Button>
       </div>
     </div>

@@ -20,3 +20,18 @@
   account is back to explorer. One `agent_actions` row (`guide_add`, "TEST portal check SOP") stays: it points at the
   deleted test branch. Fixed: role checks use the `roles.ts` helpers; a portal save adds `portal:` (the link back) to
   the note's front matter.
+- 2026-12-04, reworked to the shape agreed at the coherence check-in of 28 Nov and confirmed by Sonia today: a role's
+  description first, then its **responsibilities**, each its own note (like a subcircle of the role) with a
+  description, holder, time a day and/or a week, when, and its SOP step by step. Second brain (`claude/role-manuals`,
+  83d2293 and 910d681): `kitchen/roles/kitchen-lead/` (README + menu and schedule, stock and shopping, dinner check-in,
+  food safety, new cooks; the seven SOPs moved into them) and `kitchen/roles/kitchen-closer/` (README + closing the
+  kitchen); templates, the how-to note and AGENTS rule 11 follow. The times are first estimates, to correct after a week.
+  Portal: the tab shows each role as a card with its responsibilities (holder, time); + Role / + Responsibility / Edit
+  with separate fields for description, time and steps; a new responsibility is also linked from its role's README;
+  leads-only notes stay hidden on the tab too. Checked signed in again on a throwaway branch (since deleted): lead
+  edits a responsibility (only front matter changes, text kept, section order kept) and adds one (note + README link,
+  two commits); joining member reads only (edit 404, API 403), leads-only note hidden on the tab, the role and its own
+  page. Two more `agent_actions` test rows stay (`guide_edit` "Dinner check-in", `guide_add` "TEST water refill"), both
+  on the deleted branch. Test account back to explorer. Screenshots: `instance/design/screenshots/role-manuals-2026-12-04/`.
+  Found while looking for the agreement: the 28 Nov meeting never reached the second brain (GitHub 403 that day); a
+  separate session is putting it in.

@@ -25,25 +25,35 @@ Each circle has two kinds of lead. The **lead name** (`circles.leads_to_assign`)
 | `MyCircles.tsx` | "My circles" on your own profile: your circles, ask to join, withdraw |
 | `lib/org.ts` | `canLeadCircle`, `canEditUnit` (mirror the DB), `MEMBER_SELECT`, normalizers |
 | `app/circles/page.tsx` | Loads units, members, the circle directory, and (for editors) everyone for the picker |
-| `lib/guides.ts` | Manuals by role: kinds (role manual, SOP, guide), front matter (`type`, `visibility`, `team`, `held_by`, `status`, `roles`), templates, where a new note goes, links between notes |
+| `lib/guides.ts` | Manuals by role: kinds (role, responsibility, guide; older SOPs still read), front matter (`type`, `visibility`, `team`, `status`, `held_by`, `role`, `time_daily`, `time_weekly`, `when`), a note's sections, templates, where a new note goes, links between notes |
 | `lib/guide-access.ts` | Who reads a manual (`visibility`) and who writes one: admins, the circle's leads, its subcircles' leads |
 | `GuideText.tsx` | A manual's markdown as React elements only: headings, lists, checklists, tables, quotes, links between notes |
-| `GuideEditor.tsx` | Write or edit a manual: kind, title, the role's subcircle / held by / status or the SOP's roles, the text (template, preview, bring in .md/.txt/.pdf), who reads it |
-| `app/circles/guide/page.tsx`, `app/circles/guide/edit/page.tsx`, `app/api/circles/guides/route.ts` | Read a manual (a role lists the SOPs that name it); edit or add one; save it into the second brain |
+| `GuideEditor.tsx` | Write or edit a manual: a role (description, subcircle, status, held by, the rest of its note), a responsibility (its role, description, held by, time a day / a week, when, steps, done when) or a guide (one text); preview, bring in .md/.txt/.pdf, who reads it |
+| `ResponsibilityList.tsx` | A role's responsibilities as rows: name, what it is, who holds it, the time a day / a week |
+| `app/circles/guide/page.tsx`, `app/circles/guide/edit/page.tsx`, `app/api/circles/guides/route.ts` | Read a manual (a role: its description, then its responsibilities, then the rest; a responsibility: its role, holder, time and steps); edit or add one; save it into the second brain |
 
-## Manuals & guides: roles and SOPs
+## Manuals & guides: roles and their responsibilities
 
 A circle's manuals are notes in its folder of the second brain, so people and agents write them there (Obsidian,
-Claude) or in the portal, and both see the same note. `roles/<role>.md` is a **role manual** (what the role looks
-after every day, week and as needed, who holds it, the first week, handing over, who to ask); `sops/<sop>.md` is an
-**SOP** (one procedure, step by step) whose front matter `roles: ["kitchen-lead"]` lists it on that role's page. Other
-notes stay at the top or in a topic folder. The tab shows Roles, then SOPs, then the rest.
+Claude) or in the portal, and both see the same note. As agreed on 28 Nov 2026, a role is a set of
+**responsibilities**, like a circle has subcircles: `roles/<role>/README.md` is the **role** (its description first,
+the overview people read; then a list of its responsibilities; the first week, handing over, who to ask), and each
+`roles/<role>/<x>.md` beside it is one **responsibility** (what it is, `held_by`, `time_daily` / `time_weekly`,
+`when`, then `## Steps` and `## Done when`: its SOP). Each can be added and changed on its own. Older notes
+(`roles/<role>.md`, `sops/<x>.md`) still show. Other notes stay at the top or in a topic folder.
 
-The circle's leads, its subcircles' leads and admins see **+ Role manual**, **+ SOP**, **Other guide** and **Edit**.
+The tab shows each role as a card (its description, then its responsibilities with holder and time), then the other
+guides. A role's page shows its description, its responsibilities in the order its README lists them, then the rest of
+its note; a responsibility's page shows its role, holder, time a day and a week, when, and its steps. Leads-only and
+circle-only notes are left out for everyone else, on the tab and on the page.
+
+The circle's leads, its subcircles' leads and admins see **+ Role**, **+ Responsibility**, **Other guide** and **Edit**.
 Saving (`POST /api/circles/guides`) checks the same rule on the server, refuses an edit when the note changed since it
-was opened (409, with the current note), keeps front-matter keys it doesn't know, writes `updated` and `updated_by` (and, the first time, `circle`,
-`source: myconet-portal` and `portal:`, the link back to the note in the portal), commits with the person's name in the message, and logs `guide_add` / `guide_edit` in `agent_actions`. Undo is the
-note's history in the second brain (linked as "Every change"). No migration.
+was opened (409, with the current note), keeps front-matter keys it doesn't know, writes `updated` and `updated_by` (and,
+the first time, `circle`, `source: myconet-portal` and `portal:`, the link back to the note in the portal), commits with
+the person's name in the message, and logs `guide_add` / `guide_edit` in `agent_actions`. A new responsibility is also
+linked from its role's README (a second commit), so the second brain stays readable on its own. Undo is the note's
+history in the second brain (linked as "Every change"). No migration.
 
 ## Database
 

@@ -17,6 +17,7 @@ import type { OrgMember, OrgPerson, OrgUnit } from './types'
 import type { JoinRequest } from './JoinRequests'
 import type { CircleExtras, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
+import ResponsibilityList from './ResponsibilityList'
 import { AddCircleLead, RemoveLeadButton, useCircleLeads } from './CircleLeadsEditor'
 import { canEditUnit, canLeadCircle } from './lib/org'
 import { isJoiningOrAbove } from '@/core/lib/roles'
@@ -300,6 +301,7 @@ function CirclePage(p: Props & { slug: string }) {
   // Manuals: the circle's leads, its subcircles' leads and admins write them (api/circles/guides checks the same)
   const writeGuides = manage || (!!p.userId && p.members.some(m => m.user_id === p.userId && m.role === 'lead' && p.units.some(u => u.id === m.unit_id && u.circle === c)))
   const newGuide = (kind: string) => `/circles/guide/edit?c=${encodeURIComponent(c)}&kind=${kind}`
+  const guideHref = (path: string) => `/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(path)}`
   // Admins and this circle's leads edit its lead list (set_circle_lead)
   const leadEdit = useCircleLeads(c)
   const inIt = f.inCircle(c)
@@ -389,7 +391,7 @@ function CirclePage(p: Props & { slug: string }) {
     : null
 
   const counts: Partial<Record<TabKey, number>> = {
-    guides: p.extras?.guides?.length, people: ppl.length, subcircles: teams.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
+    guides: p.extras?.guides ? p.extras.guides.length + (p.extras.roles?.length ?? 0) : undefined, people: ppl.length, subcircles: teams.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
   }
 
   /* ── pieces shared by tabs ── */
@@ -539,30 +541,50 @@ function CirclePage(p: Props & { slug: string }) {
             : (
               <>
                 <p className="v4-hint cv4-gap">
-                  How the {meta.label} circle works, by role: each <b>role manual</b> says what the role looks after, its first week and how to hand it over, and lists its <b>SOPs</b>, step by step.
-                  {writeGuides ? <> They’re notes in the second brain (folder <code>{p.extras.guideFolder}/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
+                  How the {meta.label} circle works, by role. Each role starts with what it looks after, then its <b>responsibilities</b>: who holds each one, the time it takes a day or a week, and how to do it, step by step.
+                  {writeGuides ? <> They’re notes in the second brain (folder <code>{p.extras.guideFolder}/roles/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
                 </p>
                 {writeGuides && (
                   <div className="cv4-gap" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <Button size="sm" icon="plus" href={newGuide('role')}>Role manual</Button>
-                    <Button size="sm" variant="secondary" icon="plus" href={newGuide('sop')}>SOP</Button>
+                    <Button size="sm" icon="plus" href={newGuide('role')}>Role</Button>
                     <Button size="sm" variant="secondary" icon="plus" href={newGuide('guide')}>Other guide</Button>
                   </div>
                 )}
-                {p.extras.guides.length ? [...new Set(p.extras.guides.map(g => g.group))].map(grp => (
+                {(p.extras.roles ?? []).map(r => (
+                  <section key={r.slug} className="v4-card cv4-role">
+                    <div className="cv4-role__head">
+                      {r.path ? <Link href={guideHref(r.path)} className="cv4-role__name"><span className="v4-tile v4-tile--violet"><Icon name="badge" /></span><b>{r.title}</b></Link>
+                        : <span className="cv4-role__name"><span className="v4-tile v4-tile--violet"><Icon name="badge" /></span><b>{r.title}</b></span>}
+                      <span className="v4-tags">
+                        {r.team && <span className="v4-tag"><Icon name="circles" size={13} />{r.team}</span>}
+                        <span className="v4-tag">{r.status === 'shared' ? 'Shared' : r.status === 'vacant' ? 'Open' : r.heldBy.length ? r.heldBy.join(', ') : 'Held'}</span>
+                      </span>
+                    </div>
+                    {r.summary && <p className="cv4-role__what">{r.summary}</p>}
+                    {r.responsibilities.length
+                      ? <ResponsibilityList items={r.responsibilities.map(x => ({ ...x, href: guideHref(x.path) }))} />
+                      : <p className="v4-hint">No responsibilities yet.</p>}
+                    <div className="cv4-role__foot">
+                      {r.path && <Link href={guideHref(r.path)} className="v4-hint">The whole role: first week, handing over, who to ask</Link>}
+                      {writeGuides && r.path && <Button size="sm" variant="secondary" icon="plus" href={`${newGuide('responsibility')}&role=${encodeURIComponent(r.slug)}`}>Responsibility</Button>}
+                    </div>
+                  </section>
+                ))}
+                {p.extras.guides.length > 0 && [...new Set(p.extras.guides.map(g => g.group))].map(grp => (
                   <div key={grp ?? ''}>
-                    {grp ? <h3 className="cv4-gtitle">{grp}</h3> : <h3 className="cv4-gtitle">Guides</h3>}
+                    <h3 className="cv4-gtitle">{grp ?? 'Guides'}</h3>
                     <div className="v4-list">
                       {p.extras!.guides!.filter(g => g.group === grp).map(g => (
-                        <Link key={g.path} href={`/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(g.path)}`} className="v4-row v4-row--click">
-                          <span className="v4-row__lead"><span className={`v4-tile ${g.kind === 'role' ? 'v4-tile--violet' : g.kind === 'sop' ? 'v4-tile--blue' : 'v4-tile--grey'}`}><Icon name={g.kind === 'role' ? 'badge' : g.kind === 'sop' ? 'list' : 'book'} /></span></span>
+                        <Link key={g.path} href={guideHref(g.path)} className="v4-row v4-row--click">
+                          <span className="v4-row__lead"><span className={`v4-tile ${g.kind === 'sop' ? 'v4-tile--blue' : 'v4-tile--grey'}`}><Icon name={g.kind === 'sop' ? 'list' : 'book'} /></span></span>
                           <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
                           <span className="v4-row__trail"><Icon name="right" size={14} /></span>
                         </Link>
                       ))}
                     </div>
                   </div>
-                )) : <p className="v4-hint">No manuals yet.{writeGuides ? ' Start with a role manual, such as the lead’s: what the role looks after each day and week, the first week, and how to hand it over. Then add its SOPs.' : ' The circle’s leads add them.'}</p>}
+                ))}
+                {!p.extras.guides.length && !p.extras.roles?.length && <p className="v4-hint">No manuals yet.{writeGuides ? ' Start with a role, such as the lead’s: what it looks after, then its responsibilities one by one, each with the time it takes and its steps.' : ' The circle’s leads add them.'}</p>}
               </>
             )}
         </>

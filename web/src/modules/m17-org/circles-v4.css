@@ -190,3 +190,21 @@ ol.gt-list { list-style: decimal; }
   .cv4-rolefacts { grid-template-columns: 1fr 1fr; }
   .cv4-editor__text, .cv4-editor__preview { min-height: 320px; }
 }
+
+/* ── Roles and their responsibilities (agreed 28 Nov: the role's description on top, then each responsibility) ── */
+.cv4-role { padding: 16px 18px; margin-bottom: 14px; display: grid; gap: 10px; }
+.cv4-role__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cv4-role__name { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 16px; }
+a.cv4-role__name:hover b { text-decoration: underline; }
+.cv4-role__what { margin: 0; color: var(--ink-2, #3a3f4a); font-size: 14px; line-height: 1.5; }
+.cv4-role__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cv4-intro { font-size: 15px; margin-bottom: 12px; }
+.cv4-resp .v4-row__main { display: grid; gap: 3px; }
+.cv4-resp__what { white-space: normal; }
+.cv4-resp__facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-3, #6b7180); }
+.cv4-resp__facts > span { display: inline-flex; align-items: center; gap: 4px; }
+.cv4-editor__sub { font-size: 13px; color: var(--ink-2, #3a3f4a); }
+.cv4-editor__short { min-height: 88px; font-size: 14px; }
+.cv4-editor__mid { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.cv4-when { display: flex; align-items: center; gap: 6px; }
+.cv4-taglink { display: inline-flex; text-decoration: none; color: inherit; }

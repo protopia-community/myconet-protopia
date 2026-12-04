@@ -1,25 +1,32 @@
 /**
  * A circle's manuals, organised by role (client and server). Every manual is a note in the circle's folder of the
  * second brain, so people and agents can write it there (Obsidian, Claude, GitHub) or in the portal, and both see
- * the same thing:
+ * the same thing. A role is a set of responsibilities, like a circle has subcircles (agreed 28 Nov 2026):
  *
- *   <circle folder>/roles/<role>.md   a role manual: purpose, responsibilities, its SOPs, first week, handing over
- *   <circle folder>/sops/<sop>.md     an SOP: one procedure, step by step; `roles:` names the roles that do it
- *   <circle folder>/<topic>/…md       any other guide (reference, plans), grouped by its first folder
+ *   <circle folder>/roles/<role>/README.md   the role: its description first, then its responsibilities (links),
+ *                                            the first week, handing over, who to ask
+ *   <circle folder>/roles/<role>/<x>.md      one responsibility: what it is, who holds it, the time it takes a day
+ *                                            or a week, and its SOP, step by step
+ *   <circle folder>/<topic>/…md              any other guide (reference, plans), grouped by its first folder
  *
- * The front matter says what the note is (`type: role | sop | guide`), who may read it (`visibility`), and for a
- * role its subcircle (`team`), who holds it (`held_by`) and its `status`. The portal reads it, never a database
- * copy, so the second brain stays the one place the knowledge lives.
+ * The front matter says what the note is (`type: role | responsibility | guide`), who may read it (`visibility`),
+ * for a role its subcircle (`team`) and `status`, and for a responsibility its `role`, who holds it (`held_by`) and
+ * its time (`time_daily`, `time_weekly`, `when`). Older notes (`roles/<role>.md`, `sops/<x>.md`) still read. The
+ * portal reads the notes, never a database copy, so the second brain stays the one place the knowledge lives.
  */
 
-export type GuideKind = 'role' | 'sop' | 'guide'
+export type GuideKind = 'role' | 'responsibility' | 'sop' | 'guide'
 export type GuideVisibility = 'members' | 'circle' | 'leads'
 
-export const GUIDE_KINDS: { id: GuideKind; label: string; folder: string; help: string }[] = [
-  { id: 'role', label: 'Role manual', folder: 'roles', help: 'One role, such as Kitchen lead: what it looks after, what to do each day and week, its SOPs, the first week and handing over.' },
-  { id: 'sop', label: 'SOP', folder: 'sops', help: 'One procedure, step by step, such as the dinner check-in or changing the gas. Linked to the roles that do it.' },
-  { id: 'guide', label: 'Other guide', folder: '', help: 'Background a circle keeps: references, plans, how something works.' },
+/** What a lead can start in the portal */
+export const NEW_KINDS: { id: GuideKind; label: string; help: string }[] = [
+  { id: 'role', label: 'Role', help: 'One role, such as Kitchen lead: the overview people read first, the first week, handing over and who to ask. Its responsibilities are added one by one.' },
+  { id: 'responsibility', label: 'Responsibility', help: 'One part of a role that one person can hold, such as the dinner check-in: what it is, the time it takes a day or a week, and how to do it, step by step.' },
+  { id: 'guide', label: 'Other guide', help: 'Background a circle keeps: references, plans, how something works.' },
 ]
+
+export const KIND_LABEL: Record<GuideKind, string> = { role: 'Role', responsibility: 'Responsibility', sop: 'SOP', guide: 'Guide' }
+export const KIND_ICON = { role: 'badge', responsibility: 'list', sop: 'list', guide: 'book' } as const
 
 export const VISIBILITY: { id: GuideVisibility; label: string; help: string }[] = [
   { id: 'members', label: 'Members', help: 'Everyone who has joined' },
@@ -29,7 +36,7 @@ export const VISIBILITY: { id: GuideVisibility; label: string; help: string }[] 
 
 export const ROLE_STATUS: Record<string, string> = { active: 'Held', shared: 'Shared', vacant: 'Open' }
 
-/** "Kitchen lead" → "kitchen-lead" (the note's file name) */
+/** "Kitchen lead" → "kitchen-lead" (the note's file or folder name) */
 export const slugify = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'note'
 
@@ -39,12 +46,17 @@ export interface GuideMeta {
   visibility?: GuideVisibility
   /** Role: the subcircle it belongs to (its name) */
   team?: string
-  /** Role: who holds it now, as written */
-  held_by?: string[]
   /** Role: active · shared · vacant */
   status?: string
-  /** SOP: the roles (file names, without .md) that do it */
-  roles?: string[]
+  /** Role or responsibility: who holds it now, as written */
+  held_by?: string[]
+  /** Responsibility: its role's folder name */
+  role?: string
+  /** Responsibility: about how long it takes, in words ("10 min", "1 hour, plus the trips") */
+  time_daily?: string
+  time_weekly?: string
+  /** Responsibility: when it happens */
+  when?: string
   updated?: string
   updated_by?: string
   /** Everything else in the front matter, kept as it was */
@@ -58,9 +70,10 @@ const list = (v: string) => {
   if (t.startsWith('[')) return t.slice(1, -1).split(',').map(unquote).filter(Boolean)
   return [unquote(t)].filter(Boolean)
 }
-const KNOWN = ['title', 'type', 'visibility', 'team', 'held_by', 'status', 'roles', 'updated', 'updated_by'] as const
+const KNOWN = ['title', 'type', 'visibility', 'team', 'status', 'held_by', 'role', 'time_daily', 'time_weekly', 'when', 'updated', 'updated_by'] as const
+const KINDS: GuideKind[] = ['role', 'responsibility', 'sop', 'guide']
 
-/** Splits a note into its front matter and body. A YAML list under a key (`roles:` then `- x`) is read too. */
+/** Splits a note into its front matter and body. A YAML list under a key (`held_by:` then `- x`) is read too. */
 export function parseGuide(raw: string): { meta: GuideMeta; body: string } {
   const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
   const meta: GuideMeta = { rest: [] }
@@ -73,10 +86,10 @@ export function parseGuide(raw: string): { meta: GuideMeta; body: string } {
     let value = m[2]
     const items: string[] = []
     while (!value.trim() && i + 1 < lines.length && /^\s+-\s+/.test(lines[i + 1])) items.push(unquote(lines[++i].replace(/^\s+-\s+/, '')))
-    if (key === 'held_by' || key === 'roles') meta[key] = items.length ? items : list(value)
+    if (key === 'held_by') meta.held_by = items.length ? items : list(value)
     else {
       value = unquote(items[0] ?? value)
-      if (key === 'type') meta.type = (['role', 'sop', 'guide'].includes(value) ? value : undefined) as GuideKind | undefined
+      if (key === 'type') meta.type = KINDS.find(k => k === value)
       else if (key === 'visibility') meta.visibility = (['members', 'circle', 'leads'].includes(value.toLowerCase()) ? value.toLowerCase() : undefined) as GuideVisibility | undefined
       else meta[key] = value || undefined
     }
@@ -92,33 +105,97 @@ export function buildGuide(meta: GuideMeta, body: string): string {
   if (meta.title) out.push(`title: ${JSON.stringify(meta.title)}`)
   if (meta.type) out.push(`type: ${meta.type}`)
   out.push(...meta.rest.filter(l => l.trim()))
+  if (meta.role) out.push(`role: ${meta.role}`)
   if (meta.visibility) out.push(`visibility: ${meta.visibility}`)
   if (meta.team) out.push(`team: ${JSON.stringify(meta.team)}`)
   if (meta.status) out.push(`status: ${meta.status}`)
   if (meta.held_by?.length) out.push(`held_by: ${yamlList(meta.held_by)}`)
-  if (meta.roles?.length) out.push(`roles: ${yamlList(meta.roles)}`)
+  if (meta.time_daily) out.push(`time_daily: ${JSON.stringify(meta.time_daily)}`)
+  if (meta.time_weekly) out.push(`time_weekly: ${JSON.stringify(meta.time_weekly)}`)
+  if (meta.when) out.push(`when: ${JSON.stringify(meta.when)}`)
   if (meta.updated) out.push(`updated: ${meta.updated}`)
   if (meta.updated_by) out.push(`updated_by: ${JSON.stringify(meta.updated_by)}`)
-  out.push('---', '')
+  out.push('---', '', '')
   return `${out.join('\n')}${body.replace(/^\s+/, '').replace(/\s*$/, '\n')}`
 }
+
+/** A path's place under the circle's folder: `roles/<role>/…` gives the role's folder name */
+export function roleOf(path: string, folder: string): string | null {
+  const parts = path.slice(folder.length + 1).split('/')
+  if (parts[0] !== 'roles' || parts.length < 2) return null
+  return parts.length === 2 ? parts[1].replace(/\.md$/i, '') : parts[1]
+}
+
+/** Where a role's own note is (its README; an older role is one file) */
+export const rolePath = (folder: string, role: string) => `${folder}/roles/${role}/README.md`
+export const isRoleReadme = (path: string) => /\/roles\/[^/]+\/README\.md$/i.test(path)
 
 /** What kind a note is: its front matter, else its folder */
 export function kindOf(path: string, folder: string, meta?: Pick<GuideMeta, 'type'>): GuideKind {
   if (meta?.type) return meta.type
-  const first = path.slice(folder.length + 1).split('/')[0]
-  return first === 'roles' ? 'role' : first === 'sops' ? 'sop' : 'guide'
+  const parts = path.slice(folder.length + 1).split('/')
+  if (parts[0] === 'roles') return parts.length === 2 || /^README\.md$/i.test(parts[2] ?? '') ? 'role' : parts.length === 3 ? 'responsibility' : 'guide'
+  return parts[0] === 'sops' ? 'sop' : 'guide'
 }
 
 /** Where a new note goes */
-export function newGuidePath(folder: string, kind: GuideKind, title: string, topic?: string): string {
-  const sub = kind === 'guide' ? (topic ? slugify(topic) : '') : GUIDE_KINDS.find(k => k.id === kind)!.folder
-  return [folder, sub, `${slugify(title)}.md`].filter(Boolean).join('/')
+export function newGuidePath(folder: string, kind: GuideKind, title: string, opts: { topic?: string; role?: string } = {}): string {
+  if (kind === 'role') return rolePath(folder, slugify(title))
+  if (kind === 'responsibility') return `${folder}/roles/${opts.role}/${slugify(title)}.md`
+  return [folder, opts.topic ? slugify(opts.topic) : '', `${slugify(title)}.md`].filter(Boolean).join('/')
+}
+
+/** A note's body in parts (an empty section is left out when it's joined again): its first heading, the text before the first `##` (its description), then each `##` section */
+export interface Sections { h1: string | null; intro: string; sections: { title: string; text: string }[] }
+
+export function splitSections(body: string): Sections {
+  let rest = body.replace(/\r/g, '')
+  const h = rest.match(/^\s*#\s+(.+)\n?/)
+  if (h) rest = rest.slice(h[0].length)
+  const parts = rest.split(/^##\s+(.+)$/m)
+  const sections: Sections['sections'] = []
+  for (let i = 1; i < parts.length; i += 2) sections.push({ title: parts[i].trim(), text: (parts[i + 1] ?? '').trim() })
+  return { h1: h?.[1].trim() ?? null, intro: parts[0].trim(), sections }
+}
+
+export function joinSections(s: Sections): string {
+  return [s.h1 ? `# ${s.h1}` : '', s.intro, ...s.sections.filter(x => x.text.trim()).map(x => `## ${x.title}\n\n${x.text.trim()}`)]
+    .filter(Boolean).join('\n\n') + '\n'
+}
+
+const isSection = (title: string, ...names: string[]) => names.some(n => title.toLowerCase().startsWith(n))
+export const isResponsibilitiesSection = (title: string) => isSection(title, 'responsibilities')
+export const isStepsSection = (title: string) => isSection(title, 'steps', 'how to do it', 'sop')
+export const isDoneSection = (title: string) => isSection(title, 'done when')
+
+/** A note's first paragraph as plain text, for a card */
+export function summaryOf(text: string, max = 220): string {
+  const para = text.replace(/\r/g, '').split(/\n\s*\n/).map(p => p.trim()).find(p => p && !/^[>#|-]/.test(p) && !/^\d+\./.test(p)) ?? ''
+  const plain = para.replace(/\[\[[^\]|]*\|([^\]]+)\]\]/g, '$1').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\s*\*\(([^)]*)\)\*/g, '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim()
+  return plain.length > max ? `${plain.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : plain
+}
+
+/** The order a role's README lists its responsibilities in (their file names), to show them the same way */
+export function linkedOrder(sectionText: string): string[] {
+  const out: string[] = []
+  for (const m of sectionText.matchAll(/\[\[([^\]|#]+)[^\]]*\]\]|\]\(([^)#]+)\)/g)) {
+    const t = (m[1] ?? m[2] ?? '').trim().replace(/\.md$/i, '')
+    const name = t.split('/').pop()
+    if (name) out.push(name)
+  }
+  return out
+}
+
+/** "5 min" a day, "45 min" a week, as one line */
+export function timeLine(m: Pick<GuideMeta, 'time_daily' | 'time_weekly'>): string | null {
+  const t = [m.time_daily && `${m.time_daily} a day`, m.time_weekly && `${m.time_weekly} a week`].filter(Boolean)
+  return t.length ? t.join(' · ') : null
 }
 
 /**
- * Where a link inside a note goes in the portal. `target` is a relative markdown link (`sops/x.md`, `../x.md`) or an
- * Obsidian wikilink (`x`, `kitchen/sops/x`, `Protopia second brain/kitchen/sops/x`). A note in a circle's folder
+ * Where a link inside a note goes in the portal. `target` is a relative markdown link (`x.md`, `../x.md`) or an
+ * Obsidian wikilink (`x`, `kitchen/roles/x`, `Protopia second brain/kitchen/roles/x`). A note in a circle's folder
  * opens as that circle's guide; anything else stays plain text (the second brain itself may be private).
  */
 export function noteHref(target: string, from: string, paths: Iterable<string>, circles: { slug: string; folder: string }[]): string | null {
@@ -145,75 +222,18 @@ export function noteHref(target: string, from: string, paths: Iterable<string>, 
   return c ? `/circles/guide?c=${encodeURIComponent(c.slug)}&path=${encodeURIComponent(path)}` : null
 }
 
-/** The first text of a new note, so every role manual and SOP has the same parts */
-export function template(kind: GuideKind, title: string, circleName: string): string {
-  if (kind === 'role') return `# ${title}
-
-_${circleName} circle. What this role looks after, in one or two sentences._
-
-## Responsibilities
-
-### Every day
-- [ ]
-
-### Every week
-- [ ]
-
-### As needed
-- [ ]
-
-## SOPs
-
-_The SOPs that name this role show here by themselves. Add links to others the role uses._
-
-## Your first week
-
-- [ ] Read this manual and the SOPs below
-- [ ] Shadow the person who held the role, or someone in the circle
-- [ ] Meet the circle’s lead and agree how you’ll check in
-
-## Handing over
-
-Before you leave the role:
-- [ ] Update this manual: what changed, what you learned
-- [ ] Walk the next person through the SOPs
-- [ ] Change **Held by** (at the top, with Edit)
-
-## Who to ask
-
--
-
-## Open questions
-
-- [ ]
-
-## History
-
-- ${new Date().toISOString().slice(0, 10)}: manual started
-`
-  if (kind === 'sop') return `# ${title}
-
-**Who does it:** · **When:** · **Takes about:**
-
-## Steps
-
-1.
-2.
-3.
-
-## Done when
-
--
-
-## If something goes wrong
-
--
-
-## Open questions
-
-- [ ]
-`
-  return `# ${title}
-
-`
+/** The first text of a new note, so every role and responsibility has the same parts */
+export function template(kind: GuideKind, title: string): Sections {
+  if (kind === 'role') return {
+    h1: title, intro: '',
+    sections: [
+      { title: 'Your first week', text: '- [ ] Read this note and every responsibility above\n- [ ] Shadow the person who held the role, or someone in the circle\n- [ ] Meet the circle’s lead and agree how you’ll check in' },
+      { title: 'Handing over', text: 'Before you leave the role or one of its responsibilities:\n- [ ] Update its note: the steps, the time it really takes, what you learned\n- [ ] Walk the next person through it\n- [ ] Change **Held by**' },
+      { title: 'Who to ask', text: '' },
+      { title: 'Open questions', text: '' },
+      { title: 'History', text: `- ${new Date().toISOString().slice(0, 10)}: role started` },
+    ],
+  }
+  if (kind === 'responsibility') return { h1: title, intro: '', sections: [{ title: 'Steps', text: '' }, { title: 'Done when', text: '' }] }
+  return { h1: title, intro: '', sections: [] }
 }

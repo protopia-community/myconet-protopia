@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.0',
+    date: '2026-12-04',
+    title: 'Joining asks who sees you, then you confirm',
+    items: ['Joining now has a Who sees you screen before You\'re in: pick Shared or Private, then Confirm and join.', 'You\'re in says back what you chose, with a Change link, instead of a switch that saved as soon as you touched it.'],
+  },
+  {
     version: 'v4.165.0',
     date: '2026-12-04',
     title: 'Pay with Wise opens with the amount filled in',

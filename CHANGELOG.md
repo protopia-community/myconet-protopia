@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.166.0 — 2026-12-04 — Joining asks who sees you, then you confirm
+
+Sonia (29 Nov), on You're in: "this is confusing - no button to firmly confirm my selection first?" The switch
+"Show me to other members" sat on the celebration screen, already on, and saved on every tap. Joining at once
+(`m05-join/JoinNow.tsx`) now has a seventh screen, `share`, between A bit more about you and You're in: two options
+(Shared / Private, words in `core/lib/who-sees.ts`: `SHOWN`, `PRIVATE`), shared picked by default where Stays or the
+eyes are on (#126), and **Confirm and join**, which writes `show_to_members` and then calls `join_now()`. Skip for
+now on A bit more about you goes to it too. You're in shows the choice and Change (Edit profile). Decision #148
+adds to #107 and #126. No migration.
+
 ## v4.165.0 — 2026-12-04 — Pay with Wise opens with the amount filled in
 
 Sonia (1 Dec): "can we have it set for a specific receive amount based on the booking $ amount?" A new setting,

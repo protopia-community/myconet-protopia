@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.164.0',
+    date: '2026-12-04',
+    title: 'The next step shows only what\'s yours (a community switch)',
+    items: ['Communities that turn on "nextStepMine": your next step is now only something that\'s really yours: a person waiting on you (with their name and photo), a review of a stay you just left, your late tasks, a task due today or tomorrow, or a profile under 60%.', 'When nothing like that is waiting, there\'s no next-step card, and the card takes one line each for the title and the detail.'],
+  },
+  {
     version: 'v4.163.3',
     date: '2026-12-03',
     title: 'Send the link again" on a fully paid stay sends "You\'re coming!',

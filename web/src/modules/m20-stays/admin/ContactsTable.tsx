@@ -28,6 +28,7 @@ import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
 import { nextAction, URGENCY, type ActionKey } from './next-action'
 import { SheetTable, type GroupBy } from './SheetTable'
+import { showPhone } from '../book/PhoneField'
 import { StatusPill } from './StatusPill'
 import '../contacts.css'
 
@@ -339,7 +340,7 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
       <span className="ct-name" role="cell">
         {r.avatar ? <img src={r.avatar} alt="" /> : <i aria-hidden="true">{(r.name[0] ?? '?').toUpperCase()}</i>}
         <span><b>{r.name}</b>
-          {r.email || r.phone ? <>{r.email && <small className="ct-mail">{r.email}</small>}{r.phone && <small>{r.phone}</small>}</> : <small>No contact details</small>}
+          {r.email || r.phone ? <>{r.email && <small className="ct-mail">{r.email}</small>}{r.phone && <small>{showPhone(r.phone)}</small>}</> : <small>No contact details</small>}
           {r.needs.length > 0 && <small className="ct-needs">{r.needs.map(n => NEEDS[n]).join(' · ')}</small>}
         </span>
       </span>

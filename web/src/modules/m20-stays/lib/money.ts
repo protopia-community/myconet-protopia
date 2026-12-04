@@ -23,8 +23,9 @@ export const moneyElsewhere = (sheet = STAY_SETTINGS?.sheetName) => `Money in ${
 export const inclVat = (percent = STAY_RULES.vatPercent) => (percent > 0 ? `incl. ${percent}% VAT` : '')
 
 /** What a guest's total says about VAT, as the booking wizard says it: "incl. 10% VAT", except when the total is only
- *  food (a dorm bed on work-trade: no place is charged), or there is no VAT */
-export const vatSay = (est: StayPrice | null) => (est?.workTrade?.dorm ? '' : inclVat())
+ *  food (a dorm bed on work-trade: no place is charged), the apprentice price (a contribution, food included), or
+ *  there is no VAT */
+export const vatSay = (est: StayPrice | null) => (est?.workTrade?.dorm || est?.apprentice ? '' : inclVat())
 
 export interface MoneyLine { label: string; amount: number; minus?: boolean }
 
@@ -53,14 +54,21 @@ export function stayMoney(
   }
   const note = s.deal_note?.trim()
   if (note) return { kind: 'note', note, extras, paid, due: balanceDue(null, payments, charges) }
+  // An apprentice the team approved: one line, the apprentice price for these dates (food included, no VAT)
+  if (est?.apprentice) {
+    const lines: MoneyLine[] = [{ label: `The apprentice price, ${est.base.nights} night${est.base.nights === 1 ? '' : 's'} (${fmt(est.apprentice.perMonth)} a month, food included)`, amount: est.total }]
+    return { kind: 'estimate', total: est.total, lines, vat: '', extras, paid, due: balanceDue(est.total, payments, charges) ?? 0, workTrade: false }
+  }
   if (est) {
     const lines: MoneyLine[] = [{ label: `The place, ${est.base.nights} night${est.base.nights === 1 ? '' : 's'}${est.base.discount ? ` (${est.base.discount.percent}% long-stay discount)` : ''}`, amount: est.base.total }]
     if (est.workTrade) {
       const w = est.workTrade
+      // Two adults who both do the full hours: two dorm beds off, food for two (Sonia, 4 Dec)
+      const two = w.people > 1
       lines.push(w.dorm
-        ? { label: 'Their hours pay for the dorm bed', amount: est.base.total, minus: true }
-        : { label: 'Their hours pay for a dorm bed', amount: est.base.total - (est.total - w.food), minus: true })
-      if (w.food > 0) lines.push({ label: `Food, ${fmt(w.perDay)} a day`, amount: w.food })
+        ? { label: two ? 'Their hours pay for the dorm beds' : 'Their hours pay for the dorm bed', amount: est.base.total, minus: true }
+        : { label: two ? 'Their hours pay for two dorm beds' : 'Their hours pay for a dorm bed', amount: est.base.total - (est.total - w.food), minus: true })
+      if (w.food > 0) lines.push({ label: two ? `Food for two, ${fmt(w.perDay)} a day each` : `Food, ${fmt(w.perDay)} a day`, amount: w.food })
     }
     // Under 20 hours: every `everyHours` a week take `offPerMonth` off a month, pro rata (lib/work-trade.ts › hoursOff)
     if (est.hoursOff) lines.push({ label: `Their ${est.hoursOff.hours} hours a week (${fmt(est.hoursOff.perMonth)} off a month)`, amount: est.hoursOff.amount, minus: true })

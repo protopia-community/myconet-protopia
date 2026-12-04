@@ -74,10 +74,10 @@
     "vatPercent": 13,
     "longStay": [{ "months": 2, "percent": 10 }, { "months": 3, "percent": 20 }, { "months": 4, "percent": 25 }],
     "notes": [
-      "Work-trade under 20 hours a week: USD 150 off a month for every 5 hours a week (5 hours: USD 150, 10 hours: USD 300, 15 hours: USD 450).",
+      "Work-trade under 20 hours a week, or on a stay shorter than a month: USD 150 off a month for every 5 hours a week (5 hours: USD 150, 10 hours: USD 300, 15 hours: USD 450, 20 hours: USD 600).",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is paid before you arrive: we remind you 3 days before.",
-      "From 20 hours a week of work-trade, a dorm bed is yours in exchange: you pay only USD 20 a day for food.",
-      "Apprentices contribute differently: ask the team."
+      "From 20 hours a week of work-trade, on a stay of a month or more, a dorm bed is yours in exchange: you pay only USD 20 a day for food. Two of you who both do 20 hours: both beds, food for both.",
+      "Apprentices: USD 500 a month, food included, once the team has welcomed you to the apprentice program."
     ],
 
     // ── Stays (core m20-stays, "Coming to Protopia" steps 3–6): the record behind every stay, Admin › Stays, the
@@ -110,8 +110,14 @@
     // Another place costs its price less a dorm bed's, plus the food (web/src/modules/m20-stays/lib/work-trade.ts)
     // Under fromHours (Sonia, 29 Nov: "5h is 150 usd discount… it should be jumps every 5 hours, not by hour, 10h =
     // 300usd"): every full everyHours a week take offPerMonth off the price, pro rata by nights (a month = 30 nights).
-    // 5–9 hours: USD 150 off a month, 10–14: 300, 15–19: 450; from 20 the dorm bed rule above
-    "food": { "perDay": 20, "fromHours": 20, "everyHours": 5, "offPerMonth": 150 },
+    // 5–9 hours: USD 150 off a month, 10–14: 300, 15–19: 450; from 20 the dorm bed rule above.
+    // Sonia, 4 Dec (instance/log/2026-12-04-questions-for-alban.md): the dorm bed for the hours only from a month's stay
+    // (fromNights 28: every calendar month has at least 28 nights, and People's Type counts 28+ nights as a month); a
+    // shorter stay pays the place less the 5-hour discount, its hours counted up to 20 (USD 600 a month at 20 h+)
+    "food": { "perDay": 20, "fromHours": 20, "fromNights": 28, "everyHours": 5, "offPerMonth": 150 },
+    // Apprentices (Sonia, 4 Dec): USD 500 a month, food included, no VAT, only once the team sets the stay's Type to
+    // Apprentice (the form never makes anyone one). The hours step links the program: "Want to become an apprentice?"
+    "apprentice": { "perMonth": 500, "url": "https://www.protopia.community/apprentice-program" },
     // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
     "sheetName": "Alban's sheet",
     // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks

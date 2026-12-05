@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.6',
+    date: '2026-12-05',
+    title: 'Meetings waiting for a lead stay with the leads; a stay link leaves a used account alone',
+    items: ['A meeting waiting for a lead is seen by the leads and the person who added it, and by everyone else once it\'s placed.', 'The account step on a stay\'s private link only sets a password on an account nobody has signed in to yet.'],
+  },
+  {
     version: 'v4.166.5',
     date: '2026-12-05',
     title: 'Sign-in always lands on the portal, and the server\'s own calls stay with the server',

@@ -31,5 +31,7 @@ food. so the 80 hrs actually cover 600$". The breakdown read: The place $1,356 �
 - Design decision #150. Checked: lint (0 errors), `tsc --noEmit`, four made-up stays through `stayPrice` + `stayMoney`
   (dorm 20 h: 1,356 − 756 = 600; a 2,260 place at 20 h: − 756 = 1,504; dorm 10 h: − 300 = 1,056). Not looked at in a browser.
 - Not checked: whether Key Facts says the $1,200 dorm month includes food (Oscar says so). The words don't depend on it.
-- Open: PR #341 conflicts with `main` and needs the newest `main` merged before it ships.
+- The newest `main` (b6c2db07) is merged into PR #341, 5 Dec: one conflict, `instance/LOCAL-CHANGES.md` (both entries kept).
+  Lint (0 errors), `tsc --noEmit` and the made-up stays again after the merge. Still not merged or deployed: Sonia's go,
+  and her OK on the couples column (above).
 

@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.3',
+    date: '2026-12-05',
+    title: 'My dashboard shows a running event as "Happening now", and the next one after it',
+    items: ['While an event is running, My dashboard says "Happening now" and when it ends, instead of "Next event" with the day it started.', 'The next event shows again after a long event ends. Before, the card could disappear for the rest of the day.'],
+  },
+  {
     version: 'v4.166.2',
     date: '2026-12-04',
     title: 'A guest who booked a stay signs up without typing their name and email again',

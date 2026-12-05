@@ -5,6 +5,20 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.166.3 — 2026-12-05 — My dashboard shows a running event as "Happening now", and the next one after it
+
+Sonia: "why is dec 4 showing as next event?" (a two-day gathering, still running on 5 Dec) and "it should show up
+as now until end date". Two fixes in M00 (`web/src/modules/m00-dashboard/`):
+
+- `DashboardPage.tsx`: the events query asked for the first 10 events that started in the last 24 hours and then
+  dropped the ones already over. With a daily schedule in the calendar those 10 were all yesterday's, so once a long
+  event ended nothing was left. It now asks for events that haven't ended (`ends_at >= now`; an event with no end is
+  still taken from a day back and checked in code).
+- `DashboardV4.tsx`: an event that has started gets the label "Happening now" and "Now until 13:00" (with the day
+  when it ends on another day; "Now · all day" for an all-day event). Design decision #149 (adds to #47).
+
+The old look's Home (`home/HomePage.tsx`) has the same query and is left as is: both communities run v4. No migration.
+
 ## v4.166.2 — 2026-12-04 — A guest who booked a stay signs up without typing their name and email again
 
 Sonia's whole-journey test (30 Nov): booked as a guest, approved, agreed, then went to the portal's Sign up

@@ -21,6 +21,6 @@ have unpushed work on the same list, stop and compare with #219 before pushing**
   RTRN's Worker. If RTRN's website shows the portal in a frame, add that site to `frame-ancestors` first.
 - **Shipped 5 Dec as core v4.166.5** (Sonia: "Yes, ship it"). Protopia has the migration and runs it; live checks
   passed (`instance/log/2026-12-05-core-v4-166-5.md`). RTRN gets the code with your next core update: apply
-  `20270122000000` to RTRN's database then. #214 ships next.
+  `20270122000000` to RTRN's database then. #214 shipped the same day as v4.166.6 with one more migration, `20270123000000_meetings_waiting_for_leads.sql`: RTRN's database needs that one too.
 - **Still yours to answer** (from the 4 Dec note): the Next.js and pdf.js upgrades (Sonia's session takes them next
   unless you say otherwise), and who takes which module in the old-look cleanup.

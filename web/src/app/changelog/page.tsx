@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.4',
+    date: '2026-12-05',
+    title: 'Your stay shows what\'s still to pay, and its tag is never cut',
+    items: ['The Your stay button in the menu shows its whole tag: when it doesn\'t fit beside the dates it goes on a second line.', 'If you booked a stay and something is still to pay, the button turns green and says "Pay the rest" with the amount.'],
+  },
+  {
     version: 'v4.166.3',
     date: '2026-12-05',
     title: 'My dashboard shows a running event as "Happening now", and the next one after it',

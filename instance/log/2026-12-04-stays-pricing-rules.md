@@ -1,7 +1,7 @@
 # 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia; PR #341 open, not merged or deployed)
 
 What: Sonia's three pricing rules of 4 Dec (`2026-12-04-questions-for-alban.md`), built in `lib/work-trade.ts › stayPrice`
-(one function for the wizard, the private page, the team's stay page, People and the emails). Design decision #149;
+(one function for the wizard, the private page, the team's stay page, People and the emails). Design decision #150;
 core note `changes/stays-work-trade-month-couples-apprentices.md`; core exception in `instance/LOCAL-CHANGES.md`.
 
 - **Food-only from a month:** `stays.food.fromNights: 28`. A shorter stay at 20 h+ pays the place less USD 600 a month
@@ -28,7 +28,7 @@ food. so the 80 hrs actually cover 600$". The breakdown read: The place $1,356 �
   Shown on the stay page (Deal and payment, and Approve's estimate sentence) and People's side panel. No total changes.
 - A food-only total no longer says "incl. 13% VAT" there (Sonia, 4 Dec: no VAT on food; the wizard and the private page
   already didn't).
-- Design decision #150. Checked: lint (0 errors), `tsc --noEmit`, four made-up stays through `stayPrice` + `stayMoney`
+- Design decision #151. Checked: lint (0 errors), `tsc --noEmit`, four made-up stays through `stayPrice` + `stayMoney`
   (dorm 20 h: 1,356 − 756 = 600; a 2,260 place at 20 h: − 756 = 1,504; dorm 10 h: − 300 = 1,056). Not looked at in a browser.
 - Not checked: whether Key Facts says the $1,200 dorm month includes food (Oscar says so). The words don't depend on it.
 - The newest `main` (b6c2db07) is merged into PR #341, 5 Dec: one conflict, `instance/LOCAL-CHANGES.md` (both entries kept).

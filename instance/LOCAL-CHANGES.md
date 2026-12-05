@@ -14,7 +14,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
 ## 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia) · **core exception**
-- What: Sonia's 4 Dec pricing rules (decision #149): the dorm bed for 20 h only from a month's stay
+- What: Sonia's 4 Dec pricing rules (decision #150): the dorm bed for 20 h only from a month's stay
   (`stays.food.fromNights`), the apprentice price only for a stay the team typed Apprentice (`stays.apprentice`), and
   `stayPrice` able to count two people on work-trade. No migration. Note: `changes/stays-work-trade-month-couples-apprentices.md`.
   5 Dec, same PR: the team's breakdown (`lib/money.ts`) shows what the hours take off in one line; no VAT note on a food-only total.

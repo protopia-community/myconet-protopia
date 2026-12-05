@@ -7,7 +7,7 @@ Sonia, in this session: "Yes, merge and deploy".
   expected** (a core exception, see below).
 - **Deployed:** `~/.local/bin/protopia-deploy` from an up-to-date `main`, Worker version `48e01790`. `npm run start-work`
   afterwards: live runs commit `7e981d9`. No migration, no new secret.
-- **What's live now** (decisions #149, #150; details in `2026-12-04-stays-pricing-rules.md`):
+- **What's live now** (decisions #150, #151; details in `2026-12-04-stays-pricing-rules.md`):
   - the dorm bed for 20 h a week only on a stay of 28 nights or more; a shorter stay gets $150 off a month per 5 h;
   - the apprentice price ($500 a month) only when the team sets a stay's Type to Apprentice;
   - the team's breakdown shows what work-trade hours take off in one line (Oscar's "math is funny here", 3 Dec), and a

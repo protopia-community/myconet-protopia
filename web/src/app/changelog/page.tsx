@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.7',
+    date: '2026-12-05',
+    title: 'Design review leftovers: one word per idea in Operations, a calmer switch on The space',
+    items: ['Operations says Watch and Watching everywhere, offers to help read Proposed and Declined, and the assistant is called the assistant.', 'The space\'s Places · Map · My bookings switch darkens the word on hover, like Members.', 'Older forms\' fields have the same soft pale fill as Edit profile.'],
+  },
+  {
     version: 'v4.166.6',
     date: '2026-12-05',
     title: 'Meetings waiting for a lead stay with the leads; a stay link leaves a used account alone',

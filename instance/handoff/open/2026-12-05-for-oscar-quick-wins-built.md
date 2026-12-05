@@ -22,5 +22,9 @@ have unpushed work on the same list, stop and compare with #219 before pushing**
 - **Shipped 5 Dec as core v4.166.5** (Sonia: "Yes, ship it"). Protopia has the migration and runs it; live checks
   passed (`instance/log/2026-12-05-core-v4-166-5.md`). RTRN gets the code with your next core update: apply
   `20270122000000` to RTRN's database then. #214 shipped the same day as v4.166.6 with one more migration, `20270123000000_meetings_waiting_for_leads.sql`: RTRN's database needs that one too.
-- **Still yours to answer** (from the 4 Dec note): the Next.js and pdf.js upgrades (Sonia's session takes them next
-  unless you say otherwise), and who takes which module in the old-look cleanup.
+- **Nothing of Sonia's is open any more (5 Dec, evening).** #213 (design review leftovers: Operations wording, the
+  switch on The space, `AppTopBar.tsx`) shipped as core v4.166.7 with no migration, and Protopia runs it. Sonia has no
+  open core PR, no open Protopia PR and no unpushed commit, so core `main` at v4.166.7 is the base for your work.
+- **The Next.js and pdf.js upgrades are yours:** your #220 is the only open core PR, and Sonia's session won't touch
+  it or those files. Merge core `main` (v4.166.7) into it before shipping.
+- **Still yours to answer** (from the 4 Dec note): who takes which module in the old-look cleanup.

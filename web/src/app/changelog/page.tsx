@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.5',
+    date: '2026-12-05',
+    title: 'Sign-in always lands on the portal, and the server\'s own calls stay with the server',
+    items: ['After signing in you always land on a page of the portal, and the portal now tells browsers not to show it inside another site.'],
+  },
+  {
     version: 'v4.166.4',
     date: '2026-12-05',
     title: 'Your stay shows what\'s still to pay, and its tag is never cut',

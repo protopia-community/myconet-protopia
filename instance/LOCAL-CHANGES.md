@@ -13,6 +13,18 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia) · **core exception**
+- What: Sonia's 4 Dec pricing rules (decision #149): the dorm bed for 20 h only from a month's stay
+  (`stays.food.fromNights`), the apprentice price only for a stay the team typed Apprentice (`stays.apprentice`), and
+  `stayPrice` able to count two people on work-trade. No migration. Note: `changes/stays-work-trade-month-couples-apprentices.md`.
+  5 Dec, same PR: the team's breakdown (`lib/money.ts`) shows what the hours take off in one line; no VAT note on a food-only total.
+- Why only here for now: Protopia's prices; goes to core with the next round (the settings are off by default).
+- Files: `web/src/modules/m20-stays/lib/{work-trade,guest-type,config,money,agreements,email-facts}.ts`,
+  `web/src/modules/m20-stays/book/{BookFlow.tsx,StayStatus.tsx,private-server.ts}`,
+  `web/src/modules/m20-stays/admin/{admin-server.ts,estimate.ts,contacts-server.ts,PersonPanel.tsx,StayPage.tsx,SheetTable.tsx}`,
+  `web/src/modules/m20-stays/README.md`, `web/scripts/instance.mjs`.
+- Core later? yes
+
 ## 2026-12-02 — Roles and their responsibilities in Roles & guides (Claude, for Sonia) · **core exception**
 - What: a circle's Roles & guides tab (was Manuals & guides) shows each role (its description first); a lead's role is split into roles, each
   with its holder and time a day or a week, and every role has its responsibilities with their steps (agreed 28 Nov,

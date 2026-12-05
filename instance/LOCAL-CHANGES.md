@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-02 — Roles and their responsibilities in Roles & guides (Claude, for Sonia) · **core exception**
+- What: a circle's Roles & guides tab (was Manuals & guides) shows each role (its description first); a lead's role is split into roles, each
+  with its holder and time a day or a week, and every role has its responsibilities with their steps (agreed 28 Nov,
+  reworked 4 Dec; words settled in LEXICON.md the same day). Circle and subcircle leads add and edit them in the portal, saved into the second brain with their
+  name. No migration.
+- Why only here for now: built in the community repo first, like the other recent work; goes to core with the next round.
+- Files: `web/src/modules/m17-org/{lib/guides.ts,lib/guide-access.ts,lib/circle-extras.ts,GuideText.tsx,GuideEditor.tsx,ResponsibilityList.tsx,CirclesV4.tsx,circles-v4.css,README.md}`,
+  `web/src/app/circles/guide/{page.tsx,edit/page.tsx}`, `web/src/app/api/circles/guides/route.ts`, `changes/role-manuals.md`, `LEXICON.md`.
+- Core later? yes
+
 ## 2026-12-04 — Governance is for signed-in people: the database follows decision #74 (Claude, for Sonia)
 - What: visitors who aren't signed in can no longer read proposals, votes or comments, or call
   `open_proposal_voter_roles()`; commenting opens at joining member. Explorers still read. Row rules only (the

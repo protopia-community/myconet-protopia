@@ -5,6 +5,8 @@ and agents read the community's knowledge outside the portal too, so the words h
 If a word isn't here, use the plainest one a newcomer would understand.
 Approved 2026-11-18 (Sonia). Change this file first, then the screens.
 Changed 2026-11-20 (Sonia): **teams are subcircles**, and **projects are parked**: work is **tasks** with **subtasks**.
+Changed 2026-12-04 (Sonia): a circle's notes are **roles**, their **responsibilities** with **steps**, and **guides**
+(see "Roles and guides"); "manual" and "SOP" are gone from screens.
 
 **Writing rules:** sentence case for buttons, headings and labels ("Create account", not "Create
 Account"). Module names keep their capital ("Open Operations →"). Role names are lowercase inside a
@@ -124,6 +126,23 @@ never "L1–L4", "CL", "live" or "threshold". "Sociocracy / Democracy / Meritocr
 | **circle**: a standing group that looks after an area of community life | |
 | **subcircle**: a smaller, lasting group inside a circle, with its own members and lead | team, unit, pod, guild, working group |
 | **Community stewards**: the one circle that looks after every circle | |
+
+## Roles and guides
+
+How a circle works, kept as notes in its circle folder and shown on its **Roles & guides** tab (Sonia, 2026-12-04).
+A circle's **role** is something one person looks after; the portal's **Roles** above (explorer … admin) are what
+someone may do on the portal. Where both could be meant, say "the Kitchen lead role" or "their portal role".
+
+| Say | Means | Not |
+|---|---|---|
+| **role** | What one person looks after in a circle, with who holds it (**Held by**) and the time it takes **a day** and/or **a week**, e.g. *Kitchen lead*, *Kitchen closer*. A lead's role is split into **roles** of its own (*Stock and shopping*), one level deep. When it needs several people with their own lead and meetings, it becomes a **subcircle** | job, position, micro-role, duty |
+| **responsibility** | Something a role does again and again (daily, weekly, every dinner), with its time and **when**; it goes with its role and its holder | task (that's done once), chore, duty |
+| **steps** | How to do a responsibility, one by one, and **Done when**. This is the SOP, inside the responsibility, never a separate note | SOP (on screen), procedure, how-to, manual |
+| **guide** | A note for everyone who uses the circle's spaces or work, not only a role's holder: house rules, how something works, references, plans, e.g. *Kitchen routines* | manual, SOP, handbook (except the community's Handbook itself), doc |
+| **Roles & guides** | The circle's tab with its roles and guides | Manuals & guides, Manuals, Org |
+
+One-off work is a **task** on the board, not a responsibility. After a meeting: what's decided once goes on the board;
+a change to how something is done goes into that responsibility's steps, in place.
 
 ## Joining
 

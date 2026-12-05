@@ -5,6 +5,18 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.166.6 — 2026-12-05 — Meetings waiting for a lead stay with the leads; a stay link leaves a used account alone
+
+Sonia, from the 28 Nov code review. Two fixes, both core.
+
+- **Meetings waiting for a lead** (`needs_review`: a Fireflies meeting before the assistant places it, or one it
+  couldn't place) were readable by everyone who reads Meetings (joining and above). Now only circle leads, project
+  leads, admins (the people who decide it, as `canManage` on the meeting page) and the person who added it; everyone
+  else sees it once it's placed. Restrictive RLS on top of the existing rules. **Migration
+  `20270123000000_meetings_waiting_for_leads.sql`** (apply with the release).
+- **The private link's account step** (`/api/stays/link/[token]/account`): an account someone has signed in to is
+  treated as theirs, placeholder or not, so the step says Sign in instead of choosing a password. No migration.
+
 ## v4.166.5 — 2026-12-05 — Sign-in always lands on the portal, and the server's own calls stay with the server
 
 From the 3 Dec code review (Oscar and Sonia agreed its first step as one release).

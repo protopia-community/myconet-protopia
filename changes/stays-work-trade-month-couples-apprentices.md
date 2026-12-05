@@ -7,7 +7,7 @@ public:
   - Stays: the type of a stay is never worked out as Apprentice any more; only the team sets it.
   - Stays: the team's price breakdown shows what work-trade hours really take off, in one line, and a food-only total no longer says it includes VAT.
 ---
-Sonia's pricing decisions of 4 Dec 2026 (Protopia; design decision #149). All in `m20-stays`, behind settings that
+Sonia's pricing decisions of 4 Dec 2026 (Protopia; design decision #150). All in `m20-stays`, behind settings that
 are off by default, so other communities see no change.
 
 - `stays.food.fromNights` (0 = any length, as before): the dorm bed for `fromHours` hours a week only on a stay of

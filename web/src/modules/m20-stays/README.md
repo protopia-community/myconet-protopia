@@ -54,7 +54,9 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   request · Finish booking by <date> · Pay the rest · Ask for other dates. With nothing to do: Explore the portal /
   Join the portal, or Go back to the portal. Finish booking itself is `FinishFlow.tsx`.
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
-  your booking by <date>, Booked, You're here.
+  your booking by <date>, Booked, You're here. A booked stay whose booker still has money to pay says **Pay the rest ·
+  $X** on the filled button (the private page's own sum; payments and charges are read with the service client after
+  the person's session has read the stay). The tag is never cut: where it doesn't fit beside the dates it goes under them.
 - **Card names** (`kinds.ts › cardLabel`, `oneOf`, `chosenLabel`): a whole place by its name (Glass house 1); several
   beds "Female dorm bed"; several rooms "Private rooms"; in sentences "A private room is available" (never "free": LEXICON); to the guest and the team "Female dorm
   bed" or "Private room" (the team picks which at Confirm). Prices on the place step say "plus 10% VAT" and every total

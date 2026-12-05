@@ -16,3 +16,20 @@ core note `changes/stays-work-trade-month-couples-apprentices.md`; core exceptio
 
 Checked: `npm run lint` (0 errors), `npx tsc --noEmit`, made-up stays through `stayPrice`, screenshots at 375 and 1280.
 No migration, no secret, no deploy. Key Facts (Alban's) and the website are not changed by this.
+
+## 2026-12-05 — the team's breakdown says what the hours are worth (Claude, for Sonia; same PR #341, not merged or deployed)
+
+Oscar (3 Dec, a photo of a stay page): "math is funny here… the 20 hrs x week make the room free but still pay for
+food. so the 80 hrs actually cover 600$". The breakdown read: The place $1,356 · Their hours pay for the dorm bed
+− $1,356 · Food $600 · About $600, incl. 13% VAT. The total was right (decision #128); the lines weren't.
+
+- `lib/money.ts › stayMoney`: one work-trade line, the price less what's left: "Their hours of work-trade (what's left
+  is food, $20 a day) − $756". Another place: "(what's left: the difference from a dorm bed, and food, $20 a day)".
+  Shown on the stay page (Deal and payment, and Approve's estimate sentence) and People's side panel. No total changes.
+- A food-only total no longer says "incl. 13% VAT" there (Sonia, 4 Dec: no VAT on food; the wizard and the private page
+  already didn't).
+- Design decision #150. Checked: lint (0 errors), `tsc --noEmit`, four made-up stays through `stayPrice` + `stayMoney`
+  (dorm 20 h: 1,356 − 756 = 600; a 2,260 place at 20 h: − 756 = 1,504; dorm 10 h: − 300 = 1,056). Not looked at in a browser.
+- Not checked: whether Key Facts says the $1,200 dorm month includes food (Oscar says so). The words don't depend on it.
+- Open: PR #341 conflicts with `main` and needs the newest `main` merged before it ships.
+

@@ -230,7 +230,7 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
       {pathname !== '/dashboard' && <NextStepCard state={state} onClose={onClose} collapsed={rail} />}
       {/* Join the portal / Stay with us / Your stay, as buttons (Sonia, 28 Nov); the Dashboard has its own */}
       {state.cta && pathname !== '/dashboard' && (rail
-        ? <Link href={state.cta.stay ? '/stay/me' : '/book'} onClick={onClose} className="mv4-next mv4-next--rail" data-tip={state.cta.stay ? 'Your stay' : 'Stay with us'} aria-label={state.cta.stay ? 'Your stay' : 'Stay with us'}><Icon name="bed" size={17} /></Link>
+        ? <Link href={state.cta.stay ? '/stay/me' : '/book'} onClick={onClose} className="mv4-next mv4-next--rail" data-tip={state.cta.stay ? `Your stay: ${state.cta.stay.tag}` : 'Stay with us'} aria-label={state.cta.stay ? `Your stay: ${state.cta.stay.tag}` : 'Stay with us'}><Icon name="bed" size={17} /></Link>
         : <StayButtons cta={state.cta} size="sm" className="mv4-stay" />)}
 
       <div className="mv4-groups">

@@ -1,4 +1,4 @@
-# 2026-12-05: core PR regen-Tribe/myconet#219 open (not shipped): step 1 of Oscar's audit (Claude, for Sonia)
+# 2026-12-05: core PR regen-Tribe/myconet#219 shipped as v4.166.5: step 1 of Oscar's audit (Claude, for Sonia)
 
 **Who:** Sonia's session; Sonia, 5 Dec: "Yes, build it" (Oscar had pushed nothing for it since 3 Dec).
 **What:** one core PR, patch, `changes/server-only-calls-and-headers.md`, with core migration
@@ -15,3 +15,5 @@ Then #214 (`20270123000000`).
 
 **Waiting on:** Sonia's go to ship. Oscar: RTRN's migration, and his answers on the upgrades and the cleanup
 (`instance/handoff/open/2026-12-05-for-oscar-quick-wins-built.md`).
+
+**Shipped 5 Dec** as core v4.166.5, migration applied, deployed and checked live: `2026-12-05-core-v4-166-5.md`.

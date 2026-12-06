@@ -1,5 +1,5 @@
 'use client'
-import { COMMUNITY_NAME, DESIGN_REVIEW } from '@/core/lib/instance'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 
 import { useEffect, useState } from 'react'
@@ -154,7 +154,6 @@ function CircleCards(p: Props) {
   }, [subsOf])
   const steward = circles.list.find(c => c.is_steward) ?? null
   const order = [...(steward ? [steward.slug] : []), ...circles.slugs.filter(c => c !== steward?.slug)]
-  const mine = order.filter(f.inCircle)
   const signedIn = !!p.userId
 
   return (
@@ -162,7 +161,7 @@ function CircleCards(p: Props) {
       <PageHeader
         eyebrow="Community"
         title="Circles"
-        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.{!DESIGN_REVIEW && mine.length > 0 && <> You’re in <b>{mine.map(c => circles.meta(c).label).join(', ')}</b>.</>}</>}
+        subtitle={<>A circle looks after one area of community life. Subcircles are smaller groups inside a circle.</>}
         actions={p.role === 'admin' ? <AddCircleButton /> : undefined}
       />
 
@@ -225,7 +224,7 @@ function CircleCards(p: Props) {
                   const label = <><Icon name="circles" size={15} /><b>{teams.length}</b> {teams.length === 1 ? 'subcircle' : 'subcircles'}</>
                   const mayAdd = canLeadCircle(c, p.role, p.leadCircles)
                   // Design review: "0 subcircles" on every card says nothing; leave it out
-                  if (!teams.length && !mayAdd) return DESIGN_REVIEW ? null : <span className="cv4-stat">{label}</span>
+                  if (!teams.length && !mayAdd) return null
                   // Inside the card's link: these are buttons that stop the card from opening, and go where they say
                   const goTo = (e: React.MouseEvent, href: string) => { e.preventDefault(); e.stopPropagation(); setSubsOf(null); router.push(href) }
                   const base = `/circles?c=${encodeURIComponent(c)}&tab=subcircles`
@@ -535,7 +534,7 @@ function CirclePage(p: Props & { slug: string }) {
       {tab === 'guides' && (
         <>
           <SectionHead title="Roles & guides" />
-          {!signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read this circle’s guides.</>}</p>
+          {!signedIn ? <p className="v4-hint"><>Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></></p>
             : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Guides open once you’ve joined {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
             : p.extras?.guides == null ? <p className="v4-hint">This community hasn’t connected its second brain yet, so there are no guides to show.</p>
             : (
@@ -722,7 +721,7 @@ function CirclePage(p: Props & { slug: string }) {
           <div>
             <SectionHead title={signedIn && isJoiningOrAbove(p.role) ? `Meeting notes · ${notesCount}` : 'Meeting notes'} action={p.meetingCounts ? { href: `/meetings?circle=${encodeURIComponent(c)}`, label: 'All notes →' } : undefined} />
             {/* Meetings open at joining member: say so instead of an empty list (decision #75) */}
-            {!signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read meeting notes.</>}</p>
+            {!signedIn ? <p className="v4-hint"><>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></></p>
               : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
               : notes.length ? (
                 <div className="v4-list">
@@ -819,7 +818,7 @@ function SubcirclePage(p: Props & { slug: string; teamId: string }) {
     const rows = [...projects.map(projectRow), ...tasks.filter(t => !t.project_id).map(taskRow)]
     return rows.length ? <div className="v4-list">{n ? rows.slice(0, n) : rows}</div> : <p className="v4-hint">No open tasks given to this subcircle.</p>
   }
-  const noteList = (n?: number) => !signedIn ? <p className="v4-hint">{DESIGN_REVIEW ? <>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></> : <><Link href="/auth/login">Sign in</Link> to read meeting notes.</>}</p>
+  const noteList = (n?: number) => !signedIn ? <p className="v4-hint"><>Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/auth/signup">Create account</Link></></p>
     : !isJoiningOrAbove(p.role) ? <p className="v4-hint">Meeting notes open when you join {COMMUNITY_NAME}. <Link href="/join">Start joining</Link></p>
     : notes.length ? <div className="v4-list">{(n ? notes.slice(0, n) : notes).map(noteRow)}</div>
     : <p className="v4-hint">No meetings set to this subcircle yet. A lead sets a meeting’s subcircle on its page, under Review this meeting.</p>

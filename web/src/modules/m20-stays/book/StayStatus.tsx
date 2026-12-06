@@ -139,8 +139,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   return (
     <div className="sb sb--flow sb--split rs">
       <div className="sb-body">
+        {/* Above both columns on a computer, as the booking wizard's own track */}
+        {pos && <StayTrack pos={pos} named className="rs-track" />}
         <div className="sb-intro">
-          {pos && <StayTrack pos={pos} named className="rs-track" />}
           <div className="sb-head">
             <span className={`sb-badge sb-badge--${look.tint}`}><Icon name={look.icon} size={20} /></span>
             {/* "Step 4 of 5", as the booking wizard says it; once here or gone, and when cancelled, whose stay it is */}

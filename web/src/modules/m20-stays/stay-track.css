@@ -16,4 +16,4 @@
 .mv4-next .stk .now i { background: currentColor; }
 /* The stay's private page: the named steps above its title (they replace the labelled list, #122) */
 .rs-track { margin: 0 0 18px; }
-@media (min-width: 1024px) { .rs-track em { font-size: 13px; } }
+@media (min-width: 1024px) { .sb--flow .rs-track { grid-column: 1 / -1; grid-row: 1; margin: 0 0 24px; } .rs-track em { font-size: 13px; } }

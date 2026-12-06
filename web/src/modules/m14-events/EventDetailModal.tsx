@@ -12,6 +12,7 @@ import { ModalShell } from '@/core/components/ModalShell'
 import { EventComments } from './EventComments'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { kindTagStyle } from './CalendarReview'
+import { fmtDate } from '@/core/lib/format'
 
 const sectionLabel: React.CSSProperties = {
   fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
@@ -184,7 +185,7 @@ export function EventDetailModal({
           )}
           {event.times_set_at && !timeDraft && (
             <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-              Time changed by {event.times_author?.first_name ?? event.times_author?.username ?? 'a member'} on {new Date(event.times_set_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+              Time changed by {event.times_author?.first_name ?? event.times_author?.username ?? 'a member'} on {fmtDate(event.times_set_at, 'day')}
             </div>
           )}
           {event.location && <div style={{ overflowWrap: 'anywhere' }}><InlineIcon name="pin" />{event.location}</div>}

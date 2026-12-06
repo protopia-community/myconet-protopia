@@ -19,6 +19,7 @@ import type { AgentSuggestion, Deliverable, PmAction } from './types'
 import type { DecisionRow } from './lib/decisions'
 import { EDITABLE_SELECT } from './lib/task-edit'
 import '@/modules/m18-meetings/meetings-v4.css'
+import { fmtDate, plural } from '@/core/lib/format'
 
 /** What the task's window needs, as the board loads it (app/operations/page.tsx) */
 const TASK_SELECT = 'id, project_id, title, assignee_id, assignee_name, team_id, created_by, priority, due_date, due_time, circle, needs_review, status, progress, notes, source, source_meeting_id, source_item, tags, created_at, user_profiles(username, first_name)'
@@ -156,7 +157,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
     setRemoved(prev => new Set(prev).add(id))
     setOpenTask(null)
   }
-  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : null)
+  const day = (iso: string | null) => (iso ? fmtDate(iso, 'year') : null)
   // Why it's suggested, in a small pop-up over the page (Oscar: "see a simple pop up that shows why this is being
   // suggested with out taking me to another page"): what was said and by whom, the meeting, what it was about, and the
   // project manager's reasons. The meeting's summary is read when the pop-up opens.
@@ -371,7 +372,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
           <div key={g.id} className="v4-card pm4-meeting">
             <button type="button" className="pm4-meeting__head" aria-expanded={isOpen} onClick={() => toggle(setOpenGroups, g.id)}>
               <span className="pm4-meeting__name"><b>{g.id === 'board' ? 'On the board' : g.meeting?.title ?? 'A meeting'}</b>
-                <small suppressHydrationWarning>{[g.meeting?.date ? new Date(g.meeting.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null, drafts ? `${drafts} draft${drafts === 1 ? '' : 's'}` : null, sugs ? `${sugs} with a suggestion` : null].filter(Boolean).join(' · ') || 'Nothing left to confirm'}</small>
+                <small suppressHydrationWarning>{[g.meeting?.date ? fmtDate(g.meeting.date, 'day') : null, drafts ? plural(drafts, 'draft') : null, sugs ? `${sugs} with a suggestion` : null].filter(Boolean).join(' · ') || 'Nothing left to confirm'}</small>
               </span>
               {tag(g.meeting?.circle)}
               <span className="pm4-meeting__chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
@@ -458,7 +459,7 @@ export function ToDecidePanel({ rows, actions, options, canDecide, circle }: {
       <div className="dl4-panel__head">
         {/* Design review (#45): one name with the drafts button, and "decide" is Governance's word (LEXICON) */}
         <b><InlineIcon name="compass" />Drafts to confirm</b>
-        <small>{[drafts ? `${drafts} draft${drafts === 1 ? '' : 's'}` : null, sugs ? `${sugs} with a suggestion` : null, done.length ? `${done.length} change${done.length === 1 ? '' : 's'} by the assistant` : null].filter(Boolean).join(' · ')}</small>
+        <small>{[drafts ? plural(drafts, 'draft') : null, sugs ? `${sugs} with a suggestion` : null, done.length ? `${plural(done.length, 'change')} by the assistant` : null].filter(Boolean).join(' · ')}</small>
         {reviewable.length > 0 && (
           <button type="button" className="dl4-btn dl4-btn--review" disabled={!!review && !review.finished} onClick={reviewAgain}
             title="The assistant looks at every draft and suggestion again, with what you just decided">
@@ -469,7 +470,7 @@ export function ToDecidePanel({ rows, actions, options, canDecide, circle }: {
       </div>
       {review?.finished && (
         <div className={`dl4-review${review.errors.length ? ' dl4-review--warn' : ''}`}>
-          Reviewed {review.total} circle{review.total === 1 ? '' : 's'}: {review.suggested} suggestion{review.suggested === 1 ? '' : 's'}{review.changed ? `, and ${review.changed} change${review.changed === 1 ? '' : 's'} it made itself (Undo below)` : ''}.
+          Reviewed {review.total} circle{review.total === 1 ? '' : 's'}: {review.suggested} suggestion{review.suggested === 1 ? '' : 's'}{review.changed ? `, and ${plural(review.changed, 'change')} it made itself (Undo below)` : ''}.
           {review.errors.length > 0 && <> Not reviewed: {review.errors.join(' · ')}</>}
         </div>
       )}

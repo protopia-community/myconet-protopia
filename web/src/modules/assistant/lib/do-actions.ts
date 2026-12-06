@@ -9,6 +9,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { CIRCLE_COLORS, emojiFor, slugFor } from '@/modules/m04-blueprint/lib/circle-setup'
+import { plural } from '@/core/lib/format'
 
 export type DoKind =
   | 'create_circle' | 'merge_projects' | 'rename_project' | 'create_project' | 'move_tasks'
@@ -66,7 +67,7 @@ export function describe(a: DoAction, b: Board): string | null {
       const from = P(a.project), into = P(a.into)
       if (!from || !into || from.id === into.id) return null
       const n = b.tasks.filter(t => t.project_id === from.id).length
-      return `Merge ${q(from.title)} (${n} task${n === 1 ? '' : 's'}) into ${q(into.title)}${a.title && a.title !== into.title ? `, renamed ${q(a.title)}` : ''}; ${q(from.title)} is then deleted`
+      return `Merge ${q(from.title)} (${plural(n, 'task')}) into ${q(into.title)}${a.title && a.title !== into.title ? `, renamed ${q(a.title)}` : ''}; ${q(from.title)} is then deleted`
     }
     case 'rename_project': { const p = P(a.project); return p && a.title ? `Rename the task ${q(p.title)} to ${q(a.title)}` : null }
     case 'create_project':

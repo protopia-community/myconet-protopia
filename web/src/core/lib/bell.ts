@@ -5,6 +5,7 @@ import { evalLayers, type Vote } from './proposal-checks'
 import { fmtTaskWhen, isTaskOverdue, taskDate } from './tasks'
 import { moduleOn } from './modules'
 import { BOOKING_REQUESTS } from './nav'
+import { fmtDate, plural } from '@/core/lib/format'
 
 /**
  * What the bell in the top bar shows (AppTopBar › BellPanel). Nothing is stored for it:
@@ -28,7 +29,6 @@ export interface Bell { needs: BellItem[]; activity: BellItem[] }
 const DAY = 86_400_000
 const WEEK_AGO = () => new Date(Date.now() - 7 * DAY).toISOString()
 const one = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ? x[0] ?? null : x ?? null)
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** "Closes today", "3 days left", "No deadline" */
 function closesIn(closesAt: string | null): string {
@@ -168,7 +168,7 @@ export async function loadBell(supabase: SupabaseClient, userId: string, role: s
   for (const r of (rsvpRes.data ?? []) as any[]) {
     const e = one<{ id: string; title: string; starts_at: string }>(r.events)
     if (!e || e.starts_at < nowIso || e.starts_at > inTwoDays) continue
-    const when = new Date(e.starts_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+    const when = fmtDate(e.starts_at, 'weekdayTime')
     // Coming up, so no "ago": it sorts to the top of Activity
     activity.push({ key: `event-${e.id}`, icon: 'calendar', title: e.title, line: `You’re going · ${when}`, href: `/calendar?event=${e.id}` })
   }

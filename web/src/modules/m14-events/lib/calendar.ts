@@ -4,6 +4,7 @@
  */
 
 import type { CalendarEvent } from '../types'
+import { fmtDate, fmtDateRange } from '@/core/lib/format'
 
 export const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /** Weeks run Monday to Sunday */
@@ -87,32 +88,28 @@ export function isPast(e: CalendarEvent, now: Date): boolean {
 }
 
 export function fmtTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return fmtDate(iso, 'time')
 }
 
 export function fmtDayLong(d: Date): string {
-  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  return fmtDate(d, 'long')
 }
 
 export function fmtMonthTitle(d: Date): string {
-  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  return fmtDate(d, 'monthLongYear')
 }
 
 export function fmtWeekTitle(anchor: Date): string {
   const days = weekDays(anchor)
   const a = days[0], b = days[6]
-  const sameMonth = a.getMonth() === b.getMonth()
-  const left = a.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  // { day, year } alone prints "2026 (day: 22)" in some browsers, so the same-month end is written by hand
-  const right = sameMonth ? `${b.getDate()}, ${b.getFullYear()}` : b.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  return `${left} – ${right}`
+  return fmtDateRange(a, b)
 }
 
-/** "Thu, Nov 5 · 6:00 PM – 8:00 PM", "All day · Thu, Nov 5", or a multi-day range. */
+/** "Thu 5 Nov · 18:00 – 20:00", "Thu 5 Nov · All day", or a multi-day range. */
 export function fmtEventWhen(e: CalendarEvent): string {
   const start = new Date(e.starts_at)
   const end = e.ends_at ? new Date(e.ends_at) : null
-  const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const day = (d: Date) => fmtDate(d, 'weekday')
   if (e.all_day) {
     return end && !sameDay(start, end) ? `${day(start)} – ${day(end)} · All day` : `${day(start)} · All day`
   }

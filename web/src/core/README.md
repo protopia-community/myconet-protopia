@@ -22,7 +22,7 @@ core/
 │   │   └── server.ts   Server Supabase client (use in Server Components / route handlers)
 │   ├── roles.ts          Role authority helpers — isFullMember, isCircleAdmin, isOpsAdmin, isAdmin, etc.
 │   ├── promotions.ts     Member promotion logic — promoteToMemberIfEligible()
-│   ├── format.ts         Shared display helpers — fmtDate, formatDeadline, colorForId, initialForName
+│   ├── format.ts         Shared helpers, tested (format.test.ts): fmtDate and fmtDateRange (the one date format), plural, initials, esc, colorForId
 │   ├── circles.ts        The community's circles (from the `circles` table): CircleSet helpers
 │   ├── circles-server.ts loadCircles(supabase), cached per request
 │   ├── bell.ts           loadBell(): the bell's items, read from the pages' own tables (nothing stored)
@@ -43,7 +43,8 @@ import { Button } from '@/core/components/ui/button'
 import type { Database } from '@/core/types/database'
 import { isFullMember, isCircleAdmin, isOpsAdmin } from '@/core/lib/roles'
 import { promoteToMemberIfEligible } from '@/core/lib/promotions'
-import { fmtDate, formatDeadline, colorForId, initialForName } from '@/core/lib/format'
+import { fmtDate, fmtDateRange, plural, initials, esc } from '@/core/lib/format'
+// fmtDate(iso) → "5 Dec"; fmtDate(iso, 'weekday') → "Fri 5 Dec"; fmtDate(iso, 'year') → "5 Dec 2026"; fmtDate(iso, 'time') → "14:30"
 import { useCircles } from '@/core/components/CirclesProvider'   // client: circles.list / .meta(slug) / .has(slug)
 import { loadCircles } from '@/core/lib/circles-server'          // server
 import { PROJECT_KANBAN_COLUMNS, PROJECT_STATUS_META, isActiveProject } from '@/core/lib/project-status'

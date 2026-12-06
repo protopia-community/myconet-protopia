@@ -10,6 +10,7 @@ import { LISTED } from '@/core/lib/listed'
 import { MEMBER_TIERS } from '@/core/lib/instance'
 import { loadMyTier, loadOnSite, loadTierCounts, seesPeople } from '@/core/lib/tiers'
 import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
+import { fmtDate } from '@/core/lib/format'
 
 type Activity = { id: string; who: string; act: string; href: string; ts: number }
 
@@ -143,5 +144,5 @@ function ago(ts: number) {
   if (d < 1) return 'today'
   if (d === 1) return 'yesterday'
   if (d < 7) return `${d} days ago`
-  return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return fmtDate(ts, 'day')
 }

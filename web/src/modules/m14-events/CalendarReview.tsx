@@ -19,6 +19,7 @@ import type { CalendarEvent, EventKind, EventRsvp, EventsView } from './types'
 import { addDays, dayKey, fmtDayLong, fmtMonthTitle, fmtTime, fmtWeekTitle, groupByDay, isPast, sameDay, startOfDay } from './lib/calendar'
 import { EVENT_KINDS, KIND_META } from './lib/permissions'
 import { categoryColor, eventColor } from './lib/colors'
+import { fmtDate } from '@/core/lib/format'
 
 /** A tag in an event type's colour (#44: Calendar keeps its colour per event type) */
 export function kindTagStyle(color: string): CSSProperties {
@@ -59,10 +60,10 @@ export function ReviewToolbar({ phone, view, anchor, now, seeAll, showPast, onVi
   // On a phone the agenda's sections already name each day, so the bar keeps its room for the controls
   const title = !anchor ? ''
     : view === 'month' ? (phone
-      ? anchor.toLocaleDateString('en-US', now && anchor.getFullYear() === now.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' })
+      ? fmtDate(anchor, now && anchor.getFullYear() === now.getFullYear() ? 'month' : 'monthYear')
       : fmtMonthTitle(anchor))
     : view === 'week' ? fmtWeekTitle(anchor)
-    : phone ? (view === 'agenda' ? '' : anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))
+    : phone ? (view === 'agenda' ? '' : fmtDate(anchor, 'day'))
     : `${now && sameDay(anchor, now) ? 'Today · ' : ''}${fmtDayLong(anchor)}`
   const views = phone ? REVIEW_VIEWS.phone : REVIEW_VIEWS.wide
   return (
@@ -230,7 +231,7 @@ export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDa
   return (
     <button type="button" className={cx('evr-card', 'evr-card--kind', `evr-card--${e.kind}`, dim && 'evr-card--dim')} style={kindTagStyle(eventColor(e))} onClick={() => onOpen(e.id)}>
       <span className="evr-card__time">
-        {showDay && <small>{new Date(e.starts_at).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' })}</small>}
+        {showDay && <small>{fmtDate(e.starts_at, 'dowDay')}</small>}
         {e.all_day ? 'All day' : fmtTime(e.starts_at)}
         {!e.all_day && e.ends_at && <small>{fmtTime(e.ends_at)}</small>}
       </span>
@@ -318,7 +319,7 @@ export function AgendaView({ anchor, events, rsvps, userId, now, onOpen, onSeeAl
         <h2 className="evr-day">{sameDay(day0, today) ? 'This week' : `Until ${fmtDayLong(rest[4].day)}`}{restCount > 0 && <small>{restCount}</small>}</h2>
         {rest.filter(r => r.items.length).map(r => (
           <div key={dayKey(r.day)} className="evr-sub">
-            <h3>{r.day.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
+            <h3>{fmtDate(r.day, 'long')}</h3>
             <div className="evr-cards">{r.items.map(e => card(e, { dim: isPast(e, now) }))}</div>
           </div>
         ))}

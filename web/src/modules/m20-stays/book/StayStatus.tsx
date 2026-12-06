@@ -119,10 +119,17 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   // Something to do: the main action alone, no way into the portal competing with it
   const mustAct = finish || payRest || s.stage === 'not_coming'
 
+  // Agreed, with work-trade: the place's own price, and what the hours take off on the Work-trade line; the Total line
+  // says what they pay (Sonia, 6 Dec: "Your place $320" was the total after work-trade, not the place's price)
+  const placePrice = s.total_amount !== null && est && !est.apprentice && (est.workTrade || est.hoursOff) ? Math.round(est.base.total) : null
+  const hoursOff = est && placePrice !== null ? Math.max(0, Math.round(est.base.total - est.total)) : 0
+  const tradeNote = placePrice === null ? ''
+    : est!.workTrade?.dorm ? ` · the dorm bed for your hours, food ${money(est!.workTrade.perDay, s.currency)} a day`
+    : hoursOff > 0 ? ` · ${money(hoursOff, s.currency)} off for your hours` : ''
   const rows: SummaryRow[] = [
     { icon: 'calendar', label: 'Dates', value: `${dates(s.check_in, s.check_out)}${nights ? ` · ${nightsWord}` : ''}` },
     { icon: 'users', label: 'Coming', value: v.people.map(p => (p.is_child ? `${p.first_name} (${p.age})` : fullName(p))).join(', ') },
-    { icon: 'hand', label: 'Work-trade', value: s.hours_per_week ? `${s.hours_per_week} hours a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}` : 'Not this time' },
+    { icon: 'hand', label: 'Work-trade', value: s.hours_per_week ? `${s.hours_per_week} hours a week${s.skills.length ? `: ${s.skills.join(', ')}` : ''}${tradeNote}` : 'Not this time' },
     ...(s.total_amount !== null ? [{ icon: 'check-circle' as IconName, label: 'Total', value: `${money(s.total_amount, s.currency)}${x.vat ? `, ${x.vat}` : ''}${s.deal_note ? ` · ${s.deal_note}` : ''}` }] : []),
     ...(booker && v.phone ? [{ icon: 'phone' as IconName, label: noWa ? 'Phone (no WhatsApp)' : 'WhatsApp', value: showPhone(v.phone) }] : []),
     ...(booker && (s.answers.about || s.answers.what_brings_you) ? [{ icon: 'chat' as IconName, label: 'About you', value: [s.answers.about, s.answers.what_brings_you].filter(Boolean).join(' · ') }] : []),
@@ -169,7 +176,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.vat ? ` (${x.vat})` : ''}{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
-            sub={s.total_amount !== null ? `${money(s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.apprentice ? ` (the apprentice price, ${fmtMoney(est.apprentice.perMonth)} a month, food included)` : est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : est.hoursOff ? ` (${fmtMoney(Math.round(est.hoursOff.amount))} off for ${est.hoursOff.hours} hours a week)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
+            sub={s.total_amount !== null ? `${money(placePrice ?? s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.apprentice ? ` (the apprentice price, ${fmtMoney(est.apprentice.perMonth)} a month, food included)` : est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : est.hoursOff ? ` (${fmtMoney(Math.round(est.hoursOff.amount))} off for ${est.hoursOff.hours} hours a week)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
             rows={rows} />
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
             <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>

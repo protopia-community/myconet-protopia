@@ -236,6 +236,19 @@ export const toGuest = {
       reach: reachOf(f), why: GUEST_WHY,
     }
   },
+  // The rest paid on a stay that is already booked: still "You're coming!", never "Almost booked" (Sonia, 6 Dec)
+  restPaid: (s: S & { currency: string }, amount: number | null, link: string): StayEmail => (f = NO_FACTS) => {
+    const paid = amount !== null ? whole(amount, f.ref ? f.currency : s.currency) : ''
+    return {
+      subject: withRef("You're coming! Thank you for paying the rest", f),
+      headline: `You're coming${hi(f)}!`,
+      lines: [`Thank you for paying the rest of your stay${paid ? `, ${paid}` : ''}. We check every payment by hand in our account, and we'll write to you if anything is off.`],
+      card: guestCard(f, s, { status: { label: "You're coming!", tone: 'good' }, extra: [{ label: 'You paid', value: paid, strong: true }] }),
+      button: { label: 'Your stay', url: link },
+      next: f.noWhatsapp ? 'Two days before you arrive, we\'ll call or text you about your arrival time.' : 'Two days before you arrive, we\'ll message you on WhatsApp about your arrival time.',
+      reach: reachOf(f), why: GUEST_WHY,
+    }
+  },
   declined: (s: S, link: string): StayEmail => (f = NO_FACTS) => {
     const d = when(f, s)
     return {

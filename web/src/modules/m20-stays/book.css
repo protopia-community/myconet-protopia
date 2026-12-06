@@ -25,6 +25,20 @@
 /* A note with an icon: the icon stays beside the first line, never alone on one (the QA pass, 29 Nov) */
 .sb-note--icon, .pl-ok { display: flex; gap: 6px; align-items: flex-start; }
 .sb-note--icon svg, .pl-ok svg { flex: none; margin-top: 2px; }
+/* The apprentice program (Sonia, 6 Dec: offered, "not too loud"): a plain line on the first screen and the hours step,
+   its own screen with three facts and the tracks, and "Back to my booking" on every screen of the application */
+.sb-note .sb-link { font-size: inherit; }
+.sb-apprentice { margin-top: 14px; }
+.sb-leave { margin-left: auto; font-size: 13px; white-space: nowrap; }
+.sb-prog { display: grid; gap: 4px; }
+.sb-facts { list-style: none; margin: 0; padding: 2px 14px; border-radius: 20px; background: var(--surface, #fff); }
+.sb-facts li { display: grid; grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr); align-items: baseline; column-gap: 12px; padding: 10px 0; }
+.sb-facts li + li { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); }
+.sb-facts b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.sb-facts small { font-size: 13px; color: var(--ink-3); }
+.sb-tracks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sb-tracks li { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: var(--ctl, #e3e8f4); color: var(--ink-2); }
+.sb-chip:disabled { opacity: .45; cursor: default; }
 .sb-label { font-size: 13px; color: var(--ink-3); margin: 12px 0 6px; }
 .sb-error { color: var(--red-ink, #a3321f); font-size: 13px; margin: 0; padding: 0 16px 6px; flex: none; }
 

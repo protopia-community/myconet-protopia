@@ -5,6 +5,7 @@
  * team may read with their own session, plus the sign-in list (service role, one call) to tell who has an account.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { startMonth } from '../lib/messages'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue, chargesTotal } from '../lib/deal'
 import { wisePayMe } from '../lib/config'
@@ -41,6 +42,9 @@ export interface ContactRow {
     missing: string[]
     checkIn: string | null; checkOut: string | null; room: string | null
     nothingFree: boolean; isBooker: boolean; people: number
+    /** An application to the apprentice program (answers.apprentice), in a line: "From March 2027 · Permaculture · asks
+     *  for a scholarship"; null for a stay request */
+    application: string | null
     total: number | null; deposit: number | null; currency: string
     /** Admins confirm a stay that has a room and dates */
     canConfirm: boolean
@@ -226,6 +230,7 @@ export async function loadContacts(supabase: SupabaseClient, data: StaysData, ev
       stay: {
         id: s.id, ref: s.ref, stage: s.stage, status: statusOf(s.stage, s.closed_as, s.booked_before), missing, checkIn: s.check_in, checkOut: s.check_out, room: s.item_id ? roomName.get(s.item_id) ?? null : null,
         nothingFree: s.nothing_free, isBooker: person.is_booker, people: countOn.get(s.id) ?? 1,
+        application: s.answers?.apprentice ? [`From ${startMonth(s.answers.apprentice.start)}`, s.answers.apprentice.tracks.join(', '), s.answers.apprentice.scholarship ? 'asks for a scholarship' : ''].filter(Boolean).join(' · ') : null,
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
         holdUntil: s.hold_until, due, clash: clashes.get(s.id),

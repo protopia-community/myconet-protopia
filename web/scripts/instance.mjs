@@ -122,7 +122,13 @@ function staysPublic(sr) {
       note: sr.agreements?.note ?? '', stayNote: sr.agreements?.stayNote ?? '',
     },
     food: { perDay: Number(sr.food?.perDay ?? 0), fromHours: Number(sr.food?.fromHours ?? 20), fromNights: Number(sr.food?.fromNights ?? 0), everyHours: Number(sr.food?.everyHours ?? 0), offPerMonth: Number(sr.food?.offPerMonth ?? 0) },
-    apprentice: { perMonth: Number(sr.apprentice?.perMonth ?? 0), url: typeof sr.apprentice?.url === 'string' ? sr.apprentice.url : '' },
+    apprentice: {
+      perMonth: Number(sr.apprentice?.perMonth ?? 0), url: typeof sr.apprentice?.url === 'string' ? sr.apprentice.url : '',
+      // The program's own application in the booking (lib/config.ts): its facts, shown on the screen about it
+      summary: typeof sr.apprentice?.summary === 'string' ? sr.apprentice.summary : '', months: Number(sr.apprentice?.months ?? 0),
+      group: typeof sr.apprentice?.group === 'string' ? sr.apprentice.group : '', scholarships: sr.apprentice?.scholarships === true,
+      tracks: Array.isArray(sr.apprentice?.tracks) ? sr.apprentice.tracks.filter(t => typeof t === 'string') : [],
+    },
     sheetName: typeof sr.sheetName === 'string' ? sr.sheetName.slice(0, 40) : '',
     reviewUrl: sr.reviewUrl ?? '',
   }

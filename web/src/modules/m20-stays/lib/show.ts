@@ -161,3 +161,9 @@ export function dayY(d: string | null | undefined, now = new Date()): string {
   const y = Number(d.slice(0, 4))
   return y && y !== now.getFullYear() ? `${day(d)} ${y}` : day(d)
 }
+
+/** When an apprentice applicant could start ('YYYY-MM' or 'flexible'), as "March 2027" or "Flexible" */
+export function startMonth(start: string | undefined): string {
+  if (!start || !/^\d{4}-\d{2}$/.test(start)) return 'Flexible'
+  return new Date(`${start}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}

@@ -12,8 +12,8 @@ import { useState } from 'react'
 import { Icon, type IconName } from '@/core/components/v4'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
-import { stayPrice } from '../lib/work-trade'
-import { dates, day, fullName, money } from '../lib/show'
+import { apprenticeProgram, stayPrice } from '../lib/work-trade'
+import { dates, day, fullName, money, startMonth } from '../lib/show'
 import { stayPos, STAY_STEPS } from '../lib/journey'
 import { EARLY } from '../lib/stages'
 import { StayTrack } from '../StayTrack'
@@ -47,7 +47,11 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   const noWa = s.answers.no_whatsapp === true
   const asked = EARLY.includes(s.stage) || s.stage === 'waiting_list'
   const booked = ['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage)
-  const canChange = booker && asked
+  // An application to the apprentice program the team hasn't turned into a stay yet: no dates or place to change; once
+  // the team adds the dates it reads as any stay
+  const application = !s.check_in ? s.answers.apprentice ?? null : null
+  const program = application ? apprenticeProgram() : null
+  const canChange = booker && asked && !application
   const canCancel = booker && !['on_site', 'left', 'not_coming'].includes(s.stage)
 
   // The place, its photo and the estimate (the agreed total once there is one)
@@ -67,6 +71,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   const look: Look = (() => {
     switch (s.stage) {
       case 'lead': case 'new': case 'talking': case 'call_booked':
+        if (application) return { icon: 'sprout', tint: 'green', label: 'Application sent', line: `We read every application and will ${noWa ? 'call or text you' : 'reach out on WhatsApp'} within a few days for a first talk. Nothing to pay until the team says yes.` }
         return { icon: 'check', tint: 'green', label: 'Request sent', line: `We're reading it and will ${noWa ? 'call or text you' : 'reach out on WhatsApp'} within 48 hours. You can change it until we answer.` }
       case 'waiting_list': return { icon: 'clock', tint: 'yellow', label: 'On the waiting list', line: "We'll write when something that fits becomes available. You can change your request until then." }
       case 'confirmed': return x.waiting
@@ -173,10 +178,19 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
             </div>
           )}
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.vat ? ` (${x.vat})` : ''}{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
-          <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
+          {application ? (
+            <SummaryCard photo={null} icon="sprout" eyebrow="Your application" title="The apprentice program"
+              sub={program?.perMonth ? `${fmtMoney(program.perMonth)} a month, food included, once the team says yes` : null}
+              rows={[
+                { icon: 'calendar', label: 'Could start', value: startMonth(application.start) },
+                ...(application.tracks.length ? [{ icon: 'sprout' as IconName, label: 'Tracks', value: application.tracks.join(', ') }] : []),
+                ...(application.scholarship ? [{ icon: 'gift' as IconName, label: 'Scholarship', value: `Asking for one${application.scholarship_note ? `: ${application.scholarship_note}` : ''}`, full: true }] : []),
+                ...rows.filter(r => r.label !== 'Dates' && r.label !== 'Work-trade'),
+              ]} />
+          ) : <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
             sub={s.total_amount !== null ? `${money(placePrice ?? s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.apprentice ? ` (the apprentice price, ${fmtMoney(est.apprentice.perMonth)} a month, food included)` : est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : est.hoursOff ? ` (${fmtMoney(Math.round(est.hoursOff.amount))} off for ${est.hoursOff.hours} hours a week)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
-            rows={rows} />
+            rows={rows} />}
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
             <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>
           )}

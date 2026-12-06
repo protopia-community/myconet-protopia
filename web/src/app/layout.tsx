@@ -76,8 +76,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
   // The v4 menu's next step and counts, and who you are for its foot (only for the v4 look)
   // Join the portal / Stay with us / Your stay as buttons (Sonia, 28 Nov), by who's looking and their own stay
-  const cta = STAYS_ON ? stayCta(!!user, isJoiningOrAbove(role), user ? await loadMyStay(supabase, user.id) : null) : null
-  const menu = { ...await loadMenuState(supabase, user?.id ?? null, role), me, cta }
+  // Their stay also feeds the next step, when it needs something from them (Sonia, 6 Dec: decision #154)
+  const myStay = STAYS_ON && user ? await loadMyStay(supabase, user.id) : null
+  const cta = STAYS_ON ? stayCta(!!user, isJoiningOrAbove(role), myStay) : null
+  const menu = { ...await loadMenuState(supabase, user?.id ?? null, role, myStay), me, cta }
 
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} ${inter.variable} ${interTight.variable}`} data-design="v4" data-review="" suppressHydrationWarning>

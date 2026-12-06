@@ -28,6 +28,8 @@ export interface MyStay {
   /** They said they paid and the team hasn't checked it yet */
   waiting?: boolean
   currency?: string
+  /** An application to the apprentice program the team hasn't turned into a stay yet (no dates): its own words */
+  application?: boolean
 }
 
 /** Booked: the deposit is in, so what's left is "the rest" (the private page's Pay the rest) */
@@ -62,7 +64,7 @@ export async function loadMyStay(supabase: SupabaseClient, userId: string): Prom
   const ids = [...new Set([...(people ?? []).map(p => p.stay_id as string), ...(booked ?? []).map(s => s.id as string)])]
   if (!ids.length) return null
   const today = todayKey()
-  const { data: stays } = await supabase.from('stays').select('id, stage, check_in, check_out, item_id, hold_until, booker_id, total_amount, currency, booked_before').in('id', ids).in('stage', OPEN)
+  const { data: stays } = await supabase.from('stays').select('id, stage, check_in, check_out, item_id, hold_until, booker_id, total_amount, currency, booked_before, answers').in('id', ids).in('stage', OPEN)
   const next = (stays ?? [])
     .filter(s => !s.check_out || s.check_out >= today)
     .sort((a, b) => (a.check_in ?? '9999').localeCompare(b.check_in ?? '9999'))[0]
@@ -79,6 +81,7 @@ export async function loadMyStay(supabase: SupabaseClient, userId: string): Prom
     personId: mine?.id ?? null,
     holdUntil: (next as { hold_until?: string | null }).hold_until ?? null,
     due: paying.due, waiting: paying.waiting, currency: next.currency ?? undefined,
+    application: !!(next.answers as { apprentice?: unknown } | null)?.apprentice && !next.check_in,
   }
 }
 
@@ -94,6 +97,7 @@ async function claimed(stayId: string): Promise<boolean> {
 export function myStayLine(s: MyStay): { label: string; line: string } {
   const when = s.checkIn ? dates(s.checkIn, s.checkOut) : 'Dates to agree'
   const where = [when, s.room].filter(Boolean).join(' · ')
+  if (s.application) return { label: 'Application sent', line: 'The apprentice program' }
   switch (s.stage) {
     case 'lead': case 'new': case 'talking': case 'call_booked': return { label: 'Request sent', line: where }
     case 'waiting_list': return { label: 'On the waiting list', line: where }
@@ -142,10 +146,11 @@ export type StayTone = 'wait' | 'act' | 'good'
  * money - so it should be clearly indicated"); with nothing to do, "Your stay · 7–14 Dec" and a dot, yellow while the
  * team has the next move, green once they're coming or here.
  */
-export function stayButton(s: Pick<MyStay, 'stage' | 'holdUntil' | 'due' | 'waiting' | 'currency' | 'checkIn' | 'checkOut'>): StayButton {
+export function stayButton(s: Pick<MyStay, 'stage' | 'holdUntil' | 'due' | 'waiting' | 'currency' | 'checkIn' | 'checkOut' | 'application'>): StayButton {
   const line = s.checkIn ? shortDates(s.checkIn, s.checkOut) : ''
   const pos = stayPos(s.stage, s)
-  const status = s.stage === 'confirmed' ? (s.waiting ? 'Almost booked' : 'Confirmed')
+  const status = s.application ? 'Application sent'
+    : s.stage === 'confirmed' ? (s.waiting ? 'Almost booked' : 'Confirmed')
     : ['lead', 'new', 'talking', 'call_booked'].includes(s.stage) ? 'Request sent'
     : s.stage === 'waiting_list' ? 'On the waiting list'
     : s.stage === 'on_site' ? "You're here"

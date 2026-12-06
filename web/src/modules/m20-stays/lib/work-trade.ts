@@ -119,6 +119,12 @@ export function apprenticePerMonth(): number { return STAY_SETTINGS?.apprentice.
 /** The apprentice program's page, for "Want to become an apprentice?" (null: no link) */
 export function apprenticeUrl(): string | null { return STAY_SETTINGS?.apprentice.url || null }
 
+/** The booking offers the apprentice program's own short application (stays.apprentice.summary set; Sonia, 6 Dec) */
+export function apprenticeProgram(): NonNullable<typeof STAY_SETTINGS>['apprentice'] | null {
+  const a = STAY_SETTINGS?.apprentice
+  return a?.summary ? a : null
+}
+
 /** The team made this stay an apprentice's, and apprentices have a price */
 export function isApprentice(guestType: string | null | undefined): boolean {
   return guestType === 'apprentice' && apprenticePerMonth() > 0

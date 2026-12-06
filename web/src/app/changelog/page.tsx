@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.170.0',
+    date: '2026-12-06',
+    title: 'Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form',
+    items: ['Your stay is one line again. When the stay needs something from you, the button says it ("Pay the rest", "Finish booking by…").', 'A stay that needs something from you is your next step, with five steps showing where it is: Request · Confirmed · Booked · Paid · Here.', 'The stay\'s private page shows the same five steps and is named after the step you\'re on.', 'Someone booking a stay can read about the apprentice program and apply in three short questions, then go back to their booking with every answer kept.'],
+  },
+  {
     version: 'v4.169.0',
     date: '2026-12-06',
     title: 'Your stay shows five steps, and its to-do is your next step',

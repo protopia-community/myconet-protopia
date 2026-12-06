@@ -189,7 +189,7 @@ function PhotoAccess() {
   const [error, setError] = useState('')
   useEffect(() => {
     supabase.from('circles').select('slug, name, hosts_events').is('archived_at', null).order('sort_order')
-      .then(({ data }) => setCircles((data ?? []) as { slug: string; name: string; hosts_events: boolean }[]))
+      .then(({ data }) => setCircles((data ?? [])))
   }, [supabase])
   if (!circles) return null
   const current = circles.find(c => c.hosts_events)?.slug ?? ''

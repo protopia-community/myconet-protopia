@@ -323,7 +323,7 @@ export default function ProjectDetailClient({
   }
 
   async function postUpdate() {
-    if (!updateText.trim()) return
+    if (!updateText.trim() || !userId) return
     setPostingUpdate(true)
     await supabase.from('project_updates').insert({
       project_id: project.id,

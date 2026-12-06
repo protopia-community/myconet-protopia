@@ -19,7 +19,7 @@ interface ProfileData {
   public_bio?: string | null; website_url?: string | null
   instagram?: string | null; linkedin?: string | null; twitter?: string | null
 }
-interface BioData {
+export interface BioData {
   values_principles: string | null; what_creating: string | null
   personality_details: { myersBriggs?: string | null; ocean?: { openness?: number; conscientiousness?: number; extraversion?: number; agreeableness?: number; neuroticism?: number } | null } | null
   archetypes: { astrology?: { sun?: string | null; moon?: string | null; rising?: string | null } | null; humanDesign?: string | null; geneKey?: string | null; mayan?: string | null } | null

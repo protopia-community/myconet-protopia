@@ -114,7 +114,7 @@ export default function NetworkProfilePage() {
         supabase.from('user_requests').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       ])
 
-      setProfile(p.data ? { ...(p.data as Record<string, any>), ...(await profileDetailsOf(supabase, user.id)) } as any : null)
+      setProfile(p.data ? { ...(p.data), ...(await profileDetailsOf(supabase, user.id)) } as any : null)
       setAvatarUrl(p.data?.avatar_url ?? null)
       setBio(b.data)
       setOffers(o.data ?? [])

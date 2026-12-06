@@ -211,7 +211,7 @@ export default function BookingsClient({
       if (file) {
         await setBrandingImage('site_map', file, mapUrl)
         const { data } = await supabase.from('community_settings').select('site_map_url').maybeSingle()
-        setMapUrl((data as { site_map_url: string | null } | null)?.site_map_url ?? null)
+        setMapUrl((data)?.site_map_url ?? null)
         setToast('Map picture saved')
       } else {
         await clearBrandingImage('site_map', mapUrl)

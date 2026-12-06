@@ -318,7 +318,7 @@ function AboutYouStep({ part, userId, profile, bio, requests, pillStats, valueNa
         if (old) { now.push({ id: old.id, request_text: text }); continue }
         const res = await supabase.from('user_requests').insert({ user_id: userId, request_text: text, urgency: 'normal', is_active: true }).select('id').single()
         err = res.error
-        if (res.data) now.push({ id: res.data.id as string, request_text: text })
+        if (res.data) now.push({ id: res.data.id, request_text: text })
       }
       if (!err) onData({ requests: now })
     }

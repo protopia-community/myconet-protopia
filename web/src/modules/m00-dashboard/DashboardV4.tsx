@@ -1,9 +1,8 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   Card, EmptyState, Icon, IconTile, List, ListRow, NextStep, PageHeader, Result, SectionHead, StatusPill, Tag, statusFromDb,
 } from '@/core/components/v4'
 import { roleAtLeast } from '@/core/lib/roles'
-import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
+import { evalLayers } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
 import { JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
@@ -19,13 +18,14 @@ import { loadJoinPath, JOIN_REVIEWER } from '@/core/lib/join-path'
 import { JoinPathView } from '@/modules/m05-join/JoinPathView'
 import Link from 'next/link'
 import { fmtDate } from '@/core/lib/format'
+import type { Db } from '@/core/types/database'
 
 /**
  * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). One next step on top, then what's yours: your tasks
  * (My tasks lives here now), your project, the next event, open proposals, your circles.
  */
 export default async function DashboardV4({ supabase, userId, role, firstName, communityName, application, events }: {
-  supabase: SupabaseClient
+  supabase: Db
   userId: string | null
   role: string
   firstName: string
@@ -58,12 +58,12 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   }))
   const open = tasks.filter(t => t.status !== 'done')
   const voted = new Set(((votesRes.data ?? []) as any[]).map(v => v.proposal_id))
-  const voterRole = new Map(((voterRolesRes.data ?? []) as { proposal_id: string; user_id: string; role: string }[])
+  const voterRole = new Map(((voterRolesRes.data ?? []))
     .map(r => [`${r.proposal_id}:${r.user_id}`, r.role]))
   // The same rule as Governance's Voting list: not yet approved by its checks, voting time not over. Before, the
   // dashboard listed four "Voting" proposals while Governance showed one (newcomer check, 23 Nov).
   const now = Date.now()
-  const proposals = ((proposalsRes.data ?? []) as { id: string; title: string; closes_at: string | null; votes: Vote[] | null }[])
+  const proposals = ((proposalsRes.data ?? []))
     .filter(p => {
       if (p.closes_at && new Date(p.closes_at).getTime() < now) return false
       const votes = (p.votes ?? []).map(v => ({ ...v, voter: { role: voterRole.get(`${p.id}:${v.user_id}`) ?? '' } }))
@@ -78,7 +78,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   const pendingApps = (pendingAppsRes as { count: number | null }).count ?? 0
 
   // The project to show: the one with most of your open tasks, else one in progress
-  const projects = (projectsRes.data ?? []) as { id: string; title: string; status: string; circle: string | null; sprint_name: string | null }[]
+  const projects = (projectsRes.data ?? [])
   const mineByProject = new Map<string, number>()
   for (const t of open) if (t.projectId) mineByProject.set(t.projectId, (mineByProject.get(t.projectId) ?? 0) + 1)
   const featuredId = [...mineByProject.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]

@@ -5,6 +5,39 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.170.0 — 2026-12-06 — Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form
+
+**Your stay shows five steps, and its to-do is your next step.** Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but
+i think we need ot work on this more". She picked option C of three (design/decisions.md #154).
+
+- **Five steps** (`m20-stays/lib/journey.ts › stayPos`, drawn by `m20-stays/StayTrack.tsx`): Request · Confirmed ·
+  Booked · Paid · Here, done in ink, the current step green when it's the guest's to do, yellow while the team has it.
+  Booked with money still due is no longer shown with every step ticked.
+- **Your stay** (`StayButtons`, `lib/my-stay.ts › stayButton`): one line, never a tag inside (#152 replaced). With
+  something to do it is the main button and says it; otherwise "Your stay · 7–14 Dec" with a status dot. The link to
+  `/stay/me` isn't prefetched.
+- **The next step** (`core/lib/menu-server.ts`, `MenuV4`): a stay that needs something from you comes 2nd in #134's
+  order (before the join steps for someone who isn't a member yet), with the five steps as bars; the button under it
+  stays light. `loadMenuState` takes the person's stay (`layout.tsx`, `DashboardV4`).
+- **My dashboard**: Your stay is a card with the named steps and the button (`StayCard`); the stay's step isn't
+  repeated as a second next step.
+- **The private page** (`book/StayStatus.tsx`): the named steps replace the numbered list, the eyebrow says
+  "Step n of 5", and the title is the step.
+
+Second brain: no knowledge created or changed (screens only). No migration, no new secret, no permission change.
+
+**Stays: apply to the apprentice program from the booking form.** Sonia (6 Dec, option D): "make sure they can abort it after reading and continue with their booking / also do not
+make it too loud about apprentice". Off unless a community describes its program in `stays.apprentice` (`summary`,
+`months`, `group`, `scholarships`, `tracks`; `web/scripts/instance.mjs`, `lib/config.ts`). A quiet line on the Place
+step and the hours step open two steps, The apprentice program and Your application (start month, up to 3 tracks,
+scholarship), then details, about and account as usual; Back to my booking returns to the exact step. `/book?apprentice=1`
+opens it directly. The request is a `lead` stay with `answers.apprentice` and no dates or place; own guest and team
+emails; People shows "Apprentice application" and a filter chip. The private page says Application sent (no Change) and
+Your stay "Application sent" until the team adds dates (`book/StayStatus.tsx`, `lib/my-stay.ts`; needs #233 first). The form never makes anyone an apprentice: the
+team sets Type to Apprentice. Files: `book/BookFlow.tsx`, `book/SummaryCard.tsx` (icon), `book.css`,
+`api/stays/request`, `lib/input.ts`, `lib/messages.ts`, `lib/types.ts`, `lib/work-trade.ts`, `lib/create.ts`, admin
+People. No migration.
+
 ## v4.169.0 — 2026-12-06 — Your stay shows five steps, and its to-do is your next step
 
 Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but

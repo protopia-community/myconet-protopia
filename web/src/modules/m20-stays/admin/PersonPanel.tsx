@@ -170,7 +170,7 @@ function Facts({ r, loading, actions }: { r: ContactRow; loading: boolean; actio
       <Sec icon="bed" title="Accommodation">
         {row('Code', s.ref)}
         {row('Dates', s.checkIn ? <>{dates(s.checkIn, s.checkOut)}{x?.nights ? ` · ${x.nights} nights` : ''}</> : 'No dates yet')}
-        {row('Room', <>{s.room ?? (s.nothingFree ? 'Nothing available (Waitlist)' : 'No room yet')}{x?.roomType && s.room !== x.roomType ? quiet(` · ${x.roomType}`) : null}{s.people > 1 ? ` · ${s.people} people` : ''}</>)}
+        {row('Room', <>{s.room ?? (s.application ? `Apprentice application: ${s.application}` : s.nothingFree ? 'Nothing available (Waitlist)' : 'No room yet')}{x?.roomType && s.room !== x.roomType ? quiet(` · ${x.roomType}`) : null}{s.people > 1 ? ` · ${s.people} people` : ''}</>)}
         {x?.gender && row('Gender', x.gender)}
       </Sec>
       <Sec icon="handshake" title="Work-trade">

@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.4',
+    date: '2026-12-06',
+    title: 'Stays: fixes from the end-to-end test',
+    items: ['A last-minute stay\'s hold and deposit date end on the arrival day at the latest.', 'After paying the rest, a guest sees and gets "You\'re coming!", not "Almost booked!".', 'The private page shows the place\'s price, with what work-trade hours take off on the Work-trade line.'],
+  },
+  {
     version: 'v4.168.3',
     date: '2026-12-06',
     title: 'Old look cleanup, part 6: Members and Meetings',

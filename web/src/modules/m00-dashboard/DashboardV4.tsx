@@ -20,8 +20,7 @@ import { JoinPathView } from '@/modules/m05-join/JoinPathView'
 import Link from 'next/link'
 
 /**
- * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). Shown instead of the
- * old dashboard when the community turns v4 on. One next step on top, then what's yours: your tasks
+ * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). One next step on top, then what's yours: your tasks
  * (My tasks lives here now), your project, the next event, open proposals, your circles.
  */
 export default async function DashboardV4({ supabase, userId, role, firstName, communityName, application, events }: {
@@ -112,7 +111,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
     ? await Promise.all([loadMenuState(supabase, userId, role, myStay), !isJoining ? loadJoinPath(supabase, userId, role) : null])
     : null
   // No step from the menu ("nextStepMine": nothing waiting on them, nothing late or due): no green box either (decisions #134)
-  // Their stay's step is the Your stay card at the top of the page, so no second green box says it (decision #153)
+  // Their stay's step is the Your stay card at the top of the page, so no second green box says it (decision #154)
   if (review) next = review[0].next && !review[0].next.stay ? { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href } : null
   const joinPath = review?.[1] ?? null
   // Member tiers: where you are says it (on site until…, extended community, your stay starts…), not the role
@@ -150,7 +149,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
       <div className={onlyWayIn ? 'nc-only' : 'v4-split'}>
         <div>
           {/* Join the portal / Stay with us / Your stay as buttons, first on the page (Sonia, 28 Nov) */}
-          {/* With a stay: the Your stay card with its five steps (Sonia, 6 Dec, #153) */}
+          {/* With a stay: the Your stay card with its five steps (Sonia, 6 Dec, #154) */}
           {STAYS_ON && userId && (myStay
             ? <StayCard cta={stayCta(true, isJoining, myStay)} where={myStayLine(myStay).line} />
             : <StayButtons cta={stayCta(true, isJoining, myStay)} className="stb-dash" />)}

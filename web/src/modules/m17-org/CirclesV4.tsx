@@ -15,7 +15,7 @@ import type { CircleSlug } from '@/core/lib/circles'
 import type { CircleDirectory, PersonRef } from '@/core/lib/ops-permissions'
 import type { OrgMember, OrgPerson, OrgUnit } from './types'
 import type { JoinRequest } from './JoinRequests'
-import type { CircleExtras, CircleTask } from './lib/circle-extras'
+import type { CircleExtras, CircleGuide, CircleTask } from './lib/circle-extras'
 import { AddCircleMember } from './AddCircleMember'
 import ResponsibilityList, { roleRows } from './ResponsibilityList'
 import { AddCircleLead, RemoveLeadButton, useCircleLeads } from './CircleLeadsEditor'
@@ -301,6 +301,21 @@ function CirclePage(p: Props & { slug: string }) {
   const writeGuides = manage || (!!p.userId && p.members.some(m => m.user_id === p.userId && m.role === 'lead' && p.units.some(u => u.id === m.unit_id && u.circle === c)))
   const newGuide = (kind: string) => `/circles/guide/edit?c=${encodeURIComponent(c)}&kind=${kind}`
   const guideHref = (path: string) => `/circles/guide?c=${encodeURIComponent(c)}&path=${encodeURIComponent(path)}`
+  // Notes grouped by topic folder, each a row that opens the note
+  const guideGroups = (list: CircleGuide[], top: string) => [...new Set(list.map(g => g.group))].map(grp => (
+    <div key={grp ?? ''}>
+      <h3 className="cv4-gtitle">{grp ?? top}</h3>
+      <div className="v4-list">
+        {list.filter(g => g.group === grp).map(g => (
+          <Link key={g.path} href={guideHref(g.path)} className="v4-row v4-row--click">
+            <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="book" /></span></span>
+            <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
+            <span className="v4-row__trail"><Icon name="right" size={14} /></span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  ))
   // Admins and this circle's leads edit its lead list (set_circle_lead)
   const leadEdit = useCircleLeads(c)
   const inIt = f.inCircle(c)
@@ -390,7 +405,7 @@ function CirclePage(p: Props & { slug: string }) {
     : null
 
   const counts: Partial<Record<TabKey, number>> = {
-    guides: p.extras?.guides ? p.extras.guides.length + (p.extras.roles?.length ?? 0) : undefined, people: ppl.length, subcircles: teams.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
+    guides: p.extras?.guides ? p.extras.guides.filter(g => !g.other).length + (p.extras.roles?.length ?? 0) : undefined, people: ppl.length, subcircles: teams.length, tasks: signedIn ? openCount : undefined, meetings: signedIn ? notesCount + upcoming.length : upcoming.length,
   }
 
   /* ── pieces shared by tabs ── */
@@ -541,7 +556,7 @@ function CirclePage(p: Props & { slug: string }) {
               <>
                 <p className="v4-hint cv4-gap">
                   How the {meta.label} circle works. A <b>role</b> is what one person looks after, with who holds it and the time it takes; a lead’s role is split into roles. Its <b>responsibilities</b> are what it does again and again, each with its steps. <b>Guides</b> are for everyone who uses the circle’s spaces or work. One-off work is a task, in Tasks.
-                  {writeGuides ? <> They’re notes in the second brain (folder <code>{p.extras.guideFolder}/roles/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
+                  {writeGuides ? <> They’re notes in the second brain (folders <code>{p.extras.guideFolder}/roles/</code> and <code>{p.extras.guideFolder}/guides/</code>): write them here or there.</> : <> They’re kept in the second brain by the circle’s leads.</>}
                 </p>
                 {writeGuides && (
                   <div className="cv4-gap" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -573,21 +588,15 @@ function CirclePage(p: Props & { slug: string }) {
                     </div>
                   </section>
                 ))}
-                {p.extras.guides.length > 0 && [...new Set(p.extras.guides.map(g => g.group))].map(grp => (
-                  <div key={grp ?? ''}>
-                    <h3 className="cv4-gtitle">{grp ?? 'Guides'}</h3>
-                    <div className="v4-list">
-                      {p.extras!.guides!.filter(g => g.group === grp).map(g => (
-                        <Link key={g.path} href={guideHref(g.path)} className="v4-row v4-row--click">
-                          <span className="v4-row__lead"><span className="v4-tile v4-tile--grey"><Icon name="book" /></span></span>
-                          <span className="v4-row__main"><b>{g.name}</b>{g.sub && <small>{g.sub}</small>}</span>
-                          <span className="v4-row__trail"><Icon name="right" size={14} /></span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                {!p.extras.guides.length && !p.extras.roles?.length && <p className="v4-hint">No roles or guides yet.{writeGuides ? ' Start with a role, such as the lead’s: what it looks after, then its roles and responsibilities one by one, each with the time it takes and its steps.' : ' The circle’s leads add them.'}</p>}
+                {guideGroups(p.extras.guides.filter(g => !g.other), 'Guides')}
+                {!p.extras.guides.some(g => !g.other) && !p.extras.roles?.length && <p className="v4-hint">No roles or guides yet.{writeGuides ? ' Start with a role, such as the lead’s: what it looks after, then its roles and responsibilities one by one, each with the time it takes and its steps.' : ' The circle’s leads add them.'}</p>}
+                {/* The circle's other notes (plans, research, references) aren't guides: one folded row until someone opens it */}
+                {p.extras.guides.some(g => g.other) && (
+                  <details className="v4-fold cv4-gap">
+                    <summary><Icon name="book" size={15} />Other notes in the circle’s folder · {p.extras.guides.filter(g => g.other).length}</summary>
+                    {guideGroups(p.extras.guides.filter(g => g.other), 'Notes')}
+                  </details>
+                )}
               </>
             )}
         </>

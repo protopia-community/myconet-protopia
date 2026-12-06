@@ -26,17 +26,23 @@ moves to `done/` when every box is ticked.
 Each item is one core release: `npm run upstream` → core PR with a note in `changes/` → `npm run ship`. Sonia
 click-tests the module after Protopia runs it; RTRN gets it with Oscar's next core update.
 
-- [x] 1. Smallest three: **m06-agreements, m05-join, m08-contributions** (3 switches each). *Core v4.167.1 (#221), live on Protopia 6 Dec.*
-- [ ] 2. **m19-map, admin, home** (6, 4, 8). Home's old screens (`HomeClient`, `LandingClient`) go entirely. *Core PR #222, shipping 6 Dec.*
-- [ ] 3. **m17-org, m04-blueprint** (10, 11). *m04 and About: core PR #223, shipping 6 Dec. m17-org next, after #224.* Splitting Blueprint (2,249 lines) is its own release, after item 8.
-- [ ] 4. **m15-bookings, m09-governance** (17, 19).
-- [ ] 5. **m00-dashboard, m14-events** (20, 20).
-- [ ] 6. **m01-network, m18-meetings** (25, 32).
-- [ ] 7. **m07-ops** (100). Operations (1,191 lines) is split too.
-- [ ] 8. **The shared shell last: `core/lib`, `core/components`, `app/`** (23, 47, 57). Draft PR first (shared area).
+- [x] 1. Smallest three: **m06-agreements, m05-join, m08-contributions**. *Core v4.167.1 (#221), live 6 Dec.*
+- [x] 2. **m19-map, admin, home**. Home's old screens (`HomeClient`, `LandingClient`, `HomeV4`) are gone; `/home` only redirects. *v4.167.2 (#222), live 6 Dec.*
+- [x] 3. **m04-blueprint** *(v4.167.3, #223)* and **m17-org** *(#228, shipping)*. Splitting Blueprint (2,249 lines) is its own release, after item 8.
+- [x] 4. **m15-bookings, m09-governance**. *v4.168.1 (#225), live 6 Dec.*
+- [x] 5. **m00-dashboard, m14-events**. The Dashboard runs 2 queries instead of 14. *v4.168.2 (#226), live 6 Dec.*
+- [ ] 6. **m01-network, m18-meetings**. *Core PR #227, shipping 6 Dec.*
+- [ ] 7. **m07-ops**. *Core PR #230, ships after #227 and #228.* Splitting Operations (1,191 lines) is its own release.
+- [ ] 8. **The shared shell last: `core/lib`, `core/components`, `app/`**, then `DESIGN` / `DESIGN_REVIEW` themselves. *Draft core PR #231 holds the area; built once #230 is in.*
 - [ ] 9. **Helpers and dates:** one `plural`, `initials`, `esc` (tested) and the one date helper from decision 2,
       every page switched to it.
 - [ ] 10. **Generated database types** (`supabase gen types`) instead of the 121 hand casts.
+- [ ] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
+
+**How items 5–8 are done (for the next session):** a codemod sets `DESIGN = 'v4'` and `DESIGN_REVIEW = true` and folds
+the branches that can't run (`c ? a : b`, `&&`, `if`, aliases like `const V4`, `rv()`), then removes what ESLint reports
+unused, then a read-through. Send each from a fresh core checkout (`git clone regen-Tribe/myconet`), not from
+Protopia's `main`, and keep `web/node_modules` out of git (`.git/info/exclude`): a committed link broke one ship.
 
 Counts are old-look switches, measured by Oscar on v4.166.7. If a release turns out bigger than one session can
 check, split it: one module per release is the rule, the pairs above are a suggestion.
@@ -47,7 +53,7 @@ check, split it: one module per release is the rule, the pairs above are a sugge
   that aren't in core yet (circle guides and role manuals in m17-org, stays work-trade and money in m20-stays,
   `LEXICON.md`, `design/decisions.md`, with their notes `changes/role-manuals.md` and
   `changes/stays-work-trade-month-couples-apprentices.md`). Until they reach core, send a cleanup change by applying
-  its own diff to a core checkout (as #221 was), or upstream those two first. *Sent 6 Dec as core PR #224; after it ships, `npm run upstream` sends only the branch's change again.*
+  its own diff to a core checkout (as #221 was), or upstream those two first. *Sent as core PR #224, shipped as v4.168.0 on 6 Dec: Protopia matches core again.*
 
 ## Waiting on
 

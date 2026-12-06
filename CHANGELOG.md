@@ -5,6 +5,23 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.3 — 2026-12-06 — Old look cleanup, part 6: Members and Meetings
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 6). Both
+communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M01 Members** (`MembersV4.tsx`, `MemberList.tsx`, `PersonCardV4.tsx`, `DiscoverClient.tsx`, `OffersPage.tsx`,
+  `SeeksPage.tsx`, `app/members/*`, `app/u/[username]/*`): the old and pre-review heads, tabs and cards are gone.
+  `MembersGridV4.tsx` (replaced by `MembersEveryone`, which now holds the `MemberCard` type) is removed. The Members
+  page no longer reads your offers and requests or works out a profile checklist and top matches that only the old
+  page showed; the layout no longer asks who's signed in.
+- **M18 Meetings** (`MeetingsList.tsx`, `MeetingDetail.tsx`, `lib/access.tsx`): the old list, detail parts and tag are
+  gone. Access is unchanged: a visitor or explorer gets the locked page, as with the design review on (the old
+  redirects to Sign in and the Dashboard are gone).
+
+Made with the cleanup codemod (DESIGN = 'v4', DESIGN_REVIEW = true, fold, prune what ESLint reports unused) and read
+through by hand. No migration. About 1,700 lines removed.
+
 ## v4.168.2 — 2026-12-06 — Old look cleanup, part 5: Dashboard and Calendar
 
 Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 5). Both

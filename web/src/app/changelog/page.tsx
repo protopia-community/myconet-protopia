@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.167.1',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 1: Agreements, Join and Achievements',
+    items: ['Behind the scenes: Agreements, Join and Achievements keep only the current look. Nothing changes on screen.'],
+  },
+  {
     version: 'v4.167.0',
     date: '2026-12-05',
     title: 'Up-to-date foundations: Next.js 16.5, the Cloudflare adapter and the PDF reader',

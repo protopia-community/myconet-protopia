@@ -124,7 +124,8 @@ function staysPublic(sr) {
       version: String(sr.agreements?.version ?? ''), url: sr.agreements?.url ?? '', title: sr.agreements?.title ?? 'Community Agreements',
       note: sr.agreements?.note ?? '', stayNote: sr.agreements?.stayNote ?? '',
     },
-    food: { perDay: Number(sr.food?.perDay ?? 0), fromHours: Number(sr.food?.fromHours ?? 20), everyHours: Number(sr.food?.everyHours ?? 0), offPerMonth: Number(sr.food?.offPerMonth ?? 0) },
+    food: { perDay: Number(sr.food?.perDay ?? 0), fromHours: Number(sr.food?.fromHours ?? 20), fromNights: Number(sr.food?.fromNights ?? 0), everyHours: Number(sr.food?.everyHours ?? 0), offPerMonth: Number(sr.food?.offPerMonth ?? 0) },
+    apprentice: { perMonth: Number(sr.apprentice?.perMonth ?? 0), url: typeof sr.apprentice?.url === 'string' ? sr.apprentice.url : '' },
     sheetName: typeof sr.sheetName === 'string' ? sr.sheetName.slice(0, 40) : '',
     reviewUrl: sr.reviewUrl ?? '',
   }

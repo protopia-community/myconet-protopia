@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/core/components/v4'
 import { Seal } from '@/core/components/v4/CircleSeal'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
-import { foodPerDay, hoursOff, hoursOffLine, stayPrice, workTradeHours, workTradeLine } from '../lib/work-trade'
+import { apprenticeUrl, foodPerDay, hoursOff, hoursOffLine, longEnough, stayPrice, workTradeHours, workTradeLength, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
@@ -271,7 +271,8 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
     dates: chosen && !v.nothingFree ? `The calendar shows when ${chosenKind ? oneIn(chosenKind) : chosen} is available. Tap the day you arrive, then the day you leave.` : 'Tap the day you arrive, then the day you leave.',
     room: `Tap a place to choose it, or More about it for photos, prices and where it is.${PLUS_VAT ? ` Prices are ${PLUS_VAT}.` : ''}`,
     who: 'Someone with different dates books on their own.',
-    time: [(isDorm ? workTradeLine(fmtMoney) : workTradeHours() ? `From ${workTradeHours()} hours a week your hours pay for a dorm bed: ${chosenKind ? oneIn(chosenKind) : 'another place'} costs the difference, plus ${fmtMoney(foodPerDay())} a day for food.` : null) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.', hoursOffLine(fmtMoney) && `Under ${workTradeHours() ?? 20} hours: ${hoursOffLine(fmtMoney)}.`].filter(Boolean).join(' '),
+    // Sonia, 4 Dec: the dorm bed for the hours only from a month's stay; a shorter one keeps the every-5-hours discount
+    time: [(isDorm ? workTradeLine(fmtMoney) : workTradeHours() ? `From ${workTradeHours()} hours a week${workTradeLength()}, your hours pay for a dorm bed: ${chosenKind ? oneIn(chosenKind) : 'another place'} costs the difference, plus ${fmtMoney(foodPerDay())} a day for food.` : null) ?? 'Discounts, or full work-trade for a dorm bed, depend on the hours.', hoursOffLine(fmtMoney) && `Under ${workTradeHours() ?? 20} hours${workTradeLength() ? ', or a shorter stay' : ''}: ${hoursOffLine(fmtMoney)}.`].filter(Boolean).join(' '),
     help: 'Pick any that fit. We\'ll talk it through.',
     contact: v.noWhatsapp ? "We'll call or text you within 48 hours." : "We'll write to you on WhatsApp within 48 hours.",
     about: 'A few lines are plenty.',
@@ -387,14 +388,18 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone }
                 ))}</div>
                 {(() => {
                   const from = workTradeHours()
-                  if (from && v.hoursPerWeek && v.hoursPerWeek >= from) return <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p>
-                  // Under the dorm-bed hours: every `everyHours` a week take `offPerMonth` off a month (lib/work-trade.ts › hoursOff)
-                  const off = hoursOff(v.hoursPerWeek, 30)
-                  return off ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>Work-trade: {fmtMoney(off.perMonth)} off a month for {off.hours} hours a week{from ? `. From ${from} hours your hours pay for a dorm bed` : ''}.</span></p> : null
+                  // The dates come first, so the length is known: the dorm bed only from a month (lib/work-trade.ts)
+                  const long = !nights || longEnough(nights)
+                  if (from && v.hoursPerWeek && v.hoursPerWeek >= from && long) return <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>{tradeLine}</span></p>
+                  // Under the dorm-bed hours, or a shorter stay: every `everyHours` a week take `offPerMonth` off a month (› hoursOff)
+                  const off = hoursOff(v.hoursPerWeek, nights || 30)
+                  return off ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>Work-trade: {fmtMoney(off.perMonth)} off a month for {off.hours} hours a week{from ? `. From ${from} hours a week${workTradeLength()}, your hours pay for a dorm bed` : ''}.</span></p> : null
                 })()}
                 <p className="sb-label">Besides helping here, will you work on your own job or projects?</p>
                 <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Besides helping here, will you work on your own job or projects?" />
               </>}
+              {/* Apprentices are chosen by the team, never by this form (Sonia, 4 Dec): only a pointer to the program */}
+              {apprenticeUrl() && <p className="sb-note">Want to become an apprentice? <a href={apprenticeUrl()!} target="_blank" rel="noopener">Read more</a></p>}
             </div>
           )}
 

@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.1',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 4: Bookings and Governance',
+    items: ['Behind the scenes: Bookings and Governance keep only the current look. Nothing changes on screen.'],
+  },
+  {
     version: 'v4.168.0',
     date: '2026-12-06',
     title: 'Circles keep their roles, responsibilities and guides, written in the portal or the second brain; Stays: work-trade from a month, couples on work-trade, and the apprentice price',

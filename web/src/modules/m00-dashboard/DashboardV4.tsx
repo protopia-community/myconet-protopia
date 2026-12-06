@@ -6,7 +6,7 @@ import { roleAtLeast } from '@/core/lib/roles'
 import { evalLayers, type Vote } from '@/core/lib/proposal-checks'
 import { ACTIVE_PROJECT_STATUSES } from '@/core/lib/project-status'
 import { loadCircleRows } from '@/core/lib/circles-server'
-import { DESIGN_REVIEW, JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
+import { JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
 import { loadMyTier, loadOnSite, loadTierCounts, seesPeople, standingLine } from '@/core/lib/tiers'
 import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
@@ -91,11 +91,11 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
   // The one next step, by role (the green box). Words: LEXICON.md
   let next: { title: string; text: string; href: string } | null = !userId
-    ? { title: 'Create account', text: DESIGN_REVIEW ? `Join ${communityName} in two steps.` : `Join ${communityName} by invitation.`, href: '/auth/signup' }
+    ? { title: 'Create account', text: `Join ${communityName} in two steps.`, href: '/auth/signup' }
     : !isJoining
       ? application
         ? { title: 'Your application is being read', text: 'A circle lead answers within a week.', href: '/join' }
-        : { title: 'Start joining', text: `Tell the community who you are. ${DESIGN_REVIEW ? 'Two' : 'Three'} short steps.`, href: '/join' }
+        : { title: 'Start joining', text: `Tell the community who you are. Two short steps.`, href: '/join' }
       : !isMember
         ? { title: 'Your first agreement', text: 'One accepted agreement makes you a member.', href: '/operations' }
         : isLead && pendingApps > 0
@@ -108,7 +108,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
   // Design review: the page is named as in the menu, the greeting says where you stand, and the next step is the
   // menu's own (core/lib/menu-server.ts), so the two never disagree. Explorers see their three join steps first.
-  const review = DESIGN_REVIEW && userId
+  const review = userId
     ? await Promise.all([loadMenuState(supabase, userId, role), !isJoining ? loadJoinPath(supabase, userId, role) : null])
     : null
   // No step from the menu ("nextStepMine": nothing waiting on them, nothing late or due): no green box either (decisions #134)
@@ -123,7 +123,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   // The newcomer path (design/decisions.md #80, #81): one checklist while exploring, a calm yellow card while the
   // stewards read the application, and a welcome on the first days as a joining member (until they're in a circle)
   const waiting = !!application && (application.status === 'pending' || application.status === 'reviewing')
-  const newcomerView = !DESIGN_REVIEW || !userId ? null
+  const newcomerView = !userId ? null
     : !isJoining && waiting ? 'waiting'
     : !isJoining && joinPath ? 'checklist'
     : isJoining && !isMember && myCircleSlugs.length === 0 ? 'welcome-in'
@@ -136,19 +136,15 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
     <>
       <SectionHead title="Start here" />
       <List>
-        <ListRow href={DESIGN_REVIEW ? '/about' : '/blueprint'} lead={<IconTile name="book" tone={DESIGN_REVIEW ? 'grey' : undefined} />} title={`About ${communityName}`} meta="What we're building and how we live" trail={<Icon name="right" />} />
-        <ListRow href="/members" lead={<IconTile name="users" tone={DESIGN_REVIEW ? 'grey' : 'red'} />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
-        {!DESIGN_REVIEW && <ListRow href="/join" lead={<IconTile name="sprout" tone="yellow" />} title="Start joining" meta="Three short steps" trail={<Icon name="right" />} />}
+        <ListRow href="/about" lead={<IconTile name="book" tone="grey" />} title={`About ${communityName}`} meta="What we're building and how we live" trail={<Icon name="right" />} />
+        <ListRow href="/members" lead={<IconTile name="users" tone="grey" />} title="Meet the members" meta="What people offer and look for" trail={<Icon name="right" />} />
       </List>
     </>
   )
 
   return (
     <div className="v4-page">
-      {DESIGN_REVIEW
-        // While the joining card shows, it says where you stand, so the greeting stays one line (it fits one phone screen)
-        ? <PageHeader title={DESIGN_REVIEW ? 'Dashboard' : 'My dashboard'} subtitle={<>Welcome, {firstName}.{standing && newcomerView !== 'checklist' ? ` ${standing}` : ''}</>} />
-        : <h1 className="v4-hello">Hey <em>{firstName},</em><br />welcome home</h1>}
+      <PageHeader title="Dashboard" subtitle={<>Welcome, {firstName}.{standing && newcomerView !== 'checklist' ? ` ${standing}` : ''}</>} />
 
       <div className={onlyWayIn ? 'nc-only' : 'v4-split'}>
         <div>
@@ -239,7 +235,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                   <JoinPathView path={joinPath} hrefs={{ values: stepHref('values'), profile: stepHref('profile'), application: stepHref('application') }} />
                 </div>
               )}
-              {DESIGN_REVIEW && startHere}
+              {startHere}
             </>
           )}
 
@@ -276,7 +272,6 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
             </Card>
           </>)}
 
-          {!DESIGN_REVIEW && startHere}
         </div>
 
         {!onlyWayIn && <div>
@@ -284,10 +279,10 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
 
           <SectionHead title="Open proposals" action={{ href: '/governance', label: 'Open Governance →' }} />
           {/* Before membership: say when you vote, never "you'll vote here" (decisions #74, #78) */}
-          {DESIGN_REVIEW && !userId ? (
+          {!userId ? (
             <p className="v4-hint"><Link href="/auth/login">Sign in</Link> to read proposals · <Link href="/auth/signup">Create account</Link></p>
           ) : <>
-          {DESIGN_REVIEW && !isMember && <p className="v4-hint">You’ll vote once you’re a member.</p>}
+          {!isMember && <p className="v4-hint">You’ll vote once you’re a member.</p>}
           {proposals.length ? (
             <List>
               {proposals.map(p => (
@@ -295,7 +290,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                   trail={voted.has(p.id) ? <StatusPill status="done" label="You voted" /> : <><span className="rv-hide"><StatusPill status="doing" label="Open" /></span><span className="rv-only"><Result tone="attention" icon="clock">Voting</Result></span></>} />
               ))}
             </List>
-          ) : <EmptyState title="No open proposals" text={DESIGN_REVIEW && !isMember ? 'When someone proposes something, it shows here.' : "When someone proposes something, you'll vote here."} icon="scale" />}
+          ) : <EmptyState title="No open proposals" text={!isMember ? 'When someone proposes something, it shows here.' : "When someone proposes something, you'll vote here."} icon="scale" />}
           </>}
 
           {myCircleSlugs.length > 0 && (
@@ -306,7 +301,7 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
                   const c = circleByslug.get(slug)
                   return (
                     <ListRow key={slug} href="/circles"
-                      lead={DESIGN_REVIEW ? <CircleSeal slug={slug} size={20} /> : <span className="v4-dot" style={{ background: c?.color ?? 'var(--ink-4)' }} />}
+                      lead={<CircleSeal slug={slug} size={20} />}
                       title={c?.name ?? slug} trail={<Icon name="right" />} />
                   )
                 })}

@@ -5,6 +5,18 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.5 — 2026-12-06 — Old look cleanup, part 3b: Circles
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3, its
+m17-org half, after Protopia's Roles & guides reached core in v4.168.0). Both communities run `"design": "v4"` with
+`"designReview": true`, so nothing changes on screen.
+
+- **M17 Circles** (`OrgChartClient.tsx`, `CirclesV4.tsx`, `UnitEditModal.tsx`, `app/circles/page.tsx`): the old org
+  chart page, the pre-review heads and notes are gone; the review's wording for visitors ("Guides open once you've
+  joined…", "Meeting notes open when you join…") is always on.
+
+Made with the cleanup codemod and read through. No migration. About 290 lines removed.
+
 ## v4.168.4 — 2026-12-06 — Stays: fixes from the end-to-end test
 
 Sonia, 6 Dec ("Yes, fix them"), after the end-to-end test of the stay journey (Protopia, 4–6 Dec):

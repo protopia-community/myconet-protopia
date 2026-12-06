@@ -82,7 +82,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
 
   async function reread(ids: string[]) {
     const { data } = await createClient().from('deliverables').select(`id, ${EDITABLE_SELECT}`).in('id', ids)
-    for (const d of (data ?? []) as unknown as (Partial<DecisionRow> & { id: string })[]) {
+    for (const d of (data ?? [])) {
       const { id, ...rest } = d
       set(id, { ...rest, project_title: rest.project_id ? projectTitle(rest.project_id) ?? null : null, assignee: rest.assignee_id ? options?.people.find(p => p.id === rest.assignee_id)?.name.split(' ')[0] ?? null : null })
     }
@@ -135,7 +135,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
     ])
     setOpening(null)
     if (!data) { setMsg({ id: t.deliverable_id, text: 'That task couldn’t be opened. It may have been removed.' }); return }
-    setOpenTask({ task: data as unknown as Deliverable, userId: user?.id ?? null, canManage: !!t.can_edit })
+    setOpenTask({ task: data, userId: user?.id ?? null, canManage: !!t.can_edit })
   }
   function savedInWindow(d: Deliverable) {
     const was = rows.find(r => r.deliverable_id === d.id)
@@ -333,7 +333,7 @@ export function DecisionList({ rows: loaded, options, canDecide, grouped = false
           <div className="mt4-taskedit">
             <TaskQuickEdit
               key={version[t.deliverable_id] ?? 0}
-              task={{ id: t.deliverable_id, title: t.title, status: t.status, circle: t.circle, team_id: t.team_id, project_id: t.project_id, assignee_id: t.assignee_id, assignee_name: t.assignee_name, priority: t.priority, due_date: t.due_date, due_time: t.due_time, needs_review: t.needs_review, notes: t.notes ?? null }}
+              task={{ id: t.deliverable_id, title: t.title, status: t.status, circle: t.circle, team_id: t.team_id, project_id: t.project_id, assignee_id: t.assignee_id, assignee_name: t.assignee_name, priority: t.priority ?? 'none', due_date: t.due_date, due_time: t.due_time, needs_review: t.needs_review, notes: t.notes ?? null }}
               {...opts!}
               onTeamAdded={x => setMadeTeams(prev => [...prev, x])}
               onSaved={x => set(t.deliverable_id, {

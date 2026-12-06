@@ -23,7 +23,7 @@ const visited: string[] = []
 
 function computeCompletion(
   p: { first_name?: string | null; avatar_url?: string | null; headline?: string | null; city?: string | null; user_types?: string[] | null } | null,
-  b: { values_principles?: string | null; skills?: string[] | null; goals?: string | null; places_traveling?: unknown[] | null } | null,
+  b: { values_principles?: string | null; skills?: string[] | null; goals?: string | null; places_traveling?: unknown } | null,
   offerCount: number,
   requestCount: number,
 ): number {
@@ -38,7 +38,7 @@ function computeCompletion(
     !!b?.goals,
     offerCount > 0,
     requestCount > 0,
-    (b?.places_traveling?.length ?? 0) > 0,
+    Array.isArray(b?.places_traveling) && b.places_traveling.length > 0,
   ]
   return Math.round(checks.filter(Boolean).length / checks.length * 100)
 }

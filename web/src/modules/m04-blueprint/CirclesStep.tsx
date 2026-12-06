@@ -76,10 +76,10 @@ export default function CirclesStep({ values, canEdit, onImport, onClearFound, o
     const supabase = createClient()
     const loadRows = async () => {
       const withIcon = await supabase.from('circles').select(`${CIRCLE_COLS}, icon`).order('sort_order')
-      if (!withIcon.error) { setHasIcon(true); return withIcon.data as CircleRow[] }
+      if (!withIcon.error) { setHasIcon(true); return withIcon.data }
       setHasIcon(false)
       const { data } = await supabase.from('circles').select(CIRCLE_COLS).order('sort_order')
-      return (data ?? []) as CircleRow[]
+      return (data ?? [])
     }
     const [circles, { data: units }, { data: directory }] = await Promise.all([
       loadRows(),

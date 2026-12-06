@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import type { IconName } from '@/core/components/v4'
 import { isAdmin, isCircleAdmin, isFullMember, isJoiningOrAbove } from './roles'
 import { evalLayers, type Vote } from './proposal-checks'
@@ -6,6 +5,7 @@ import { fmtTaskWhen, isTaskOverdue, taskDate } from './tasks'
 import { moduleOn } from './modules'
 import { BOOKING_REQUESTS } from './nav'
 import { fmtDate, plural } from '@/core/lib/format'
+import type { Db } from '@/core/types/database'
 
 /**
  * What the bell in the top bar shows (AppTopBar › BellPanel). Nothing is stored for it:
@@ -47,7 +47,7 @@ export function ago(iso: string): string {
   return days === 1 ? 'Yesterday' : `${days} days ago`
 }
 
-export async function loadBell(supabase: SupabaseClient, userId: string, role: string): Promise<Bell> {
+export async function loadBell(supabase: Db, userId: string, role: string): Promise<Bell> {
   const needs: BellItem[] = []
   const activity: BellItem[] = []
   if (!isJoiningOrAbove(role)) return { needs, activity }

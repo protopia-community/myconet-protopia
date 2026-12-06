@@ -411,7 +411,7 @@ export default function ProfileWizard() {
       setStats(await loadPillStats(supabase))
 
       // City, country and kinds of people come from profile_details() (decision #71)
-      const p = profileRes.data ? { ...(profileRes.data as Record<string, any>), ...(await profileDetailsOf(supabase, user.id)) } as any : null
+      const p = profileRes.data ? { ...(profileRes.data), ...(await profileDetailsOf(supabase, user.id)) } as any : null
       if (p?.avatar_url) setAvatarUrl(p.avatar_url)
       if (p?.role) setRole(p.role)
       if (HOSTING_QUESTIONS) {
@@ -480,7 +480,7 @@ export default function ProfileWizard() {
           supabase.from('user_profiles').select('show_to_members').eq('id', user.id).maybeSingle(),
         ])
         setVis(v)
-        setShownToMembers((shownRes.data as { show_to_members?: boolean } | null)?.show_to_members !== false)
+        setShownToMembers((shownRes.data)?.show_to_members !== false)
       }
       // Design review: /profile/edit?add=headline opens the step with that field (the profile's next step links here),
       // ?tab=links opens a tab, &eye=1 with its eye bar open (from the profile's "change")
@@ -628,7 +628,7 @@ export default function ProfileWizard() {
             user_id: userId,
             title: o.title,
             description: o.description || null,
-            category: o.category || null,
+            category: o.category || 'Other', // never null: the column requires one, and a null failed the whole save
             compensation_model: o.compensation_model,
             price: o.price || null,
             is_active: true,
@@ -675,7 +675,7 @@ export default function ProfileWizard() {
     if (error || !data) {
       setHqError('That idea couldn’t be added to the board. Try again in a moment.')
     } else {
-      const next = { ...hq, ideas: hq.ideas.map(i => (i.id === idea.id ? { ...i, project_id: data.id as string } : i)) }
+      const next = { ...hq, ideas: hq.ideas.map(i => (i.id === idea.id ? { ...i, project_id: data.id } : i)) }
       setHq(next)
       const err = hqReady ? await saveHostingAnswers(supabase, userId, next, hqSaved) : null
       setHqError(err ? 'The idea is on the board, but this tab couldn’t be saved. Save again.' : null)

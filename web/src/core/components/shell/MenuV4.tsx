@@ -1,5 +1,6 @@
 'use client'
 import { StayButtons } from '@/modules/m20-stays/StayButtons'
+import { StayTrack } from '@/modules/m20-stays/StayTrack'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -44,7 +45,8 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
   const showJourney = false
   return (
     <div className="mv4-nextwrap">
-      <Link href={n.href} onClick={onClose} className={`mv4-next${NEXT_STEP_MINE ? ' mv4-next--mine' : ''}`} title={`${n.title} · ${n.line}`} {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {/* A stay's step isn't prefetched: opening /stay/me makes a private link */}
+      <Link href={n.href} onClick={onClose} prefetch={n.stay ? false : undefined} className={`mv4-next${NEXT_STEP_MINE ? ' mv4-next--mine' : ''}`} title={`${n.title} · ${n.line}`} {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {n.who && (
           // The person waiting on you (Sonia, 29 Nov: "give the name of the person and ideally avatar")
           n.who.avatar
@@ -61,7 +63,9 @@ function NextStepCard({ state, onClose, collapsed }: { state: MenuState; onClose
               <em aria-hidden="true">Step {state.journey! + 1} of 3 · {JOURNEY[state.journey!]}</em>
             </span>
           )}
-          {progress && (
+          {/* Their stay's step: the five steps as bars, as on the stay's own page (Sonia, 6 Dec, #154) */}
+          {n.stay && <StayTrack pos={n.stay} />}
+          {progress && !n.stay && (
             <span className="mv4-path" aria-label={`${progress.filter(p => p.done).length} of ${progress.length} done`}>
               {/* Bars only: the card's title and line already name the step, and three names wrapped in the narrow card */}
               {progress.map(p => <span key={p.label} className={p.done ? 'on' : undefined} title={p.label}><i aria-hidden="true" /></span>)}
@@ -230,8 +234,9 @@ export default function MenuV4({ mobileOpen, onClose, role, isLoggedIn, state, c
       {pathname !== '/dashboard' && <NextStepCard state={state} onClose={onClose} collapsed={rail} />}
       {/* Join the portal / Stay with us / Your stay, as buttons (Sonia, 28 Nov); the Dashboard has its own */}
       {state.cta && pathname !== '/dashboard' && (rail
-        ? <Link href={state.cta.stay ? '/stay/me' : '/book'} onClick={onClose} className="mv4-next mv4-next--rail" data-tip={state.cta.stay ? `Your stay: ${state.cta.stay.tag}` : 'Stay with us'} aria-label={state.cta.stay ? `Your stay: ${state.cta.stay.tag}` : 'Stay with us'}><Icon name="bed" size={17} /></Link>
-        : <StayButtons cta={state.cta} size="sm" className="mv4-stay" />)}
+        ? <Link href={state.cta.stay ? '/stay/me' : '/book'} prefetch={state.cta.stay ? false : undefined} onClick={onClose} className="mv4-next mv4-next--rail" data-tip={state.cta.stay ? `Your stay: ${state.cta.stay.action ?? state.cta.stay.status}` : 'Stay with us'} aria-label={state.cta.stay ? `Your stay: ${state.cta.stay.action ?? state.cta.stay.status}` : 'Stay with us'}><Icon name="bed" size={17} /></Link>
+        // The next step above already says what the stay needs: the button stays light (one green thing, #154)
+        : <StayButtons cta={state.cta} size="sm" className="mv4-stay" quiet={!!state.next?.stay} />)}
 
       <div className="mv4-groups">
         {menuGroups(COMMUNITY_NAME).map(g => {

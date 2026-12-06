@@ -5,6 +5,27 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.169.0 — 2026-12-06 — Your stay shows five steps, and its to-do is your next step
+
+Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but
+i think we need ot work on this more". She picked option C of three (design/decisions.md #154).
+
+- **Five steps** (`m20-stays/lib/journey.ts › stayPos`, drawn by `m20-stays/StayTrack.tsx`): Request · Confirmed ·
+  Booked · Paid · Here, done in ink, the current step green when it's the guest's to do, yellow while the team has it.
+  Booked with money still due is no longer shown with every step ticked.
+- **Your stay** (`StayButtons`, `lib/my-stay.ts › stayButton`): one line, never a tag inside (#152 replaced). With
+  something to do it is the main button and says it; otherwise "Your stay · 7–14 Dec" with a status dot. The link to
+  `/stay/me` isn't prefetched.
+- **The next step** (`core/lib/menu-server.ts`, `MenuV4`): a stay that needs something from you comes 2nd in #134's
+  order (before the join steps for someone who isn't a member yet), with the five steps as bars; the button under it
+  stays light. `loadMenuState` takes the person's stay (`layout.tsx`, `DashboardV4`).
+- **My dashboard**: Your stay is a card with the named steps and the button (`StayCard`); the stay's step isn't
+  repeated as a second next step.
+- **The private page** (`book/StayStatus.tsx`): the named steps replace the numbered list, the eyebrow says
+  "Step n of 5", and the title is the step.
+
+Second brain: no knowledge created or changed (screens only). No migration, no new secret, no permission change.
+
 ## v4.168.8 — 2026-12-06 — Roles & guides: only guides show as guides; a circle's other notes fold into one row
 
 Sonia, looking at the Vision / Strategy circle: "is this considered finished? i dont get it". The tab listed every note

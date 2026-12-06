@@ -5,6 +5,20 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.167.1 — 2026-12-06 — Old look cleanup, part 1: Agreements, Join and Achievements
+
+Sonia (6 Dec): v4 + design review is the only look; the old one goes one module per release
+(`instance/handoff/open/2026-12-06-for-oscar-and-next-sessions-cleanup-plan.md`, item 1). Both communities already
+run `"design": "v4"`, so nothing changes on screen.
+
+- **M06 Agreements** (`AgreementsClient.tsx`): the old page head, tab row and "My agreements" cards are gone; the
+  `DESIGN` and `modLabel` imports with them.
+- **M05 Join** (`JoinClient.tsx`): the old page head, the old "Application submitted" screen and the old application
+  form are gone, and so is the `Stepper` only they used.
+- **M08 Achievements** (`ContributionsPage.tsx`): the old page head is gone.
+
+No migration. Dates and inline styles in these files are left for later items of the plan (one date helper, item 9).
+
 ## v4.167.0 — 2026-12-05 — Up-to-date foundations: Next.js 16.5, the Cloudflare adapter and the PDF reader
 
 From the 3 Dec code review (step 2). `npm audit` (production) went from 7 issues (1 critical, 5 high) to **0**:

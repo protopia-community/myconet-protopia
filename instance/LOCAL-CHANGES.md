@@ -13,6 +13,15 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-06 — The apprentice program in the booking form (Claude, for Sonia)
+- What: Protopia describes its apprentice program in `stays.apprentice` (summary, 6 months, 3–5 people, scholarships,
+  the 8 tracks from the website), which turns on the booking form's quiet "Read about it" line and the application
+  (Sonia's option D, 6 Dec). The code goes to core (`changes/apprentice-application.md`); until that release, the
+  new keys are ignored.
+- Why only here: the words and tracks are Protopia's own.
+- Files: `instance/config.jsonc`
+- Core later? the code yes (core PR); the words no
+
 ## 2026-12-04 — Stays: work-trade from a month, couples, apprentices (Claude, for Sonia) · **core exception**
 - What: Sonia's 4 Dec pricing rules (decision #150): the dorm bed for 20 h only from a month's stay
   (`stays.food.fromNights`), the apprentice price only for a stay the team typed Apprentice (`stays.apprentice`), and

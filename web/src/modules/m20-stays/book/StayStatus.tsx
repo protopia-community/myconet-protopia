@@ -3,9 +3,9 @@
 /**
  * The guest's private page, in every state they can land on (Sonia, 28 Nov: "it should be uniform to the more nice
  * visual design to confirm info"; the coordinator's live test: the confirmed state still had the old plain look): the
- * wizard's look, the summary card of Check and send (SummaryCard), the reference with Copy, where the stay is in the
- * journey, and **one** clear main action in the bar: Change your request · Finish booking by <date> · Pay the rest ·
- * Ask for other dates. With nothing to do, a way into the portal (Explore, or Go back). Finish booking itself is
+ * wizard's look, the summary card of Check and send (SummaryCard), the reference with Copy, where the stay is on the
+ * guest's five steps (StayTrack, the same as Your stay; Sonia, 6 Dec), a title that says the step, and **one** clear
+ * main action in the bar: Change your request · Finish booking by <date> · Pay the rest · Ask for other dates. With nothing to do, a way into the portal (Explore, or Go back). Finish booking itself is
  * FinishFlow (opened from here by onFinish), untouched.
  */
 import { useState } from 'react'
@@ -14,7 +14,9 @@ import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
 import { stayPrice } from '../lib/work-trade'
 import { dates, day, fullName, money } from '../lib/show'
+import { stayPos, STAY_STEPS } from '../lib/journey'
 import { EARLY } from '../lib/stages'
+import { StayTrack } from '../StayTrack'
 import { AccountBox, KeepPosted } from './AccountBox'
 import { Md } from './AgreementText'
 import type { BookData } from './book-server'
@@ -69,9 +71,14 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
       case 'waiting_list': return { icon: 'clock', tint: 'yellow', label: 'On the waiting list', line: "We'll write when something that fits becomes available. You can change your request until then." }
       case 'confirmed': return x.waiting
         ? { icon: 'check', tint: 'green', label: 'Almost booked', line: "We'll confirm as soon as we see your payment. We're excited to have you." }
-        : { icon: 'key', tint: 'blue', label: 'Confirmed', line: `Your room is held until ${day(s.hold_until)}. Check your answers, agree to our agreements and pay ${s.agreed_at ? 'the deposit ' : ''}to keep it: a few minutes.` }
+        : { icon: 'key', tint: 'blue', label: booker ? `Finish booking by ${day(s.hold_until)}` : 'Your stay is confirmed', line: `Your room is held until ${day(s.hold_until)}. Check your answers, agree to our agreements and pay ${s.agreed_at ? 'the deposit ' : ''}to keep it: a few minutes.` }
       case 'deposit_paid': case 'fully_paid': case 'arriving':
-        return { icon: 'party', tint: 'green', label: "You're coming!", line: `We can't wait to have you, ${dates(s.check_in, s.check_out)}.` }
+        // Named after what's left (option C, 6 Dec): checking a payment they said they made, or the rest to pay
+        return x.waiting
+          ? { icon: 'clock', tint: 'yellow', label: "We're checking your payment", line: `You're booked for ${dates(s.check_in, s.check_out)}. We'll write as soon as we see it.` }
+          : booker && x.due > 0
+            ? { icon: 'party', tint: 'green', label: 'Pay the rest before you arrive', line: `You're booked for ${dates(s.check_in, s.check_out)}. We can't wait to have you.` }
+            : { icon: 'party', tint: 'green', label: "You're coming!", line: `We can't wait to have you, ${dates(s.check_in, s.check_out)}.` }
       case 'on_site': return { icon: 'home', tint: 'green', label: "You're here", line: 'Welcome. Ask the team if you need anything.' }
       case 'left': return { icon: 'heart', tint: 'violet', label: 'Thank you for staying', line: 'We hope to see you again.' }
       default: return s.closed_as === 'declined'
@@ -80,17 +87,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
     }
   })()
 
-  // The journey: request → reply → confirm → finish booking → the stay; where it is now
-  const journey = [
-    'Request sent',
-    s.stage === 'waiting_list' ? 'We write when a place fits' : noWa ? 'We call or text you' : 'We reply on WhatsApp',
-    'We confirm your stay',
-    s.stage === 'confirmed' && x.waiting ? 'We check your payment' : 'You finish booking',
-    s.stage === 'on_site' ? "You're here" : s.stage === 'left' ? 'Your stay' : "You're coming",
-  ]
-  // Booked, here or gone: every step is done, "You're coming" too (QA, 29 Nov: step 5 wasn't ticked at You're coming).
-  // The list is the page's one progress: the bar above it said the same again
-  const now = asked ? 1 : s.stage === 'confirmed' ? 3 : booked || s.stage === 'on_site' || s.stage === 'left' ? 5 : -1
+  // Where the stay is on the guest's five steps, the same as Your stay and the next step (Sonia, 6 Dec, option C: the
+  // track replaces #122's labelled list). What's still to pay is the booker's, so only they are on Paid while it's due
+  const pos = stayPos(s.stage, { due: booker ? x.due : 0, waiting: x.waiting })
 
   // Cancelling a paid stay: the stay agreement's own lines on cancelling ("You cancel 30 days or more before…"), read
   // from the second brain, never written here, so the page says what the agreement says
@@ -141,11 +140,15 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
     <div className="sb sb--flow sb--split rs">
       <div className="sb-body">
         <div className="sb-intro">
+          {pos && <StayTrack pos={pos} named className="rs-track" />}
           <div className="sb-head">
             <span className={`sb-badge sb-badge--${look.tint}`}><Icon name={look.icon} size={20} /></span>
-            <span className="sb-step">{look.label}</span>
+            {/* "Step 4 of 5", as the booking wizard says it; once here or gone, and when cancelled, whose stay it is */}
+            <span className="sb-step">{pos && pos.at < STAY_STEPS.length ? `Step ${pos.at + 1} of ${STAY_STEPS.length}`
+              : booker ? `Your stay at ${COMMUNITY_NAME}` : `Your stay with ${v.people.find(p => p.is_booker)?.first_name ?? 'friends'}`}</span>
           </div>
-          <h1 className="sb-title">{booker ? 'Your stay at ' : `Your stay with ${v.people.find(p => p.is_booker)?.first_name ?? 'friends'} at `}{COMMUNITY_NAME}</h1>
+          {/* The page is named after where the stay is (the step), not "Your stay at …" in every state */}
+          <h1 className="sb-title">{look.label}</h1>
           <p className="sb-help">{look.line}</p>
           <div className="rs-ref">
             <span><small>Your reference</small><b>{s.ref}</b></span>
@@ -153,11 +156,6 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
               <Icon name={copied ? 'check' : 'file'} size={16} /> {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
-          {now >= 0 && (
-            <ol className="rs-next" aria-label="Where your stay is">
-              {journey.map((label, i) => <li key={i} className={i < now ? 'done' : i === now ? 'now' : undefined}><i>{i < now ? <Icon name="check" size={14} /> : i + 1}</i>{label}</li>)}
-            </ol>
-          )}
         </div>
         <div className="sb-content">
           {/* Choose a password first, in every state, for anyone on the stay with an email (decision: every booker gets an

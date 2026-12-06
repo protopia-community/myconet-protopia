@@ -360,14 +360,6 @@
 .rs-ref small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
 .rs-ref b { font-size: 18px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .rs-ref button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ctl, #e3e8f4); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.rs-next { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 0; }
-.rs-next li { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink-3); }
-.rs-next li + li::before { content: ''; position: absolute; left: 11px; top: -6px; height: 12px; width: 2px; background: var(--ctl, #e3e8f4); }
-.rs-next i { width: 24px; height: 24px; flex: none; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 600; background: var(--ctl, #e3e8f4); color: var(--ink-3); }
-.rs-next li.done { color: var(--ink); }
-.rs-next li.done i { background: var(--green, #d3f1dc); color: var(--green-ink, #2e7a4a); }
-.rs-next li.now { color: var(--ink); font-weight: 600; }
-.rs-next li.now i { background: var(--ink); color: #fff; }
 
 /* Desktop (Sonia, 28 Nov: "this should be desktop size on desktop and mobile maintained"; decision #118). Phones and
    tablets keep the one column above. From 1024px the wizard uses the screen: the place step is a gallery under its

@@ -8,6 +8,8 @@ import { loadProfileCompletion, missingLine } from './profile-completion'
 // Protopia core exception (instance/LOCAL-CHANGES.md, behind "stays"): the count of stay requests beside People
 import { loadStaysToReview } from '@/modules/m20-stays/lib/review-count'
 import { STAY_SETTINGS } from '@/modules/m20-stays/lib/config'
+import { stayButton, type MyStay } from '@/modules/m20-stays/lib/my-stay'
+import { STAY_STEPS, type StayPos } from '@/modules/m20-stays/lib/journey'
 
 /**
  * What the v4 menu shows for one person: the green next step on top and the
@@ -26,6 +28,8 @@ export interface NextStep {
   who?: { id: string | null; name: string; avatar: string | null }
   /** Opens another site (a review page) in a new tab */
   external?: boolean
+  /** The step is their stay's: where it is on the five steps, drawn as bars on the card (m20-stays › StayTrack) */
+  stay?: StayPos
 }
 
 export interface MenuState {
@@ -44,7 +48,19 @@ export interface MenuState {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-export async function loadMenuState(supabase: SupabaseClient, userId: string | null, role: string): Promise<MenuState> {
+/**
+ * Their stay, when it needs something from them (Sonia, 6 Dec, option C of the stay journey): Finish booking by <date>,
+ * Pay the rest · $X, in the Your stay button's own words, with the five steps as bars. Comes after a person waiting on
+ * you and before everything else in #134's order: a held room and money due before arriving don't wait
+ */
+function stayStep(stay: MyStay | null | undefined): NextStep | null {
+  const b = stay ? stayButton(stay) : null
+  if (!b?.action || !b.pos) return null
+  return { title: b.action, line: `Your stay · step ${b.pos.at + 1} of ${STAY_STEPS.length}`, href: '/stay/me', stay: b.pos }
+}
+
+/** `stay`: their current or next stay (m20-stays › loadMyStay), when the community has Stays */
+export async function loadMenuState(supabase: SupabaseClient, userId: string | null, role: string, stay?: MyStay | null): Promise<MenuState> {
   const counts = { tasks: 0, applications: 0, bookings: 0, people: 0 }
 
   if (!userId) {
@@ -55,7 +71,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
     }
   }
 
-  if (DESIGN_REVIEW) return reviewMenuState(supabase, userId, role)
+  if (DESIGN_REVIEW) return reviewMenuState(supabase, userId, role, stayStep(stay))
 
   const lead = isCircleAdmin(role)
   const [tasksRes, myTaskRes, appsRes, bookingsRes, stays] = await Promise.all([
@@ -133,10 +149,12 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
  *   first match wins (Sonia, 29 Nov, design/decisions.md #134):
  *     1. a person waiting on you (join application, stay request, booking request; leads and admins), the oldest,
  *        with their name and photo
- *     2. a review of the stay you just left (two weeks after check-out, when stays.reviewUrl is set)
- *     3. your late tasks (one: its title; more: how many)
- *     4. your task due today or tomorrow
- *     5. your profile under 60%
+ *     2. their stay, when it needs something from them (Finish booking, Pay the rest; Sonia, 6 Dec, #153); a guest
+ *        who isn't a member yet sees it before the join steps
+ *     3. a review of the stay you just left (two weeks after check-out, when stays.reviewUrl is set)
+ *     4. your late tasks (one: its title; more: how many)
+ *     5. your task due today or tomorrow
+ *     6. your profile under 60%
  *   Nothing else: no card. Assistant drafts stay in Operations' "Drafts to confirm" (they aren't anyone's step,
  *   replaces #20), votes in Governance, and there's no "Find a task to help on" filler.
  */
@@ -170,7 +188,7 @@ const dayKey = (offset = 0) => {
   } catch { return d.toISOString().slice(0, 10) }
 }
 
-async function reviewMenuState(supabase: SupabaseClient, userId: string, role: string): Promise<MenuState> {
+async function reviewMenuState(supabase: SupabaseClient, userId: string, role: string, stayNext: NextStep | null): Promise<MenuState> {
   const lead = isCircleAdmin(role)
   const admin = isAdmin(role)
   const member = isFullMember(role)
@@ -183,6 +201,9 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     loadStaysToReview(supabase, userId, role),
   ])
   const counts = { tasks: tasksRes.count ?? 0, applications: appsRes.count ?? 0, bookings: bookingsRes.count ?? 0, people: stays.count }
+
+  // A guest who hasn't joined, or hasn't become a member yet: their stay before the way in (nobody waits on them)
+  if (stayNext && !member) return { next: stayNext, journey: isJoiningOrAbove(role) ? 1 : 0, counts }
 
   // Explorer: the three join steps. With the design review every step happens inside Start joining, one focused
   // flow (Sonia, 24 Nov; About opens in a new tab from there); without it, the profile is in Edit profile
@@ -252,6 +273,9 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     return { next: { title: `${name} asked to book`, line: `Booking request · ${when}${more}`, href: BOOKING_REQUESTS.href, who }, journey: 2, counts }
   }
 
+  // 2. Their stay, when it needs something from them
+  if (stayNext) return { next: stayNext, journey: 2, counts }
+
   const today = dayKey(), tomorrow = dayKey(1)
   const [dueRes, review, completion] = await Promise.all([
     // Your own confirmed tasks due by tomorrow, the oldest date first. Ideas, Review and drafts aren't late (isTaskOverdue)
@@ -263,7 +287,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     loadProfileCompletion(supabase, userId),
   ])
 
-  // 2. A review of the stay you just left
+  // 3. A review of the stay you just left
   if (review) return { next: review, journey: 2, counts }
 
   type Task = { id: string; title: string; project_id: string | null; due_date: string; due_time: string | null; projects: { title: string } | { title: string }[] | null }
@@ -271,16 +295,16 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
   const href = (t: Task) => t.project_id ? `/operations/${t.project_id}?task=${t.id}` : `/operations?task=${t.id}`
   const on = (t: Task) => { const p = Array.isArray(t.projects) ? t.projects[0] : t.projects; return p?.title ? ` · ${p.title}` : '' }
 
-  // 3. Your late tasks: one by name, more as how many (the oldest opens)
+  // 4. Your late tasks: one by name, more as how many (the oldest opens)
   const late = tasks.filter(t => t.due_date < today)
   if (late.length === 1) return { next: { title: late[0].title, line: `Late · was due ${fmtTaskWhen(late[0].due_date, late[0].due_time)}`, href: href(late[0]) }, journey: 2, counts }
   if (late.length > 1) return { next: { title: `${late.length} of your tasks are late`, line: `Oldest: ${late[0].title}`, href: href(late[0]) }, journey: 2, counts }
 
-  // 4. Your task due today or tomorrow
+  // 5. Your task due today or tomorrow
   const soon = tasks.find(t => t.due_date >= today)
   if (soon) return { next: { title: soon.title, line: `Due ${soon.due_date === today ? 'today' : 'tomorrow'}${soon.due_time ? ` · ${fmtTaskWhen(soon.due_date, soon.due_time).split(' · ')[1]}` : ''}${on(soon)}`, href: href(soon) }, journey: 2, counts }
 
-  // 5. Your profile under 60%
+  // 6. Your profile under 60%
   if (completion.pct < 60) return { next: { title: 'Finish your profile', line: `${missingLine(completion)} · ${completion.pct}%`, href: '/profile/edit' }, journey: 2, counts }
 
   return { next: null, journey: 2, counts }

@@ -10,8 +10,8 @@ import { JOIN_AT_ONCE, MEMBER_TIERS } from '@/core/lib/instance'
 import { loadMyTier, loadOnSite, loadTierCounts, seesPeople, standingLine } from '@/core/lib/tiers'
 import { OnSiteNow, TierNumbers } from '@/core/components/tiers/Tiers'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { loadMyStay, stayCta } from '@/modules/m20-stays/lib/my-stay'
-import { StayButtons } from '@/modules/m20-stays/StayButtons'
+import { loadMyStay, myStayLine, stayCta } from '@/modules/m20-stays/lib/my-stay'
+import { StayButtons, StayCard } from '@/modules/m20-stays/StayButtons'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import YourTasks, { type DashTask } from './YourTasks'
 import { loadMenuState } from '@/core/lib/menu-server'
@@ -109,10 +109,11 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
   // Design review: the page is named as in the menu, the greeting says where you stand, and the next step is the
   // menu's own (core/lib/menu-server.ts), so the two never disagree. Explorers see their three join steps first.
   const review = userId
-    ? await Promise.all([loadMenuState(supabase, userId, role), !isJoining ? loadJoinPath(supabase, userId, role) : null])
+    ? await Promise.all([loadMenuState(supabase, userId, role, myStay), !isJoining ? loadJoinPath(supabase, userId, role) : null])
     : null
   // No step from the menu ("nextStepMine": nothing waiting on them, nothing late or due): no green box either (decisions #134)
-  if (review) next = review[0].next ? { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href } : null
+  // Their stay's step is the Your stay card at the top of the page, so no second green box says it (decision #153)
+  if (review) next = review[0].next && !review[0].next.stay ? { title: review[0].next.title, text: review[0].next.line, href: review[0].next.href } : null
   const joinPath = review?.[1] ?? null
   // Member tiers: where you are says it (on site until…, extended community, your stay starts…), not the role
   const [tierCounts, myTier, onSite] = MEMBER_TIERS
@@ -149,7 +150,10 @@ export default async function DashboardV4({ supabase, userId, role, firstName, c
       <div className={onlyWayIn ? 'nc-only' : 'v4-split'}>
         <div>
           {/* Join the portal / Stay with us / Your stay as buttons, first on the page (Sonia, 28 Nov) */}
-          {STAYS_ON && userId && <StayButtons cta={stayCta(true, isJoining, myStay)} className="stb-dash" />}
+          {/* With a stay: the Your stay card with its five steps (Sonia, 6 Dec, #153) */}
+          {STAYS_ON && userId && (myStay
+            ? <StayCard cta={stayCta(true, isJoining, myStay)} where={myStayLine(myStay).line} />
+            : <StayButtons cta={stayCta(true, isJoining, myStay)} className="stb-dash" />)}
           {tierCounts && (seesPeople(myTier?.tier)
             ? (onSite.length > 0 ? <OnSiteNow compact list={onSite} total={tierCounts.onSite} /> : <TierNumbers counts={tierCounts} />)
             : <TierNumbers counts={tierCounts} />)}

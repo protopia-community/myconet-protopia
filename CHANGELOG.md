@@ -5,6 +5,58 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.0 — 2026-12-06 — Circles keep their roles, responsibilities and guides, written in the portal or the second brain; Stays: work-trade from a month, couples on work-trade, and the apprentice price
+
+**Circles keep their roles, responsibilities and guides, written in the portal or the second brain.** Sonia (1 Dec): "a better way to upload and edit manuals for circle and subcircle leads - currently there is no way to
+do so", entered "through protopia-brain" or the portal, "organized by roles and responsibilities", starting from the
+kitchen lead (Emi's handover meeting). The shape was agreed at the coherence check-in of 28 Nov and confirmed by Sonia
+on 4 Dec: the role's description, then its responsibilities, "kind of micro roles just like kitchen is circle and
+there are also subcircles", each "with a clear description, time estimate daily and weekly" and an "sop step by step";
+then, the same day, "more like the responsibilities are roles": the lead holds roles, each with its holder, time and
+own responsibilities. Then she settled the words (LEXICON.md, "Roles and guides"): role, responsibility, steps (the
+SOP, inside the responsibility), guide and task; "manual" and "SOP" leave the screens, the tab is Roles & guides, and a
+role's `team:` is `subcircle:` (older notes still read, as do `sops/` notes, now guides).
+Manuals & guides (v4.63.0) only read the circle's folder of the second brain.
+
+Now a circle's folder holds `roles/<role>/README.md` (a role: `held_by`, `time_daily`, `time_weekly`),
+`roles/<lead>/<role>/README.md` (a role inside a lead's, `part_of: <lead>`) and `roles/…/<x>.md` (each
+responsibility: `time_daily`, `time_weekly`, `when`, then Steps and Done when), as described in
+`web/src/modules/m17-org/README.md`. The tab shows each role as a card with its roles (holder, time, how many
+responsibilities) and its responsibilities (time); a role's page shows its description, holder and time (or, for a
+lead's, how many roles and responsibilities), then its roles and responsibilities and the rest; a responsibility's page
+shows its role, holder, time and steps. Admins, the circle's leads and its subcircles' leads get + Role (on its own or
+inside a lead's) / + Responsibility / + Guide and Edit (`/circles/guide/edit`, separate fields for description,
+time and steps), saved through `POST /api/circles/guides` into the second brain (refuses an edit when the note changed
+meanwhile; keeps unknown front matter; links a new role from its lead's README and a new responsibility from its
+role's, written like the links already there; roles go one level deep; logs `guide_add` / `guide_edit` in
+`agent_actions`). Leads-only
+notes stay hidden from others on the tab too. Notes render with `GuideText` (checklists, numbered steps, tables,
+links between notes, React only). Files: `web/src/modules/m17-org/{lib/guides.ts,lib/guide-access.ts,
+lib/circle-extras.ts,GuideText.tsx,GuideEditor.tsx,ResponsibilityList.tsx,CirclesV4.tsx,circles-v4.css,README.md}`,
+`web/src/app/circles/guide/{page.tsx,edit/page.tsx}`, `web/src/app/api/circles/guides/route.ts`, `LEXICON.md`. No migration, no new
+secret (uses `SECOND_BRAIN_GITHUB_TOKEN`).
+
+**Stays: work-trade from a month, couples on work-trade, and the apprentice price.** Sonia's pricing decisions of 4 Dec 2026 (Protopia; design decision #150). All in `m20-stays`, behind settings that
+are off by default, so other communities see no change.
+
+- `stays.food.fromNights` (0 = any length, as before): the dorm bed for `fromHours` hours a week only on a stay of
+  that many nights or more. A shorter stay pays the place less the every-`everyHours` discount, its hours counted up to
+  `fromHours`. `lib/work-trade.ts` (`longEnough`, `hoursOff`, `stayPrice`, `workTradeOf().short`, `workTradeLength`),
+  the wizard's hours line and help (`book/BookFlow.tsx`), the stay page, People and the side panel.
+- `stayPrice(…, { workers })`: two adults who both do the full hours count twice (two dorm beds off, food for two,
+  never below their food). Callers pass 1 today: a stay stores one hours figure.
+- `stays.apprentice` (`perMonth`, `url`): with `stayPrice(…, { guestType: 'apprentice' })` the total is `perMonth` a
+  month (food included, no VAT, no long-stay discount; extra nights pro rata, capped at a month). The team's type
+  (`stay_staff.guest_type`) now reaches every price: `loadStay`, `privateView` (`PrivateView.guestType`), the emails
+  (`lib/email-facts.ts`), the stay agreement (`stayValues`) and People. `lib/money.ts` shows one line for it.
+- `lib/guest-type.ts › guestTypeOf` no longer works out Apprentice (it was 20+ hours for 60+ nights): only the team
+  sets it.
+- `scripts/instance.mjs` passes the new settings. No migration.
+- `lib/money.ts › stayMoney`: work-trade is one line, the price less what's left to pay (`workTrade.credit`), with
+  what's left in words (food; for another place the difference from a dorm bed too). It was two lines, the whole
+  dorm bed off and the food added back, which read as if the hours were worth the bed's full price. A total that is
+  only food (a dorm bed on work-trade) carries no VAT note, as in the wizard and the private page.
+
 ## v4.167.3 — 2026-12-06 — Old look cleanup, part 3: Blueprint and About
 
 Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3). Both

@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.0',
+    date: '2026-12-06',
+    title: 'Circles keep their roles, responsibilities and guides, written in the portal or the second brain; Stays: work-trade from a month, couples on work-trade, and the apprentice price',
+    items: ['A circle\'s tab Manuals & guides is now Roles & guides. It shows each role with what it looks after. A lead\'s role is split into roles, like a circle into subcircles, each with who holds it and about how long it takes a day or a week; every role lists its responsibilities, each with its steps. Guides are for everyone who uses the circle\'s spaces or work.', 'Circle leads and subcircle leads add roles (on their own or inside a lead\'s) and responsibilities and edit them in the portal, each on its own; a responsibility\'s steps can come from a .md, .txt or .pdf file. Each save goes into the second brain with their name, so every change can be seen and undone.', 'Stays: a community can give the dorm bed for full work-trade hours only from a set length of stay; a shorter stay keeps the discount for every few hours.', 'Stays: an apprentice price a month, used only once the team sets a stay\'s type to Apprentice. The booking\'s hours step can link the apprentice program.', 'Stays: the type of a stay is never worked out as Apprentice any more; only the team sets it.', 'Stays: the team\'s price breakdown shows what work-trade hours really take off, in one line, and a food-only total no longer says it includes VAT.'],
+  },
+  {
     version: 'v4.167.3',
     date: '2026-12-06',
     title: 'Old look cleanup, part 3: Blueprint and About',

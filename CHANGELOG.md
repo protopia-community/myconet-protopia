@@ -5,6 +5,18 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.167.3 — 2026-12-06 — Old look cleanup, part 3: Blueprint and About
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3). Both
+communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M04 Circles step** (`CirclesStep.tsx`): the old emoji picker and emoji in place of a circle's seal are gone; the
+  seal picker shows whenever the `icon` column exists. The `emoji` column is still saved, untouched.
+- **About** (`AboutV4.tsx`): the instance description, the values signing for explorers, Create account for visitors
+  and the review's icons are now always on.
+
+No migration. Splitting `BlueprintClient.tsx` (2,249 lines) is left for its own release, so this one stays easy to check.
+
 ## v4.167.2 — 2026-12-06 — Old look cleanup, part 2: Map, Admin and Home
 
 Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 2). Both

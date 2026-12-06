@@ -1,4 +1,4 @@
-# 2026-12-06 — Stay journey fixes: core PR #229 open, unused private links cleared, emails checked (Claude, for Sonia)
+# 2026-12-06 — Stay journey fixes: live as v4.168.4 (core PR #229), unused private links cleared, emails checked (Claude, for Sonia)
 
 Sonia, through the parent session: "Yes, fix them", about the findings in `2026-12-06-stay-test-cleanup.md`.
 

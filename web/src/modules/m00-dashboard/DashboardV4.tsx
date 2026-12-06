@@ -20,8 +20,7 @@ import { JoinPathView } from '@/modules/m05-join/JoinPathView'
 import Link from 'next/link'
 
 /**
- * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). Shown instead of the
- * old dashboard when the community turns v4 on. One next step on top, then what's yours: your tasks
+ * My dashboard in the v4 look (DESIGN-SYSTEM.md › v4; Sonia's prototype, 19 Nov). One next step on top, then what's yours: your tasks
  * (My tasks lives here now), your project, the next event, open proposals, your circles.
  */
 export default async function DashboardV4({ supabase, userId, role, firstName, communityName, application, events }: {

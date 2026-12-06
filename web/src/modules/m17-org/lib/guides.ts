@@ -156,7 +156,8 @@ export function kindOf(path: string, folder: string, meta?: Pick<GuideMeta, 'typ
 export function newGuidePath(folder: string, kind: GuideKind, title: string, opts: { topic?: string; role?: string; parent?: string } = {}): string {
   if (kind === 'role') return rolePath(folder, [opts.parent, slugify(title)].filter(Boolean).join('/'))
   if (kind === 'responsibility') return `${folder}/roles/${opts.role}/${slugify(title)}.md`
-  return [folder, opts.topic ? slugify(opts.topic) : '', `${slugify(title)}.md`].filter(Boolean).join('/')
+  // A guide goes in the circle's guides/ folder (a topic is a folder inside it): only those show as guides on the tab
+  return [folder, 'guides', opts.topic ? slugify(opts.topic) : '', `${slugify(title)}.md`].filter(Boolean).join('/')
 }
 
 /** A note's body in parts (an empty section is left out when it's joined again): its first heading, the text before the first `##` (its description), then each `##` section */

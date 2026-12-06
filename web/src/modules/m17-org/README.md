@@ -53,12 +53,17 @@ role is split into **roles**, like a circle has subcircles, and every role has i
 
 A role's key is its folder under `roles/` (`kitchen-lead`, `kitchen-lead/stock-and-shopping`), read from the path, so
 a note that was moved still lands under the right role. Each note can be added and changed on its own. Older notes
-still show: `roles/<role>.md` as a role, and `sops/<x>.md` or `type: sop` as a guide at the top (the `sops/` README, a
-list of the notes beside it, is left out). A role's `team:` reads as its `subcircle:`, and is written as `subcircle:`
-the next time the role is saved. Guides stay at the top or in a topic folder.
+still show: `roles/<role>.md` as a role, and `type: sop` as a guide. A role's `team:` reads as its `subcircle:`, and is
+written as `subcircle:` the next time the role is saved.
+
+**Guides live in the circle's `guides/` folder** (a topic is a folder inside it; an older `sops/` folder counts too, and
+its README, a list of the notes beside it, is left out). The portal saves a new guide there. Every other note in the
+circle's folder (plans, research, references) isn't a guide: the tab folds them into one row, **Other notes in the
+circle's folder · N**, that opens to the same grouped list (Sonia, 2026-12-06: a circle without guides listed all its
+strategy notes as guides).
 
 The tab shows each role as a card: its description, then its roles (holder, time, how many responsibilities) and its
-responsibilities (time), each in the order its README lists them; then the guides. A role's page shows its
+responsibilities (time), each in the order its README lists them; then the guides; then the other notes, folded. A role's page shows its
 description, its holder and time (a lead's: how many roles and responsibilities), then its roles and responsibilities,
 then the rest of its note; a responsibility's page shows its role, the role's holder, time a day and a week, when, and
 its steps. Leads-only and circle-only notes are left out for everyone else, on the tab and on the page.

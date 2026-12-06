@@ -138,7 +138,7 @@ someone may do on the portal. Where both could be meant, say "the Kitchen lead r
 | **role** | What one person looks after in a circle, with who holds it (**Held by**) and the time it takes **a day** and/or **a week**, e.g. *Kitchen lead*, *Kitchen closer*. A lead's role is split into **roles** of its own (*Stock and shopping*), one level deep. When it needs several people with their own lead and meetings, it becomes a **subcircle** | job, position, micro-role, duty |
 | **responsibility** | Something a role does again and again (daily, weekly, every dinner), with its time and **when**; it goes with its role and its holder | task (that's done once), chore, duty |
 | **steps** | How to do a responsibility, one by one, and **Done when**. This is the SOP, inside the responsibility, never a separate note | SOP (on screen), procedure, how-to, manual |
-| **guide** | A note for everyone who uses the circle's spaces or work, not only a role's holder: house rules, how something works, references, plans, e.g. *Kitchen routines* | manual, SOP, handbook (except the community's Handbook itself), doc |
+| **guide** | A note for everyone who uses the circle's spaces or work, not only a role's holder: house rules, how something works, e.g. *Kitchen routines*. It lives in the circle's `guides/` folder; the circle's other notes (plans, research) are **other notes**, not guides | manual, SOP, handbook (except the community's Handbook itself), doc |
 | **Roles & guides** | The circle's tab with its roles and guides | Manuals & guides, Manuals, Org |
 
 One-off work is a **task** on the board, not a responsibility. After a meeting: what's decided once goes on the board;

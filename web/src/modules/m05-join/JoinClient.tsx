@@ -1,12 +1,10 @@
 'use client'
 import { Button, Icon as V4Icon, PageHeader, InlineIcon, type IconName } from '@/core/components/v4'
-import { DESIGN } from '@/core/lib/instance'
 import { useState } from 'react'
 import { isJoiningOrAbove } from '@/core/lib/roles'
 import { moduleOn } from '@/core/lib/modules'
 import { createClient } from '@/core/lib/supabase/client'
 import Link from 'next/link'
-import { modLabel } from '@/core/lib/module-label'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -163,40 +161,6 @@ const EXPLORER_BADGES = [
     icon: 'flag' as IconName,
   },
 ]
-
-// ─── Stepper ──────────────────────────────────────────────────────────────────
-
-function Stepper({ step }: { step: number }) {
-  return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: 14, padding: '14px 18px', marginBottom: 24, boxShadow: 'var(--shadow-sm)' }}>
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', gap: 0 }}>
-        <div style={{ position: 'absolute', top: 16, left: 16, right: 16, height: 2, background: 'var(--rule)', zIndex: 0 }} />
-        <div style={{ position: 'absolute', top: 16, left: 16, height: 2, width: step === 0 ? '0%' : `${(step / (STEPS.length - 1)) * 100}%`, background: M5, zIndex: 1, transition: 'width 300ms ease' }} />
-        {STEPS.map((label, i) => {
-          const done = i < step
-          const active = i === step
-          return (
-            <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, position: 'relative', zIndex: 2 }}>
-              <div style={{
-                width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center',
-                justifyContent: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0, transition: 'all 200ms ease',
-                background: done ? M5 : active ? 'var(--surface)' : 'var(--bg-2)',
-                border: done ? 'none' : active ? `2px solid ${M5}` : '1px solid var(--rule)',
-                color: done ? '#fff' : active ? M5 : 'var(--ink-4)',
-                boxShadow: active ? `0 0 0 4px color-mix(in srgb, ${M5} 15%, transparent)` : 'none',
-              }}>
-                {done ? '✓' : i + 1}
-              </div>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 11, textAlign: 'center', lineHeight: 1.3, color: active ? 'var(--ink)' : 'var(--ink-3)', fontWeight: active ? 700 : 400 }}>
-                {label}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
 
 // ─── Profile summary card ─────────────────────────────────────────────────────
 
@@ -408,25 +372,10 @@ function RoleRoadmap({ currentRole, milestones, applicationStatus, onApply, onRe
   }
 
   return (
-    <div className={DESIGN === 'v4' ? 'v4-page v4-join' : undefined} style={DESIGN === 'v4' ? { maxWidth: 900 } : { maxWidth: 900, margin: '0 auto', padding: '32px 32px 80px' }}>
+    <div className="v4-page v4-join" style={{ maxWidth: 900 }}>
 
-{DESIGN === 'v4' ? (
       <PageHeader eyebrow="Joining" title="Community roles and your progress"
         subtitle="Every role is earned, not assigned. Here’s the full path: where you are now and what opens up as you grow with the community." />
-) : (<>
-      {/* Header */}
-      <div style={{ marginBottom: 40, maxWidth: 600 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: M5, background: `color-mix(in srgb, ${M5} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${M5} 25%, transparent)`, padding: '3px 10px', borderRadius: 999, marginBottom: 18 }}>
-          {modLabel('05', 'Join', 'Module')}
-        </span>
-        <h1 style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.025em', color: 'var(--ink)', marginBottom: 14 }}>
-          Community roles & your progress
-        </h1>
-        <p style={{ fontSize: 15, color: 'var(--ink-2)', lineHeight: 1.65, margin: 0 }}>
-          Every role is earned, not assigned. Here's the full path — where you are now and what opens up as you grow with the community.
-        </p>
-      </div>
-</>)}
 
       {/* Role cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -624,7 +573,7 @@ export default function JoinClient({
   }
 
   // ── Success state ────────────────────────────────────────────────────────────
-  if (submitted && (DESIGN as string) === 'v4') {
+  if (submitted) {
     return (
       <div className="v4-page" style={{ maxWidth: 760 }}>
         <div className="v4-empty jn4-done">
@@ -636,24 +585,6 @@ export default function JoinClient({
       </div>
     )
   }
-  if (submitted) {
-    return (
-      <div style={{ maxWidth: 880, margin: '0 auto', padding: '26px 32px 80px' }}>
-        <div style={{ maxWidth: 560, textAlign: 'center', margin: '60px auto 0' }}>
-          <div style={{ width: 64, height: 64, borderRadius: '50%', background: `color-mix(in srgb, ${M5} 12%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: M5 }}><V4Icon name="check" size={28} /></div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 12, color: 'var(--ink)' }}>Application submitted</h1>
-          <p style={{ color: 'var(--ink-2)', fontSize: 15, lineHeight: 1.65, marginBottom: 32 }}>Thank you for applying. A steward will read your answers and reach out soon.</p>
-          <button
-            onClick={() => setShowForm(false)}
-            style={{ display: 'inline-block', background: M5, color: '#fff', fontSize: 14, fontWeight: 600, padding: '10px 24px', borderRadius: 8, border: 'none', cursor: 'pointer', textDecoration: 'none' }}
-          >
-            View your progress →
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   // ── Multi-step application form ──────────────────────────────────────────────
   async function handleToggleValue(valueId: string, wasSigned: boolean) {
     if (!userId) return
@@ -673,75 +604,35 @@ export default function JoinClient({
 
   const stepDescriptions = ['Read and sign the community values', 'Get matched with a welcoming buddy', 'Send your application for review']
 
-  if ((DESIGN as string) === 'v4') {
-    return (
-      <div className="v4-page jn4">
-        <button type="button" className="v4-back no-min-height jn4-back" onClick={() => setShowForm(false)}><V4Icon name="left" size={14} />Join</button>
-        <div className="jn4-split">
-          <div className="v4-card jn4-card">
-            <div className="v4-eyebrow">Join · step {step + 1} of {STEPS.length}</div>
-            <div className="jn4-steps" aria-hidden="true">{STEPS.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-            <h1 className="jn4-title">{reapplying ? 'Reapply to the community' : stepDescriptions[step]}</h1>
-            {reapplying && <p className="v4-hint jn4-note">Your previous application wasn’t accepted. Go through the steps again and send a new one.</p>}
-            <ProfileSummary profile={userProfile} />
-            {step === 0 && userId && (
-              <Step1Values userId={userId} values={communityValues} signedIds={signedIds} onToggle={handleToggleValue} onNext={() => setStep(1)} />
-            )}
-            {step === 1 && (
-              <Step2Buddy buddies={buddyProfiles} onBack={() => setStep(0)} onNext={() => setStep(2)} />
-            )}
-            {step === 2 && userId && (
-              <Step3Submit userId={userId} questions={questions} signedCount={signedIds.size} totalValues={communityValues.length} onBack={() => setStep(1)} onSubmitted={() => setSubmitted(true)} />
-            )}
-          </div>
-          <aside className="jn4-aside">
-            {STEPS.map((label, i) => (
-              <div key={label} className={`jn4-row${i === step ? ' on' : ''}${i < step ? ' done' : ''}`}>
-                <span className="jn4-num">{i < step ? <V4Icon name="check" size={14} /> : i + 1}</span>
-                <span><b>{label}</b><small>{stepDescriptions[i]}</small></span>
-              </div>
-            ))}
-          </aside>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div style={{ maxWidth: 880, margin: '0 auto', padding: '26px 32px 80px' }}>
-      <div style={{ marginBottom: 24 }}>
-        <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', fontSize: 13, color: 'var(--ink-4)', fontWeight: 500, cursor: 'pointer', padding: 0, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 5 }}>
-          ← Back to overview
-        </button>
-        <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: M5, background: `color-mix(in srgb, ${M5} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${M5} 25%, transparent)`, padding: '3px 10px', borderRadius: 999, marginBottom: 14 }}>
-          {modLabel('05', 'Join', 'Module')}
-        </span>
-        <h1 style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: 'var(--ink)', marginBottom: 6 }}>
-          {reapplying ? 'Reapply to the community' : 'Become a joining member'}
-        </h1>
-        <p style={{ fontSize: 14, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>
-          Step {step + 1} of {STEPS.length} · {stepDescriptions[step]}
-        </p>
-      </div>
-
-      {reapplying && (
-        <div style={{ background: 'color-mix(in srgb, #f59e0b 8%, var(--bg))', border: '1px solid color-mix(in srgb, #f59e0b 35%, var(--rule))', borderRadius: 10, padding: '12px 16px', marginBottom: 16, fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--ink)' }}>Reapplying</strong> — your previous application was not accepted. Complete the steps below and submit a new one.
+    <div className="v4-page jn4">
+      <button type="button" className="v4-back no-min-height jn4-back" onClick={() => setShowForm(false)}><V4Icon name="left" size={14} />Join</button>
+      <div className="jn4-split">
+        <div className="v4-card jn4-card">
+          <div className="v4-eyebrow">Join · step {step + 1} of {STEPS.length}</div>
+          <div className="jn4-steps" aria-hidden="true">{STEPS.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
+          <h1 className="jn4-title">{reapplying ? 'Reapply to the community' : stepDescriptions[step]}</h1>
+          {reapplying && <p className="v4-hint jn4-note">Your previous application wasn’t accepted. Go through the steps again and send a new one.</p>}
+          <ProfileSummary profile={userProfile} />
+          {step === 0 && userId && (
+            <Step1Values userId={userId} values={communityValues} signedIds={signedIds} onToggle={handleToggleValue} onNext={() => setStep(1)} />
+          )}
+          {step === 1 && (
+            <Step2Buddy buddies={buddyProfiles} onBack={() => setStep(0)} onNext={() => setStep(2)} />
+          )}
+          {step === 2 && userId && (
+            <Step3Submit userId={userId} questions={questions} signedCount={signedIds.size} totalValues={communityValues.length} onBack={() => setStep(1)} onSubmitted={() => setSubmitted(true)} />
+          )}
         </div>
-      )}
-
-      <ProfileSummary profile={userProfile} />
-      <Stepper step={step} />
-
-      {step === 0 && userId && (
-        <Step1Values userId={userId} values={communityValues} signedIds={signedIds} onToggle={handleToggleValue} onNext={() => setStep(1)} />
-      )}
-      {step === 1 && (
-        <Step2Buddy buddies={buddyProfiles} onBack={() => setStep(0)} onNext={() => setStep(2)} />
-      )}
-      {step === 2 && userId && (
-        <Step3Submit userId={userId} questions={questions} signedCount={signedIds.size} totalValues={communityValues.length} onBack={() => setStep(1)} onSubmitted={() => setSubmitted(true)} />
-      )}
+        <aside className="jn4-aside">
+          {STEPS.map((label, i) => (
+            <div key={label} className={`jn4-row${i === step ? ' on' : ''}${i < step ? ' done' : ''}`}>
+              <span className="jn4-num">{i < step ? <V4Icon name="check" size={14} /> : i + 1}</span>
+              <span><b>{label}</b><small>{stepDescriptions[i]}</small></span>
+            </div>
+          ))}
+        </aside>
+      </div>
     </div>
   )
 }

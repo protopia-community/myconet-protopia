@@ -26,7 +26,7 @@ moves to `done/` when every box is ticked.
 Each item is one core release: `npm run upstream` → core PR with a note in `changes/` → `npm run ship`. Sonia
 click-tests the module after Protopia runs it; RTRN gets it with Oscar's next core update.
 
-- [ ] 1. Smallest three: **m06-agreements, m05-join, m08-contributions** (3 switches each). *Sonia's session, started 6 Dec.*
+- [ ] 1. Smallest three: **m06-agreements, m05-join, m08-contributions** (3 switches each). *Sonia's session: core PR regen-Tribe/myconet#221 is open and checked (dry run: v4.167.1, merges cleanly), waiting for Sonia's go to ship and deploy.*
 - [ ] 2. **m19-map, admin, home** (6, 4, 8). Home's old screens (`HomeClient`, `LandingClient`) go entirely.
 - [ ] 3. **m17-org, m04-blueprint** (10, 11). Blueprint (2,249 lines) is split into pieces in the same release.
 - [ ] 4. **m15-bookings, m09-governance** (17, 19).
@@ -40,6 +40,14 @@ click-tests the module after Protopia runs it; RTRN gets it with Oscar's next co
 
 Counts are old-look switches, measured by Oscar on v4.166.7. If a release turns out bigger than one session can
 check, split it: one module per release is the rule, the pairs above are a suggestion.
+
+## Found on the way (6 Dec)
+
+- **`npm run upstream` from Protopia's `main` sends more than the branch's change.** Protopia's `main` holds core files
+  that aren't in core yet (circle guides and role manuals in m17-org, stays work-trade and money in m20-stays,
+  `LEXICON.md`, `design/decisions.md`, with their notes `changes/role-manuals.md` and
+  `changes/stays-work-trade-month-couples-apprentices.md`). Until they reach core, send a cleanup change by applying
+  its own diff to a core checkout (as #221 was), or upstream those two first.
 
 ## Waiting on
 

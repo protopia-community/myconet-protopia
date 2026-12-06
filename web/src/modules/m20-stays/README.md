@@ -101,6 +101,28 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   the Checked route calls `showInMembers`, and an account made after that is shown at once. Admin's Account reads the
   account itself (`admin-server.ts › withAccounts`), not `approved`.
 
+## Applying to the apprentice program (Sonia, 6 Dec: option D)
+
+On only when `stays.apprentice.summary` is set (Protopia's `instance/config.jsonc`; off everywhere else). It's a
+quiet way in, not a third button: one line under the places ("Here for the apprentice program? Read about it") and
+the hours step's "Want to become an apprentice? Read about it". The website's apply button can open it directly with
+`/book?apprentice=1`.
+
+- **Read first, back any time.** `program` shows the summary, price, months, group size and tracks; its left button
+  and the head's link on every later step say **Back to my booking** and return to the exact step with every answer
+  kept (`cameFrom`; "Book a stay instead" when there was no booking yet).
+- **Three short questions** (`apply`): when they could start (the next 6 months or Flexible; guessed from the arrival
+  month), up to 3 tracks (optional), and a scholarship with an optional note. Then the usual details, about you and
+  account, and **Check and send your application**.
+- **An application, not a booking.** The request is a `lead` stay with no dates or place; `answers.apprentice` holds
+  `start`, `tracks`, `scholarship`, `scholarship_note` (`lib/input.ts`; no migration). The guest gets "Your apprentice
+  application", the team "Apprentice application: …". Nobody becomes an apprentice by the form: if it's a yes, the
+  team sets Type to Apprentice (that sets the price), then adds the dates and the place.
+- **Admin:** People shows "Apprentice application" where the place would be, with the start, tracks and scholarship,
+  and an **Apprentice applications** filter chip when there are any.
+- Not done yet: the private page still speaks of a stay request (its words for an application wait on the stay
+  journey change, regen-Tribe/myconet#233).
+
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 
 Once an admin confirms (the room is booked and held `holdDays`), the booker's private page says "Finish booking by
@@ -135,7 +157,8 @@ is checked: **"You're coming!"**, "Pay the rest" while a balance is due, and the
   `food.fromNights` nights or more (0 = any length; a shorter stay keeps the steps, full hours counted as `fromHours`);
   two adults who both do the full hours count twice (`stayPrice(…, { workers })`, floor: their food); an apprentice
   pays `stays.apprentice.perMonth` (food included, no VAT) only once the team sets the stay's type to Apprentice, and
-  the hours step links `stays.apprentice.url` ("Want to become an apprentice?"). Without the notes:
+  the hours step opens the apprentice program (below) when the community describes it, else links `stays.apprentice.url`
+  ("Want to become an apprentice?"). Without the notes:
   the values and `agreements.url`, one "I agree", as before.
 - **The agreements' saved copy** (`lib/agreement-copies.ts`, table `stay_agreement_copies`; 28 Nov, after the token
   lost access and guests agreed to "draft"): every read that works saves the note's text, version and read time when

@@ -34,8 +34,11 @@ export interface StaySettings {
   food: { perDay: number; fromHours: number; fromNights: number; everyHours: number; offPerMonth: number }
   /** Apprentices: `perMonth` for the stay (food included, pro rata past whole months), only once the team sets the
    *  stay's type to Apprentice (stay_staff.guest_type); 0 = no apprentice price. `url`: the program's page, linked
-   *  from the booking's hours step ("Want to become an apprentice?"); empty = no link */
-  apprentice: { perMonth: number; url: string }
+   *  from the booking's hours step ("Want to become an apprentice?"); empty = no link. With `summary` set, the booking
+   *  offers the program as its own short application (book/BookFlow.tsx, "Here for the apprentice program?"): a screen
+   *  about it (`summary`, `months`, `group`, `tracks`, the price and `url`), then a few questions; it lands in People as
+   *  a Lead, and only the team makes someone an apprentice. Empty `summary` = only the link */
+  apprentice: { perMonth: number; url: string; summary: string; months: number; group: string; tracks: string[]; scholarships: boolean }
   /** The name of the button that puts People's grid in the team's own sheet's column order ("Sheet order" when empty) */
   sheetName: string
   /** Where a guest leaves a review (Google, a volunteering site…): the menu's next step asks for one in the two weeks after a
@@ -75,6 +78,11 @@ function read(): StaySettings | null {
       apprentice: {
         perMonth: Number(v.apprentice?.perMonth) > 0 ? Number(v.apprentice?.perMonth) : 0,
         url: typeof v.apprentice?.url === 'string' && /^https:\/\//.test(v.apprentice.url) ? v.apprentice.url : '',
+        summary: typeof v.apprentice?.summary === 'string' ? v.apprentice.summary.trim().slice(0, 400) : '',
+        months: Number(v.apprentice?.months) > 0 ? Math.round(Number(v.apprentice?.months)) : 0,
+        group: typeof v.apprentice?.group === 'string' ? v.apprentice.group.trim().slice(0, 40) : '',
+        tracks: Array.isArray(v.apprentice?.tracks) ? v.apprentice.tracks.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim().slice(0, 60)).slice(0, 12) : [],
+        scholarships: v.apprentice?.scholarships === true,
       },
       sheetName: typeof v.sheetName === 'string' ? v.sheetName.trim().slice(0, 40) : '',
       reviewUrl: typeof v.reviewUrl === 'string' && /^https:\/\//.test(v.reviewUrl) ? v.reviewUrl : '',

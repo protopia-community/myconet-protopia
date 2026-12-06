@@ -28,14 +28,14 @@ click-tests the module after Protopia runs it; RTRN gets it with Oscar's next co
 
 - [x] 1. Smallest three: **m06-agreements, m05-join, m08-contributions**. *Core v4.167.1 (#221), live 6 Dec.*
 - [x] 2. **m19-map, admin, home**. Home's old screens (`HomeClient`, `LandingClient`, `HomeV4`) are gone; `/home` only redirects. *v4.167.2 (#222), live 6 Dec.*
-- [x] 3. **m04-blueprint** *(v4.167.3, #223)* and **m17-org** *(#228, shipping)*. Splitting Blueprint (2,249 lines) is its own release, after item 8.
+- [x] 3. **m04-blueprint** *(v4.167.3, #223)* and **m17-org** *(v4.168.5, #228)*. Live 6 Dec. Splitting Blueprint (2,249 lines) is its own release, after item 8.
 - [x] 4. **m15-bookings, m09-governance**. *v4.168.1 (#225), live 6 Dec.*
 - [x] 5. **m00-dashboard, m14-events**. The Dashboard runs 2 queries instead of 14. *v4.168.2 (#226), live 6 Dec.*
-- [ ] 6. **m01-network, m18-meetings**. *Core PR #227, shipping 6 Dec.*
-- [ ] 7. **m07-ops**. *Core PR #230, ships after #227 and #228.* Splitting Operations (1,191 lines) is its own release.
-- [ ] 8. **The shared shell last: `core/lib`, `core/components`, `app/`**, then `DESIGN` / `DESIGN_REVIEW` themselves. *Draft core PR #231 holds the area; built once #230 is in.*
+- [x] 6. **m01-network, m18-meetings**. *v4.168.3 (#227), live 6 Dec.*
+- [x] 7. **m07-ops**. *v4.168.6 (#230), live 6 Dec.* Splitting Operations (1,191 lines) is its own release.
+- [x] 8. **The shared shell last: `core/lib`, `core/components`, `app/`**, then `DESIGN` / `DESIGN_REVIEW` themselves. *v4.168.7 (#231), live 6 Dec: one menu (`AppSideNav` and `JoinClient` deleted), `"design"` / `"designReview"` no longer read (decision #153). The CSS still scopes under `data-design` / `data-review`, which the layout always sets; unscoping it can ride along with item 11.*
 - [ ] 9. **Helpers and dates:** one `plural`, `initials`, `esc` (tested) and the one date helper from decision 2,
-      every page switched to it.
+      every page switched to it. *Next: survey done (34 `en-US`, 18 `en-GB` date calls; `plural` in five places).*
 - [ ] 10. **Generated database types** (`supabase gen types`) instead of the 121 hand casts.
 - [ ] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
 

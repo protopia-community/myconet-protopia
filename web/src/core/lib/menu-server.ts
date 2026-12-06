@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { isAdmin, isCircleAdmin, isFullMember, isJoiningOrAbove } from './roles'
 import { fmtTaskWhen } from './tasks'
 import { BOOKING_REQUESTS } from './nav'
-import { DESIGN_REVIEW, JOIN_AT_ONCE, NEXT_STEP_MINE } from './instance'
+import { JOIN_AT_ONCE, NEXT_STEP_MINE } from './instance'
 import { JOIN_REVIEWER, loadJoinPath } from './join-path'
 import { loadProfileCompletion, missingLine } from './profile-completion'
 // Protopia core exception (instance/LOCAL-CHANGES.md, behind "stays"): the count of stay requests beside People
@@ -55,74 +55,7 @@ export async function loadMenuState(supabase: SupabaseClient, userId: string | n
     }
   }
 
-  if (DESIGN_REVIEW) return reviewMenuState(supabase, userId, role)
-
-  const lead = isCircleAdmin(role)
-  const [tasksRes, myTaskRes, appsRes, bookingsRes, stays] = await Promise.all([
-    supabase.from('deliverables').select('id', { count: 'exact', head: true }).eq('assignee_id', userId).neq('status', 'done'),
-    isFullMember(role)
-      ? supabase.from('deliverables').select('id, title, project_id, due_date, due_time, projects(title)')
-          .eq('assignee_id', userId).neq('status', 'done')
-          .order('due_date', { ascending: true, nullsFirst: false }).limit(1).maybeSingle()
-      : Promise.resolve({ data: null }),
-    lead ? supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'pending') : Promise.resolve({ count: 0 }),
-    lead ? supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending') : Promise.resolve({ count: 0 }),
-    loadStaysToReview(supabase, userId, role),
-  ])
-  counts.people = stays.count
-  counts.tasks = tasksRes.count ?? 0
-  counts.applications = appsRes.count ?? 0
-  counts.bookings = bookingsRes.count ?? 0
-
-  // Explorer: start joining (or wait for an answer once the application is in)
-  if (!isJoiningOrAbove(role)) {
-    const { data: app } = await supabase.from('applications').select('status').eq('user_id', userId).maybeSingle()
-    const waiting = app?.status === 'pending' || app?.status === 'reviewing'
-    return {
-      next: waiting
-        ? { title: DESIGN_REVIEW ? 'You’ve asked to join' : 'Your application is in', line: `${cap(JOIN_REVIEWER)} reads it and answers you.`, href: '/join' }
-        : { title: 'Start joining', line: 'Joining lets you offer help on tasks and ask to join a circle.', href: '/join' },
-      journey: 0,
-      counts,
-    }
-  }
-
-  // Joining member: the first agreement makes you a member
-  if (!isFullMember(role)) {
-    const { count: waiting } = await supabase.from('collaboration_agreements').select('id', { count: 'exact', head: true })
-      .eq('user_id', userId).eq('status', 'pending')
-    return {
-      next: waiting
-        ? { title: 'Waiting for an answer', line: 'A task lead is reading your agreement.', href: '/agreements' }
-        : { title: 'Your first agreement', line: 'One accepted agreement makes you a member.', href: '/operations' },
-      journey: 1,
-      counts,
-    }
-  }
-
-  // Leads and admins: what's waiting for them first (a new stay request first: nobody has answered it yet)
-  if (counts.people) {
-    return { next: { title: plural(counts.people, 'stay request'), line: 'Waiting for an answer in People.', href: '/admin/people' }, journey: 2, counts }
-  }
-  if (isAdmin(role) && counts.bookings) {
-    return { next: { title: plural(counts.bookings, 'booking request'), line: `Answer them in ${BOOKING_REQUESTS.where}.`, href: BOOKING_REQUESTS.href }, journey: 2, counts }
-  }
-  if (lead && counts.applications) {
-    return { next: { title: plural(counts.applications, 'join application'), line: 'Accept or decline them this week.', href: '/admin/applications' }, journey: 2, counts }
-  }
-
-  // Everyone else: your next task, or a project to help on
-  const t = myTaskRes.data as { id: string; title: string; project_id: string | null; due_date: string | null; due_time: string | null; projects: { title: string } | { title: string }[] | null } | null
-  if (t) {
-    const project = Array.isArray(t.projects) ? t.projects[0] : t.projects
-    const bits = ['Your task', project?.title ? `on ${project.title}` : '', t.due_date ? `· due ${fmtTaskWhen(t.due_date, t.due_time)}` : ''].filter(Boolean)
-    return {
-      next: { title: t.title, line: bits.join(' '), href: t.project_id ? `/operations/${t.project_id}?task=${t.id}` : `/operations?task=${t.id}` },
-      journey: 2,
-      counts,
-    }
-  }
-  return { next: { title: 'Find a task to help on', line: 'Offer what you can give.', href: '/operations' }, journey: 2, counts }
+  return reviewMenuState(supabase, userId, role)
 }
 
 /* ─── The design review's next step (instance/design/ux-review-2026-11-22.html › Onboarding & orientation) ───
@@ -186,9 +119,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
 
   // Explorer: the three join steps. With the design review every step happens inside Start joining, one focused
   // flow (Sonia, 24 Nov; About opens in a new tab from there); without it, the profile is in Edit profile
-  const stepHref = (key: string) => DESIGN_REVIEW
-    ? `/join?step=${key}`
-    : (key === 'profile' ? '/profile/edit' : `/join?step=${key}`)
+  const stepHref = (key: string) => `/join?step=${key}`
   if (!isJoiningOrAbove(role) && JOIN_AT_ONCE) {
     return { next: { title: 'Start joining', line: 'A few short questions, and you’re in.', href: '/join' }, journey: 0, progress: [{ label: 'About you', done: false }], counts }
   }
@@ -196,7 +127,7 @@ async function reviewMenuState(supabase: SupabaseClient, userId: string, role: s
     const path = await loadJoinPath(supabase, userId, role)
     const progress = path.steps.map(x => ({ label: x.label, done: x.done }))
     const waiting = path.application === 'pending' || path.application === 'reviewing'
-    if (waiting) return { next: { title: DESIGN_REVIEW ? 'You’ve asked to join' : 'Your application is in', line: `${cap(JOIN_REVIEWER)} ${DESIGN_REVIEW ? 'welcomes you' : 'answers'} within a week.`, href: '/join' }, journey: 0, progress, counts }
+    if (waiting) return { next: { title: 'You’ve asked to join', line: `${cap(JOIN_REVIEWER)} welcomes you within a week.`, href: '/join' }, journey: 0, progress, counts }
     const short = path.steps.length === 2 ? 'Two short steps.' : 'Three short steps.'
     if (!path.next) return { next: { title: 'Start joining', line: short, href: '/join' }, journey: 0, progress, counts }
     const at = path.steps.indexOf(path.next)

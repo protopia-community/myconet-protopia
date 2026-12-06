@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.8',
+    date: '2026-12-06',
+    title: 'Roles & guides: only guides show as guides; a circle\'s other notes fold into one row',
+    items: ['On a circle\'s Roles & guides tab, only the notes in its guides folder show as guides. The circle\'s other notes (plans, research, references) are in one folded row, Other notes, that opens when you click it.'],
+  },
+  {
     version: 'v4.168.7',
     date: '2026-12-06',
     title: 'Old look cleanup, part 8: the shared shell, and the old look\'s switches',

@@ -17,10 +17,11 @@ export type CircleTask = {
 export type CircleEvent = { id: string; title: string; starts_at: string; all_day: boolean; circle: string; location: string | null }
 export type CircleMeeting = { id: string; title: string | null; meeting_date: string | null; circle: string; team_id?: string | null }
 /**
- * A guide: a note in the circle's folder that isn't a role's. `group` is its topic (first subfolder, null at the top;
- * an older `sops/` folder counts as the top, since there's no separate SOP any more), `sub` any deeper folders
+ * A note in the circle's folder that isn't a role's. It's a guide (`other` false) when it sits in the circle's `guides/`
+ * folder (or an older `sops/`); any other note (plans, research, references) is `other`, folded on the tab. `group` is its
+ * topic (the first subfolder inside guides/, or of the circle's folder for other notes; null at the top), `sub` any deeper folders
  */
-export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind }
+export type CircleGuide = { path: string; name: string; group: string | null; sub: string | null; kind: GuideKind; other: boolean }
 /** One of a role's responsibilities, as its row shows it */
 export type CircleResponsibility = { path: string; slug: string; title: string; summary: string; heldBy: string[]; timeDaily: string | null; timeWeekly: string | null; when: string | null }
 /**
@@ -165,17 +166,18 @@ export async function loadCircleExtras(supabase: SupabaseClient, opts: { signedI
       const { data: { user } } = await supabase.auth.getUser()
       const viewer = user ? await guideViewer(supabase, user.id, opts.openCircle) : { isLead: false, inCircle: false }
       roles = await loadRoles(folder, all.filter(p => roleOf(p, folder)), viewer)
-      // An older sops/ folder's README only lists the notes beside it, which show here anyway
-      guides = all.filter(p => !roleOf(p, folder) && !/^sops\/README\.md$/i.test(p.slice(folder.length + 1))).map(path => {
+      // The guides/ (or an older sops/) folder's README only lists the notes beside it, which show here anyway
+      guides = all.filter(p => !roleOf(p, folder) && !/^(guides|sops)\/README\.md$/i.test(p.slice(folder.length + 1))).map(path => {
         const parts = path.slice(folder.length + 1).split('/')
         const file = parts.pop()!
         const kind = kindOf(path, folder)
-        if (parts[0] === 'sops') parts.shift()
+        const other = !/^(guides|sops)$/i.test(parts[0] ?? '')
+        if (!other) parts.shift()
         const group = parts.length ? readableName(parts[0]) : null
         const sub = parts.length > 1 ? parts.slice(1).map(readableName).join(' / ') : null
         // A topic's README is its introduction
         const name = /^README\.md$/i.test(file) ? `About ${group?.toLowerCase() ?? 'this circle'}` : readableName(file)
-        return { path, name, group, sub, kind }
+        return { path, name, group, sub, kind, other }
       }).sort((a, b) => GROUP_ORDER(a.group) - GROUP_ORDER(b.group) || (a.group ?? '').localeCompare(b.group ?? '') || Number(b.name.startsWith('About ')) - Number(a.name.startsWith('About ')) || (a.sub ?? '').localeCompare(b.sub ?? '') || a.name.localeCompare(b.name))
     } catch { guides = null; roles = null }
   }

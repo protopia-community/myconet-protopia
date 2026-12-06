@@ -117,7 +117,15 @@
     "food": { "perDay": 20, "fromHours": 20, "fromNights": 28, "everyHours": 5, "offPerMonth": 150 },
     // Apprentices (Sonia, 4 Dec): USD 500 a month, food included, no VAT, only once the team sets the stay's Type to
     // Apprentice (the form never makes anyone one). The hours step links the program: "Want to become an apprentice?"
-    "apprentice": { "perMonth": 500, "url": "https://www.protopia.community/apprentice-program" },
+    // Sonia, 6 Dec: the booking offers the program quietly ("Here for the apprentice program?" on the first screen and the
+    // hours step): a screen about it, then its own short application (a Lead in People); "Back to my booking" keeps every
+    // answer. The facts are the website's (protopia.community/apprentice-program, 6 Dec); months: its "6 months minimum"
+    "apprentice": {
+      "perMonth": 500, "url": "https://www.protopia.community/apprentice-program",
+      "summary": "Six months of discovery, learning and leadership: learn every part of an off-grid co-living, arts and community centre by doing it, then lead. Apprentices who finish may stay on with real responsibilities.",
+      "months": 6, "group": "3–5 people", "scholarships": true,
+      "tracks": ["Creative cooking", "Permaculture", "Natural building", "Hospitality", "Wellness & relationships", "Content & outreach", "Resource management", "Research & development"]
+    },
     // The People grid's button that puts the columns in the order of Alban's Protopia_CRM sheet (core default: "Sheet order")
     "sheetName": "Alban's sheet",
     // Where a guest leaves a review (Google, Workaway…), https only. The menu's next step asks for one in the two weeks

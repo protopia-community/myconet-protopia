@@ -96,7 +96,7 @@ export function cell(r: ContactRow, c: Col, forExport = false): string {
     // Booked before: blank like To be paid (the money is in the team's sheet), not "$0"
     case 'paid': return s && !x?.elsewhere ? cash(x?.paid, s.currency, forExport) : ''
     case 'toBePaid': return cash(x?.toBePaid, s?.currency, forExport)
-    case 'room': return s?.room ?? ''
+    case 'room': return s?.room ?? (s?.application ? 'Apprentice application' : '')
     case 'roomType': return x?.roomType ?? ''
     case 'gender': return x?.gender ?? ''
     case 'source': return r.cameFrom ?? ''

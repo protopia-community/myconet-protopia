@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.5',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 3b: Circles',
+    items: ['Behind the scenes: the Circles pages keep only the current look. Nothing changes on screen.'],
+  },
+  {
     version: 'v4.168.4',
     date: '2026-12-06',
     title: 'Stays: fixes from the end-to-end test',

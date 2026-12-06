@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.170.1',
+    date: '2026-12-06',
+    title: 'Phone fixes: Members\' Discover tab, the calendar bar on small phones, no zoom on forms',
+    items: ['On a phone, Members\' Discover tab (and My offers, My requests, My profile) shows clearly as the view you\'re on.', 'On the smallest phones the calendar\'s Filter button fits on the screen again.', 'Tapping a field in Change password and older forms no longer zooms the page on an iPhone.'],
+  },
+  {
     version: 'v4.170.0',
     date: '2026-12-06',
     title: 'Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form',

@@ -5,6 +5,24 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.170.1 — 2026-12-06 — Phone fixes: Members' Discover tab, the calendar bar on small phones, no zoom on forms
+
+Sonia: "test for mobile and desktop visual side and vp optimization for mobile screens". A sweep of every page a
+signed-in explorer sees at 320, 375, 768, 1024 and 1280 px found no page that scrolls sideways, and four faults:
+
+- **Members More button** (`m01-network/members-v4.css`): on a view inside More (on a phone also Discover) the button
+  had white text on no fill. `v4-review.css`'s "tabs that aren't on have no fill" rule (`.mbv__tab:not(.on)`) outranked
+  the members rules; they now carry `.mbv` so they win.
+- **Calendar bar at 320–360 px** (`m14-events/calendar-review.css`): the Filter button ran 16 px past the edge; the row's
+  gaps and the view buttons' padding tighten below 361 px.
+- **Fields under 16 px on phones** (`app/v4-mobile.css`): the 16 px rule lost to `v4-review.css`'s inline font-size bridge,
+  so fields with an inline 9–15.5 px size (Change password) stayed at 11–15 px and iOS zoomed on focus. It now uses
+  `:not(#_)` to outrank it.
+- **Shell height** (`app/globals.css`): the app frame and the old drawer use `100dvh` after `100vh`, so the frame matches
+  the visible screen while a phone browser's bars are showing.
+
+No migration.
+
 ## v4.170.0 — 2026-12-06 — Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form
 
 **Your stay shows five steps, and its to-do is your next step.** Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but

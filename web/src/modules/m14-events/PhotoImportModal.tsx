@@ -9,6 +9,7 @@ import type { PhotoEvent } from '@/app/api/events/photo/route'
 import { addDays, sameDay, startOfDay, startOfWeek, WEEK_LABELS } from './lib/calendar'
 import { canCreateKind, EVENT_KINDS, KIND_META } from './lib/permissions'
 import { EVENT_SELECT, toEvent } from './lib/queries'
+import { plural } from '@/core/lib/format'
 
 /**
  * Add events from a photo of the schedule board: the AI reads the board (/api/events/photo),
@@ -163,7 +164,7 @@ export function PhotoImportModal({ events, role, userId, circleNames, onClose, o
       } catch { /* the event is posted; Google just missed this one */ }
     }
     setBusy(null); setProgress('')
-    onAdded(added, `Added ${added.length} event${added.length === 1 ? '' : 's'}${inGoogle ? `, ${inGoogle === added.length ? 'and' : `${inGoogle} of them`} to Google Calendar` : ''}`)
+    onAdded(added, `Added ${plural(added.length, 'event')}${inGoogle ? `, ${inGoogle === added.length ? 'and' : `${inGoogle} of them`} to Google Calendar` : ''}`)
   }
 
   const kinds = EVENT_KINDS.filter(k => k !== 'task' && canCreateKind(k, role))
@@ -243,7 +244,7 @@ export function PhotoImportModal({ events, role, userId, circleNames, onClose, o
           {error && <p style={{ fontSize: 13, color: 'var(--danger, #dc2626)', margin: 0 }}>{error}</p>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={add} disabled={!!busy || !ticked} style={{ ...primaryBtn, opacity: busy || !ticked ? 0.6 : 1 }}>
-              {busy === 'add' ? 'Adding…' : `Add ${ticked} event${ticked === 1 ? '' : 's'}`}
+              {busy === 'add' ? 'Adding…' : `Add ${plural(ticked, 'event')}`}
             </button>
             <button onClick={() => { setRows(null); setError('') }} disabled={!!busy} style={{ ...primaryBtn, background: 'var(--surface)', color: 'var(--ink-2)', border: '1px solid var(--rule)' }}>
               Back to the photo

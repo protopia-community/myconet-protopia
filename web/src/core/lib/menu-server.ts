@@ -8,6 +8,7 @@ import { loadProfileCompletion, missingLine } from './profile-completion'
 // Protopia core exception (instance/LOCAL-CHANGES.md, behind "stays"): the count of stay requests beside People
 import { loadStaysToReview } from '@/modules/m20-stays/lib/review-count'
 import { STAY_SETTINGS } from '@/modules/m20-stays/lib/config'
+import { plural } from '@/core/lib/format'
 import { stayButton, type MyStay } from '@/modules/m20-stays/lib/my-stay'
 import { STAY_STEPS, type StayPos } from '@/modules/m20-stays/lib/journey'
 
@@ -46,7 +47,6 @@ export interface MenuState {
   me?: { name: string; avatar: string | null; username: string | null; tier?: string | null } | null
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /**
  * Their stay, when it needs something from them (Sonia, 6 Dec, option C of the stay journey): Finish booking by <date>,

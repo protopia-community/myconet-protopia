@@ -13,6 +13,7 @@ import { InlineIcon } from '@/core/components/v4'
 // Moved to lib/colors.ts so the design-review cards can share them; re-exported for the existing imports
 export { eventColor, categoryColor } from './lib/colors'
 import { eventColor, categoryColor } from './lib/colors'
+import { fmtDate } from '@/core/lib/format'
 
 function EventChip({ event, onOpen, showTime = true }: { event: CalendarEvent; onOpen: (id: string) => void; showTime?: boolean }) {
   const color = eventColor(event)
@@ -228,7 +229,7 @@ function WeekGrid({ anchor, events, now, onOpen }: {
               <div key={h} style={{ height: HOUR_PX, position: 'relative' }}>
                 {h > 0 && (
                   <span style={{ position: 'absolute', top: -7, right: 6, fontSize: 10, color: 'var(--ink-4)', whiteSpace: 'nowrap' }}>
-                    {new Date(2000, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' })}
+                    {fmtDate(new Date(2000, 0, 1, h), 'hour')}
                   </span>
                 )}
               </div>

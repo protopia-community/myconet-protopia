@@ -9,6 +9,7 @@ import { isJoiningOrAbove } from '@/core/lib/roles'
 import Link from 'next/link'
 import { createClient } from '@/core/lib/supabase/client'
 import { layerVotes, evalLayers, RULE, PEOPLE_CHECKS, APPROVE_AT, type Vote } from '@/core/lib/proposal-checks'
+import { fmtDate, plural } from '@/core/lib/format'
 
 type Proposal = {
   id: string
@@ -63,7 +64,7 @@ function votingLabel(closes_at: string | null): string {
   if (!closes_at) return 'Voting'
   const days = Math.floor((new Date(closes_at).getTime() - Date.now()) / 86400000)
   if (days <= 0) return 'Voting · last day'
-  return `Voting · ${days} day${days === 1 ? '' : 's'} left`
+  return `Voting · ${plural(days, 'day')} left`
 }
 
 /**
@@ -393,7 +394,7 @@ export default function GovernanceClient({
                   <span className="gv4-track"><i style={{ width: `${(passed / PEOPLE_CHECKS) * 100}%` }} className={isLive ? 'live' : undefined} /><em style={{ left: `${(APPROVE_AT / PEOPLE_CHECKS) * 100}%` }} /></span>
                   <small>{isLive ? 'Approved' : `Approved at ${APPROVE_AT} of ${PEOPLE_CHECKS}`}</small>
                 </div>
-                <p className="gv4-prose">Proposed by {displayName(sel.proposer)} · {new Date(sel.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.</p>
+                <p className="gv4-prose">Proposed by {displayName(sel.proposer)} · {fmtDate(sel.created_at, 'day')}.</p>
                 </Part>
                 {sel.description && <Part a="desc"><div className="v4-sec gv4r-deshead"><h2>The proposal</h2></div><p className="gv4-prose gv4-desc">{sel.description}</p></Part>}
                 {isLive && <Part a="live"><div className="v4-card v4-note gv4-live"><Icon name="check" /><span><b>Approved.</b> This proposal is now a decision. Work can begin.</span></div></Part>}

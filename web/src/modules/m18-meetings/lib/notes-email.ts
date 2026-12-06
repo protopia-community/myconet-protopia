@@ -10,6 +10,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from './smtp'
 import type { NotesTask } from '../types'
+import { esc } from '@/core/lib/format'
 
 const MAX_RECIPIENTS = 30
 
@@ -50,7 +51,6 @@ export async function notesRecipients(admin: SupabaseClient, circles: string[]):
   return { emails: [...new Set(emails.filter((e): e is string => !!e))].slice(0, MAX_RECIPIENTS), leadCount }
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
 export function buildNotesEmail(m: EmailInput) {
   const link = `${m.appUrl}/meetings/${m.id}`

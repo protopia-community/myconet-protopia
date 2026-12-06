@@ -24,6 +24,7 @@ import { buildNote, buildTranscript, deleteFile, legacyNotePaths, listPaths, not
 import type { FirefliesNotes } from './fireflies'
 import { requestBoardReview } from '@/modules/m07-ops/lib/board-review'
 import { buildNotesEmail, notesEmailOn, notesRecipients, sendEmails } from './notes-email'
+import { fmtDate } from '@/core/lib/format'
 
 const ACTOR = 'meeting-pipeline'
 const OPEN_PROJECT = ['pending', 'backlog', 'in_progress', 'review']
@@ -238,7 +239,7 @@ export async function processMeeting(
       if (!emails.length) {
         email = { sent: 0, error: leadCount ? 'The leads have no email on their accounts' : 'No circle lead with an account yet' }
       } else {
-        const when = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(m.meeting_date ?? m.created_at))
+        const when = fmtDate(m.meeting_date ?? m.created_at, 'weekdayYear', { timeZone })
         const mail = buildNotesEmail({
           id: meetingId, title, when,
           circleName: meetingCircle ? circleName(meetingCircle) : null,

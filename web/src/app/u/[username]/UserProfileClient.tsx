@@ -9,6 +9,7 @@ import { COMMUNITY_NAME } from '@/core/lib/instance'
 import ProfileReview from '@/modules/m01-network/ProfileReview'
 import { useCircles } from '@/core/components/CirclesProvider'
 import { Button, Icon as V4Icon, Tag } from '@/core/components/v4'
+import { fmtDate } from '@/core/lib/format'
 
 interface ProfileData {
   id: string; username: string; first_name: string | null; last_name: string | null
@@ -655,9 +656,9 @@ export default function UserProfileClient({ profile: p, bio, offers, requests, i
                     <div style={{ fontFamily: 'var(--display)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginBottom: 3 }}>{t.location}</div>
                     {(t.startDate || t.endDate) && (
                       <div style={{ fontSize: 12.5, color: 'var(--ink-4)', marginBottom: t.notes ? 4 : 0 }}>
-                        {t.startDate && new Date(t.startDate).toLocaleDateString('en', { month: 'short', year: 'numeric' })}
+                        {t.startDate && fmtDate(t.startDate, 'monthYear')}
                         {t.startDate && t.endDate && ' – '}
-                        {t.endDate && new Date(t.endDate).toLocaleDateString('en', { month: 'short', year: 'numeric' })}
+                        {t.endDate && fmtDate(t.endDate, 'monthYear')}
                       </div>
                     )}
                     {t.notes && <p style={{ fontSize: 13, color: 'var(--ink-3)', margin: 0 }}>{t.notes}</p>}

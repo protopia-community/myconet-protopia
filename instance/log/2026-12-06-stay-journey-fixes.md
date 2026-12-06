@@ -2,8 +2,8 @@
 
 Sonia, through the parent session: "Yes, fix them", about the findings in `2026-12-06-stay-test-cleanup.md`.
 
-**Core PR [regen-Tribe/myconet#229](https://github.com/regen-Tribe/myconet/pull/229)** (open, not shipped; change
-note `changes/stay-journey-fixes.md`, patch):
+**Core PR [regen-Tribe/myconet#229](https://github.com/regen-Tribe/myconet/pull/229)**, shipped as **v4.168.4** and live
+(see `2026-12-06-core-v4-168-4.md`):
 - `/stay/me` no longer makes a private link when a page loads it ahead of a click.
 - A last-minute stay's hold, and so its "deposit by" date, ends on the arrival day at the latest.
 - "We'll remind you 3 days before" only when arrival is more than 3 days away; closer, the arrival date.
@@ -17,8 +17,7 @@ note `changes/stay-journey-fixes.md`, patch):
 
 **Private links cleared (live database):** 250 never-opened links deleted. Rule: every opened link kept, and each
 person's newest unopened one (an emailed link may be the one they have). Only for people with a real account who have
-signed in (all 8 who had links), so the Your stay button still gets them in. Left: 35 links. Until #229 is live, new
-ones pile up again (about 40 a day).
+signed in (all 8 who had links), so the Your stay button still gets them in. Left: 35 links.
 
 **The emails of 4 Dec:** stay emails go through Gmail's SMTP from `protopiaregenhood@gmail.com` (not Resend), and Gmail
 accepted every one (the stay log has no failure). In Sonia's mailbox (the Gmail connector, which can't see Spam): of the
@@ -33,4 +32,6 @@ protopiaregenhood's inbox for bounce messages.
 - The "Draft" badge on both agreements: remove it (mark them in force) before real guests sign, or keep it until Alban
   and a lawyer have read the stay agreement?
 
-**Going live:** after Sonia's go, `npm run ship -- 229`, then deploy and check. Not done yet.
+**Live:** Sonia: "Yes, ship it". `npm run ship -- 229` merged it (df849dc), tagged v4.168.4, merged update PR #357 and
+deployed. Checked on the live portal: `/api/version` says v4.168.4; `/stay/me` with a prefetch header answers 204 (no
+link), without one it still redirects.

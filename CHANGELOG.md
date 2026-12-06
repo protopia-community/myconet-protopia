@@ -5,6 +5,20 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.1 — 2026-12-06 — Old look cleanup, part 4: Bookings and Governance
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 4). Both
+communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M15 Bookings** (`BookingsClient.tsx`, `BookingsV4.tsx`, `ItemModal.tsx`, `ItemFormModal.tsx`): the old page, the
+  old item window and the old item form are gone, with their styles and `BookingRow`. What the design review chose is
+  now always on: the Places page for everyone but admins, readable tag names, "Book … from Places".
+- **M09 Governance** (`GovernanceClient.tsx`): the old two-pane page, the old proposal list, the old check tiles and
+  pills, `StatusPill`, `VoteButton`, `timeLeft` and the old "Members vote" note are gone. The review's Voting ·
+  Decided tabs, the check names in LEXICON.md's words and Decline (not Reject) are always on.
+
+No migration. About 1,500 lines removed.
+
 ## v4.168.0 — 2026-12-06 — Circles keep their roles, responsibilities and guides, written in the portal or the second brain; Stays: work-trade from a month, couples on work-trade, and the apprentice price
 
 **Circles keep their roles, responsibilities and guides, written in the portal or the second brain.** Sonia (1 Dec): "a better way to upload and edit manuals for circle and subcircle leads - currently there is no way to

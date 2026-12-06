@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.172.1',
+    date: '2026-12-06',
+    title: 'Your stay\'s private page fits the screen',
+    items: ['On a phone, your stay\'s page keeps its button on screen, just above the menu. On a computer, the page starts right under the five steps.'],
+  },
+  {
     version: 'v4.172.0',
     date: '2026-12-06',
     title: 'Database types: every query knows its columns; One date format, and shared helpers',

@@ -57,7 +57,11 @@ check, split it: one module per release is the rule, the pairs above are a sugge
 
 ## Waiting on
 
-- **Oscar:** only an objection to the date format, if he has one. Nothing else in the cleanup waits on him.
+- ~~**Oscar:** only an objection to the date format, if he has one.~~ **Oscar, 6 Dec: "date is fine."** Nothing in the cleanup waits on him.
+- **RTRN runs v4.170.0** (6 Dec, Oscar's session): all of items 1–8 are on both communities.
+- **Heads-up for core (small):** with Next.js 16.5, every build adds `import "./.next/types/root-params.d.ts";` to
+  `web/next-env.d.ts`, so a community's `npm run deploy` stops on "uncommitted changes" after its first build. Commit
+  that one line in core (or ignore the file) with item 9 or 10.
 - **Sonia:** a click-test after each release. No other decision is open.
 - **Oscar's assistant work** (create, change, delete across the tables a person may write) starts after the cleanup
   reaches the modules it needs, and after Oscar and Sonia talk it through.

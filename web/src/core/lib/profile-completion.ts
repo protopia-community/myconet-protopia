@@ -1,6 +1,6 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { COMMUNITY_NAME, HOSTING_QUESTIONS } from './instance'
 import { loadHostingFacts, type HostingFacts } from './hosting-questions'
+import type { Db } from '@/core/types/database'
 
 /**
  * How complete someone's profile is, and what's missing first. The same eleven checks as the top bar's
@@ -30,7 +30,7 @@ const BASE_CHECKS: Check[] = [
   ['your values', (_p, b) => !!b?.values_principles],
   ['your goals', (_p, b) => !!b?.goals],
   ['what you’re looking for', (_p, _b, _o, requests) => requests > 0],
-  ['places you’re travelling', (_p, b) => (b?.places_traveling?.length ?? 0) > 0],
+  ['places you’re travelling', (_p, b) => Array.isArray(b?.places_traveling) && b.places_traveling.length > 0],
 ]
 const HOSTING_CHECKS: Check[] = [
   [`what brings you to ${COMMUNITY_NAME}`, (_p, _b, _o, _r, h) => !h || h.brings],
@@ -41,7 +41,7 @@ const HOSTING_CHECKS: Check[] = [
 const CHECKS: Check[] = HOSTING_QUESTIONS ? [...BASE_CHECKS.slice(0, 8), ...HOSTING_CHECKS, ...BASE_CHECKS.slice(8)] : BASE_CHECKS
 
 type Row = { first_name?: string | null; avatar_url?: string | null; headline?: string | null; city?: string | null; user_types?: string[] | null } | null
-type Bio = { values_principles?: string | null; skills?: string[] | null; goals?: string | null; places_traveling?: unknown[] | null } | null
+type Bio = { values_principles?: string | null; skills?: string[] | null; goals?: string | null; places_traveling?: unknown } | null
 
 export function computeProfileCompletion(p: Row, b: Bio, offers: number, requests: number, hosting?: HostingFacts | null): ProfileCompletion {
   const results = CHECKS.map(([label, ok]) => [label, ok(p, b, offers, requests, hosting)] as const)
@@ -49,7 +49,7 @@ export function computeProfileCompletion(p: Row, b: Bio, offers: number, request
   return { pct: Math.round(done / CHECKS.length * 100), missing: results.filter(([, ok]) => !ok).map(([label]) => label) }
 }
 
-export async function loadProfileCompletion(supabase: SupabaseClient, userId: string): Promise<ProfileCompletion> {
+export async function loadProfileCompletion(supabase: Db, userId: string): Promise<ProfileCompletion> {
   const [p, b, offers, requests, hosting] = await Promise.all([
     supabase.from('user_profiles').select('first_name, avatar_url, headline, city, user_types').eq('id', userId).maybeSingle(),
     supabase.from('user_bio').select('values_principles, skills, goals, places_traveling').eq('user_id', userId).maybeSingle(),
@@ -57,7 +57,7 @@ export async function loadProfileCompletion(supabase: SupabaseClient, userId: st
     supabase.from('user_requests').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_active', true),
     HOSTING_QUESTIONS ? loadHostingFacts(supabase, userId) : null,
   ])
-  return computeProfileCompletion(p.data as Row, b.data as Bio, offers.count ?? 0, requests.count ?? 0, hosting)
+  return computeProfileCompletion(p.data, b.data, offers.count ?? 0, requests.count ?? 0, hosting)
 }
 
 /** "Add a photo and what you offer": the first two missing things, as one short line */

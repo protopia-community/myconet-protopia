@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.172.0',
+    date: '2026-12-06',
+    title: 'Database types: every query knows its columns; One date format, and shared helpers',
+    items: ['Saving an offer without a category no longer fails without a word (Edit profile, Offers).', 'Dates read the same on every page and in emails, day first: "5 Dec", "Fri 5 Dec", "5 Dec 2026" when the year matters.', 'Times use the 24-hour clock ("14:30"), and a week or a stay reads "5–12 Dec 2026".', 'A deadline no longer shows as the day before for people west of the community.'],
+  },
+  {
     version: 'v4.171.0',
     date: '2026-12-06',
     title: 'One date format, and shared helpers',

@@ -131,7 +131,7 @@ export default function GovernanceClient({
       .eq('proposal_id', selectedId)
       .order('created_at', { ascending: true })
       .then(({ data }) => {
-        setComments(prev => ({ ...prev, [selectedId]: (data ?? []) as unknown as Comment[] }))
+        setComments(prev => ({ ...prev, [selectedId]: (data ?? []) }))
         setLoadingComments(false)
       })
   }, [selectedId])
@@ -197,7 +197,7 @@ export default function GovernanceClient({
       .select('id, content, created_at, user:user_profiles!proposal_comments_user_id_fkey(username, first_name, last_name)')
       .single()
     if (data) {
-      setComments(prev => ({ ...prev, [selectedId]: [...(prev[selectedId] ?? []), data as unknown as Comment] }))
+      setComments(prev => ({ ...prev, [selectedId]: [...(prev[selectedId] ?? []), data] }))
       setNewComment('')
     }
     setPostingComment(false)
@@ -222,8 +222,8 @@ export default function GovernanceClient({
         votes:proposal_votes(vote, user_id, layer, voter:user_profiles!proposal_votes_user_id_fkey(role))`)
       .single()
     if (data) {
-      setProposals(prev => [data as unknown as Proposal, ...prev])
-      setSelectedId((data as unknown as Proposal).id)
+      setProposals(prev => [data, ...prev])
+      setSelectedId((data).id)
     }
     setShowNew(false); setNewTitle(''); setNewDesc(''); setNewDays('7')
     setSubmitting(false)

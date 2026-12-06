@@ -7,10 +7,10 @@
  * On when meetings.notesEmail is set (MEETINGS_EMAIL_FROM, MEETINGS_SMTP_HOST…) and the
  * MEETINGS_SMTP_PASSWORD secret exists. One email per person, so nobody sees anyone else's address.
  */
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { smtpSendAll } from './smtp'
 import type { NotesTask } from '../types'
 import { esc } from '@/core/lib/format'
+import type { Db } from '@/core/types/database'
 
 const MAX_RECIPIENTS = 30
 
@@ -32,7 +32,7 @@ export interface EmailInput {
 }
 
 /** Leads of the circles involved (circle_lead or admin with the circle in lead_circles) and the alwaysTo usernames */
-export async function notesRecipients(admin: SupabaseClient, circles: string[]): Promise<{ emails: string[]; leadCount: number }> {
+export async function notesRecipients(admin: Db, circles: string[]): Promise<{ emails: string[]; leadCount: number }> {
   const ids = new Set<string>()
   let leadCount = 0
   if (circles.length) {

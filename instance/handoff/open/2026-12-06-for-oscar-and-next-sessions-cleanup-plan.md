@@ -34,9 +34,14 @@ click-tests the module after Protopia runs it; RTRN gets it with Oscar's next co
 - [x] 6. **m01-network, m18-meetings**. *v4.168.3 (#227), live 6 Dec.*
 - [x] 7. **m07-ops**. *v4.168.6 (#230), live 6 Dec.* Splitting Operations (1,191 lines) is its own release.
 - [x] 8. **The shared shell last: `core/lib`, `core/components`, `app/`**, then `DESIGN` / `DESIGN_REVIEW` themselves. *v4.168.7 (#231), live 6 Dec: one menu (`AppSideNav` and `JoinClient` deleted), `"design"` / `"designReview"` no longer read (decision #153). The CSS still scopes under `data-design` / `data-review`, which the layout always sets; unscoping it can ride along with item 11.*
-- [ ] 9. **Helpers and dates:** one `plural`, `initials`, `esc` (tested) and the one date helper from decision 2,
-      every page switched to it. *Next: survey done (34 `en-US`, 18 `en-GB` date calls; `plural` in five places).*
-- [ ] 10. **Generated database types** (`supabase gen types`) instead of the 121 hand casts.
+- [x] 9. **Helpers and dates:** one `plural`, `initials`, `esc` (tested) and the one date helper from decision 2,
+      every page switched to it. *Done: v4.171.0 (core #235), live 6 Dec. `fmtDate` / `fmtDateRange` in
+      `core/lib/format.ts`, decision #155, `npm test` runs in CI; `toLocaleDateString` is a lint error outside it.*
+- [x] 10. **Generated database types** (`supabase gen types`) instead of the 121 hand casts. *Done: v4.172.0
+      (core #238), live 6 Dec. `npm run db:types`, typed clients, helpers take `Db`; 104 casts gone (45 left say a
+      jsonb shape or a check-constrained value). Found: an offer without a category never saved (fixed), and
+      `profile_details()` (decision #71's limit on city / country / kinds of people) was never written as a migration:
+      still to do, as its own change.*
 - [ ] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
 
 **How items 5–8 are done (for the next session):** a codemod sets `DESIGN = 'v4'` and `DESIGN_REVIEW = true` and folds
@@ -59,9 +64,10 @@ check, split it: one module per release is the rule, the pairs above are a sugge
 
 - ~~**Oscar:** only an objection to the date format, if he has one.~~ **Oscar, 6 Dec: "date is fine."** Nothing in the cleanup waits on him.
 - **RTRN runs v4.170.0** (6 Dec, Oscar's session): all of items 1–8 are on both communities.
-- **Heads-up for core (small):** with Next.js 16.5, every build adds `import "./.next/types/root-params.d.ts";` to
-  `web/next-env.d.ts`, so a community's `npm run deploy` stops on "uncommitted changes" after its first build. Commit
-  that one line in core (or ignore the file) with item 9 or 10.
+- ~~**Heads-up for core (small):** next-env.d.ts~~ **Done in v4.171.0**: core commits the `root-params.d.ts` line.
+- **RTRN, for Oscar:** v4.171.0 changes `.github/workflows/lint.yml` (Node 24, a Tests step), and the Core update
+  workflow's token may not push workflow files, so its update PR fails. Protopia's was opened by hand (#366, with a
+  `gh` login that has the `workflow` scope). RTRN's v4.171.0 update needs the same once; v4.172.0 doesn't touch it.
 - **Sonia:** a click-test after each release. No other decision is open.
 - **Oscar's assistant work** (create, change, delete across the tables a person may write) starts after the cleanup
   reaches the modules it needs, and after Oscar and Sonia talk it through.

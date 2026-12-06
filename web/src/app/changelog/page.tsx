@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.167.2',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 2: Map, Admin and Home',
+    items: ['Behind the scenes: the Map, Admin and Home keep only the current look. The old long Home tour (/home?tour=1) is gone; /home takes you to your Dashboard, or to the Welcome when you\'re signed out.'],
+  },
+  {
     version: 'v4.167.1',
     date: '2026-12-06',
     title: 'Old look cleanup, part 1: Agreements, Join and Achievements',

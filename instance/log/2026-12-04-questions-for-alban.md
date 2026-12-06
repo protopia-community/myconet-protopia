@@ -15,7 +15,8 @@ was changed. Each question was first checked against the code, the config, Key F
    arrive (`2026-12-01-payments-inbox.md`).
 2. **Update Key Facts** (his sheet; not ours to edit) to match the decisions below: the 5-hour discount, half
    volunteers, a volunteer in a private room, a couple both at 20 h, no VAT on food, partial weeks capped at a month,
-   laundry $5/kg, the balance before arrival.
+   laundry $5/kg, the balance before arrival. Plus one check (from `2026-12-05-pr-341-stays-pricing-live.md`): does
+   the $1,200 dorm month include food? The work-trade price assumes it does.
 3. **Orientation guide:** check-out time ("12:00 AM": noon?); used linen on departure (room or Honey House);
    emergencies, compost toilets, the Berkey filter.
 4. **Website:** Alban makes the Wix edits from one list, protopia-second-brain `marketing/wix-changes-for-alban.md`
@@ -25,11 +26,11 @@ was changed. Each question was first checked against the code, the config, Key F
 
 - **Extra days:** the daily rate, but never more than a month (27 dorm nights = $1,200). Already how `estimateStay` works.
 - **Under 20 h:** $150 off a month for every 5 h a week is final (half volunteer in the dorm: $900 a month).
-- **Work-trade (20 h):** no VAT on food (as built) · a couple who both do 20 h both count: food for two (**to build**;
-  today one dorm bed off, food for one) · food-only only from 1 month, shorter stays at the normal price (**to build**;
-  today from 1 night) · a volunteer in a private room pays the difference (as built).
-- **Apprentices:** $500 a month, only once the team approves someone as an apprentice; the form can't make anyone one.
-  A "Want to become an apprentice? Read more" note in the booking flow (**to build**).
+- **Work-trade (20 h):** no VAT on food · food-only only from 28 nights, shorter stays get the 5-hour discount
+  (**live**, #341) · a couple who both do 20 h both count (in the price function, **not wired**: a stay stores one
+  person's hours) · a volunteer in a private room pays the difference.
+- **Apprentices:** $500 a month, only once the team sets the stay's Type to Apprentice (**live**, #341). How the
+  booking offers the program ("Want to become an apprentice? Read more"): three options drawn, waiting on Sonia's pick.
 - **Prices for two:** $660 / $920 a week are Key Facts' (Rates, confirmed 11 Oct). The Bamboo house is priced as a
   Glass house cabin (as in `20261230900000_protopia_stay_prices.sql`).
 - **Stay documents** (for the second brain's `hospitality/orientation-guide.md`): guests may help but don't have to,

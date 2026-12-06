@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { MEMBER_TIERS } from './instance'
+import { fmtDate } from '@/core/lib/format'
 
 /**
  * Member tiers (supabase/migrations/20270108000000_member_tiers.sql; Sonia, 28 Nov 2026). Where someone is, read
@@ -70,7 +71,7 @@ export async function loadStayedLine(supabase: SupabaseClient, profileId: string
   return { line: rows.map(r => monthSpan(r.from_month, r.to_month)).join(' · '), nowHere: rows.some(r => r.now_here) }
 }
 
-const MONTH = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
+const MONTH = (iso: string) => fmtDate(`${iso}T12:00:00Z`, 'month', { timeZone: 'UTC' })
 const YEAR = (iso: string) => iso.slice(0, 4)
 
 /** Mar 2026 · Mar–May 2026 · Nov 2026–Jan 2027 */
@@ -81,7 +82,7 @@ export function monthSpan(from: string, to: string): string {
 }
 
 /** 12 Jan */
-export const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+export const dayMonth = (iso: string) => fmtDate(`${iso}T12:00:00Z`, 'day', { timeZone: 'UTC' })
 
 /** Where you stand, in one sentence for the Dashboard: "You're on site until 12 Jan." */
 export function standingLine(t: MyTier, community: string): string {

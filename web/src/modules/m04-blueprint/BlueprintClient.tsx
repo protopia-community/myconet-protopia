@@ -24,6 +24,7 @@ import { setBrandingImage } from '@/modules/m04-blueprint/lib/branding-upload'
 import { FOUND_CIRCLES_KEY, type FoundCircle } from '@/modules/m04-blueprint/lib/circle-setup'
 import { crawlSite, SITE_MAX_PAGES, type SiteCrawl } from '@/modules/m04-blueprint/lib/site-crawl'
 import '@/modules/m04-blueprint/wizard.css'
+import { fmtDate, plural } from '@/core/lib/format'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -749,7 +750,7 @@ function ImportModal({ onClose, onApply, currentValues, scope, canSetBranding = 
                 <button className="btn btn-primary" onClick={handleApply} disabled={applying}>
                   {scope?.circles ? (foundList.length ? 'Review in Circles step →' : 'Close')
                     : applying ? 'Saving…'
-                    : `Apply ${Object.values(acceptedKeys).filter(Boolean).length} answers${brandingCount ? ` + ${brandingCount} image${brandingCount === 1 ? '' : 's'}` : ''} →`}
+                    : `Apply ${Object.values(acceptedKeys).filter(Boolean).length} answers${brandingCount ? ` + ${plural(brandingCount, 'image')}` : ''} →`}
                 </button>
               </div>
             </div>
@@ -1536,7 +1537,7 @@ function downloadMarkdown(values: Values) {
   const D = FW_DATA
   const pillarScores = computePillarScores(values)
   const overall = Object.values(pillarScores).reduce((a, b) => a + b, 0) / 5
-  const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+  const today = fmtDate(new Date(), 'longYear')
   const projectName = (values.project_name as string) || 'Untitled Regenerative Neighborhood'
 
   let md = `# ${projectName}\n\n`
@@ -1669,7 +1670,7 @@ function DocBody({ values }: { values: Values }) {
   const D = FW_DATA
   const pillarScores = computePillarScores(values)
   const overall = Object.values(pillarScores).reduce((a, b) => a + b, 0) / 5
-  const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+  const today = fmtDate(new Date(), 'longYear')
   const projectName = (values.project_name as string) || 'Untitled Regenerative Neighborhood'
 
   return (
@@ -2133,9 +2134,9 @@ export default function BlueprintClient({ blueprintId, initialAnswers, readOnly 
               display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 10, fontSize: 14, fontWeight: 600, boxShadow: '0 6px 24px rgba(0,0,0,.18)',
               background: applied.status === 'failed' ? '#b91c1c' : applied.status === 'saved' ? '#15803d' : 'var(--ink)', color: '#fff' }}>
               <span>
-                {applied.status === 'saving' ? `Saving ${applied.count} answer${applied.count === 1 ? '' : 's'}…`
+                {applied.status === 'saving' ? `Saving ${plural(applied.count, 'answer')}…`
                   : applied.status === 'failed' ? 'The answers couldn’t be saved. Only admins and circle leads can change the Blueprint.'
-                  : `✓ Blueprint updated: ${applied.count} answer${applied.count === 1 ? '' : 's'} saved${applied.circles ? ', and the circles found are waiting in the Circles step' : ''}.`}
+                  : `✓ Blueprint updated: ${plural(applied.count, 'answer')} saved${applied.circles ? ', and the circles found are waiting in the Circles step' : ''}.`}
               </span>
               <button onClick={() => setApplied(null)} aria-label="Dismiss" style={{ background: 'none', border: 'none', color: '#fff', fontSize: 16, cursor: 'pointer', padding: 0 }}>×</button>
             </div>

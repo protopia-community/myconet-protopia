@@ -14,6 +14,7 @@ import { HomePicker } from '@/core/components/v4/HomePicker'
 import { homesOf, homesToFields, type Home } from '@/core/lib/homes'
 import { DESCRIBES, pastel, valueList, type PillStats } from '@/core/lib/skills-interests'
 import './join-review.css'
+import { fmtDate } from '@/core/lib/format'
 
 /**
  * Start joining with the design review: one focused flow (FocusShell, no menu around it), the track on top and
@@ -186,7 +187,7 @@ export default function JoinReview({ userId, role, values, initialSigned, questi
 
 function fmt(iso: string | undefined | null) {
   if (!iso) return ''
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return fmtDate(iso, 'day')
 }
 
 // Step 1: who we are in a line, the values right here, and "I agree to honor these values" (#101; one signature per value,

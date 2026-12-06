@@ -15,6 +15,7 @@ import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
 import ReportDialog, { Capturing, captureScreen } from '@/core/components/shell/ReportDialog'
 import { profileDetailsOf } from '@/core/lib/public-profile'
+import { initials } from '@/core/lib/format'
 
 // Design review (#70): the pages visited in this tab, so ‹ Back goes to the last one. document.referrer can't tell:
 // it stays the page the tab first loaded from while the app moves between pages without reloading.
@@ -197,7 +198,6 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   }
 
   const isIn = authKnown ? !!user : signedIn
-  const initials = displayName.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?'
 
   // Design review: the profile bar isn't on every page; finishing your profile is the menu's next step when it matters
   const showBar = false
@@ -342,7 +342,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
               }}>
                 {avatarUrl
                   ? <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : initials}
+                  : initials(displayName)}
               </div>
               <span className="topbar-user-name">{displayName || 'Member'}</span>
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ marginLeft: 2, opacity: 0.5, transition: 'transform 150ms', transform: menuOpen ? 'rotate(180deg)' : 'none' }}>

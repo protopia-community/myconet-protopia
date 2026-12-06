@@ -38,6 +38,7 @@ import { Button, Count, PageHeader, InlineIcon, Icon } from '@/core/components/v
 import { CircleFilter, parseCircleParam, setCircleParam } from '@/core/components/v4/CircleFilter'
 import { rememberSectionUrl } from '@/core/lib/section-return'
 import './ops-v4.css'
+import { fmtDate, initials } from '@/core/lib/format'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -87,11 +88,6 @@ type OpsTab = 'board' | 'tasks' | 'updates' | 'circles'
 // project is a task of its own. Same drag rules as the cards above.
 
 type Person = { id?: string | null; name: string }
-
-function initials(name: string) {
-  const parts = name.replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).filter(Boolean)
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?'
-}
 
 function Avatars({ people, max = 3 }: { people: Person[]; max?: number }) {
   if (!people.length) return null
@@ -153,7 +149,7 @@ function V4ProjectCard({ project, subtaskCount, doneCount, canMove, people, watc
         <div className="ops4-foot">
           <small>
             {subtaskCount === 0 ? (isIdea ? 'Task idea' : 'No subtasks yet') : `${doneCount}/${subtaskCount} subtasks`}
-            {deadline && <span className={late ? 'ops4-late' : undefined}> · {late ? 'late · ' : ''}{deadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
+            {deadline && <span className={late ? 'ops4-late' : undefined}> · {late ? 'late · ' : ''}{fmtDate(deadline, 'day')}</span>}
             {watchNames.length > 0 && <span className="ops4-watch" title={`Watching: ${watchNames.join(', ')}`}> · {watchNames.length} watching</span>}
           </small>
           <Avatars people={people} />

@@ -5,7 +5,7 @@
  * team may read with their own session, plus the sign-in list (service role, one call) to tell who has an account.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { startMonth } from '../lib/messages'
+import { startMonth } from '../lib/show'
 import { createServiceClient } from '@/core/lib/supabase/service'
 import { balanceDue, chargesTotal } from '../lib/deal'
 import { wisePayMe } from '../lib/config'

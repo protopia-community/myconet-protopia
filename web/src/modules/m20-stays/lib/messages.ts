@@ -11,7 +11,7 @@
  */
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { NO_FACTS, type StayFacts } from './email-facts'
-import { dates, day, dayAt, money, waHello, whatsappLink } from './show'
+import { dates, day, dayAt, money, startMonth, waHello, whatsappLink } from './show'
 
 export interface CardRow { label: string; value: string; url?: string; strong?: boolean }
 export interface StayCard { title?: string; photo?: string | null; status?: { label: string; tone?: 'good' | 'bad' }; rows: CardRow[]; note?: string }
@@ -156,10 +156,6 @@ function accountLine(account?: Account): string {
 const GUEST_WHY_JOIN = `${GUEST_WHY} If you didn't ask, ignore this email: no account starts without the link.`
 
 /** An apprentice application's start: "March 2027", or "Flexible" */
-export function startMonth(start: string | undefined): string {
-  if (!start || !/^\d{4}-\d{2}$/.test(start)) return 'Flexible'
-  return new Date(`${start}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-}
 /** What someone applied for (StayAnswers.apprentice), as card rows */
 export type Application = { start: string; tracks: string[]; scholarship: boolean; scholarship_note?: string }
 const applicationRows = (a: Application): CardRow[] => [

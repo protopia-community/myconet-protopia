@@ -120,8 +120,9 @@ the hours step's "Want to become an apprentice? Read about it". The website's ap
   team sets Type to Apprentice (that sets the price), then adds the dates and the place.
 - **Admin:** People shows "Apprentice application" where the place would be, with the start, tracks and scholarship,
   and an **Apprentice applications** filter chip when there are any.
-- Not done yet: the private page still speaks of a stay request (its words for an application wait on the stay
-  journey change, regen-Tribe/myconet#233).
+- **After sending:** until the team adds dates, the private page says **Application sent** (a first talk on WhatsApp
+  within a few days, nothing to pay), shows the application in the summary card and has no Change; Your stay says
+  "Application sent" (`MyStay.application`, `lib/my-stay.ts`). Built on the stay journey change (#233).
 
 ## Finish booking (`book/FinishFlow.tsx`, on the private link)
 

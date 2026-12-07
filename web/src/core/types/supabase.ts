@@ -3416,6 +3416,15 @@ export type Database = {
         }[]
       }
       points_total: { Args: { p_user: string | null }; Returns: number }
+      profile_details: {
+        Args: { p_ids: string[] | null }
+        Returns: {
+          city: string
+          country: string
+          id: string
+          user_types: string[]
+        }[]
+      }
       profile_sections: {
         Args: { p_ids?: string[] | null }
         Returns: {

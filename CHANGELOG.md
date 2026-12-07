@@ -5,6 +5,14 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.173.1 — 2026-12-07 — Database types know profile_details()
+
+After v4.173.0's migration was applied on Protopia (7 Dec): `npm run db:types` adds `profile_details()` to
+`core/types/supabase.ts`, and `loadProfileDetails` calls it without the `UntypedDb` cast. Its fallback (reading the
+columns while a community hasn't applied the migration) stays until every community has.
+
+No migration.
+
 ## v4.173.0 — 2026-12-07 — Before joining, the database keeps people's place and kinds private (decision #71)
 
 Decision #71 (Sonia, 23 Nov) in the database, which until now only the screens followed: any account, explorers

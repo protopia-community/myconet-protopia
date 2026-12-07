@@ -70,8 +70,9 @@ check, split it: one module per release is the rule, the pairs above are a sugge
 
 ## Waiting on
 
-- **Sonia: decision #71's migration** (core #241, `20270124000000_newcomer_profile_details.sql`, checked on a local
-  Postgres): her OK to apply it to Protopia's database, then ship #241. Until it ships, core releases are not blocked.
+- **Oscar, for RTRN:** core v4.173.0 carries decision #71's migration (`20270124000000_newcomer_profile_details.sql`;
+  applied and live on Protopia 7 Dec). Apply it with RTRN's update; after it, `select('*')` on `user_profiles` fails
+  for signed-in people, so RTRN-only code must name its columns.
 
 - ~~**Oscar:** only an objection to the date format, if he has one.~~ **Oscar, 6 Dec: "date is fine."** Nothing in the cleanup waits on him.
 - **RTRN runs v4.170.0** (6 Dec, Oscar's session): all of items 1–8 are on both communities.

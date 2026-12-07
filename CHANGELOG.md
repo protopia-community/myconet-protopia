@@ -5,6 +5,24 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.172.3 — 2026-12-07 — The biggest files, in parts
+
+Protopia's cleanup plan, item 11: the very large files split into parts, code moved unchanged (each part's lines are
+the original's, plus the imports and `export` it needs). Nothing on screen changes.
+
+- **Blueprint** (`m04-blueprint/BlueprintClient.tsx`, 2,250 lines → 460): `WizardViews.tsx` (Welcome, step, gate,
+  Dashboard), `WizardFields.tsx` (a step's inputs), `WizardCharts.tsx` (pillar bars, radar, spiral),
+  `ImportModal.tsx` (fill from a document or website), `ProjectDocument.tsx` (the Blueprint as one document).
+- **Edit profile** (`app/profile/edit/page.tsx`, 1,355 lines) moves into its module like the other routes: the page
+  re-exports `m01-network/ProfileWizard.tsx`, with `ProfileFormParts.tsx` (its small inputs) and `lib/profile-form.ts`
+  (tabs, choices, form shape). The wizard itself is one component of about 1,000 lines; splitting it further means
+  changing code, not moving it.
+- **Task board** (`m07-ops/OpsClient.tsx`): its cards move to `BoardCards.tsx`.
+- **`/changelog`**: the page keeps the release notes list (`ENTRIES`, which the release writes) and shows it with
+  `ChangelogView.tsx`.
+
+No migration.
+
 ## v4.172.2 — 2026-12-07 — The calendar shows the community's time, wherever you are
 
 Sonia: "make it costa rica time" (2026-12-07). Seen from Europe, the 18:00 dinner in Costa Rica showed at 01:00 the next day:

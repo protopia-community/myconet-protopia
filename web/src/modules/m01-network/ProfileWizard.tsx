@@ -5,12 +5,6 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/core/lib/supabase/client'
 import { useProfileCompletion } from '@/core/contexts/ProfileCompletion'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/components/ui/card'
-import { Button } from '@/core/components/ui/button'
-import { Input } from '@/core/components/ui/input'
-import { Textarea } from '@/core/components/ui/textarea'
-import { Label } from '@/core/components/ui/label'
-import { Progress } from '@/core/components/ui/progress'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/core/components/ui/select'
 import { AvatarCropper } from '@/core/components/AvatarCropper'
 import { uploadAvatarBlob } from '@/core/lib/avatar'
 import { HOSTING_QUESTIONS } from '@/core/lib/instance'
@@ -19,15 +13,12 @@ import { NO_ANSWERS, hostingFacts, loadHostingAnswers, saveHostingAnswers, type 
 import { HOSTING_FIELD_GROUP, HostingQuestions, KeepPosted, type HostingGroup } from '@/modules/m01-network/HostingQuestions'
 import { profileMissing } from '@/modules/m01-network/lib/profile-missing'
 import { Button as V4Button, Icon as V4Icon, PageHeader } from '@/core/components/v4'
-import { ArrowLeft, ArrowRight, Save, Loader2, Plus, Check, Camera } from '@/core/components/v4/lucide-compat'
+import { Loader2 } from '@/core/components/v4/lucide-compat'
 import { SIGNED_IN_PROFILE_COLUMNS, profileDetailsOf, loadPillStats, loadMyVisibility, saveMyVisibility, defaultVisibility, type Level, type SectionKey, type Visibility } from '@/core/lib/public-profile'
 import { EyeBar, EyeButton } from '@/modules/m01-network/SectionEye'
-import { PillPicker } from '@/core/components/v4/PillPicker'
-import { HomePicker } from '@/core/components/v4/HomePicker'
-import { homesOf, homesToFields } from '@/core/lib/homes'
-import { DESCRIBES, pastel, valueList, type PillStats } from '@/core/lib/skills-interests'
-import { type Block, COMPENSATION, DEFAULT, EYES, FIELD_BLOCK, type FormData, GROWTH_VISIBILITY, type GrowthVisibility, HUMAN_DESIGN, JUMPS, MBTI_TYPES, OFFER_CATEGORIES, PILL_CATEGORY, REQUEST_CATEGORIES, STEPS, STEP_LIST, TAB_PARAM, USER_TYPES, ZODIAC, computeWizardPct, stepOf, websiteUrl, wizardFacts } from './lib/profile-form'
-import { Field, ItemCard, OceanSlider, TagInput, ValueChips } from './ProfileFormParts'
+import { type PillStats } from '@/core/lib/skills-interests'
+import { type Block, DEFAULT, EYES, FIELD_BLOCK, type FormData, type GrowthVisibility, JUMPS, PILL_CATEGORY, STEP_LIST, TAB_PARAM, computeWizardPct, stepOf, websiteUrl, wizardFacts } from './lib/profile-form'
+import { AboutFields, AchievementBanner, CompletionMeter, GrowthFields, LinksFields, OffersFields, PersonalityFields, PlaceField, RequestsFields, SignsFields, SkillsFields, TravelFields, TypesField, ValuesFields } from './ProfileSections'
 import '@/modules/m01-network/profile-review.css'
 import '@/modules/m01-network/members-v4.css'
 
@@ -213,16 +204,6 @@ export default function ProfileWizard() {
     return () => clearTimeout(t)
   }, [jumpTo, step])
 
-  const toggleUserType = (id: string) => {
-    if (form.user_types.includes(id)) {
-      const parent = USER_TYPES.find(t => t.id === id)
-      const subIds = parent?.subOptions?.map(s => s.id) ?? []
-      update('user_types', form.user_types.filter(x => x !== id && !subIds.includes(x)))
-    } else {
-      update('user_types', [...form.user_types, id])
-    }
-  }
-
   function handleAvatarPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (file) setPendingPhoto(file)
@@ -405,10 +386,9 @@ export default function ProfileWizard() {
   const StepIcon = stepData.icon
   const progress = (step / STEP_LIST.length) * 100
 
-  const V4 = true
   const done = profileMissing(wizardFacts(form, avatarUrl, HOSTING_QUESTIONS && hqReady ? hq : null))
   return (
-    <div className={V4 ? 'v4-page pe4' : 'p-3 sm:p-6 max-w-4xl mx-auto'}>
+    <div className="v4-page pe4">
 
       {pendingPhoto && (
         <AvatarCropper
@@ -420,100 +400,23 @@ export default function ProfileWizard() {
       )}
 
       {/* Achievement banner */}
-      {achievementEarned && (
-        <div style={{
-          marginBottom: 24, padding: '14px 18px', borderRadius: 12,
-          background: 'linear-gradient(135deg, color-mix(in srgb, var(--m1) 18%, transparent), color-mix(in srgb, var(--accent-color) 12%, transparent))',
-          border: '1px solid color-mix(in srgb, var(--m1) 35%, var(--rule))',
-          display: 'flex', alignItems: 'center', gap: 14,
-        }}>
-          <div style={{
-            width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
-            background: 'linear-gradient(135deg, var(--m1), var(--accent-color))',
-            display: 'grid', placeItems: 'center',
-            color: '#fff', boxShadow: '0 2px 8px color-mix(in srgb, var(--m1) 35%, transparent)',
-          }}><V4Icon name="spark" size={22} /></div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)', marginBottom: 2 }}>
-              Achievement unlocked — Profile Pioneer
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-              You completed your full member profile. Badge added to your Achievements.
-            </div>
-          </div>
-          <a href="/achievements" style={{
-            fontSize: 12, fontWeight: 600, color: 'var(--m1)',
-            textDecoration: 'none', whiteSpace: 'nowrap',
-            padding: '6px 12px', borderRadius: 8,
-            border: '1px solid color-mix(in srgb, var(--m1) 30%, var(--rule))',
-          }}>View badge →</a>
-        </div>
-      )}
+      {achievementEarned && <AchievementBanner />}
 
-      {/* Header (v4: page header, steps as chips with a tick when passed) */}
-      {V4 && (
-        <>
-          <PageHeader title="Edit profile"
-            actions={EYES ? undefined : <V4Button variant="secondary" icon="check" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</V4Button>} />
-          {/* The completion meter lives here now, not in the top bar (decisions #11, #60) */}
-          <section className={`pe4-meter${done.missing.length ? '' : ' pe4-meter--done'}`} aria-label="How complete your profile is">
-            <div className="pe4-meter__top">Your profile<span>{done.pct}%</span></div>
-            <div className="pe4-meter__bar" role="progressbar" aria-valuenow={done.pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${done.pct}%` }} /></div>
-            <p className="pe4-meter__todo">
-              {done.missing.length
-                ? (() => {
-                    // On a phone a long list is a wall of links: the first four, then "and N more" (#108)
-                    const shown = allMissing || done.missing.length <= 5 ? done.missing : done.missing.slice(0, 4)
-                    const more = done.missing.length - shown.length
-                    return <>Still to add: {shown.map((c, i) => (
-                      <span key={c.key}>{i > 0 && (!more && i === shown.length - 1 ? ' and ' : ', ')}<button type="button" onClick={() => jump(c.key)}>{c.label}</button></span>
-                    ))}{more > 0 && <> and <button type="button" className="pe4-meter__more" onClick={() => setAllMissing(true)}>{more} more</button></>}</>
-                  })()
-                : 'Your profile is complete'}
-            </p>
-          </section>
-        </>
-      )}
-      {V4 && (
-        <>
-          {!EYES && <div className="pe4-bar" aria-hidden><i style={{ width: `${progress}%` }} /></div>}
-          <nav className={`v4-chiprow pe4-steps${EYES ? ' pe4-steps--tabs' : ''}`} aria-label={EYES ? 'Sections of your profile' : 'Profile steps'}>
-            {STEP_LIST.map(s => (
-              <button key={s.id} type="button" onClick={() => { setStep(s.id); setEyeOpen(false) }} className={`v4-chip${s.id === step ? ' v4-chip--on' : ''}`} aria-current={s.id === step ? (EYES ? 'page' : 'step') : undefined}>
-                {!EYES && s.id < step && <V4Icon name="check" size={13} />}{s.title}
-              </button>
-            ))}
-          </nav>
-        </>
-      )}
-      {!V4 && <div className="mb-8">
-        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold">Complete Your Profile</h1>
-            <p className="text-muted-foreground">Step {step} of {STEPS.length}: {stepData.title}</p>
-          </div>
-          <Button variant="outline" onClick={save} disabled={saving}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Save className="mr-2 h-4 w-4" />Save Draft</>}
-          </Button>
-        </div>
-        <Progress value={progress} className="h-2" />
-        <div className="flex justify-between mt-2 overflow-x-auto pb-1 gap-1">
-          {STEPS.map(s => {
-            const Icon = s.icon
-            return (
-              <button key={s.id} onClick={() => setStep(s.id)}
-                className={`flex flex-col items-center gap-1 min-w-[56px] p-2 rounded-lg transition-colors ${
-                  s.id === step ? 'bg-primary/10 text-primary' : s.id < step ? 'text-primary' : 'text-muted-foreground'
-                }`}>
-                {s.id < step ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
-                <span className="text-[10px] font-medium hidden sm:block text-center leading-tight">{s.title}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>}
+      {/* Header: page header, then the sections as chips */}
+      <PageHeader title="Edit profile"
+        actions={EYES ? undefined : <V4Button variant="secondary" icon="check" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</V4Button>} />
+      {/* The completion meter lives here now, not in the top bar (decisions #11, #60) */}
+      <CompletionMeter done={done} showAll={allMissing} onShowAll={() => setAllMissing(true)} onJump={jump} />
+      {!EYES && <div className="pe4-bar" aria-hidden><i style={{ width: `${progress}%` }} /></div>}
+      <nav className={`v4-chiprow pe4-steps${EYES ? ' pe4-steps--tabs' : ''}`} aria-label={EYES ? 'Sections of your profile' : 'Profile steps'}>
+        {STEP_LIST.map(s => (
+          <button key={s.id} type="button" onClick={() => { setStep(s.id); setEyeOpen(false) }} className={`v4-chip${s.id === step ? ' v4-chip--on' : ''}`} aria-current={s.id === step ? (EYES ? 'page' : 'step') : undefined}>
+            {!EYES && s.id < step && <V4Icon name="check" size={13} />}{s.title}
+          </button>
+        ))}
+      </nav>
 
-      <Card className={V4 ? 'border-card-border pe4-card' : 'border-card-border'}>
+      <Card className="border-card-border pe4-card">
         <CardHeader>
           {EYES ? (() => {
             const key = (stepData as { key?: string }).key as SectionKey | 'you' | undefined
@@ -541,67 +444,11 @@ export default function ProfileWizard() {
         <CardContent className="space-y-6 pe4-body">
 
           {/* ── Step 1: Basic Info (design review: About) ── */}
-          {on('basic') && (
-            <>
-              {/* Avatar upload */}
-              <div className="flex flex-col items-center gap-2 pb-2">
-                <label htmlFor="avatar-upload" id="pe-photo" className="cursor-pointer group relative pe4-photo">
-                  <div className="pe4-photo__img" style={{ width: 88, height: 88, borderRadius: '50%', overflow: 'hidden', background: 'var(--accent-soft)', border: '2px solid var(--rule)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: 'var(--accent)', position: 'relative' }}>
-                    {avatarUrl
-                      ? <img src={avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      : <span>{(form.first_name?.[0] ?? '?').toUpperCase()}</span>
-                    }
-                    <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 150ms' }}
-                      className="group-hover:opacity-100">
-                      {avatarUploading
-                        ? <Loader2 style={{ width: 22, height: 22, color: '#fff' }} className="animate-spin" />
-                        : <Camera style={{ width: 22, height: 22, color: '#fff' }} />
-                      }
-                    </div>
-                  </div>
-                  <span className="pe4-photo__badge" aria-hidden><V4Icon name="camera" size={16} /></span>
-                </label>
-                <input id="avatar-upload" type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} aria-label={avatarUrl ? 'Change photo' : 'Add a photo'} />
-                <span className="pe4-photo__hint" style={{ fontSize: 12, color: 'var(--ink-4)' }}>Click photo to change</span>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="First name">
-                  <Input id="pe-name" value={form.first_name} onChange={e => update('first_name', e.target.value)} placeholder="e.g. Alex" />
-                </Field>
-                <Field label="Last name">
-                  <Input value={form.last_name} onChange={e => update('last_name', e.target.value)} placeholder="e.g. Rivera" />
-                </Field>
-              </div>
-              <Field label="Headline" hint="A few words under your name">
-                <Input id="pe-headline" value={form.headline} onChange={e => update('headline', e.target.value)}
-                  placeholder="e.g. Permaculture designer and community builder" />
-              </Field>
-              <Field label="What are you up to in this world?"
-                hint={EYES ? 'A few sentences about you, your work and what brings you here' : 'Public: anyone can see your name, headline, this and your links. The rest of your profile is only for people who have signed up.'}>
-                <Textarea value={form.public_bio} onChange={e => update('public_bio', e.target.value)} rows={4} maxLength={1000}
-                  placeholder={EYES ? 'e.g. I grow food and teach composting. I’m here to learn how a community runs.' : 'A few sentences about you, your work and what brings you here'} />
-              </Field>
-            </>
-          )}
+          {on('basic') && <AboutFields form={form} update={update} avatarUrl={avatarUrl} avatarUploading={avatarUploading} onAvatarPick={handleAvatarPick} />}
           {on('links') && (
-            <>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Website">
-                  <Input value={form.website_url} onChange={e => update('website_url', e.target.value)} placeholder="yoursite.com" inputMode="url" />
-                </Field>
-                <Field label="Instagram">
-                  <Input value={form.instagram} onChange={e => update('instagram', e.target.value)} placeholder="@yourname" />
-                </Field>
-                <Field label="LinkedIn">
-                  <Input value={form.linkedin} onChange={e => update('linkedin', e.target.value)} placeholder="yourname or profile link" />
-                </Field>
-                <Field label="X / Twitter">
-                  <Input value={form.twitter} onChange={e => update('twitter', e.target.value)} placeholder="@yourname" />
-                </Field>
-              </div>
+            <LinksFields form={form} update={update}>
               {HOSTING_QUESTIONS && <KeepPosted value={hq.keep_posted} onChange={v => setHq(prev => ({ ...prev, keep_posted: v }))} />}
-            </>
+            </LinksFields>
           )}
           {on('hosting') && HOSTING_QUESTIONS && (
             <HostingQuestions value={hq} onChange={setHq} open={hqOpen} onOpen={setHqOpen}
@@ -612,398 +459,30 @@ export default function ProfileWizard() {
               ? <p className="hq-wait">Saving these answers opens once the database is updated.</p>
               : hqError && <p className="hq-error" role="alert">{hqError}</p>
           )}
-          {on('place') && (
-            <div id="pe-city">
-              <HomePicker value={homesOf(form.city, form.country)} onChange={h => { const f = homesToFields(h); setForm(prev => ({ ...prev, city: f.city ?? '', country: f.country ?? '' })) }} />
-            </div>
-          )}
-          {on('place') && false && (
-            <>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Country</Label>
-                  <Input value={form.country} onChange={e => update('country', e.target.value)} placeholder="e.g., Costa Rica" />
-                </div>
-                <div className="space-y-2">
-                  <Label>City</Label>
-                  <Input id="pe-city" value={form.city} onChange={e => update('city', e.target.value)} placeholder="e.g., San José" />
-                </div>
-              </div>
-            </>
-          )}
-          {on('types') && (
-            <div className="space-y-3" id="pe-types">
-              <Label className="pe4-field__label">What best describes you?</Label>
-              <div className="pp-describes">
-                {[...DESCRIBES, ...form.user_types.filter(t => t !== 'Community Member' && !DESCRIBES.some(d => d.id === t)).map(t => ({ id: t, label: t, hint: 'Picked earlier' }))].map((d, i) => (
-                  <button key={d.id} type="button" style={pastel(i) as React.CSSProperties} className="pp-pill" aria-pressed={form.user_types.includes(d.id)} title={d.hint}
-                    onClick={() => update('user_types', form.user_types.includes(d.id) ? form.user_types.filter(x => x !== d.id) : [...form.user_types, d.id])}>
-                    {form.user_types.includes(d.id) && <V4Icon name="check" size={16} />}{d.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {on('types') && false && (
-            <>
-              <div className="space-y-3" id="pe-types">
-                <Label>Who are you in this network?</Label>
-                <p className="text-xs text-muted-foreground">Select all that apply</p>
-                <div className="flex flex-col gap-2">
-                  {USER_TYPES.map(t => {
-                    const isSelected = form.user_types.includes(t.id)
-                    return (
-                      <div key={t.id}>
-                        <button type="button" onClick={() => toggleUserType(t.id)}
-                          className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left transition-colors pe4-choice${isSelected ? ' pe4-choice--on' : ''} ${
-                            isSelected ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted'
-                          }`}>
-                          <div className={`mt-0.5 h-4 w-4 rounded flex-shrink-0 border flex items-center justify-center ${
-                            isSelected ? 'bg-primary border-primary' : 'border-muted-foreground'
-                          }`}>
-                            {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
-                          </div>
-                          <div>
-                            <div className={`text-sm font-medium ${isSelected ? 'text-primary' : ''}`}>{t.label}</div>
-                            <div className="text-xs text-muted-foreground mt-0.5">{t.description}</div>
-                          </div>
-                        </button>
-
-                        {'subOptions' in t && isSelected && (
-                          <div className="ml-7 mt-2 grid grid-cols-2 gap-2">
-                            {t.subOptions!.map(sub => {
-                              const subSelected = form.user_types.includes(sub.id)
-                              return (
-                                <button key={sub.id} type="button" onClick={() => toggleUserType(sub.id)}
-                                  className={`flex flex-col gap-1 p-3 rounded-lg border text-left transition-colors pe4-choice${subSelected ? ' pe4-choice--on' : ''} ${
-                                    subSelected ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted'
-                                  }`}>
-                                  <span className="text-sm font-medium">{sub.label}</span>
-                                  <span className="text-xs text-muted-foreground">{sub.description}</span>
-                                </button>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            </>
-          )}
-          {on('tags') && (
-            <div className="grid gap-8" id="pe-skills">
-              <PillPicker label="What are the areas you have experience with?" hint="Pick from the groups, then tap the ones you’re excited to share: they show under Offers."
-                value={form.skills} onChange={v => update('skills', v)} stats={stats} share={{ value: shared, onChange: setShared }} />
-              <PillPicker label="What are you curious about?" hint="The same groups. Pick what you’d love to learn or explore."
-                value={form.interests} onChange={v => update('interests', v)} stats={stats} ownExample="Mushrooms" />
-            </div>
-          )}
-          {on('tags') && false && (
-            <>
-              <div className="space-y-2" id="pe-skills">
-                <Label>Skills</Label>
-                <TagInput value={form.skills} onChange={v => update('skills', v)}
-                  placeholder="Add your skills..."
-                  suggestions={['Permaculture','Construction','Teaching','Healing','Technology','Art']} />
-              </div>
-              <div className="space-y-2">
-                <Label>Interests</Label>
-                <TagInput value={form.interests} onChange={v => update('interests', v)}
-                  placeholder="Add your interests..."
-                  suggestions={['Sustainability','Community','Spirituality','Nature','Music','Travel']} />
-              </div>
-            </>
-          )}
+          {on('place') && <PlaceField form={form} onPlace={(city, country) => setForm(prev => ({ ...prev, city, country }))} />}
+          {on('types') && <TypesField form={form} update={update} />}
+          {on('tags') && <SkillsFields form={form} update={update} stats={stats} shared={shared} onShared={setShared} />}
 
           {/* ── Step 2: Values & Purpose (design review: on About, values as names) ── */}
-          {on('values') && (() => {
-            const list = valueList(form.values_principles)
-            return (
-              <Field id="pe-values" label="Your values" hint="A word or two each, the way the community names its values. Just values; your days and habits have their own place.">
-                {list || !form.values_principles.trim()
-                  ? <ValueChips value={list ?? []} onChange={v => update('values_principles', v.join('\n'))} />
-                  : <>
-                      <Textarea value={form.values_principles} onChange={e => update('values_principles', e.target.value)} className="min-h-[120px]" />
-                      <p className="text-xs text-muted-foreground pe4-field__hint">You wrote these as text. Put each value on its own line, a word or two each, and they show as names.</p>
-                    </>}
-              </Field>
-            )
-          })()}
-          {on('values') && (
-            <>
-              <Field label="What are you creating?">
-                <Textarea value={form.what_creating} onChange={e => update('what_creating', e.target.value)}
-                  placeholder="The projects, visions or initiatives you’re working on"
-                  className="min-h-[100px]" />
-              </Field>
-            </>
-          )}
+          {on('values') && <ValuesFields form={form} update={update} />}
 
           {/* ── Step 3: Personality ── */}
-          {on('personality') && (
-            <>
-              <Field label="Myers-Briggs type" hint={<>
-                  Don’t know your type? Find out with the free test at{' '}
-                  <a href="https://www.16personalities.com/" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">
-                    16personalities.com
-                  </a>
-                  {' '}(about 10 minutes), then pick it here.
-                </>}>
-                <Select value={form.myersBriggs} onValueChange={v => update('myersBriggs', v)}>
-                  <SelectTrigger><SelectValue placeholder="Select your type" /></SelectTrigger>
-                  <SelectContent>
-                    {MBTI_TYPES.map(t => (
-                      <SelectItem key={t.code} value={t.code}>{t.code} – {t.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Big Five (OCEAN)" hint={<>
-                  Not sure where you sit? Take the free Big Five test at{' '}
-                  <a href="https://bigfivepersonality.me/" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">
-                    bigfivepersonality.me
-                  </a>
-                  , then set each slider to match your results.
-                </>}>
-                <div className="pe4-ocean">
-                <OceanSlider label="Openness" value={form.ocean.openness}
-                  onChange={v => update('ocean', { ...form.ocean, openness: v })}
-                  description="Curiosity, creativity, and openness to new experiences"
-                  low="Conventional" high="Curious & creative" />
-                <OceanSlider label="Conscientiousness" value={form.ocean.conscientiousness}
-                  onChange={v => update('ocean', { ...form.ocean, conscientiousness: v })}
-                  description="Organization, dependability, and self-discipline"
-                  low="Spontaneous" high="Organised & disciplined" />
-                <OceanSlider label="Extraversion" value={form.ocean.extraversion}
-                  onChange={v => update('ocean', { ...form.ocean, extraversion: v })}
-                  description="Sociability, energy, and talkativeness"
-                  low="Introvert" high="Extravert" />
-                <OceanSlider label="Agreeableness" value={form.ocean.agreeableness}
-                  onChange={v => update('ocean', { ...form.ocean, agreeableness: v })}
-                  description="Cooperation, trust, and helpfulness"
-                  low="Direct & independent" high="Harmony-seeking" />
-                <OceanSlider label="Neuroticism" value={form.ocean.neuroticism}
-                  onChange={v => update('ocean', { ...form.ocean, neuroticism: v })}
-                  description="Emotional sensitivity and tendency to experience negative emotions"
-                  low="Calm & stable" high="Emotionally intense" />
-                </div>
-              </Field>
-            </>
-          )}
+          {on('personality') && <PersonalityFields form={form} update={update} />}
 
           {/* ── Step 4: Archetypes ── */}
-          {on('archetypes') && (
-            <>
-              <div className="pe4-subhead"><h3 className="pe4-sub">Signs</h3><p className="pe4-field__hint">All optional. Share the ones you know.</p></div>
-              <div className="grid sm:grid-cols-3 gap-4">
-                {[
-                  { label: 'Sun sign',    val: form.astrologySun,    key: 'astrologySun' },
-                  { label: 'Moon sign',   val: form.astrologyMoon,   key: 'astrologyMoon' },
-                  { label: 'Rising sign', val: form.astrologyRising, key: 'astrologyRising' },
-                ].map(({ label, val, key }) => (
-                  <Field key={key} label={label}>
-                    <Select value={val} onValueChange={v => update(key as keyof FormData, v as any)}>
-                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent>{ZODIAC.map(z => <SelectItem key={z} value={z}>{z}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </Field>
-                ))}
-              </div>
-              <div className="grid sm:grid-cols-3 gap-4">
-              <Field label="Human Design type">
-                <Select value={form.humanDesign} onValueChange={v => update('humanDesign', v)}>
-                  <SelectTrigger><SelectValue placeholder="Select your type" /></SelectTrigger>
-                  <SelectContent>{HUMAN_DESIGN.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-                </Select>
-              </Field>
-              <Field label="Gene Key / I Ching">
-                <Input value={form.geneKey} onChange={e => update('geneKey', e.target.value)} placeholder="e.g. Gene Key 22" />
-              </Field>
-              <Field label="Mayan sign">
-                <Input value={form.mayan} onChange={e => update('mayan', e.target.value)} placeholder="e.g. White Rhythmic Wizard" />
-              </Field>
-              </div>
-            </>
-          )}
+          {on('archetypes') && <SignsFields form={form} update={update} />}
 
           {/* ── Step 5: Goals & Growth ── */}
-          {on('growth') && (
-            <>
-              <Field label="Goals and aspirations" hint="What you’re working towards, what you’d love to create in the next few years">
-                <Textarea id="pe-goals" value={form.goals} onChange={e => update('goals', e.target.value)}
-                  placeholder="e.g. Start a seed library and learn natural building"
-                  className="min-h-[120px]" />
-              </Field>
-              <Field label="Fears and challenges" hint="Optional. Sharing what’s hard helps people meet you where you are.">
-                <Textarea value={form.fears} onChange={e => update('fears', e.target.value)}
-                  placeholder="What you’re working to overcome"
-                  className="min-h-[100px]" />
-              </Field>
-              <Field label="Healing journey" hint="Optional. Share only what feels comfortable.">
-                <Textarea value={form.traumas} onChange={e => update('traumas', e.target.value)}
-                  placeholder="The healing work you’re doing, what you’ve come through"
-                  className="min-h-[100px]" />
-              </Field>
-              {!EYES && <div className="space-y-2" id="pe-growth">
-                <Label>Who can see your fears and healing journey?</Label>
-                <div className="flex flex-col gap-2" role="radiogroup" aria-label="Who can see your fears and healing journey">
-                  {GROWTH_VISIBILITY.map(o => {
-                    const on = form.growthVisibility === o.id
-                    return (
-                      <label key={o.id} className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors pe4-choice${on ? ' pe4-choice--on' : ''} ${on ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted'}`}>
-                        <input type="radio" name="growth-visibility" checked={on} onChange={() => update('growthVisibility', o.id)} className="mt-1" />
-                        <span>
-                          <span className={`block text-sm font-medium ${on ? 'text-primary' : ''}`}>{o.label}</span>
-                          <span className="block text-xs text-muted-foreground mt-0.5">{o.description}</span>
-                        </span>
-                      </label>
-                    )
-                  })}
-                </div>
-              </div>}
-            </>
-          )}
+          {on('growth') && <GrowthFields form={form} update={update} />}
 
           {/* ── Step 6: Offers ── */}
-          {on('offers') && (
-            <>
-              <div className="pe4-subhead"><h3 className="pe4-sub">What can you offer?</h3><p className="pe4-field__hint">Services, skills or things you can share with the community</p></div>
-              <div className="space-y-4" id="pe-offer">
-                {form.offers.map((offer, i) => (
-                  <ItemCard key={i} title={`Offer ${i + 1}`} removeLabel="Remove this offer"
-                    onRemove={() => update('offers', form.offers.filter((_, j) => j !== i))}>
-                      <Field label="Title">
-                        <Input value={offer.title} onChange={e => {
-                          const o = [...form.offers]; o[i] = { ...o[i], title: e.target.value }; update('offers', o)
-                        }} placeholder="e.g. Permaculture design consultation" />
-                      </Field>
-                      <Field label="Description">
-                        <Textarea value={offer.description} onChange={e => {
-                          const o = [...form.offers]; o[i] = { ...o[i], description: e.target.value }; update('offers', o)
-                        }} placeholder="What it is, how it works" />
-                      </Field>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <Field label="Category">
-                          <Select value={offer.category} onValueChange={v => {
-                            const o = [...form.offers]; o[i] = { ...o[i], category: v }; update('offers', o)
-                          }}>
-                            <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                            <SelectContent>{OFFER_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </Field>
-                        <Field label="Compensation">
-                          <Select value={offer.compensation_model} onValueChange={v => {
-                            const o = [...form.offers]; o[i] = { ...o[i], compensation_model: v }; update('offers', o)
-                          }}>
-                            <SelectTrigger><SelectValue placeholder="Select model" /></SelectTrigger>
-                            <SelectContent>{COMPENSATION.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </Field>
-                      </div>
-                      {(offer.compensation_model === 'Fixed Price' || offer.compensation_model === 'Hourly') && (
-                        <Field label="Price">
-                          <Input value={offer.price} onChange={e => {
-                            const o = [...form.offers]; o[i] = { ...o[i], price: e.target.value }; update('offers', o)
-                          }} placeholder="e.g. $50 an hour" />
-                        </Field>
-                      )}
-                  </ItemCard>
-                ))}
-              </div>
-              <Button variant="outline" className="w-full pe4-add"
-                onClick={() => update('offers', [...form.offers, { title: '', description: '', category: '', compensation_model: 'Other', price: '' }])}>
-                <Plus className="mr-2 h-4 w-4" />Add offer
-              </Button>
-            </>
-          )}
+          {on('offers') && <OffersFields form={form} update={update} />}
 
           {/* ── Step 7: Requests ── */}
-          {on('requests') && (
-            <>
-              <div className="pe4-subhead"><h3 className="pe4-sub">What are you looking for?</h3><p className="pe4-field__hint">Help, things or connections you need</p></div>
-              <div className="space-y-4" id="pe-request">
-                {form.requests.map((req, i) => (
-                  <ItemCard key={i} title={`Request ${i + 1}`} removeLabel="Remove this request"
-                    onRemove={() => update('requests', form.requests.filter((_, j) => j !== i))}>
-                      <Field label="What do you need?">
-                        <Textarea value={req.request_text} onChange={e => {
-                          const r = [...form.requests]; r[i] = { ...r[i], request_text: e.target.value }; update('requests', r)
-                        }} placeholder="What you’re looking for" />
-                      </Field>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <Field label="Category">
-                          <Select value={req.category} onValueChange={v => {
-                            const r = [...form.requests]; r[i] = { ...r[i], category: v }; update('requests', r)
-                          }}>
-                            <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                            <SelectContent>{REQUEST_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </Field>
-                        <Field label="Urgency">
-                          <Select value={req.urgency} onValueChange={v => {
-                            const r = [...form.requests]; r[i] = { ...r[i], urgency: v }; update('requests', r)
-                          }}>
-                            <SelectTrigger><SelectValue placeholder="Select urgency" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="low">Low – Whenever</SelectItem>
-                              <SelectItem value="normal">Normal</SelectItem>
-                              <SelectItem value="high">High – Soon</SelectItem>
-                              <SelectItem value="urgent">Urgent – ASAP</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </Field>
-                      </div>
-                  </ItemCard>
-                ))}
-              </div>
-              <Button variant="outline" className="w-full pe4-add"
-                onClick={() => update('requests', [...form.requests, { request_text: '', category: '', urgency: 'normal' }])}>
-                <Plus className="mr-2 h-4 w-4" />Add request
-              </Button>
-            </>
-          )}
+          {on('requests') && <RequestsFields form={form} update={update} />}
 
           {/* ── Step 8: Travel Plans ── */}
-          {on('travel') && (
-            <>
-              <div className="pe4-subhead"><h3 className="pe4-sub">Where are you heading?</h3><p className="pe4-field__hint">Places you plan to travel to, so people can connect you with communities on the way</p></div>
-              <div className="space-y-4" id="pe-travel">
-                {form.placesTraveling.map((plan, i) => (
-                  <ItemCard key={i} title={`Travel plan ${i + 1}`} removeLabel="Remove this travel plan"
-                    onRemove={() => update('placesTraveling', form.placesTraveling.filter((_, j) => j !== i))}>
-                      <Field label="Destination">
-                        <Input value={plan.location} onChange={e => {
-                          const t = [...form.placesTraveling]; t[i] = { ...t[i], location: e.target.value }; update('placesTraveling', t)
-                        }} placeholder="e.g. Costa Rica" />
-                      </Field>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <Field label="From">
-                          <Input type="date" value={plan.startDate} onChange={e => {
-                            const t = [...form.placesTraveling]; t[i] = { ...t[i], startDate: e.target.value }; update('placesTraveling', t)
-                          }} />
-                        </Field>
-                        <Field label="Until">
-                          <Input type="date" value={plan.endDate} onChange={e => {
-                            const t = [...form.placesTraveling]; t[i] = { ...t[i], endDate: e.target.value }; update('placesTraveling', t)
-                          }} />
-                        </Field>
-                      </div>
-                      <Field label="Notes">
-                        <Textarea value={plan.notes} onChange={e => {
-                          const t = [...form.placesTraveling]; t[i] = { ...t[i], notes: e.target.value }; update('placesTraveling', t)
-                        }} placeholder="What are you looking to do there?" />
-                      </Field>
-                  </ItemCard>
-                ))}
-              </div>
-              <Button variant="outline" className="w-full pe4-add"
-                onClick={() => update('placesTraveling', [...form.placesTraveling, { location: '', startDate: '', endDate: '', notes: '' }])}>
-                <Plus className="mr-2 h-4 w-4" />Add travel plan
-              </Button>
-            </>
-          )}
+          {on('travel') && <TravelFields form={form} update={update} />}
 
         </CardContent>
       </Card>
@@ -1013,25 +492,13 @@ export default function ProfileWizard() {
           {savedAt && <span className="pe4-saved" role="status">Saved</span>}
           <V4Button onClick={saveSection} disabled={saving} icon="check">{saving ? 'Saving…' : 'Save'}</V4Button>
         </div>
-      ) : V4 ? (
+      ) : (
         <div className="pe4-nav">
           <V4Button variant="secondary" icon="left" onClick={() => setStep(s => s - 1)} disabled={step === 1}>Previous</V4Button>
           <V4Button onClick={handleNext} disabled={saving} icon={step === STEP_LIST.length ? 'check' : undefined}>
             {saving ? 'Saving…' : step === STEP_LIST.length ? ('Save') : <>Save & continue <V4Icon name="right" size={16} /></>}
           </V4Button>
         </div>
-      ) : (
-      <div className="flex justify-between mt-6 gap-4">
-        <Button variant="outline" onClick={() => setStep(s => s - 1)} disabled={step === 1}>
-          <ArrowLeft className="mr-2 h-4 w-4" />Previous
-        </Button>
-        <Button onClick={handleNext} disabled={saving}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {step === STEPS.length
-            ? <><Check className="mr-2 h-4 w-4" />Save & Finish</>
-            : <>Next<ArrowRight className="ml-2 h-4 w-4" /></>}
-        </Button>
-      </div>
       )}
     </div>
   )

@@ -1,55 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Badge } from '@/core/components/ui/badge'
 import { Label } from '@/core/components/ui/label'
 import { Slider } from '@/core/components/ui/slider'
 import { Icon as V4Icon } from '@/core/components/v4'
-import { X } from '@/core/components/v4/lucide-compat'
-
-export function TagInput({ value, onChange, placeholder, suggestions = [] }: {
-  value: string[]; onChange: (v: string[]) => void; placeholder: string; suggestions?: string[]
-}) {
-  const [input, setInput] = useState('')
-  const add = (tag: string) => {
-    const t = tag.trim()
-    if (t && !value.includes(t)) onChange([...value, t])
-    setInput('')
-  }
-  const remove = (tag: string) => onChange(value.filter(t => t !== tag))
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2 p-2 border rounded-md min-h-[42px] bg-background pe4-tagbox">
-        {value.map(tag => (
-          <Badge key={tag} variant="secondary" className="gap-1">
-            {tag}
-            <button type="button" onClick={() => remove(tag)}><X className="h-3 w-3" /></button>
-          </Badge>
-        ))}
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(input) }
-            if (e.key === 'Backspace' && !input && value.length) remove(value[value.length - 1])
-          }}
-          placeholder={value.length === 0 ? placeholder : 'Add more...'}
-          className="flex-1 min-w-[120px] bg-transparent outline-none text-sm"
-        />
-      </div>
-      {suggestions.filter(s => !value.includes(s)).length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {suggestions.filter(s => !value.includes(s)).slice(0, 6).map(s => (
-            <button key={s} type="button" onClick={() => add(s)}
-              className="text-xs px-2 py-1 rounded-md bg-muted hover:bg-muted/80 transition-colors">
-              + {s}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 export function OceanSlider({ label, value, onChange, low, high }: {
   label: string; value: number; onChange: (v: number) => void; description?: string

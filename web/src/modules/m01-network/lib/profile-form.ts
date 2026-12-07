@@ -71,43 +71,6 @@ export const ZODIAC = [
 
 export const HUMAN_DESIGN = ['Manifestor','Generator','Manifesting Generator','Projector','Reflector']
 
-export const USER_TYPES = [
-  {
-    id: 'Exploring',
-    label: 'Exploring',
-    description: 'Curious about regenerative neighborhoods & community life',
-  },
-  {
-    id: 'Community Member',
-    label: 'Community Member',
-    description: 'Living in or looking to join a regenerative neighborhood',
-    subOptions: [
-      { id: 'Community Member - Living In',    label: 'Living in one',   description: "I'm already part of a regenerative community" },
-      { id: 'Community Member - Looking For',  label: 'Looking for one', description: "I'm searching for a regenerative community to join" },
-    ],
-  },
-  {
-    id: 'Vision Holder',
-    label: 'Vision Holder',
-    description: 'I hold a vision or am actively building a regenerative project',
-  },
-  {
-    id: 'Service Provider',
-    label: 'Service Provider',
-    description: 'I offer skills, services, or expertise to communities',
-  },
-  {
-    id: 'Resource Holder - Land',
-    label: 'Resource Holder – Land',
-    description: 'I have land that could support a regenerative project',
-  },
-  {
-    id: 'Resource Holder - Money',
-    label: 'Resource Holder – Money',
-    description: 'I have financial resources to invest in regenerative projects',
-  },
-]
-
 export const OFFER_CATEGORIES = [
   'Permaculture','Construction','Healing','Education',
   'Technology','Art','Music','Food','Childcare',
@@ -223,3 +186,6 @@ export const STEP_LIST = TABS
 export const EYES = SECTION_VISIBILITY
 
 export const stepOf = (b: Block) => (TABS.find(t => t.key === BLOCK_STEP[b][1])?.id ?? 0)
+
+/** What each section of Edit profile gets: the form and a way to change one field */
+export type FormProps = { form: FormData; update: <K extends keyof FormData>(key: K, val: FormData[K]) => void }

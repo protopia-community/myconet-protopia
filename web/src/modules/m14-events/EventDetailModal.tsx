@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCircles } from '@/core/components/CirclesProvider'
 import type { CalendarEvent, EventRsvp, RsvpStatus } from './types'
-import { fmtEventWhen, toLocalInput } from './lib/calendar'
+import { fmtEventWhen, fromWall, toLocalInput } from './lib/calendar'
 import { KIND_META } from './lib/permissions'
 import { categoryColor, eventColor } from './CalendarViews'
 import { ModalShell } from '@/core/components/ModalShell'
@@ -102,8 +102,8 @@ export function EventDetailModal({
 
   async function saveTimes() {
     if (!timeDraft || !onSaveTimes) return
-    // Times are in the viewer's own time zone; all-day dates are stored at noon UTC, like synced ones
-    const toIso = (v: string) => (v ? new Date(event.all_day ? `${v}T12:00:00Z` : v).toISOString() : null)
+    // Times are the community's, wherever the viewer is; all-day dates are stored at noon UTC, like synced ones
+    const toIso = (v: string) => (v ? (event.all_day ? new Date(`${v}T12:00:00Z`) : fromWall(v)).toISOString() : null)
     const start = toIso(timeDraft.start)
     const end = toIso(timeDraft.end)
     if (!start) { setTimeError('Pick a start.'); return }

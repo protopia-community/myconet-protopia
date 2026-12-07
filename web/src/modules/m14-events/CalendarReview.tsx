@@ -16,7 +16,7 @@ import { useCircles } from '@/core/components/CirclesProvider'
 import { CircleSeal } from '@/core/components/v4/CircleSeal'
 import { Icon, StatusPill, statusFromDb } from '@/core/components/v4'
 import type { CalendarEvent, EventKind, EventRsvp, EventsView } from './types'
-import { addDays, dayKey, fmtDayLong, fmtMonthTitle, fmtTime, fmtWeekTitle, groupByDay, isPast, sameDay, startOfDay } from './lib/calendar'
+import { addDays, COMMUNITY_TZ, dayKey, fmtDayLong, fmtMonthTitle, fmtTime, fmtWeekTitle, groupByDay, isPast, sameDay, startOfDay, wall } from './lib/calendar'
 import { EVENT_KINDS, KIND_META } from './lib/permissions'
 import { categoryColor, eventColor } from './lib/colors'
 import { fmtDate } from '@/core/lib/format'
@@ -231,7 +231,7 @@ export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDa
   return (
     <button type="button" className={cx('evr-card', 'evr-card--kind', `evr-card--${e.kind}`, dim && 'evr-card--dim')} style={kindTagStyle(eventColor(e))} onClick={() => onOpen(e.id)}>
       <span className="evr-card__time">
-        {showDay && <small>{fmtDate(e.starts_at, 'dowDay')}</small>}
+        {showDay && <small>{fmtDate(e.starts_at, 'dowDay', { timeZone: COMMUNITY_TZ })}</small>}
         {e.all_day ? 'All day' : fmtTime(e.starts_at)}
         {!e.all_day && e.ends_at && <small>{fmtTime(e.ends_at)}</small>}
       </span>
@@ -288,7 +288,7 @@ export function AgendaView({ anchor, events, rsvps, userId, now, onOpen, onSeeAl
   // After this stretch, the next day that has something (for an empty agenda)
   const after = addDays(day0, 7).getTime()
   const next = restCount + list0.length + list1.length === 0
-    ? events.filter(e => new Date(e.starts_at).getTime() >= after).sort((a, b) => +new Date(a.starts_at) - +new Date(b.starts_at))[0]
+    ? events.filter(e => wall(e.starts_at).getTime() >= after).sort((a, b) => +wall(a.starts_at) - +wall(b.starts_at))[0]
     : undefined
 
   return (
@@ -326,8 +326,8 @@ export function AgendaView({ anchor, events, rsvps, userId, now, onOpen, onSeeAl
         {restCount === 0 && <p className="evr-none">Nothing on yet.</p>}
       </section>
       {next && (
-        <button type="button" className="evr-next" onClick={() => onPickDay(startOfDay(new Date(next.starts_at)))}>
-          Next: {next.title} · {fmtDayLong(startOfDay(new Date(next.starts_at)))}<Icon name="right" size={14} />
+        <button type="button" className="evr-next" onClick={() => onPickDay(startOfDay(wall(next.starts_at)))}>
+          Next: {next.title} · {fmtDayLong(startOfDay(wall(next.starts_at)))}<Icon name="right" size={14} />
         </button>
       )}
       <button type="button" className="v4-btn v4-btn--secondary evr-seeall" onClick={onSeeAll}><span>See all</span><Icon name="right" size={15} /></button>

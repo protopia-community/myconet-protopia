@@ -45,7 +45,12 @@ click-tests the module after Protopia runs it; RTRN gets it with Oscar's next co
 - [x] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
       *v4.172.3 (core #240), live 7 Dec: code moved unchanged. Blueprint 2,250 → 460 lines plus five parts; Edit profile now
       `m01-network/ProfileWizard.tsx` (still one ~1,000-line component: splitting it further changes code); the board's cards
-      in `BoardCards.tsx`; `/changelog` renders `ChangelogView.tsx`. Not done: unscoping the `data-design` / `data-review` CSS.*
+      in `BoardCards.tsx`; `/changelog` renders `ChangelogView.tsx`. Edit profile in sections followed as v4.172.4 (core #242, 7 Dec): `ProfileSections.tsx`, wizard 1,040 → 505 lines.*
+      *Not done, on purpose: unscoping the `data-design` / `data-review` CSS. Measured 7 Dec: 1,528 scoped selectors,
+      and about 440 rule pairs whose winner would change, because the review rules beat the base v4 rules through
+      that extra specificity (e.g. `.v4-input:focus` against `.v4-cf__find input.v4-input`). Removing the prefix is a
+      rewrite, one module at a time with signed-in before/after screenshots, not a tidy-up. Until then the attributes
+      on `<html>` stay; don't drop them.*
 
 **How items 5–8 are done (for the next session):** a codemod sets `DESIGN = 'v4'` and `DESIGN_REVIEW = true` and folds
 the branches that can't run (`c ? a : b`, `&&`, `if`, aliases like `const V4`, `rv()`), then removes what ESLint reports
@@ -64,6 +69,9 @@ check, split it: one module per release is the rule, the pairs above are a sugge
   its own diff to a core checkout (as #221 was), or upstream those two first. *Sent as core PR #224, shipped as v4.168.0 on 6 Dec: Protopia matches core again.*
 
 ## Waiting on
+
+- **Sonia: decision #71's migration** (core #241, `20270124000000_newcomer_profile_details.sql`, checked on a local
+  Postgres): her OK to apply it to Protopia's database, then ship #241. Until it ships, core releases are not blocked.
 
 - ~~**Oscar:** only an objection to the date format, if he has one.~~ **Oscar, 6 Dec: "date is fine."** Nothing in the cleanup waits on him.
 - **RTRN runs v4.170.0** (6 Dec, Oscar's session): all of items 1–8 are on both communities.

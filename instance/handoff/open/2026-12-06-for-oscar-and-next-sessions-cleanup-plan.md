@@ -42,7 +42,10 @@ click-tests the module after Protopia runs it; RTRN gets it with Oscar's next co
       jsonb shape or a check-constrained value). Found: an offer without a category never saved (fixed), and
       `profile_details()` (decision #71's limit on city / country / kinds of people) was never written as a migration:
       still to do, as its own change.*
-- [ ] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
+- [x] 11. **Split the very large files:** `BlueprintClient.tsx` (2,249 lines), `OpsClient.tsx`, the changelog page, Edit profile.
+      *v4.172.3 (core #240), live 7 Dec: code moved unchanged. Blueprint 2,250 → 460 lines plus five parts; Edit profile now
+      `m01-network/ProfileWizard.tsx` (still one ~1,000-line component: splitting it further changes code); the board's cards
+      in `BoardCards.tsx`; `/changelog` renders `ChangelogView.tsx`. Not done: unscoping the `data-design` / `data-review` CSS.*
 
 **How items 5–8 are done (for the next session):** a codemod sets `DESIGN = 'v4'` and `DESIGN_REVIEW = true` and folds
 the branches that can't run (`c ? a : b`, `&&`, `if`, aliases like `const V4`, `rv()`), then removes what ESLint reports

@@ -75,7 +75,7 @@ check, split it: one module per release is the rule, the pairs above are a sugge
   for signed-in people, so RTRN-only code must name its columns.
 
 - ~~**Oscar:** only an objection to the date format, if he has one.~~ **Oscar, 6 Dec: "date is fine."** Nothing in the cleanup waits on him.
-- **RTRN runs v4.170.0** (6 Dec, Oscar's session): all of items 1–8 are on both communities.
+- **RTRN runs v4.173.1** (7 Dec, Oscar's session), with `20270124000000_newcomer_profile_details` applied first: items 1–10 and decision #71 are on both communities. RTRN's update was merged by hand (the workflow-file change); Oscar's `gh` login now has the workflow scope.
 - ~~**Heads-up for core (small):** next-env.d.ts~~ **Done in v4.171.0**: core commits the `root-params.d.ts` line.
 - **RTRN, for Oscar:** v4.171.0 changes `.github/workflows/lint.yml` (Node 24, a Tests step), and the Core update
   workflow's token may not push workflow files, so its update PR fails. Protopia's was opened by hand (#366, with a

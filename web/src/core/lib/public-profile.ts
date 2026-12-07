@@ -1,6 +1,6 @@
 import { SECTION_VISIBILITY } from './instance'
 import { canonicalPill, pillStats, type PillStats } from './skills-interests'
-import type { Db } from '@/core/types/database'
+import type { Db, UntypedDb } from '@/core/types/database'
 
 /**
  * What logged-out visitors may read about a person (the database grants only these
@@ -36,7 +36,7 @@ export function socialLinks(p: { website_url?: string | null; instagram?: string
 
 /**
  * City, country and kinds of people open at joining member (decision #71; migration
- * 20261226000000_newcomer_access.sql). No signed-in query may name them, nor ask for `*`:
+ * 20270124000000_newcomer_profile_details.sql; with the eyes per section, as the person's About eye allows). No signed-in query may name them, nor ask for `*`:
  * read them with `loadProfileDetails`, which returns only what the person may see
  * (everyone's for joining members and up, your own for anyone, nothing for visitors).
  */
@@ -47,11 +47,15 @@ const NO_DETAILS: ProfileDetails = { city: null, country: null, user_types: null
 export async function loadProfileDetails(supabase: Db, ids: (string | null | undefined)[]): Promise<Map<string, ProfileDetails>> {
   const want = [...new Set(ids.filter((x): x is string => !!x))]
   if (!want.length) return new Map()
-  // The profile_details() function and the column limits of decision #71 were never written as a migration (the
-  // generated database types showed it, 6 Dec): until they are, the columns are read as they are, which is what every
-  // call did (the function call always failed and fell back to this)
-  const { data } = await supabase.from('user_profiles').select('id, city, country, user_types').in('id', want)
-  const rows = data ?? []
+  // UntypedDb until `npm run db:types` runs after the migration is applied (the generated types don't have it yet)
+  const { data, error } = await (supabase as UntypedDb).rpc('profile_details', { p_ids: want })
+  let rows = (data ?? []) as (ProfileDetails & { id: string })[]
+  if (error) {
+    // A community that hasn't applied the migration yet: the columns are still granted, read them as before.
+    // Once it's applied this read is refused, so it never widens what profile_details() gives.
+    const direct = await supabase.from('user_profiles').select('id, city, country, user_types').in('id', want)
+    rows = (direct.data ?? []) as typeof rows
+  }
   return new Map(rows.map(r => [r.id, { city: r.city ?? null, country: r.country ?? null, user_types: r.user_types ?? null }]))
 }
 

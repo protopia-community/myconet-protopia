@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.172.4',
+    date: '2026-12-07',
+    title: 'Edit profile, in sections',
+    items: ['Nothing changes on screen. Edit profile is now built from one part per section, so it\'s easier to work on.'],
+  },
+  {
     version: 'v4.172.3',
     date: '2026-12-07',
     title: 'The biggest files, in parts',

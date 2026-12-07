@@ -4,6 +4,12 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.172.2',
+    date: '2026-12-07',
+    title: 'The calendar shows the community\'s time, wherever you are',
+    items: ['The calendar shows every time on the community\'s own clock, so 18:00 dinner reads 18:00 from anywhere. If your clock differs, the page says whose time it is.'],
+  },
+  {
     version: 'v4.172.1',
     date: '2026-12-06',
     title: 'Your stay\'s private page fits the screen',

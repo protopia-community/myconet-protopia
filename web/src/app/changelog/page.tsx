@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.173.1',
+    date: '2026-12-07',
+    title: 'Database types know profile_details()',
+    items: ['Nothing changes on screen.'],
+  },
+  {
     version: 'v4.173.0',
     date: '2026-12-07',
     title: 'Before joining, the database keeps people\'s place and kinds private (decision #71)',

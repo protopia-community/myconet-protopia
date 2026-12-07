@@ -1,6 +1,6 @@
 import { SECTION_VISIBILITY } from './instance'
 import { canonicalPill, pillStats, type PillStats } from './skills-interests'
-import type { Db, UntypedDb } from '@/core/types/database'
+import type { Db } from '@/core/types/database'
 
 /**
  * What logged-out visitors may read about a person (the database grants only these
@@ -47,14 +47,13 @@ const NO_DETAILS: ProfileDetails = { city: null, country: null, user_types: null
 export async function loadProfileDetails(supabase: Db, ids: (string | null | undefined)[]): Promise<Map<string, ProfileDetails>> {
   const want = [...new Set(ids.filter((x): x is string => !!x))]
   if (!want.length) return new Map()
-  // UntypedDb until `npm run db:types` runs after the migration is applied (the generated types don't have it yet)
-  const { data, error } = await (supabase as UntypedDb).rpc('profile_details', { p_ids: want })
-  let rows = (data ?? []) as (ProfileDetails & { id: string })[]
+  const { data, error } = await supabase.rpc('profile_details', { p_ids: want })
+  let rows: (ProfileDetails & { id: string })[] = data ?? []
   if (error) {
     // A community that hasn't applied the migration yet: the columns are still granted, read them as before.
     // Once it's applied this read is refused, so it never widens what profile_details() gives.
     const direct = await supabase.from('user_profiles').select('id, city, country, user_types').in('id', want)
-    rows = (direct.data ?? []) as typeof rows
+    rows = direct.data ?? []
   }
   return new Map(rows.map(r => [r.id, { city: r.city ?? null, country: r.country ?? null, user_types: r.user_types ?? null }]))
 }

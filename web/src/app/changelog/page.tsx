@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.173.0',
+    date: '2026-12-07',
+    title: 'Before joining, the database keeps people\'s place and kinds private (decision #71)',
+    items: ['Before a steward accepts someone, they no longer reach other people\'s city, country or kinds of people, nor (where people don\'t choose who sees each part) their bios and requests. What people offer is open to everyone.'],
+  },
+  {
     version: 'v4.172.4',
     date: '2026-12-07',
     title: 'Edit profile, in sections',

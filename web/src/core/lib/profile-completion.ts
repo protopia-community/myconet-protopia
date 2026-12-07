@@ -1,6 +1,7 @@
 import { COMMUNITY_NAME, HOSTING_QUESTIONS } from './instance'
 import { loadHostingFacts, type HostingFacts } from './hosting-questions'
 import type { Db } from '@/core/types/database'
+import { profileDetailsOf } from './public-profile'
 
 /**
  * How complete someone's profile is, and what's missing first. The same eleven checks as the top bar's
@@ -50,14 +51,16 @@ export function computeProfileCompletion(p: Row, b: Bio, offers: number, request
 }
 
 export async function loadProfileCompletion(supabase: Db, userId: string): Promise<ProfileCompletion> {
-  const [p, b, offers, requests, hosting] = await Promise.all([
-    supabase.from('user_profiles').select('first_name, avatar_url, headline, city, user_types').eq('id', userId).maybeSingle(),
+  // City and kinds of people come through profile_details() (decision #71), like everyone else's
+  const [p, details, b, offers, requests, hosting] = await Promise.all([
+    supabase.from('user_profiles').select('first_name, avatar_url, headline').eq('id', userId).maybeSingle(),
+    profileDetailsOf(supabase, userId),
     supabase.from('user_bio').select('values_principles, skills, goals, places_traveling').eq('user_id', userId).maybeSingle(),
     supabase.from('user_offers').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_active', true),
     supabase.from('user_requests').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_active', true),
     HOSTING_QUESTIONS ? loadHostingFacts(supabase, userId) : null,
   ])
-  return computeProfileCompletion(p.data, b.data, offers.count ?? 0, requests.count ?? 0, hosting)
+  return computeProfileCompletion(p.data ? { ...p.data, ...details } : null, b.data, offers.count ?? 0, requests.count ?? 0, hosting)
 }
 
 /** "Add a photo and what you offer": the first two missing things, as one short line */

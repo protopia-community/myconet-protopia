@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/core/components/v4'
 import { Seal } from '@/core/components/v4/CircleSeal'
 import { StayCalendar } from '@/modules/m15-bookings/StayCalendar'
 import { fmtMoney } from '@/modules/m15-bookings/lib/pricing'
-import { apprenticePerMonth, apprenticeProgram, apprenticeUrl, foodPerDay, hoursOff, hoursOffLine, longEnough, stayPrice, workTradeHours, workTradeLength, workTradeLine } from '../lib/work-trade'
+import { apprenticePerMonth, apprenticeProgram, apprenticeUrl, foodPerDay, hoursOff, hoursOffLine, lengthWords, longEnough, stayPrice, workTradeHours, workTradeLength, workTradeLine } from '../lib/work-trade'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { dates as showDates } from '../lib/show'
 import type { BookData } from './book-server'
@@ -477,6 +477,17 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
                   const off = hoursOff(v.hoursPerWeek, nights || 30)
                   return off ? <p className="sb-note sb-note--icon"><Icon name="check" size={14} /> <span>Work-trade: {fmtMoney(off.perMonth)} off a month for {off.hours} hours a week{from ? `. From ${from} hours a week${workTradeLength()}, your hours pay for a dorm bed` : ''}.</span></p> : null
                 })()}
+                {/* Alban, 8 Dec: "display the price and the discount in this page, so people can know the discount that
+                    they are getting from contribution". The same stayPrice as Check and send, so the numbers agree */}
+                {price && v.hoursPerWeek && price.base.total > price.total && (
+                  <ul className="sb-facts sb-price" aria-live="polite">
+                    <li><b>{fmtMoney(Math.round(price.total))}</b><small>Your stay, {lengthWords(nights)}, with {v.hoursPerWeek} hours a week{vatSay}</small></li>
+                    <li><b>−{fmtMoney(Math.round(price.base.total - price.total))}</b><small>{price.workTrade
+                      ? (price.workTrade.dorm ? `Your hours pay for the dorm bed; food is ${fmtMoney(price.workTrade.perDay)} a day` : `Your hours pay for a dorm bed's price; food is ${fmtMoney(price.workTrade.perDay)} a day on top`)
+                      : price.hoursOff ? `Off for your hours (${fmtMoney(price.hoursOff.perMonth)} a month)` : 'Off for your hours'}</small></li>
+                    <li><s>{fmtMoney(Math.round(price.base.total))}</s><small>Without the hours</small></li>
+                  </ul>
+                )}
                 <p className="sb-label">Besides helping here, will you work on your own job or projects?</p>
                 <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Besides helping here, will you work on your own job or projects?" />
               </>}

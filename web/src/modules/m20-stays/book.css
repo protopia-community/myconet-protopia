@@ -612,3 +612,8 @@
 .rs .ad-sum p > svg { flex: none; margin-top: 2px; }
 .rs .ad-sum .ad-bad { color: var(--red-ink, #a3321f); }
 .rs .ad-sum + .sb-label { margin-top: 18px; }
+
+/* The price on the hours step (Alban, 8 Dec): what the stay costs with their hours, what the hours take off, and the
+   price without them, updating as they pick the hours */
+.sb-price { margin-top: 12px; }
+.sb-price s { font-size: 15px; color: var(--ink-3); white-space: nowrap; }

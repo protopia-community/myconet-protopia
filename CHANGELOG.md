@@ -5,6 +5,19 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.179.1 — 2026-12-08 — Each hours button says what it takes off
+
+Sonia (8 Dec, after v4.179.0): the price box under the hours "is not visible": it only appeared after picking hours.
+Now each hours button on the booking's hours step (`m20-stays/book/BookFlow.tsx`) shows what those hours take off
+a month for the chosen place and dates ("−$300" for 10 hours, the unit of the rule "$150 off a month for every 5
+hours"; the row is labelled "Hours a week, and what they take off a month"). Sonia asked "what time range?" of a whole-stay
+amount, so the box now says "Off your 6 weeks: $300 a month for 10 hours a week". Before any hours are picked a line
+gives the stay's price. Style in `m20-stays/book.css` (`.sb-num em`). No migration.
+Then (Sonia, 8 Dec) the box became a receipt, the price without the discount on top and what they pay at the bottom
+("6 weeks, without hours $3,861 / 10 hours a week ($300 a month) −$420 / You pay, incl. 13% VAT $3,441"), and the
+work-trade sentence above it only shows when there's no box. The text above the buttons: "Choose how many hours a week
+you'd like to contribute. Each choice shows its discount a month." Style `.sb-bill` in `m20-stays/book.css`.
+
 ## v4.179.0 — 2026-12-08 — The hours step shows the price and what the hours take off
 
 Alban (8 Dec, Protopia): "see if it's possible to display the price and the discount in this page (or the next one),

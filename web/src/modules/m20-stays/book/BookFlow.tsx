@@ -353,6 +353,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
   // With 20+ hours a week the hours pay for a dorm bed and food is $20 a day (lib/work-trade.ts)
   const price = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, v.contribute ? v.hoursPerWeek : 0) : null
   const estimate = price ? { total: price.total } : null
+  /** What these hours a week take off the stay (0 when nothing, or the place and dates aren't known yet) */
+  const offFor = (h: number) => {
+    const p = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, h) : null
+    if (!p || p.base.nights <= 0) return 0
+    // A month, the rule's own unit (Sonia, 8 Dec: "−$420 for 10 hours: for what time range?"); the box gives the stay's total
+    return Math.max(0, Math.round((p.base.total - p.total) * 30 / p.base.nights))
+  }
   // What the hours do, in words that add up (the QA pass, 29 Nov: "food included" when food is on top): a dorm bed is
   // only the food; another place is its price less a dorm bed's, plus the food
   const tradeNote = price?.workTrade ? (price.workTrade.dorm
@@ -464,11 +471,13 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
                 <Tile on={v.contribute === false} icon="sun" tint="yellow" title="Not this time" line="Just staying" onClick={() => set('contribute', false)} />
               </div>
               {v.contribute && <>
-                <p className="sb-label">Hours a week</p>
-                <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
-                  <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
-                ))}</div>
-                {(() => {
+                <p className="sb-label">{price ? 'Choose how many hours a week you’d like to contribute. Each choice shows its discount a month.' : 'Choose how many hours a week you’d like to contribute.'}</p>
+                <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => {
+                  // Each button says what those hours take off (Sonia, 8 Dec: the box under the hours went unseen)
+                  const off = offFor(h)
+                  return <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week${off ? `, ${fmtMoney(off)} off a month` : ''}`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small>{off > 0 && <em>−{fmtMoney(off)}</em>}</button>
+                })}</div>
+                {!price && (() => {
                   const from = workTradeHours()
                   // The dates come first, so the length is known: the dorm bed only from a month (lib/work-trade.ts)
                   const long = !nights || longEnough(nights)
@@ -479,14 +488,18 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
                 })()}
                 {/* Alban, 8 Dec: "display the price and the discount in this page, so people can know the discount that
                     they are getting from contribution". The same stayPrice as Check and send, so the numbers agree */}
+                {price && !v.hoursPerWeek && (
+                  <p className="sb-note sb-price-hint">Your stay is {fmtMoney(Math.round(price.base.total))}{vatSay}. Pick your hours to see your price.</p>
+                )}
                 {price && v.hoursPerWeek && price.base.total > price.total && (
-                  <ul className="sb-facts sb-price" aria-live="polite">
-                    <li><b>{fmtMoney(Math.round(price.total))}</b><small>Your stay, {lengthWords(nights)}, with {v.hoursPerWeek} hours a week{vatSay}</small></li>
-                    <li><b>−{fmtMoney(Math.round(price.base.total - price.total))}</b><small>{price.workTrade
-                      ? (price.workTrade.dorm ? `Your hours pay for the dorm bed; food is ${fmtMoney(price.workTrade.perDay)} a day` : `Your hours pay for a dorm bed's price; food is ${fmtMoney(price.workTrade.perDay)} a day on top`)
-                      : price.hoursOff ? `Off for your hours (${fmtMoney(price.hoursOff.perMonth)} a month)` : 'Off for your hours'}</small></li>
-                    <li><s>{fmtMoney(Math.round(price.base.total))}</s><small>Without the hours</small></li>
-                  </ul>
+                  // A receipt (Sonia, 8 Dec: the price without the discount on top, what they pay at the bottom, less busy)
+                  <dl className="sb-bill" aria-live="polite">
+                    <div><dt>{lengthWords(nights)[0].toUpperCase() + lengthWords(nights).slice(1)}, without hours</dt><dd>{fmtMoney(Math.round(price.base.total))}</dd></div>
+                    <div><dt>{price.workTrade
+                      ? `${v.hoursPerWeek} hours a week: a dorm bed's price, food ${fmtMoney(price.workTrade.perDay)} a day`
+                      : price.hoursOff ? `${price.hoursOff.hours} hours a week (${fmtMoney(price.hoursOff.perMonth)} a month)` : `${v.hoursPerWeek} hours a week`}</dt><dd className="sb-bill__off">−{fmtMoney(Math.round(price.base.total - price.total))}</dd></div>
+                    <div className="sb-bill__total"><dt>You pay{vatSay}</dt><dd>{fmtMoney(Math.round(price.total))}</dd></div>
+                  </dl>
                 )}
                 <p className="sb-label">Besides helping here, will you work on your own job or projects?</p>
                 <Seg value={v.dailyWork} options={[['no', 'No'], ['part_time', 'Part-time'], ['full_time', 'Full-time']]} onPick={k => set('dailyWork', k)} label="Besides helping here, will you work on your own job or projects?" />

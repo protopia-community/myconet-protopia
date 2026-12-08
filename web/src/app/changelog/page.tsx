@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.178.0',
+    date: '2026-12-08',
+    title: 'Past a month, each night is the monthly price ÷ 30 (a community setting)',
+    items: ['Where the community has set it, a stay longer than a month costs the monthly price for each whole month and a 30th of it for every night after, whether it was booked that long or extended.'],
+  },
+  {
     version: 'v4.177.0',
     date: '2026-12-08',
     title: 'Guests ask to change their dates; the team approves with one tap',

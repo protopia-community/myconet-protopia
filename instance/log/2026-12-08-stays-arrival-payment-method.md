@@ -1,8 +1,10 @@
 # 2026-12-08 — Stays: arrival confirmation, payment method, food in the price (Claude, for Sonia)
 
-**Status: built and checked on branch `claude/stays-arrival-payment-method` (draft PR #376). Not in core yet, not
-deployed, migration not applied.** Waiting on Sonia: OK to send to core (`npm run upstream`), ship, and apply
-migration `20270126000000_stays_arrival_and_payment_method.sql` to Protopia.
+**Status: shipped as core v4.176.0** (core PR regen-Tribe/myconet#246, tag v4.176.0, Protopia update PR #377).
+Migration `20270126000000_stays_arrival_and_payment_method` applied to Protopia on 8 Dec through the Management API
+(dry run in a rolled-back transaction first; recorded in `supabase_migrations.schema_migrations`): 18 stays already On
+site or Departed backfilled as confirmed. Protopia's `stays.food.inPrice` came with PR #376. Deploy: see the release's
+own log entry for v4.176.0.
 
 From Sonia's review of the first real booking through the portal (PROTO-4758, 2–3 Dec): request to paid in 42 minutes;
 the guest arrived 4 Dec and was still Ready to arrive on 8 Dec; the $300 balance was recorded by hand with no method;

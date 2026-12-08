@@ -2650,6 +2650,10 @@ export type Database = {
           answers: NonNullable<Json>
           arrived_at: string | null
           arrived_by: string | null
+          asked_at: string | null
+          asked_check_in: string | null
+          asked_check_out: string | null
+          asked_note: string | null
           balance_link: string | null
           booked_before: boolean
           booker_id: string | null
@@ -2693,6 +2697,10 @@ export type Database = {
           answers?: NonNullable<Json>
           arrived_at?: string | null
           arrived_by?: string | null
+          asked_at?: string | null
+          asked_check_in?: string | null
+          asked_check_out?: string | null
+          asked_note?: string | null
           balance_link?: string | null
           booked_before?: boolean
           booker_id?: string | null
@@ -2735,6 +2743,10 @@ export type Database = {
           answers?: NonNullable<Json>
           arrived_at?: string | null
           arrived_by?: string | null
+          asked_at?: string | null
+          asked_check_in?: string | null
+          asked_check_out?: string | null
+          asked_note?: string | null
           balance_link?: string | null
           booked_before?: boolean
           booker_id?: string | null

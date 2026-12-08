@@ -211,6 +211,10 @@ always shown in plain words (`web/src/modules/m15-bookings/lib/tag-labels.ts`, t
 2026-11-28: "use 'available' when talking about accommodation availability, free is confusing when also listing
 prices"). **free** only means no charge.
 
+**Change your dates** is the guest's button on a booked stay to stay longer or leave earlier (Sonia, 2026-12-08); what
+they sent is **You asked to stay <dates>** until the team answers, and they can **Withdraw it**. The team's side says
+**They ask for other dates** and **Answer: <dates>**. Not "extend", "modify the booking" or "date change request".
+
 ## Knowledge and the assistant
 
 | Say | Means | Not |

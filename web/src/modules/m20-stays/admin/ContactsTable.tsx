@@ -310,6 +310,8 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
   if (s && access.admin && r.toCheck) actions.push({ key: 'check', label: 'Check payment', icon: 'check-circle', onClick: () => toggle('check') })
   // Arrived?: one tap, the database checks and logs it (public.stay_arrived)
   if (s && access.admin && s.status === 'arrived_unconfirmed') actions.push({ key: 'arrived', label: 'Confirm arrival', icon: 'check', onClick: () => void go('Arrival confirmed', async () => await supabase.rpc('stay_arrived', { p_stay: s.id })) })
+  // Other dates they asked for: answered on the stay page, where the price and the bed are
+  if (s && access.admin && s.askedDates) actions.push({ key: 'dates', label: 'Answer their dates', icon: 'calendar', href: `/admin/stays/${s.id}#sty-asked` })
   if (s) actions.push({ key: 'open', label: 'Open the stay', icon: 'right', href: `/admin/stays/${s.id}` })
   const main = actions.find(a => a.key === primary.key) ?? actions.find(a => a.key === 'open')
   const rest = actions.filter(a => a !== main)

@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.179.0',
+    date: '2026-12-08',
+    title: 'The hours step shows the price and what the hours take off',
+    items: ['When you pick your hours a week while booking a stay, you now see the price with your hours, how much they take off, and the price without them.'],
+  },
+  {
     version: 'v4.178.0',
     date: '2026-12-08',
     title: 'Past a month, each night is the monthly price ÷ 30 (a community setting)',

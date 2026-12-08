@@ -5,6 +5,17 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.179.0 — 2026-12-08 — The hours step shows the price and what the hours take off
+
+Alban (8 Dec, Protopia): "see if it's possible to display the price and the discount in this page (or the next one),
+so people can know the discount that they are getting from contribution". The booking's hours step
+(`m20-stays/book/BookFlow.tsx`, "Would you like to contribute time…") shows a small box under the hours that updates
+as people pick 5, 10, 15, 20 or 25 hours: the stay's price with the hours, what they take off (every 5 hours a week
+takes `stays.food.offPerMonth` off a month; from `stays.food.fromHours` on a long enough stay the hours pay for a dorm
+bed and food is `stays.food.perDay` a day), and the price without them. It uses the same `stayPrice()` as Check and
+send, so the numbers agree. Shown only when the hours take something off. Style in `m20-stays/book.css` (`.sb-price`).
+No migration, nothing to set.
+
 ## v4.178.0 — 2026-12-08 — Past a month, each night is the monthly price ÷ 30 (a community setting)
 
 Alban, via Sonia, 8 Dec 2026: extending past a month is "monthly prorated", an extension, not a new reservation. A new

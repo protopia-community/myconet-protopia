@@ -21,6 +21,7 @@ import { dates, day, fullName, money, sourceLabel, smsLink, telLink, waHello, wh
 import { showPhone } from '../book/PhoneField'
 import { PAY_METHOD_LABEL, PAY_METHODS, type PayMethod, type StayAccess, type StayChargeRow, type StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
+import { askedOf } from '../lib/asked-dates'
 
 const EVENT_WORDS = EVENT_LABEL
 const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', full_time: 'Yes, full-time' }
@@ -138,6 +139,8 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     // Arrived?: the daily job moved them On site on their arrival day; the team confirms (public.stay_arrived, logged)
     : arrivalToConfirm(stay) && access.admin ? { label: 'Confirm arrival', icon: 'check', onClick: () => void run('arrived', async () => await supabase.rpc('stay_arrived', { p_stay: stay.id })) }
+    // They asked for other dates on their private link (Change your dates): answer it
+    : askedOf(stay) && access.admin ? { label: 'Answer their dates', icon: 'clock', onClick: () => go('sty-asked') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
     : stay.stage === 'new' && noWa && phone ? { label: 'Call them (no WhatsApp)', icon: 'phone', href: telLink(phone)!, onClick: logCall }
     : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Approve', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
@@ -189,6 +192,8 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
       {/* Sections in Sonia's order: About them · Contact · Accommodation · Work-trade · Deal and payment · Next step · Log */}
       <div className="sty-grid">
         <div className="sty-main">
+          {askedOf(stay) && <AskedDatesCard d={d} admin={access.admin} busy={busy} run={run} error={error}
+            changeFirst={() => { setEditingRoom(true); setTimeout(() => go('sty-room'), 50) }} />}
           <Section icon="user" title="About them">
             {booker && d.photos?.[booker.id] && (
               // The photo sent with the booking (private: the team sees it by a signed link)
@@ -447,6 +452,70 @@ function RoomEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: stri
   )
 }
 
+/* The guest asked for other dates on their private link (Change your dates; Sonia, 8 Dec): what it changes, and the
+   answer. Approve moves the stay and its room (stay_change_dates) and, ticked by default, puts the price-list difference
+   for the whole stay on the total; Change first opens Change dates with their dates; Decline keeps the dates. The guest
+   gets an email either way. Admins answer; the hospitality lead sees it */
+function AskedDatesCard({ d, admin, busy, run, error, changeFirst }: { d: StayDetail; admin: boolean; busy: string; run: Run; error: ActionError | null; changeFirst: () => void }) {
+  const s = d.stay
+  const asked = askedOf(s)!
+  const [add, setAdd] = useState(true)
+  const [declining, setDeclining] = useState(false)
+  const [line, setLine] = useState('')
+  const was = nights(s.check_in, s.check_out), now = nights(asked.checkIn, asked.checkOut)
+  // The whole stay priced again with the new dates, minus as it is (lib/asked-dates.ts › priceChange)
+  const before = estimateOf(d), after = stayEstimate({ ...d, stay: { ...s, check_in: asked.checkIn, check_out: asked.checkOut } })
+  const change = before && after ? Math.round(after.total - before.total) : null
+  const total = s.total_amount === null ? null : Number(s.total_amount)
+  const canAdd = !!change && total !== null && !s.booked_before
+  const next = canAdd ? Math.max(0, total! + change!) : null
+  // Someone else's stay in the same bed on the new nights (the database refuses Approve then; Bookings made by hand
+  // aren't stays, so Approve can still say so)
+  const clash = clashesWith({ ...s, check_in: asked.checkIn, check_out: asked.checkOut }, d.sameRoom).filter(c => c.holds)
+  const answer = (body: object) => run('asked', () => fetch(`/api/stays/admin/${s.id}/asked-dates`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))
+  return (
+    <section id="sty-asked" className="v4-card sty-block sty-asked">
+      <h2 className="sty-h2 sty-sec-h"><Icon name="calendar" size={18} /> They ask for other dates</h2>
+      <dl className="sty-dl">
+        <dt>Now</dt><dd>{dates(s.check_in, s.check_out)}{was ? ` · ${was} nights` : ''}</dd>
+        <dt>Asked</dt><dd><b>{dates(asked.checkIn, asked.checkOut)}{now ? ` · ${now} nights` : ''}</b>{asked.at ? <span className="sty-quiet"> · {dayAt(asked.at)}</span> : null}</dd>
+        {asked.note && <><dt>They wrote</dt><dd>“{asked.note}”</dd></>}
+        <dt>Price</dt><dd>{change === null ? <span className="sty-quiet">No price list for this place: set the total in Deal and payment</span>
+          : change === 0 ? 'The same, by the price list' : `About ${money(Math.abs(change), s.currency)} ${change > 0 ? 'more' : 'less'}, by the price list (the whole stay priced again)`}</dd>
+      </dl>
+      {clash.length > 0 && (
+        <p className="sty-taken"><Result tone="attention">The bed is booked on some of those nights by {clash.map(c => c.ref).join(', ')}.</Result>
+          {admin && <Button size="sm" variant="secondary" icon="bed" onClick={changeFirst}>Move them first</Button>}</p>
+      )}
+      <p className="sty-quiet">The nights aren&apos;t held until you approve.</p>
+      {admin && <>
+        {canAdd && (
+          <label className="sty-tick">
+            <input type="checkbox" checked={add} onChange={e => setAdd(e.target.checked)} />
+            {change! > 0 ? `Add ${money(change!, s.currency)} to the total` : `Take ${money(-change!, s.currency)} off the total`} ({money(total!, s.currency)} → {money(next!, s.currency)})
+          </label>
+        )}
+        <div className="sty-row">
+          <Button size="sm" icon="check" disabled={!!busy} onClick={() => answer({ answer: 'approve', addToTotal: canAdd && add })}>{busy === 'asked' ? 'Saving…' : 'Approve'}</Button>
+          <Button size="sm" variant="secondary" icon="calendar" disabled={!!busy} onClick={changeFirst}>Change first</Button>
+          {!declining && <Button size="sm" variant="quiet" disabled={!!busy} onClick={() => setDeclining(true)}>Decline</Button>}
+        </div>
+        {declining && (
+          <div className="sty-form">
+            <label className="sty-wide">A line to them (optional, in the email)<input className="v4-input" value={line} maxLength={500} onChange={e => setLine(e.target.value)} placeholder="e.g. The house is full from the 12th, sorry" /></label>
+            <div className="sty-row">
+              <Button size="sm" variant="danger" disabled={!!busy} onClick={() => answer({ answer: 'decline', line })}>Decline and tell them</Button>
+              <Button size="sm" variant="quiet" onClick={() => setDeclining(false)}>Cancel</Button>
+            </div>
+          </div>
+        )}
+        <p className="sty-quiet">They get an email either way. {change && change < 0 && s.total_amount !== null ? 'Anything they paid over the new total is settled by hand.' : ''}</p>
+        <Oops error={error} at={['asked']} />
+      </>}
+    </section>
+  )
+}
+
 /* Admins, once the stay is paid for (through On site): new dates, the room booking moving with them (stay_change_dates).
    Someone left early or stays longer (Protopia, 7 Dec). The room stays the same; the total too, until it's changed in
    Deal and payment */
@@ -454,8 +523,10 @@ const PAID_ON: string[] = ['deposit_paid', 'fully_paid', 'arriving', 'on_site']
 
 function DatesEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: string; run: Run; open: boolean; setOpen: (v: boolean) => void }) {
   const s = d.stay
-  const [inD, setIn] = useState(s.check_in ?? '')
-  const [outD, setOut] = useState(s.check_out ?? '')
+  // Change first (they asked for other dates): starts from what they asked for
+  const asked = askedOf(s)
+  const [inD, setIn] = useState(asked?.checkIn ?? s.check_in ?? '')
+  const [outD, setOut] = useState(asked?.checkOut ?? s.check_out ?? '')
   if (!open) return <Button size="sm" variant="quiet" icon="calendar" onClick={() => setOpen(true)}>Change dates</Button>
   const onSite = s.stage === 'on_site'
   const same = inD === (s.check_in ?? '') && outD === (s.check_out ?? '')

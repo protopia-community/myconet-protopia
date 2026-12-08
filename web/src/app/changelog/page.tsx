@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.177.0',
+    date: '2026-12-08',
+    title: 'Guests ask to change their dates; the team approves with one tap',
+    items: ['On your stay\'s page, Change your dates: stay longer or leave earlier, from the time your stay is booked until you leave. The calendar shows what\'s available and roughly what it changes in the price; the team confirms.', 'The team sees the request at the top of the stay and in Today, with the new nights, the price difference and whether the bed is free, and answers with Approve, Change first or Decline. The guest gets an email either way.'],
+  },
+  {
     version: 'v4.176.0',
     date: '2026-12-08',
     title: 'Stays move to On site on their arrival day; the team confirms the arrival and says how money was paid',

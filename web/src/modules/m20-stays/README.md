@@ -53,6 +53,12 @@ button; only the step's own content scrolls). It opens on its own (`StaysShell`:
   (`SummaryCard.tsx`), the reference with Copy, where the stay is in the journey, and one main action: Change your
   request · Finish booking by <date> · Pay the rest · Ask for other dates. With nothing to do: Explore the portal /
   Join the portal, or Go back to the portal. Finish booking itself is `FinishFlow.tsx`.
+- **Change your dates** (Sonia, 8 Dec 2026; `book/AskDates.tsx`, `lib/asked-dates.ts`): from Deposit paid to On site the
+  booker asks for other dates under the stay's card (on site, only the leaving day). The calendar is the booking's own
+  for their kind of place without their own nights; it shows the price difference (the whole stay priced again) and
+  whether their bed is booked. Kept in `stays.asked_*` until the team answers on the stay page (Approve runs
+  `stay_change_dates`, which clears it; Decline; both email the guest); the nights aren't held meanwhile. Next action
+  **Answer: <dates>**.
 - **Your stay** carries a tag in guest words (`lib/my-stay.ts › stayTag`): Waiting for approval, On the waiting list, Finish
   your booking by <date>, Booked, You're here. A booked stay whose booker still has money to pay says **Pay the rest ·
   $X** on the filled button (the private page's own sum; payments and charges are read with the service client after

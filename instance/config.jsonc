@@ -73,6 +73,9 @@
     "currency": "USD",
     "vatPercent": 13,
     "longStay": [{ "months": 2, "percent": 10 }, { "months": 3, "percent": 20 }, { "months": 4, "percent": 25 }],
+    // Past a whole month, each night is the monthly rate ÷ 30, booked so or extended (Alban, via Sonia, 8 Dec 2026:
+    // "monthly prorated if they exceed one month"; an extension, not a new reservation)
+    "monthProRata": true,
     "notes": [
       "Work-trade under 20 hours a week, or on a stay shorter than a month: USD 150 off a month for every 5 hours a week (5 hours: USD 150, 10 hours: USD 300, 15 hours: USD 450, 20 hours: USD 600).",
       "To hold your stay: a deposit of USD 500 or half the total, whichever is less. The rest is paid before you arrive: we remind you 3 days before.",

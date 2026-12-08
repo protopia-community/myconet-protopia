@@ -12,11 +12,11 @@ import { InlineIcon } from '@/core/components/v4'
 
 // Moved to lib/colors.ts so the design-review cards can share them; re-exported for the existing imports
 export { eventColor, categoryColor } from './lib/colors'
-import { eventColor, categoryColor } from './lib/colors'
+import { eventColor, categoryColor, eventTint, displayTitle } from './lib/colors'
 import { fmtDate } from '@/core/lib/format'
 
 function EventChip({ event, onOpen, showTime = true }: { event: CalendarEvent; onOpen: (id: string) => void; showTime?: boolean }) {
-  const color = eventColor(event)
+  const tint = eventTint(event)
   return (
     <button
       onClick={ev => { ev.stopPropagation(); onOpen(event.id) }}
@@ -24,16 +24,15 @@ function EventChip({ event, onOpen, showTime = true }: { event: CalendarEvent; o
       className={`ev-chip ev-chip--${event.kind}`}
       style={{
         display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
-        fontSize: 11, lineHeight: 1.3, fontWeight: 600, color,
-        background: `color-mix(in srgb, ${color} 10%, var(--surface))`,
-        border: 'none', borderLeft: `3px solid ${color}`, borderRadius: 4,
-        padding: '2px 5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+        fontSize: 11, lineHeight: 1.3, fontWeight: 600, color: tint.ink,
+        background: tint.bg, border: 'none', borderRadius: 999,
+        padding: '3px 9px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       }}
     >
       {event.category && <span aria-hidden className="ev-catdot" style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: categoryColor(event.category), marginRight: 4, verticalAlign: 1 }} />}
       {event.circle && <CircleSeal slug={event.circle} size={12} className="ev-seal" />}
       {showTime && !event.all_day && <span style={{ fontWeight: 500, opacity: 0.8 }}>{fmtTime(event.starts_at)} </span>}
-      {event.title}
+      {displayTitle(event.title)}
     </button>
   )
 }
@@ -155,6 +154,50 @@ function placeDay(events: CalendarEvent[], day: Date): Placed[] {
   return placed
 }
 
+/** The daily rhythm drawn once across the week: one band per event that repeats at the same time on neighbouring days */
+interface Band { events: (CalendarEvent | null)[]; start: number; len: number; top: number; height: number; color: string; tint: { bg: string; ink: string }; title: string; time: string; long: boolean }
+
+function findBands(days: Date[], byDay: Map<string, CalendarEvent[]>, isBanner: (e: CalendarEvent) => boolean): { bands: Band[]; banded: Set<string> } {
+  const mins = (d: Date) => d.getHours() * 60 + d.getMinutes()
+  const rows = new Map<string, (CalendarEvent | null)[]>()
+  days.forEach((d, i) => {
+    for (const e of byDay.get(dayKey(d)) ?? []) {
+      if (isBanner(e) || e.board) continue
+      const s = wall(e.starts_at)
+      const end = e.ends_at ? wall(e.ends_at) : new Date(s.getTime() + 3600_000)
+      if (!sameDay(s, d) || !sameDay(end, d) && mins(end) !== 0) continue
+      const key = `${e.title.trim().toLowerCase()}|${mins(s)}|${mins(end)}`
+      const row = rows.get(key) ?? Array<CalendarEvent | null>(7).fill(null)
+      row[i] ??= e
+      rows.set(key, row)
+    }
+  })
+  const bands: Band[] = []
+  const banded = new Set<string>()
+  for (const row of rows.values()) {
+    for (let i = 0; i < 7; i++) {
+      if (!row[i]) continue
+      let j = i
+      while (j + 1 < 7 && row[j + 1]) j++
+      const first = row[i]!
+      // A run of two days or more, or anything on the Daily calendar, is part of the rhythm
+      if (j > i || first.kind === 'daily') {
+        const s = wall(first.starts_at)
+        const end = first.ends_at ? wall(first.ends_at) : new Date(s.getTime() + 3600_000)
+        const endMin = mins(end) || 24 * 60
+        bands.push({
+          events: row.slice(i, j + 1), start: i, len: j - i + 1,
+          top: (mins(s) / 60) * HOUR_PX, height: Math.max(14, ((endMin - mins(s)) / 60) * HOUR_PX - 1),
+          color: eventColor(first), tint: eventTint(first), title: displayTitle(first.title), time: fmtTime(first.starts_at), long: endMin - mins(s) >= 120,
+        })
+        for (const e of row.slice(i, j + 1)) banded.add(e!.id)
+      }
+      i = j
+    }
+  }
+  return { bands: bands.sort((a, b) => a.top - b.top), banded }
+}
+
 /** Google-style week on wider screens: hours down the side, one column per day, events at their times; day cards on phones */
 export function WeekView(props: { anchor: Date; events: CalendarEvent[]; now: Date; onOpen: (id: string) => void }) {
   return (
@@ -182,28 +225,55 @@ function WeekGrid({ anchor, events, now, onOpen }: {
 
   const gridCols = `${GUTTER_PX}px repeat(7, minmax(${DAY_MIN_PX}px, 1fr))`
   const nowTop = ((now.getTime() - startOfDay(now).getTime()) / 3600_000) * HOUR_PX
-  const banners = days.map(d => (byDay.get(dayKey(d)) ?? []).filter(isBanner))
-  const hasBanners = banners.some(b => b.length)
+  const { bands, banded } = findBands(days, byDay, isBanner)
+  // Each band's name goes on the first of its days where no one-off event covers it
+  const labelDay = (b: Band) => {
+    const t0 = b.top / HOUR_PX * 60, t1 = t0 + 20
+    const free = b.events.findIndex((_, k) => !(byDay.get(dayKey(days[b.start + k])) ?? []).some(e => {
+      if (isBanner(e) || banded.has(e.id)) return false
+      const s = wall(e.starts_at)
+      if (!sameDay(s, days[b.start + k])) return false
+      const sm = s.getHours() * 60 + s.getMinutes()
+      const em = e.ends_at ? sm + (wall(e.ends_at).getTime() - s.getTime()) / 60_000 : sm + 60
+      return sm < t1 && em > t0
+    }))
+    return Math.max(0, free)
+  }
+  // All-day and multi-day events: one bar across the days they cover, packed into as few rows as fit
+  const bars: { event: CalendarEvent; start: number; len: number; row: number }[] = []
+  const rowEnds: number[] = []
+  days.forEach((d, i) => {
+    for (const e of (byDay.get(dayKey(d)) ?? []).filter(isBanner)) {
+      if (bars.some(b => b.event.id === e.id)) continue
+      let len = 1
+      while (i + len < 7 && (byDay.get(dayKey(days[i + len])) ?? []).some(x => x.id === e.id)) len++
+      let row = rowEnds.findIndex(end => end < i)
+      if (row < 0) { row = rowEnds.length; rowEnds.push(0) }
+      rowEnds[row] = i + len - 1
+      bars.push({ event: e, start: i, len, row })
+    }
+  })
+  const hasBanners = bars.length > 0
 
   return (
     <div ref={scroller} className="v4-calframe" style={{
-      border: '1px solid var(--rule)', borderRadius: 10, background: 'var(--surface)',
-      overflow: 'auto', maxHeight: 'calc(100vh - 300px)', minHeight: 420, position: 'relative',
+      border: 'none', boxShadow: '0 0 0 1px var(--rule-soft)', borderRadius: 20, background: 'var(--surface)',
+      overflow: 'auto', maxHeight: 'calc(100vh - 260px)', minHeight: 420, position: 'relative',
     }}>
       <div style={{ minWidth: GUTTER_PX + 7 * DAY_MIN_PX }}>
         {/* Day names, and all-day events, stay on top while scrolling */}
-        <div style={{ position: 'sticky', top: 0, zIndex: 3, background: 'var(--surface)', borderBottom: '1px solid var(--rule)' }}>
+        <div style={{ position: 'sticky', top: 0, zIndex: 3, background: 'var(--surface)', borderBottom: '1px solid var(--rule-soft)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: gridCols }}>
             <div style={{ position: 'sticky', left: 0, background: 'var(--surface)', zIndex: 1 }} />
             {days.map(d => {
               const isToday = sameDay(d, now)
               return (
-                <div key={dayKey(d)} style={{ padding: '8px 6px 6px', textAlign: 'center', borderLeft: '1px solid var(--rule)' }}>
-                  <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: isToday ? 'var(--m14)' : 'var(--ink-4)' }}>
+                <div key={dayKey(d)} style={{ padding: '12px 6px 10px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: isToday ? 'var(--ink)' : 'var(--ink-4)' }}>
                     {DAY_LABELS[d.getDay()]}
                   </div>
                   <div style={{
-                    fontSize: 18, fontWeight: 700, lineHeight: '30px', width: 30, height: 30, margin: '2px auto 0', borderRadius: '50%',
+                    fontSize: 18, fontWeight: 600, lineHeight: '32px', width: 32, height: 32, margin: '4px auto 0', borderRadius: '50%',
                     color: isToday ? '#fff' : 'var(--ink)', background: isToday ? 'var(--m14)' : 'transparent',
                   }}>{d.getDate()}</div>
                 </div>
@@ -211,11 +281,11 @@ function WeekGrid({ anchor, events, now, onOpen }: {
             })}
           </div>
           {hasBanners && (
-            <div style={{ display: 'grid', gridTemplateColumns: gridCols, borderTop: '1px solid var(--rule)' }}>
-              <div style={{ position: 'sticky', left: 0, background: 'var(--surface)', fontSize: 10, color: 'var(--ink-4)', padding: '4px 6px', textAlign: 'right' }}>all day</div>
-              {banners.map((list, i) => (
-                <div key={i} style={{ borderLeft: '1px solid var(--rule)', padding: 3, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                  {list.map(e => <EventChip key={e.id} event={e} onOpen={onOpen} showTime={false} />)}
+            <div style={{ display: 'grid', gridTemplateColumns: gridCols, borderTop: '1px solid var(--rule-soft)', rowGap: 3, padding: '6px 0' }}>
+              <div style={{ gridColumn: 1, gridRow: `1 / span ${rowEnds.length}`, position: 'sticky', left: 0, background: 'var(--surface)', fontSize: 11, color: 'var(--ink-4)', padding: '3px 8px', textAlign: 'right' }}>All day</div>
+              {bars.map(({ event: e, start, len, row }) => (
+                <div key={e.id} style={{ gridColumn: `${start + 2} / span ${len}`, gridRow: row + 1, padding: '0 3px', minWidth: 0 }}>
+                  <EventChip event={e} onOpen={onOpen} showTime={false} />
                 </div>
               ))}
             </div>
@@ -228,23 +298,55 @@ function WeekGrid({ anchor, events, now, onOpen }: {
             {Array.from({ length: 24 }, (_, h) => (
               <div key={h} style={{ height: HOUR_PX, position: 'relative' }}>
                 {h > 0 && (
-                  <span style={{ position: 'absolute', top: -7, right: 6, fontSize: 10, color: 'var(--ink-4)', whiteSpace: 'nowrap' }}>
+                  <span style={{ position: 'absolute', top: -7, right: 8, fontSize: 11, color: 'var(--ink-4)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                     {fmtDate(new Date(2000, 0, 1, h), 'hour')}
                   </span>
                 )}
               </div>
             ))}
           </div>
+          {/* The daily rhythm: one band per repeating event, under the day columns */}
+          <div style={{ position: 'absolute', left: GUTTER_PX, right: 0, top: 0, height: 24 * HOUR_PX, zIndex: 0 }}>
+            {bands.map(b => (
+              <button
+                key={`${b.title}|${b.top}|${b.start}`}
+                onClick={ev => {
+                  const r = ev.currentTarget.getBoundingClientRect()
+                  const e = b.events[Math.min(b.len - 1, Math.floor(((ev.clientX - r.left) / r.width) * b.len))]
+                  if (e) onOpen(e.id)
+                }}
+                title={`${b.time} ${b.title}${b.len > 1 ? ` · ${DAY_LABELS[days[b.start].getDay()]}–${DAY_LABELS[days[b.start + b.len - 1].getDay()]}` : ''}`}
+                className="ev-band"
+                style={{
+                  position: 'absolute', top: b.top + 1, height: b.height - 2,
+                  left: `calc(${(b.start / 7) * 100}% + 4px)`, width: `calc(${(b.len / 7) * 100}% - 8px)`,
+                  background: b.long ? `color-mix(in srgb, ${b.tint.bg} 45%, var(--surface))` : b.tint.bg,
+                  border: 'none', borderRadius: 10,
+                  padding: 0, fontSize: 11, lineHeight: '13px', whiteSpace: 'nowrap', overflow: 'hidden', cursor: 'pointer',
+                }}
+              >
+                <span style={{ position: 'absolute', top: b.height >= 18 ? 3 : 0, left: `calc(${(labelDay(b) / b.len) * 100}% + 8px)`, display: 'flex', gap: 6, color: b.tint.ink }}>
+                  <span style={{ fontWeight: 500, opacity: 0.75, fontVariantNumeric: 'tabular-nums' }}>{b.time}</span>
+                  <span style={{ fontWeight: 600 }}>{b.title}</span>
+                </span>
+              </button>
+            ))}
+          </div>
           {days.map(d => {
-            const timed = (byDay.get(dayKey(d)) ?? []).filter(e => !isBanner(e))
+            const timed = (byDay.get(dayKey(d)) ?? []).filter(e => !isBanner(e) && !banded.has(e.id))
             const isToday = sameDay(d, now)
+            const weekend = d.getDay() === 0 || d.getDay() === 6
+            const pastDay = startOfDay(now).getTime() > d.getTime()
+            // One-off events sit inset, so the rhythm band beside them stays visible
+            const inset = bands.length ? 16 : 4
             return (
               <div key={dayKey(d)} style={{
-                position: 'relative', height: 24 * HOUR_PX, borderLeft: '1px solid var(--rule)',
-                backgroundImage: `repeating-linear-gradient(to bottom, var(--rule) 0, var(--rule) 1px, transparent 1px, transparent ${HOUR_PX}px)`,
+                position: 'relative', height: 24 * HOUR_PX, borderLeft: '1px solid var(--rule-soft)', pointerEvents: 'none',
+                backgroundColor: pastDay ? 'color-mix(in srgb, var(--surface) 45%, transparent)' : weekend ? 'color-mix(in srgb, var(--ink) 2%, transparent)' : undefined,
+                backgroundImage: `repeating-linear-gradient(to bottom, var(--rule-soft) 0, var(--rule-soft) 1px, transparent 1px, transparent ${HOUR_PX}px)`,
               }}>
                 {placeDay(timed, d).map(({ event: e, top, height, col, cols }) => {
-                  const color = eventColor(e)
+                  const tint = eventTint(e)
                   return (
                     <button
                       key={e.id}
@@ -252,26 +354,27 @@ function WeekGrid({ anchor, events, now, onOpen }: {
                       title={`${e.title} · ${fmtEventWhen(e)}`}
                       className={`ev-block ev-block--${e.kind}`}
                       style={{
-                        position: 'absolute', top, height, left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)`,
+                        position: 'absolute', top, height, pointerEvents: 'auto',
+                        left: `calc(${inset}px + (100% - ${inset + 2}px) * ${col / cols})`, width: `calc((100% - ${inset + 2}px) / ${cols} - 2px)`,
                         textAlign: 'left', cursor: 'pointer', overflow: 'hidden', zIndex: 1,
-                        border: 'none', borderLeft: `3px solid ${color}`, borderRadius: 4, padding: '2px 4px',
-                        background: `color-mix(in srgb, ${color} 16%, var(--surface))`,
-                        boxShadow: '0 0 0 1px var(--surface)', opacity: isPast(e, now) ? 0.6 : 1,
+                        border: 'none', borderRadius: 10, padding: '4px 7px',
+                        background: tint.bg, color: tint.ink,
+                        boxShadow: `0 0 0 2px var(--surface), inset 0 0 0 1px color-mix(in srgb, ${tint.ink} 14%, transparent)`, opacity: isPast(e, now) ? 0.55 : 1,
                       }}
                     >
-                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                      <div style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.25, overflowWrap: 'break-word', hyphens: 'auto' }}>
                         {e.category && <span aria-hidden className="ev-catdot" style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: categoryColor(e.category), marginRight: 3, verticalAlign: 1 }} />}
                         {e.circle && cols <= 2 && <CircleSeal slug={e.circle} size={12} className="ev-seal" />}
-                        {e.title}
+                        {displayTitle(e.title)}
                       </div>
-                      {height >= 30 && <div className="ev-block__time" style={{ fontSize: 10, color, fontWeight: 600, lineHeight: 1.2 }}>{fmtTime(e.starts_at)}{e.ends_at ? ` – ${fmtTime(e.ends_at)}` : ''}</div>}
-                      {height >= 52 && e.location && <div style={{ fontSize: 10, color: 'var(--ink-3)', lineHeight: 1.2 }}><InlineIcon name="pin" />{e.location}</div>}
+                      {height >= 30 && <div className="ev-block__time" style={{ fontSize: 11, fontWeight: 500, opacity: 0.75, lineHeight: 1.3, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(e.starts_at)}{e.ends_at ? ` – ${fmtTime(e.ends_at)}` : ''}</div>}
+                      {height >= 52 && e.location && <div style={{ fontSize: 11, opacity: 0.7, lineHeight: 1.3 }}><InlineIcon name="pin" />{e.location}</div>}
                     </button>
                   )
                 })}
                 {isToday && (
-                  <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: nowTop, height: 2, background: '#dc2626', zIndex: 2 }}>
-                    <span style={{ position: 'absolute', left: -4, top: -3, width: 8, height: 8, borderRadius: '50%', background: '#dc2626' }} />
+                  <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: nowTop, height: 1.5, background: '#dc2626', zIndex: 2 }}>
+                    <span style={{ position: 'absolute', left: -4, top: -3.25, width: 8, height: 8, borderRadius: '50%', background: '#dc2626' }} />
                   </div>
                 )}
               </div>

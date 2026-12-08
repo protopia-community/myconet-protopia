@@ -114,7 +114,9 @@
     // Sonia, 4 Dec (instance/log/2026-12-04-questions-for-alban.md): the dorm bed for the hours only from a month's stay
     // (fromNights 28: every calendar month has at least 28 nights, and People's Type counts 28+ nights as a month); a
     // shorter stay pays the place less the 5-hour discount, its hours counted up to 20 (USD 600 a month at 20 h+)
-    "food": { "perDay": 20, "fromHours": 20, "fromNights": 28, "everyHours": 5, "offPerMonth": 150 },
+    // Sonia, 8 Dec: "food is included in the price of accommodations except volunteers that are doing 20 hours a week and
+    // get free dorm bed" (whose food is perDay, in their deal): Extra charges don't offer food ("inPrice")
+    "food": { "perDay": 20, "fromHours": 20, "fromNights": 28, "everyHours": 5, "offPerMonth": 150, "inPrice": true },
     // Apprentices (Sonia, 4 Dec): USD 500 a month, food included, no VAT, only once the team sets the stay's Type to
     // Apprentice (the form never makes anyone one). The hours step links the program: "Want to become an apprentice?"
     // Sonia, 6 Dec: the booking offers the program quietly ("Here for the apprentice program?" on the first screen and the

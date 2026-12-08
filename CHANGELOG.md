@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.178.0 — 2026-12-08 — Past a month, each night is the monthly price ÷ 30 (a community setting)
+
+Alban, via Sonia, 8 Dec 2026: extending past a month is "monthly prorated", an extension, not a new reservation. A new
+setting, `stays.monthProRata` in `instance/config.jsonc` (off by default; Protopia turns it on): after whole months,
+`estimateStay` (`m15-bookings/lib/pricing.ts`) prices every night left at the monthly rate ÷ 30 instead of weeks and
+nights. Stays under a month don't change; the long-stay discount and VAT work as before. Change your dates prices the
+whole stay again, so an extension past a month follows it too (a one-month dorm stay at $1,200 extended by 10 nights:
+$400 before VAT). The places' price list says "Past a month: each extra night is a 30th of the monthly price". Passed to
+the app in `NEXT_PUBLIC_STAY_RULES` (`web/scripts/instance.mjs`). No migration.
+
 ## v4.177.0 — 2026-12-08 — Guests ask to change their dates; the team approves with one tap
 
 Sonia, 8 Dec 2026: a guest on site couldn't change their leaving day ("It says I'm leaving tomorrow"); only an admin

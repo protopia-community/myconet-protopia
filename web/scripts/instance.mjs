@@ -156,7 +156,7 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_BRAND_MARK: cfg.brandMark ?? '',
     // What a stay costs on top of each place's own rates: "stays": { currency, vatPercent, longStay, notes }
     // (modules/m15-bookings/lib/pricing.ts › STAY_RULES)
-    NEXT_PUBLIC_STAY_RULES: cfg.stays ? JSON.stringify({ currency: cfg.stays.currency, vatPercent: cfg.stays.vatPercent, longStay: cfg.stays.longStay, notes: cfg.stays.notes }) : '',
+    NEXT_PUBLIC_STAY_RULES: cfg.stays ? JSON.stringify({ currency: cfg.stays.currency, vatPercent: cfg.stays.vatPercent, longStay: cfg.stays.longStay, notes: cfg.stays.notes, monthProRata: cfg.stays.monthProRata === true }) : '',
     // The community's time zone, for dates said in meetings ("by Friday") and task times
     COMMUNITY_TIME_ZONE: cfg.timeZone ?? 'UTC',
     // The same for the browser, so a time drawn on the server and in the browser is the same (hydration, React #418)

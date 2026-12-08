@@ -48,6 +48,8 @@ export interface ContactRow {
     total: number | null; deposit: number | null; currency: string
     /** Admins confirm a stay that has a room and dates */
     canConfirm: boolean
+    /** Other dates the booker asked for on their private link, waiting for the team (lib/asked-dates.ts) */
+    askedDates?: { checkIn: string; checkOut: string } | null
     holdUntil: string | null
     /** What's still to pay after checked payments */
     due: number | null
@@ -234,6 +236,7 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
         total: s.total_amount, deposit: s.deposit_amount, currency: s.currency,
         canConfirm: !!s.item_id && !!s.check_in && !!s.check_out && ['new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage),
         holdUntil: s.hold_until, due, clash: clashes.get(s.id),
+        askedDates: s.asked_check_in && s.asked_check_out ? { checkIn: s.asked_check_in, checkOut: s.asked_check_out } : null,
         agreed: !!s.agreed_at, linkOpened: !!booker?.link_opened_at,
       },
       stays: mine.length,

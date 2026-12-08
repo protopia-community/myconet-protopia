@@ -34,6 +34,12 @@ export interface StayRow {
    *  undefined until migration 20270126000000 is applied, which counts as confirmed */
   arrived_at?: string | null
   arrived_by?: string | null
+  /** Other dates the booker asked for on their private link (Change your dates), when, and their line to the team; null
+   *  when nothing is asked. Optional: undefined until migration 20270127000000 is applied */
+  asked_check_in?: string | null
+  asked_check_out?: string | null
+  asked_at?: string | null
+  asked_note?: string | null
   /** The Wise payment links an admin made for this stay (deposit or whole stay; balance) */
   pay_link: string | null
   balance_link: string | null
@@ -135,7 +141,7 @@ export interface StayPaymentRow {
 export type StayEventKind =
   | 'created' | 'stage' | 'note' | 'whatsapp' | 'call' | 'next_step' | 'email' | 'email_not_sent'
   | 'link_sent' | 'link_opened' | 'changed' | 'confirmed' | 'declined' | 'cancelled' | 'deal'
-  | 'agreed' | 'paid' | 'wise' | 'checked' | 'matched' | 'warning'
+  | 'agreed' | 'paid' | 'wise' | 'checked' | 'matched' | 'warning' | 'dates_asked' | 'dates_answered'
 
 export interface StayEventRow {
   id: number

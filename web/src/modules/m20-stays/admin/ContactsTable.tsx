@@ -308,6 +308,8 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
   if (s && access.admin && s.canConfirm && !decide) actions.push({ key: 'confirm', label: 'Approve', icon: 'check', onClick: () => toggle('confirm') })
   if (s && access.admin && !decide && ['lead', 'new', 'talking', 'call_booked', 'waiting_list'].includes(s.stage)) actions.push({ key: 'decline', label: 'Decline', icon: 'x', onClick: () => toggle('decline') })
   if (s && access.admin && r.toCheck) actions.push({ key: 'check', label: 'Check payment', icon: 'check-circle', onClick: () => toggle('check') })
+  // Arrived?: one tap, the database checks and logs it (public.stay_arrived)
+  if (s && access.admin && s.status === 'arrived_unconfirmed') actions.push({ key: 'arrived', label: 'Confirm arrival', icon: 'check', onClick: () => void go('Arrival confirmed', async () => await supabase.rpc('stay_arrived', { p_stay: s.id })) })
   if (s) actions.push({ key: 'open', label: 'Open the stay', icon: 'right', href: `/admin/stays/${s.id}` })
   const main = actions.find(a => a.key === primary.key) ?? actions.find(a => a.key === 'open')
   const rest = actions.filter(a => a !== main)

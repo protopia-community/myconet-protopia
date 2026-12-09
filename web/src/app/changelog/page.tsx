@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.1',
+    date: '2026-12-09',
+    title: 'No "send the link again" for guests already on site',
+    items: ['Admin › People no longer asks you to send the private link again to someone who has already arrived, and the button now says why it shows ("Link not opened: send again").'],
+  },
+  {
     version: 'v4.180.0',
     date: '2026-12-09',
     title: 'Admins change anything on a stay, hours a week included',

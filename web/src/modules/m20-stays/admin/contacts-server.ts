@@ -112,6 +112,8 @@ export interface ContactRow {
 
 const EVENT = EVENT_LABEL
 const OPEN: Stage[] = ['new', 'talking', 'call_booked', 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site']
+// The private link only matters before they come: once On site, an unopened link is no reason to write (Sonia, 9 Dec: "send the link again for oscar? he was on site")
+const BEFORE_ARRIVAL: Stage[] = OPEN.filter(x => x !== 'on_site')
 
 export async function loadContacts(supabase: Db, data: StaysData, everyone: boolean): Promise<ContactRow[]> {
   const today = todayKey()
@@ -219,7 +221,7 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
     // Approved but no deposit yet, and they arrive within 3 days (the coordinator's re-test: STAY-8665 arrived the next
     // day with the deposit unpaid and wasn't under Needs action)
     if (s.stage === 'confirmed' && !s.booked_before && s.check_in && s.check_in <= addDays(today, 3) && s.check_out && s.check_out >= today) needs.push('deposit')
-    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && OPEN.includes(s.stage)) needs.push('link')
+    if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && BEFORE_ARRIVAL.includes(s.stage)) needs.push('link')
     rows.push({
       key,
       name: prof ? fullName({ first_name: prof.first_name ?? person.first_name, last_name: prof.last_name ?? person.last_name }) : fullName(person),

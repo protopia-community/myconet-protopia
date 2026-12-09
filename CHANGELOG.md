@@ -5,6 +5,15 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.9 — 2026-12-09 — Someone the team marked On site shows On site on People
+
+Sonia, 9 Dec: Alban, who holds the place, didn't show as On site on People: a test stay on his account (Approved, dates
+over) gave the row its status, and since v4.180.6 the row asked "Dates over: did they come?".
+`rowStatus` (`admin/status-ui.ts`) now puts the team's On site mark first (Arrived? keeps its own pill), so the On site
+chip counts them and the "Also counted there" note no longer lists them. Their stay asks for no arrival to confirm and no
+dates to close (`admin/next-action.ts`, `admin/ContactsTable.tsx`), and the row says "Marked On site"
+(`admin/SheetTable.tsx`). No migration.
+
 ## v4.180.8 — 2026-12-09 — Old workers.dev links open the same page on the community's own domain
 
 Sonia: "all old myconet links for cf pages should be redirected exactly to the matched page at portal.protopia.community".

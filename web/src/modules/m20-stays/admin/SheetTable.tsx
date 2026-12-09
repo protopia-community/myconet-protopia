@@ -66,6 +66,8 @@ function ActionCell({ r, access, today, onOpen }: { r: ContactRow; access: StayA
   // A due Open (Dates over: did they come?) is a button too
   const idle = (a.key === 'open' && !a.now) || (a.key === 'next' && !r.nextStep && !a.now)
   if (!idle) return <button type="button" className={`sh-act${a.now ? ' now' : ''}`} onClick={() => onOpen?.(r)}>{a.label}</button>
+  // Marked On site by the team: the stay's dates aren't what keeps them here
+  if (r.presence?.kind === 'on_site' && !['on_site', 'arrived_unconfirmed'].includes(r.stay.status)) return <span className="sh-when">Marked On site</span>
   return <span className="sh-when">{when(r.stay, today)}</span>
 }
 

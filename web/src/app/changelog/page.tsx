@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.9',
+    date: '2026-12-09',
+    title: 'Someone the team marked On site shows On site on People',
+    items: ['On People, someone the team marked On site (who lives here) shows as On site and is counted there, whatever their stay says, until someone clicks Away or From bookings.'],
+  },
+  {
     version: 'v4.180.8',
     date: '2026-12-09',
     title: 'Old workers.dev links open the same page on the community\'s own domain',

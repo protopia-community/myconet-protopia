@@ -42,6 +42,9 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   // Booked, never marked arrived, and the last night has passed (the click-test of 9 Dec: an Approved stay a week over still
   // said Confirm arrival and offered the Finish booking link): the team says whether they came (Confirm arrival, then
   // Departed the next morning) or not (Cancelled)
+  // Marked On site by the team (they live here): no arrival to confirm and no dates to close, whatever the stay says
+  const here = r.presence?.kind === 'on_site'
+  if (here && (datesOver(s, today) || (s.stage === 'confirmed' && !!s.checkIn && s.checkIn <= today))) return r.nextStep ? { key: 'next', label: `Next step: ${r.nextStep}`, now: false } : { key: 'open', label: 'Open', now: false }
   if (datesOver(s, today)) return c.access.admin ? { key: 'open', label: 'Dates over: did they come?', now: true } : { key: 'open', label: 'Open', now: false }
   // Their arrival day came and the daily job moved them On site: the team says they're really here (Sonia, 8 Dec)
   // Approved whose arrival day came without the deposit: the team decides, starting with whether they're here

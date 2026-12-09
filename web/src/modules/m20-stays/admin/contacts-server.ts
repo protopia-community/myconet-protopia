@@ -97,6 +97,8 @@ export interface ContactRow {
     /** No total set yet: To be paid is what work-trade leaves (#128): "food" for a dorm bed, "difference + food" for a nicer
      *  place; null = the total is set, or no work-trade */
     owedNote: 'food' | 'difference + food' | 'difference' | 'hours off' | 'apprentice' | null
+    /** The team set a total or wrote the deal down: Bed and food says "As agreed with the team", as the stay page does */
+    agreed: boolean
     /** Under the work-trade hours: what their hours take off (lib/work-trade.ts › hoursOff), with no total yet */
     hoursOff: { hours: number; perMonth: number } | null
     /** The team made the stay an apprentice's: their price a month (food included), with no total yet or not */
@@ -324,7 +326,7 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
     roomType: room ? kindOf(room) : null,
     gender: tags.includes('female') ? 'F' : tags.includes('male') ? 'M' : null,
     hours: s.hours_per_week, noWorkTrade: !s.hours_per_week && s.entered_via !== 'hand', role: staff?.role ?? null,
-    covered: wt.covered, food: wt.food, owedNote: total === null && !byNote && autoTotal !== null
+    covered: wt.covered, food: wt.food, agreed: total !== null || byNote, owedNote: total === null && !byNote && autoTotal !== null
       ? (ap ? 'apprentice' : off ? 'hours off'
         : price?.workTrade ? (price.workTrade.dorm ? (foodCharged ? null : 'food') : (foodCharged ? 'difference' : 'difference + food'))
         : !price && wt.covered && !foodCharged ? 'food' : null)

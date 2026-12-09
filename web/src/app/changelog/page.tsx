@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.179.2',
+    date: '2026-12-09',
+    title: 'On site counts the arrivals still to confirm',
+    items: ['On People, the On site chip counts everyone here, with the arrivals not confirmed yet. Arrived? is the part still to confirm.'],
+  },
+  {
     version: 'v4.179.1',
     date: '2026-12-08',
     title: 'Each hours button says what it takes off',

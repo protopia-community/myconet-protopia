@@ -228,3 +228,5 @@ button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inher
 .sty-form label.sty-check { display: flex; align-items: center; gap: 6px; }
 .sty-chip { border: 1px solid var(--line, #e5e5e5); background: none; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .sty-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg, #fff); }
+/* People's tabs on a phone (the click-test of 9 Dec: Roles sat past the edge of a 375px screen): two rows, not a hidden scroll */
+@media (max-width: 419px) { .sty-views { flex-wrap: wrap; border-radius: 18px; row-gap: 2px; } }

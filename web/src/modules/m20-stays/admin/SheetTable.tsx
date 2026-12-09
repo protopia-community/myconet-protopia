@@ -63,7 +63,8 @@ const WORK_TRADE_HOURS = STAY_SETTINGS?.food.fromHours ?? 20
 function ActionCell({ r, access, today, onOpen }: { r: ContactRow; access: StayAccess; today: string; onOpen?: (r: ContactRow) => void }) {
   if (!r.stay) return <span className="sh-none">–</span>
   const a = nextAction(r, { access, today })
-  const idle = a.key === 'open' || (a.key === 'next' && !r.nextStep && !a.now)
+  // A due Open (Dates over: did they come?) is a button too
+  const idle = (a.key === 'open' && !a.now) || (a.key === 'next' && !r.nextStep && !a.now)
   if (!idle) return <button type="button" className={`sh-act${a.now ? ' now' : ''}`} onClick={() => onOpen?.(r)}>{a.label}</button>
   return <span className="sh-when">{when(r.stay, today)}</span>
 }

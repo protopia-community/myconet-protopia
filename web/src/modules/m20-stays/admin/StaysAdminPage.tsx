@@ -97,7 +97,7 @@ export function BookingsHead({ on, counts }: { on: BookingsView; counts?: Partia
  * tabs; Roles is the old Permissions page.
  */
 export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone = false, showTests = false) {
-  const gate = await requireStaysTeam()
+  const gate = await requireStaysTeam('/admin/people')
   if ('locked' in gate) return <StaysLocked />
   const today = todayKey()
   // Test accounts and their stays are left out of every list and count here (tabs, strip, chips, Pipeline, Payments,
@@ -158,7 +158,7 @@ export async function renderPeople(view: Exclude<PeopleView, 'roles'>, everyone 
  * Rooms (the places to stay: prices, photos, approval) and Tools & spaces (their requests and inventory).
  */
 export async function renderBookingsAdmin(view: BookingsView, opts: { month?: string; item?: string } = {}) {
-  const gate = await requireStaysTeam()
+  const gate = await requireStaysTeam('/admin/bookings')
   if ('locked' in gate) return <StaysLocked />
   // Test accounts are left out of every Bookings view and count, as People leaves them out (presence = test)
   const [all, tests] = await Promise.all([loadStays(gate.supabase), loadTestProfiles(gate.supabase)])

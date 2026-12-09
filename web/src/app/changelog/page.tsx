@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.5',
+    date: '2026-12-09',
+    title: 'Getting around the stays CRM',
+    items: ['Signing in from a link to a stay (or People, or Bookings) takes you back to that page, not to Home.', 'A stay\'s page has a way back to People.', 'Circle leads who don\'t run hosting no longer see People and Bookings in the menu, which only locked them out.', '"X asked to book" opens Tools & spaces for a tool or space request, not Rooms.', 'On a phone, a dot on Menu says something waits for you there.'],
+  },
+  {
     version: 'v4.180.4',
     date: '2026-12-09',
     title: 'People counts one thing and names each action once',

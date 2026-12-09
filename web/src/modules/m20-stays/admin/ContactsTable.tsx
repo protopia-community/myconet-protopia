@@ -26,7 +26,7 @@ import '../status.css'
 import { dates, day, money, smsLink, telLink, waHello, whatsappLink } from '../lib/show'
 import type { StayAccess } from '../lib/types'
 import type { Account, ContactRow, Needs } from './contacts-server'
-import { nextAction, URGENCY, type ActionKey } from './next-action'
+import { linkEmail, nextAction, URGENCY, type ActionKey } from './next-action'
 import { SheetTable, type GroupBy } from './SheetTable'
 import { showPhone } from '../book/PhoneField'
 import { StatusPill } from './StatusPill'
@@ -304,7 +304,8 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
   }
   if (r.email) actions.push({ key: 'email', label: 'Email', icon: 'mail', href: `mailto:${r.email}` })
   if (s && meetLink && (wa || r.email || (r.noWhatsapp && r.phone))) actions.push({ key: 'meet', label: 'Send the Meet link', icon: 'calendar', onClick: () => toggle('meet') })
-  if (s && !['left', 'not_coming'].includes(s.stage) && r.email && s.isBooker) actions.push({ key: 'link', label: s.stage === 'confirmed' && !s.agreed && !s.linkOpened ? 'Send the Finish booking link' : 'Send their link', icon: 'link', onClick: () => toggle('link') })
+  const emailLink = linkEmail(r)
+  if (s && emailLink) actions.push({ key: 'link', label: emailLink, icon: 'link', onClick: () => toggle('link') })
   if (s) actions.push({ key: 'note', label: 'Add a note', icon: 'pencil', onClick: () => toggle('note') })
   if (s) actions.push({ key: 'next', label: 'Set the next step', icon: 'clock', onClick: () => toggle('next') })
   if (s && stages.length) actions.push({ key: 'stage', label: 'Change the status', icon: 'board', onClick: () => toggle('stage') })
@@ -377,9 +378,9 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
     return (
         <div className="ct-panel">
           {panel === 'meet' && <MeetPanel r={r} me={access.me} meetLink={meetLink} onSent={how => { log('call', `Sent the Meet booking link by ${how}`); setPanel(''); setMore(false); setDone('Meet link sent') }} />}
-          {panel === 'link' && (
+          {panel === 'link' && emailLink && (
             <div className="ct-form">
-              <span>Email {r.name.split(' ')[0]} {s.stage === 'confirmed' ? <>their link to <b>finish booking</b>{s.holdUntil ? ` (room held until ${day(s.holdUntil)})` : ''}</> : ['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 ? <>a reminder of the <b>{money(s.due, s.currency)}</b> still to pay</> : <>their <b>private link</b> to the request</>}?</span>
+              <span>{emailLink}{s.stage === 'confirmed' && !r.toCheck && s.holdUntil ? ` (held until ${day(s.holdUntil)})` : ''}{emailLink === 'Email what’s still to pay' ? <>: <b>{money(s.due, s.currency)}</b></> : ''}? It carries a fresh private link.</span>
               <div className="ct-choices">
                 <button type="button" className="ct-chip ct-chip--go" disabled={busy} onClick={() => go('Email sent', () => fetch(`/api/stays/admin/${s.id}/send-link`, { method: 'POST' }))}>Send the email</button>
                 <button type="button" className="ct-chip" onClick={() => setPanel('')}>Not now</button>

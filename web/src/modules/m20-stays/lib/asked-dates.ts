@@ -45,12 +45,14 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
  * Whether these dates can be asked for: both days, leaving after arriving, at most a year; not in the past; while on
  * site the arrival stays as it was (they're here) and leaving is today or later. An error in guest words, or null.
  */
-export function askError(s: Pick<StayRow, 'stage' | 'check_in' | 'check_out'>, checkIn: string, checkOut: string, today: string): string | null {
+export function askError(s: Pick<StayRow, 'stage' | 'check_in' | 'check_out'> & { arrived_at?: string | null }, checkIn: string, checkOut: string, today: string): string | null {
   if (!DAY.test(checkIn) || !DAY.test(checkOut)) return 'Pick the day you arrive and the day you leave.'
   if (checkIn >= checkOut) return 'The day you leave is after the day you arrive.'
   if (Date.parse(checkOut) - Date.parse(checkIn) > 366 * 86400000) return 'Pick a stay of a year at most. For longer, write to the team.'
   if (checkIn === s.check_in && checkOut === s.check_out) return 'Those are your dates already.'
-  if (s.stage === 'on_site') {
+  // On site but not confirmed yet (Arrived?: the daily job moved them on their arrival day): a delayed flight can still
+  // move the arrival (the review of 9 Dec)
+  if (s.stage === 'on_site' && s.arrived_at !== null) {
     if (checkIn !== s.check_in) return "You're here already, so only the day you leave can change."
     if (checkOut < today) return 'Pick today or a later day to leave.'
   } else if (checkIn < today) return 'Pick a day from today on.'

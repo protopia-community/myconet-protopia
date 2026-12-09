@@ -80,7 +80,7 @@ export function AskDates({ v, book, token, onDone }: { v: PrivateView; book: Boo
             <div className="rs-extra ad-sum" aria-live="polite">
               <p><Icon name="calendar" size={16} /> <b>{dates(checkIn, checkOut)}</b>{now ? ` · ${now} ${now === 1 ? 'night' : 'nights'}` : ''}{was && now && now !== was ? ` instead of ${was}` : ''}</p>
               {bad ? <p className="ad-bad">{bad}</p> : <>
-                {change !== null && <p><Icon name="check-circle" size={16} /> {change === 0 ? 'The same price, by our price list.' : `About ${money(Math.abs(change), s.currency)} ${change > 0 ? 'more' : 'less'}, by our price list.`} The team confirms the price.</p>}
+                {change !== null && !s.booked_before && <p><Icon name="check-circle" size={16} /> {change === 0 ? 'The same price, by our price list.' : `About ${money(Math.abs(change), s.currency)} ${change > 0 ? 'more' : 'less'}, by our price list.`} The team confirms the price.</p>}
                 {takenFrom && <p><Icon name="alert" size={16} /> Your bed is booked from {day(takenFrom)}. Another one like it is available: the team will move you.</p>}
               </>}
             </div>

@@ -20,7 +20,7 @@ import { defaultDeposit } from '../lib/deal'
 import { wisePayMe } from '../lib/config'
 import { canMoveStage, STAGES, STAGE_LABEL, STATUS_LABEL, type Status } from '../lib/stages'
 import { GUEST_TYPES, GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
-import { actionRank, onSiteByDates, PHASES, rowStatus, stc } from './status-ui'
+import { actionRank, chipHas, onSiteByDates, PHASES, rowStatus, stc } from './status-ui'
 import { ClashLine, PersonPanel } from './PersonPanel'
 import '../status.css'
 import { dates, day, money, smsLink, telLink, waHello, whatsappLink } from '../lib/show'
@@ -80,7 +80,10 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
   const query = (p: Record<string, boolean>) => { const q = new URLSearchParams(); if (p.everyone) q.set('everyone', '1'); if (p.tests) q.set('tests', '1'); const t = q.toString(); return `/admin/people${t ? `?${t}` : ''}` }
   const counts = useMemo(() => {
     const c = new Map<string, number>()
-    for (const r of rows) { const k = rowStatus(r) ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1) }
+    for (const r of rows) {
+      const k = rowStatus(r) ?? 'none'; c.set(k, (c.get(k) ?? 0) + 1)
+      if (k === 'arrived_unconfirmed') c.set('on_site', (c.get('on_site') ?? 0) + 1)
+    }
     return c
   }, [rows])
   const needing = rows.filter(r => r.needs.length > 0).length
@@ -92,7 +95,7 @@ export function ContactsTable({ rows: all, access, today, everyone, meetLink, ho
     const list = rows.filter(r =>
       (!needsOnly || r.needs.length > 0)
       && (!appsOnly || !!r.stay?.application)
-      && (!stage || (stage === 'none' ? !rowStatus(r) : rowStatus(r) === stage))
+      && (!stage || (stage === 'none' ? !rowStatus(r) : chipHas(stage, rowStatus(r))))
       && (!type || r.sheet?.guestType === type)
       && (!month || r.stay?.checkIn?.slice(0, 7) === month)
       && (!words || [r.name, r.email, r.phone, r.stay?.ref, r.stay?.room, r.cameFrom].some(v => v?.toLowerCase().includes(words))))

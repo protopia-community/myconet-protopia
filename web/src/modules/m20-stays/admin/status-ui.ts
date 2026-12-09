@@ -33,6 +33,10 @@ export const actionRank = (s: Status | null | undefined) => (s ? ACTION_ORDER.in
  *  who has no stay (who lives here, like the team); null = no stay */
 export const rowStatus = (r: Pick<ContactRow, 'stay' | 'presence'>): Status | null => r.stay?.status ?? (r.presence?.kind === 'on_site' ? 'on_site' : null)
 
+/** Whether a status chip takes this status in: On site also takes Arrived? (not confirmed yet, but here: Sonia, 9 Dec,
+ *  "they should be on site even if not approved"), so its number is everyone here and Arrived? is the part to confirm */
+export const chipHas = (chip: Status, s: Status | null) => s === chip || (chip === 'on_site' && s === 'arrived_unconfirmed')
+
 
 /**
  * The dashboard's "On site now" (private.on_site_now) counts by dates: everyone on a booked stay whose nights cover

@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.0',
+    date: '2026-12-09',
+    title: 'Admins change anything on a stay, hours a week included',
+    items: ['On a stay\'s page, admins can edit About them, Who\'s coming (names, emails, phones, children, companions added or taken off) and Work-trade (hours a week, what they\'d help with, type and role). Every change is written in the stay\'s log.', 'On People, admins set Hours a week right in the grid.'],
+  },
+  {
     version: 'v4.179.2',
     date: '2026-12-09',
     title: 'On site counts the arrivals still to confirm',

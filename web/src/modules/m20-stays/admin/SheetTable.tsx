@@ -157,6 +157,8 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
   const [note, setNote] = useState('')
   // Type is changed on purpose: a pill you click, then a list (a live list on every row changed by accident)
   const [typing, setTyping] = useState('')
+  // Admins set hours a week right in the grid (Sonia, 9 Dec: hours are added from the admin panel); the stay's log says so
+  const [houring, setHouring] = useState('')
   // On a phone the table area is ~343px: only the name stays pinned, narrower, so the other columns can be seen
   const phone = useMedia('(max-width: 600px)')
   // Saved columns and widths are only known in the browser: draw the grid once they are, not the defaults first
@@ -181,6 +183,19 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
     setTyping('')
     if (error) setNote(`That didn't save: ${error.message}`)
     else router.refresh()
+  }
+  async function setHours(r: ContactRow, value: string) {
+    setHouring('')
+    const stay = r.stay!
+    const was = r.sheet?.hours ?? null
+    const n = value.trim() === '' ? 0 : Number(value)
+    if (!Number.isInteger(n) || n < 0 || n > 80) return setNote('Hours a week: a whole number from 0 to 80.')
+    if ((n || null) === was) return
+    const db = createClient()
+    const { error } = await db.from('stays').update({ hours_per_week: n || null }).eq('id', stay.id)
+    if (error) return setNote(`That didn't save: ${error.message}`)
+    await db.from('stay_events').insert({ stay_id: stay.id, kind: 'changed', body: n ? `Work-trade: ${n} hours a week${was ? ` (was ${was})` : ''}` : `No work-trade (was ${was ?? 0} hours a week)` })
+    router.refresh()
   }
   function download() {
     const blob = new Blob([`\ufeff${csv(table(rows))}`], { type: 'text/csv;charset=utf-8' })
@@ -283,7 +298,14 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                         <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'apprentice' ? `an apprentice: ${money(r.sheet.apprentice ?? 0, r.stay?.currency)} a month, food included` : r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : r.sheet.hoursOff ? `the place for these dates, less ${money(r.sheet.hoursOff.perMonth, r.stay?.currency)} a month for ${r.sheet.hoursOff.hours} hours a week` : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
                       )
                       : c === 'food' && r.sheet?.covered ? (r.sheet.food !== null ? <span title={`Bed covered by work-trade; food ${FOOD_DAY_TEXT} a day`}>{cell(r, c)}</span> : <span className="sh-sub">{FOOD_DAY_TEXT}/day</span>)
-                      : c === 'hours' && r.sheet && !r.sheet.hours ? (r.sheet.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>)
+                      : c === 'hours' && r.stay && access.admin && houring === r.stay.id ? (
+                        <input className="v4-input sh-hours" inputMode="numeric" defaultValue={r.sheet?.hours ?? ''} aria-label={`Hours a week for ${r.name}`} autoFocus placeholder="0"
+                          onBlur={e => void setHours(r, e.currentTarget.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = String(r.sheet?.hours ?? ''); e.currentTarget.blur() } }} />
+                      ) : c === 'hours' && r.stay && access.admin ? (
+                        <button type="button" className="sh-hours-btn" title="Set hours a week" aria-label={`Hours a week for ${r.name}: ${r.sheet?.hours ?? 'not recorded'}. Change it`} onClick={() => setHouring(r.stay!.id)}>
+                          {r.sheet?.hours ? r.sheet.hours : r.sheet?.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn">not recorded</span>}
+                        </button>
+                      ) : c === 'hours' && r.sheet && !r.sheet.hours ? (r.sheet.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>)
                       : cell(r, c) || <span className="sh-none">–</span>}
                     </td>
                   ))}

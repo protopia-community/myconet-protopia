@@ -5,6 +5,16 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.8 — 2026-12-09 — Old workers.dev links open the same page on the community's own domain
+
+Sonia: "all old myconet links for cf pages should be redirected exactly to the matched page at portal.protopia.community".
+A community whose `appUrl` is its own domain still answered on `<worker>.<subdomain>.workers.dev`, so people could
+sign up on one address and be sent back to the other, where a different account was signed in. `next.config.ts` now
+redirects (308) every page on a `*.workers.dev` host to the same path and query on `appUrl`. `/api` is left alone so
+webhooks that still post to the old address keep working. Nothing changes where `appUrl` is itself on workers.dev.
+Communities moving to their own domain also set Supabase › Authentication › URL Configuration: Site URL to the new
+address and add `<new address>/**` to the redirect list. No migration.
+
 ## v4.180.7 — 2026-12-09 — People shows "Dates over: did they come?" on the row
 
 Follow-up to v4.180.6, from checking it live: the row's action was an Open that was due today, and the table and the

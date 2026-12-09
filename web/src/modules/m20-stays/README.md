@@ -270,7 +270,7 @@ renderBookingsAdmin`); without it, Applications, Bookings and People (roles) as 
   (`lib/guest-type.ts`) unless the team sets `stay_staff.guest_type`; Apprentice is never worked out, only set (#149). Addresses on `.invalid` count as no email.
 - **Every person's next action** (`admin/next-action.ts`, shared by the rows and Today) is one clear button; the rest
   are under **More**, all done in the row (no page change), asking first where it can't be undone:
-  Check payment (admins) · Reply on WhatsApp / by email (New) · Send the link again (sent 2+ days ago, not opened) ·
+  Check payment (admins) · Reply on WhatsApp / by email (New) · Link not opened: send again (sent 2+ days ago, not opened, before arrival) ·
   Next step: … (late) · Confirm (admins; Talking, Call booked, Waiting list with a room and dates) · Send the Finish
   booking link (confirmed) · Remind about the balance (deposit paid) · Next step: … · Set a next step (an open stay with
   none) · Open. **Today** lists the rows whose action is due now (a Finish booking link when the hold ends tomorrow, a

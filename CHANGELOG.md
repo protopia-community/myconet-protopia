@@ -5,6 +5,14 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.1 — 2026-12-09 — No "send the link again" for guests already on site
+
+Sonia: "send the link again for oscar? why, he was on site – these buttons are unclear". The stays rows flagged
+`needs: 'link'` (sent 2+ days ago, not opened) for every open stage, `on_site` included, so a guest who arrived
+without ever opening their link kept the reminder as their next action. It now stops at arrival
+(`BEFORE_ARRIVAL` in `m20-stays/admin/contacts-server.ts`), and the label in `next-action.ts` reads
+"Link not opened: send again". No migration.
+
 ## v4.180.0 — 2026-12-09 — Admins change anything on a stay, hours a week included
 
 Sonia, 9 Dec: "make sure that hours can be added by admins from the admin panel, and anything can be changed there".

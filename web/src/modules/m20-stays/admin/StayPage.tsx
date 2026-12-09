@@ -144,7 +144,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const primary: Primary | null =
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     // Arrived?: the daily job moved them On site on their arrival day; the team confirms (public.stay_arrived, logged)
-    : arrivalToConfirm(stay) && access.admin ? { label: 'Confirm arrival', icon: 'check', onClick: () => void run('arrived', async () => await supabase.rpc('stay_arrived', { p_stay: stay.id })) }
+    // Approved and their arrival day came without the deposit (the daily job leaves it; the morning summary says "you
+    // decide"): an admin can still say they're here (stay_arrived takes Approved; the review of 9 Dec)
+    : (arrivalToConfirm(stay) || (stay.stage === 'confirmed' && !!stay.check_in && stay.check_in <= today())) && access.admin ? { label: 'Confirm arrival', icon: 'check', onClick: () => void run('arrived', async () => await supabase.rpc('stay_arrived', { p_stay: stay.id })) }
     // They asked for other dates on their private link (Change your dates): answer it
     : askedOf(stay) && access.admin ? { label: 'Answer their dates', icon: 'clock', onClick: () => go('sty-asked') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
@@ -440,7 +442,8 @@ function RoomEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: stri
   const [inD, setIn] = useState(s.check_in ?? '')
   const [outD, setOut] = useState(s.check_out ?? '')
   if (PAID_ON.includes(s.stage)) return <DatesEditor d={d} busy={busy} run={run} open={open} setOpen={setOpen} />
-  if (!['new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(s.stage)) return null
+  // A lead too: Approve asks for a room and dates first (the review of 9 Dec: the form pointed here and nothing showed)
+  if (!['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(s.stage)) return null
   if (!open) return <Button size="sm" variant="quiet" onClick={() => setOpen(true)}>Change room or dates</Button>
   return (
     <div className="sty-form">

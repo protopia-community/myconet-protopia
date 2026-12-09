@@ -5,6 +5,24 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.3 — 2026-12-09 — The stays pipeline no longer loses no-shows, leads or unpaid arrivals
+
+Release 2 of 4 from the 9 Dec stays CRM review.
+
+- `api/stays/daily`: the On site → Departed move skips stays with `arrived_at` null; they stay in the morning
+  summary's "arrivals to confirm".
+- Approved with the arrival day reached: Confirm arrival on the stay page, People's next action and More
+  (`stay_arrived` already accepts Approved).
+- `StayPage.tsx` RoomEditor shows for `lead` (Approve asked for a room and dates and the editor was hidden).
+- `admin/contacts-server.ts`: `new` / `missing` / `deposit` needs only on the booker's row; `lead` in `OPEN` (a lead's
+  late next step now counts in Needs action), kept out of the link reminder; "To be paid" empty on cancelled and
+  declined stays. `admin/next-action.ts`: a companion's row is Open or its next step; "Answer" only while the stay
+  can still change dates (`CAN_ASK_DATES`).
+- `admin/SheetTable.tsx`: "Left" only for Departed; past dates on a stay that never came read "Dates passed"; a
+  stay that isn't On site reads "Until <date>", not "Leaves".
+
+No migration.
+
 ## v4.180.2 — 2026-12-09 — Guests get the email, price and button that fit where their stay is
 
 Sonia asked for a review of the whole stays CRM after Oscar's "Send the link again" while On site (v4.180.1). This is

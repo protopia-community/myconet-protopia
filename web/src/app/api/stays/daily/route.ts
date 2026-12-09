@@ -129,7 +129,9 @@ export async function POST(req: NextRequest) {
     if (before) continue
     await service.from('stays').update({ stage: 'on_site' }).eq('id', s.id); count('on_site')
   }
-  const { data: gone } = await service.from('stays').select('id').eq('stage', 'on_site').lt('check_out', today).limit(20)
+  // Only arrivals the team confirmed: an Arrived? nobody confirmed may be a no-show, so it stays in "arrivals to confirm"
+  // for the team to decide, never quietly Departed (the review of 9 Dec)
+  const { data: gone } = await service.from('stays').select('id').eq('stage', 'on_site').not('arrived_at', 'is', null).lt('check_out', today).limit(20)
   for (const s of gone ?? []) { await service.from('stays').update({ stage: 'left' }).eq('id', s.id); count('left') }
 
   // 4. Forget what is due

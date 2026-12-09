@@ -7,6 +7,7 @@
  * with a room and dates) · Send the Finish booking link (approved, not opened), else ask about the deposit · Remind about the balance · the next step set ·
  * Set a next step (an open request with none) · Open.
  */
+import { CAN_ASK_DATES } from '../lib/asked-dates'
 import { addDays, dates } from '../lib/show'
 import type { Stage } from '../lib/stages'
 import type { StayAccess } from '../lib/types'
@@ -30,11 +31,16 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   const talk: NextAction['key'] = r.noWhatsapp ? 'call' : 'wa'
   const by = (wa: string, call: string) => (r.noWhatsapp ? call : wa)
   if (!s) return r.email ? { key: 'email', label: 'Email', now: false } : { key: 'open', label: 'Open', now: false }
+  // A companion's row: the booker's row carries the stay's actions (the review of 9 Dec: a companion was asked on WhatsApp
+  // for the agreements only the booker signs, and one request counted twice)
+  if (!s.isBooker) return r.nextStep ? { key: 'next', label: `Next step: ${r.nextStep}`, now: false } : { key: 'open', label: 'Open', now: false }
   if (r.toCheck) return c.access.admin ? { key: 'check', label: 'Check payment', now: true } : { key: 'open', label: 'See the payment', now: false }
   // Their arrival day came and the daily job moved them On site: the team says they're really here (Sonia, 8 Dec)
+  // Approved whose arrival day came without the deposit: the team decides, starting with whether they're here
+  if (s.stage === 'confirmed' && s.checkIn && s.checkIn <= today && c.access.admin) return { key: 'arrived', label: 'Confirm arrival', now: true }
   if (s.status === 'arrived_unconfirmed' && c.access.admin) return { key: 'arrived', label: 'Confirm arrival', now: true }
   // They asked for other dates on their private link (Change your dates): the nights aren't held, so answer today
-  if (s.askedDates && c.access.admin) return { key: 'dates', label: `Answer: ${dates(s.askedDates.checkIn, s.askedDates.checkOut)}`, now: true }
+  if (s.askedDates && CAN_ASK_DATES.includes(s.stage) && c.access.admin) return { key: 'dates', label: `Answer: ${dates(s.askedDates.checkIn, s.askedDates.checkOut)}`, now: true }
   // A lead (added by hand from a DM): keep the conversation going until there's a request
   if (s.stage === 'lead' && !r.nextStep) return r.phone ? { key: talk, label: by('Message on WhatsApp', 'Call or text'), now: false } : r.email ? { key: 'email', label: 'Email', now: false } : { key: 'next', label: 'Set a next step', now: false }
   if (s.stage === 'new') return r.phone ? { key: talk, label: by('Reply on WhatsApp', 'Call or text them'), now: true } : r.email ? { key: 'email', label: 'Reply by email', now: true } : { key: 'open', label: 'Open', now: true }

@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.7',
+    date: '2026-12-09',
+    title: 'People shows "Dates over: did they come?" on the row',
+    items: ['On People, a stay whose dates are over shows "Dates over: did they come?" as its next action, instead of "Dates passed".'],
+  },
+  {
     version: 'v4.180.6',
     date: '2026-12-09',
     title: 'Stays whose dates are over ask whether they came',

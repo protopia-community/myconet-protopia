@@ -5,6 +5,12 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.7 — 2026-12-09 — People shows "Dates over: did they come?" on the row
+
+Follow-up to v4.180.6, from checking it live: the row's action was an Open that was due today, and the table and the
+row's main button treated every Open as nothing to do, so the row said "Dates passed". A due Open is now a button
+(`admin/SheetTable.tsx` › ActionCell, `admin/ContactsTable.tsx`). No migration.
+
 ## v4.180.6 — 2026-12-09 — Stays whose dates are over ask whether they came
 
 From the live click-test of the stays CRM (9 Dec, v4.180.5).

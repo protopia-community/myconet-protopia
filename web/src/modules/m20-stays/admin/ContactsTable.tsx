@@ -330,7 +330,7 @@ export function Row({ r, ctx, actionsOnly = false, onOpen, onDone }: { r: Contac
 
   const actionsCell = (
       <span role="cell" className="ct-act">
-        {main && btn(main, `ct-main${main.key === 'open' ? ' ct-main--quiet' : ''}`, main.key === primary.key ? primary.label : main.label)}
+        {main && btn(main, `ct-main${main.key === 'open' && !primary.now ? ' ct-main--quiet' : ''}`, main.key === primary.key ? primary.label : main.label)}
         {rest.length > 0 && <button type="button" className="ct-more" aria-expanded={more} onClick={() => setMore(v => !v)}>More <Icon name="down" size={14} /></button>}
         {done && <small className="ct-done" role="status"><Icon name="check" size={14} /> {done}</small>}
         {more && <span className="ct-btns">{rest.map(a => btn(a, 'ct-btn'))}</span>}

@@ -24,6 +24,10 @@ export interface NextAction {
 const EARLY: Stage[] = ['talking', 'call_booked', 'waiting_list']
 const OPEN: Stage[] = ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site']
 
+/** A booked stay (Approved, Deposit paid, Fully paid, Ready to arrive) whose last night has passed and nobody marked arrived */
+export const datesOver = (s: { stage: Stage; checkOut: string | null }, today: string) =>
+  ['confirmed', 'deposit_paid', 'fully_paid', 'arriving'].includes(s.stage) && !!s.checkOut && s.checkOut <= today
+
 export function nextAction(r: ContactRow, c: { access: StayAccess; today?: string }): NextAction {
   const s = r.stay
   const today = c.today ?? new Date().toISOString().slice(0, 10)
@@ -35,6 +39,10 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   // for the agreements only the booker signs, and one request counted twice)
   if (!s.isBooker) return r.nextStep ? { key: 'next', label: `Next step: ${r.nextStep}`, now: false } : { key: 'open', label: 'Open', now: false }
   if (r.toCheck) return c.access.admin ? { key: 'check', label: 'Check payment', now: true } : { key: 'open', label: 'See the payment', now: false }
+  // Booked, never marked arrived, and the last night has passed (the click-test of 9 Dec: an Approved stay a week over still
+  // said Confirm arrival and offered the Finish booking link): the team says whether they came (Confirm arrival, then
+  // Departed the next morning) or not (Cancelled)
+  if (datesOver(s, today)) return c.access.admin ? { key: 'open', label: 'Dates over: did they come?', now: true } : { key: 'open', label: 'Open', now: false }
   // Their arrival day came and the daily job moved them On site: the team says they're really here (Sonia, 8 Dec)
   // Approved whose arrival day came without the deposit: the team decides, starting with whether they're here
   if (s.stage === 'confirmed' && s.checkIn && s.checkIn <= today && c.access.admin) return { key: 'arrived', label: 'Confirm arrival', now: true }
@@ -76,6 +84,7 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
 export function linkEmail(r: ContactRow): string | null {
   const s = r.stay
   if (!s || !r.email || !s.isBooker || ['left', 'not_coming', 'on_site'].includes(s.stage)) return null
+  if (s.checkOut && s.checkOut <= (new Date().toISOString().slice(0, 10))) return null
   if (s.stage === 'lead' && !s.application) return null
   if (s.stage === 'confirmed') return r.toCheck ? 'Email “Almost booked”' : 'Email the Finish booking link'
   if (['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage)) return (s.due ?? 0) > 0 && !r.toCheck && s.status !== 'booked_before' ? 'Email what’s still to pay' : 'Email “You’re coming!”'

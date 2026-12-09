@@ -29,9 +29,11 @@ export const ACTION_ORDER: Status[] = [
 /** Where a row's status sits in ACTION_ORDER (no stay goes last) */
 export const actionRank = (s: Status | null | undefined) => (s ? ACTION_ORDER.indexOf(s) : ACTION_ORDER.length)
 
-/** A row's status for the chips, the order and Group by: its stay's, or On site for someone the team marked On site
- *  who has no stay (who lives here, like the team); null = no stay */
-export const rowStatus = (r: Pick<ContactRow, 'stay' | 'presence'>): Status | null => r.stay?.status ?? (r.presence?.kind === 'on_site' ? 'on_site' : null)
+/** A row's status for the chips, the order and Group by: On site for someone the team marked On site (who lives here,
+ *  like the team), whatever their stay says, until someone clicks Away or From bookings (Sonia, 9 Dec: Alban, holding
+ *  the place, showed as Approved from an old test stay); else their stay's (Arrived? keeps its own pill); null = no stay */
+export const rowStatus = (r: Pick<ContactRow, 'stay' | 'presence'>): Status | null =>
+  r.presence?.kind === 'on_site' && r.stay?.status !== 'arrived_unconfirmed' ? 'on_site' : r.stay?.status ?? null
 
 /** Whether a status chip takes this status in: On site also takes Arrived? (not confirmed yet, but here: Sonia, 9 Dec,
  *  "they should be on site even if not approved"), so its number is everyone here and Arrived? is the part to confirm */

@@ -22,6 +22,8 @@ import { showPhone } from '../book/PhoneField'
 import { PAY_METHOD_LABEL, PAY_METHODS, type PayMethod, type StayAccess, type StayChargeRow, type StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 import { askedOf } from '../lib/asked-dates'
+import { AboutEditor, Oops, PeopleEditor, WorkTradeEditor, type ActionError, type Run } from './StayEditors'
+import { GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
 
 const EVENT_WORDS = EVENT_LABEL
 const DAILY: Record<string, string> = { no: 'No', part_time: 'Yes, part-time', full_time: 'Yes, full-time' }
@@ -202,11 +204,12 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <dl className="sty-dl">
               <dt>What they&apos;re doing in life</dt><dd>{a.about || <span className="sty-quiet">Not said</span>}</dd>
               <dt>What brings them</dt><dd>{a.what_brings_you || <span className="sty-quiet">Not said</span>}</dd>
-              <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' && stay.source_channel !== 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
+              <dt>How they heard</dt><dd>{sourceLabel(stay.source_channel, stay.source_note, null, a.heard_from)}{stay.source_channel && stay.source_note ? ` · ${stay.source_note}` : ''}{stay.entered_via === 'hand' ? ' (added by hand)' : stay.entered_via === 'portal' && stay.source_channel !== 'portal' ? ' (Stay with us, from the portal)' : ''}</dd>
               <dt>Shown to members</dt><dd>{a.show_profile === true ? 'Yes' : a.show_profile === false ? 'No' : prof ? (prof.approved ? 'In Members' : 'Not yet') : 'No profile yet'}</dd>
               {/* A row like the others (the coordinator's phone check: it was a bigger full-width line) */}
               {d.otherStays.length > 0 && <><dt>Stayed before</dt><dd>{d.otherStays.map(o => <Link key={o.id} href={`/admin/stays/${o.id}`}>{dates(o.check_in, o.check_out)} ({STAGE_LABEL[o.stage]})</Link>).reduce<React.ReactNode[]>((acc, x, i) => (i ? [...acc, ', ', x] : [x]), [])}</dd></>}
             </dl>
+            {access.admin && <AboutEditor d={d} busy={busy} run={run} error={error} />}
           </Section>
 
           <Section icon="chat" title="Contact">
@@ -254,6 +257,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                 )
               })}
             </ul>
+            {access.admin && <PeopleEditor d={d} busy={busy} run={run} error={error} />}
             {access.admin && <RoomEditor d={d} busy={busy} run={run} open={editingRoom} setOpen={setEditingRoom} />}
             <Oops error={error} at={['room']} />
           </Section>
@@ -282,10 +286,13 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                     })()
                 })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>the money</a></>}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
+                {d.staff?.guest_type && <><dt>Type</dt><dd>{GUEST_TYPE_LABEL[d.staff.guest_type as GuestType] ?? d.staff.guest_type}</dd></>}
+                {d.staff?.role && <><dt>Role</dt><dd>{d.staff.role}</dd></>}
                 <dt>Own job or projects</dt><dd>{a.daily_work ? DAILY[String(a.daily_work)] ?? String(a.daily_work) : <span className="sty-quiet">Not said</span>}</dd>
                 <dt>Work exchange before</dt><dd>{a.exchange_experience || <span className="sty-quiet">Not said</span>}</dd>
               </dl>
-            ) : <p className="sty-quiet">No work-trade this stay.</p>}
+            ) : <p className="sty-quiet">{stay.entered_via === 'hand' ? 'No hours a week recorded.' : 'No work-trade this stay.'}</p>}
+            {access.admin && <WorkTradeEditor d={d} busy={busy} run={run} error={error} />}
           </Section>
         </div>
 
@@ -336,16 +343,6 @@ function countryOf(phone: string): string | null {
   return codes.find(([c]) => phone.startsWith(c))?.[1] ?? null
 }
 
-type Run = (label: string, fn: () => Promise<{ error: { message: string } | null } | Response>) => Promise<void>
-type ActionError = { at: string; text: string }
-
-/** An action's error, shown where its button is, and scrolled into view if it's off screen */
-function Oops({ error, at }: { error: ActionError | null; at: string[] }) {
-  const ref = useRef<HTMLParagraphElement>(null)
-  const show = !!error && at.includes(error.at)
-  useEffect(() => { if (show) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [show, error])
-  return show ? <p ref={ref} className="sty-error" role="alert">{error!.text}</p> : null
-}
 
 /* Admins only: say yes (with the total, the deposit and how long the room is held) or no */
 function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; holdDays: number; busy: string; run: Run; error: ActionError | null; changeRoom: () => void }) {

@@ -29,7 +29,7 @@ function Row({ r, leaver, today, canOpen, canMove, onOpen, onArrived, busy, me }
   r: DayRow; me?: string | null; leaver: boolean; today: string; canOpen: boolean; canMove: boolean; onOpen: () => void; onArrived: () => void; busy: boolean
 }) {
   const wa = r.noWhatsapp ? telLink(r.phone) : whatsappLink(r.phone, waHello({ guest: r.name.split(' ')[0], me }))
-  const when = r.late ? 'Due' : r.date === today ? 'Today' : r.date === addDays(today, 1) ? 'Tomorrow' : weekday(r.date)
+  const when = r.late ? 'Late' : r.date === today ? 'Today' : r.date === addDays(today, 1) ? 'Tomorrow' : weekday(r.date)
   // Arrived: on or after the arrival day, while the stay isn't On site yet, or is On site unconfirmed (Arrived?)
   const canArrive = canMove && !leaver && r.date <= today && (r.stage !== 'on_site' || !!r.toConfirm) && r.stage !== 'left'
   return (

@@ -5,6 +5,26 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.4 — 2026-12-09 — People counts one thing and names each action once
+
+Release 3 of 4 from the 9 Dec stays CRM review: one count, one name.
+
+- Counts: `needsAction()` in `admin/next-action.ts` (a need flag, or a next action due now) drives the Needs action
+  chip, the Contacts tab number and the row highlight; every need is the booker's row only (`contacts-server.ts`).
+  The strip is "New requests to answer": the booker rows at Applied, the same thing `lib/review-count.ts` counts for
+  the menu; join applications are said apart.
+- Words: `SheetTable.tsx` (Type "(guessed)", "no total", hours warning only for open Volunteer stays),
+  `PersonPanel.tsx` (the same for hours; a companion's Contact section names the booker), `ContactsTable.tsx`
+  (Account "No account"; Check payment only promises "You're coming!" on an Approved stay; a note that Cancelled /
+  Departed send no email; Decline says it emails; "Include people with no stay", "Show all contacts"; the empty
+  state lists everything Needs action holds), `StatusPill.tsx` (hover hints), `StayPage.tsx` (Approve again, Decline
+  and email them, Mark as checked, Change their dates first, "the rest" not "balance", Open in Bookings, the status
+  menu shows the status not the stage, Meet link only before a yes, private link hidden on closed stays),
+  `StaysAdminPage.tsx` / `AddStay.tsx` ("Add a stay or lead", "Save the lead"), `ComingGoingList.tsx` ("Late", not
+  "Due"), `LostLink.tsx` and the account route ("reply to any email from us" instead of a WhatsApp with no number).
+
+No migration. Not changed: LEXICON's "Manage places" / "Inventory" entries (a shared file: its own change).
+
 ## v4.180.3 — 2026-12-09 — The stays pipeline no longer loses no-shows, leads or unpaid arrivals
 
 Release 2 of 4 from the 9 Dec stays CRM review.

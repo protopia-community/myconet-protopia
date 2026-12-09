@@ -50,6 +50,9 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   // Confirm or decline sits folded in Deal and payment until it's asked for
   const [deciding, setDeciding] = useState(false)
   const [editingRoom, setEditingRoom] = useState(false)
+  // The Finish booking / link email goes out after the response, so the events read right after don't show it yet:
+  // remember it here, or the page offers to send it again (the review of 9 Dec)
+  const [emailed, setEmailed] = useState(false)
   const circles = useCircles()
   const booker = d.people.find(p => p.is_booker) ?? d.people[0]
   const phone = booker ? d.contacts.find(c => c.person_id === booker.id)?.phone ?? null : null
@@ -72,6 +75,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
       const again = await fetch(`/api/stays/admin/${stay.id}`, { cache: 'no-store' })
       if (again.ok) setD(await again.json() as StayDetail)
       if (label === 'confirm' || label === 'decline') setDeciding(false)
+      if (label === 'confirm' || label === 'link') setEmailed(true)
       if (label === 'room') setEditingRoom(false)
       router.refresh()
     } catch (e) {
@@ -120,7 +124,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   const canDecide = access.admin && ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed'].includes(stay.stage)
   // Approve emails the Finish booking link: after it, sending it again isn't the next step (unless that email failed)
   const sinceYes = stay.decided_at ? d.events.filter(e => e.at >= stay.decided_at!) : []
-  const finishSent = sinceYes.some(e => e.kind === 'email' || e.kind === 'link_sent')
+  const finishSent = emailed || sinceYes.some(e => e.kind === 'email' || e.kind === 'link_sent')
   const finishFailed = !finishSent && sinceYes.some(e => e.kind === 'email_not_sent')
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const logWa = () => void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'whatsapp', body: 'Opened WhatsApp' })
@@ -147,15 +151,20 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     : stay.stage === 'new' && noWa && phone ? { label: 'Call them (no WhatsApp)', icon: 'phone', href: telLink(phone)!, onClick: logCall }
     : [...EARLY, 'waiting_list'].includes(stay.stage) && access.admin && stay.item_id && stay.check_in && stay.check_out ? { label: 'Approve', icon: 'check', onClick: () => { setDeciding(true); setTimeout(() => go('sty-deal'), 50) } }
     : stay.stage === 'confirmed' && finishFailed ? { label: 'Copy their private link', icon: 'link', onClick: () => void copyLink() }
-    : stay.stage === 'confirmed' && booker?.email && !finishSent ? { label: 'Send the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
+    : stay.stage === 'confirmed' && booker?.email && !finishSent ? { label: 'Email the Finish booking link', icon: 'mail', onClick: () => void run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' })) }
     : closed ? null
     : { label: 'Set a next step', icon: 'clock', onClick: () => go('sty-next') }
-  // The private link by email: while there's still something for them to do on it (not on site, not over)
-  const canSendLink = !!booker?.email && !closed && stay.stage !== 'on_site'
   const roomRow = d.rooms.find(r => r.id === stay.item_id)
   const est = estimateOf(d)
   // One breakdown of the money for the whole page (lib/money.ts): the deal beats the estimate, Booked before has none
   const m = stayMoney(stay, d.payments, d.charges, est, x => money(x, stay.currency))
+  // The private link by email, named by what goes out (as the send-link route chooses it; as on People): while there's
+  // still something for them to do on it (not on site, not over, not a lead who never asked)
+  const claim = d.payments.some(p => p.claimed_at && !p.checked_at)
+  const linkEmail = !booker?.email || closed || stay.stage === 'on_site' || (stay.stage === 'lead' && !stay.answers?.apprentice) ? null
+    : stay.stage === 'confirmed' ? (claim ? 'Email “Almost booked”' : 'Email the Finish booking link')
+    : ['deposit_paid', 'fully_paid', 'arriving'].includes(stay.stage) ? ('due' in m && (m.due ?? 0) > 0 && !claim ? 'Email what’s still to pay' : 'Email “You’re coming!”')
+    : stay.answers?.apprentice && !stay.check_in ? 'Email their application link' : 'Email their request link'
   const a = stay.answers ?? {}
   const prof = booker ? d.profiles.find(x => x.id === booker.profile_id) : undefined
 
@@ -173,7 +182,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
           <details className="sty-more" ref={more} open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
             <summary className="v4-btn v4-btn--secondary v4-btn--sm"><span>More</span></summary>
             <div className="sty-more__menu">
-              {canSendLink && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{booker!.link_sent_at ? 'Email their link again' : 'Email the private link'}</Button>}
+              {linkEmail && primary?.label !== linkEmail && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{linkEmail}</Button>}
               {booker && !booker.is_child && stay.stage !== 'left' && primary?.icon !== 'link' && <Button size="sm" variant="secondary" icon="link" disabled={!!busy} onClick={() => void copyLink()}>Copy their private link</Button>}
               {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy the Meet link</Button>}
               {stages.length > 1 && (
@@ -187,6 +196,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             </div>
           </details>
         </div>
+        {emailed && <p className="sty-sub" role="status">Email sent, with a fresh private link.</p>}
         {link && <LinkBox link={link} wa={wa} onClose={() => setLink('')} />}
         <Oops error={error} at={['link', 'stage', 'copy', 'arrived']} />
       </header>

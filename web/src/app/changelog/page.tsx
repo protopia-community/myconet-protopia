@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.2',
+    date: '2026-12-09',
+    title: 'Guests get the email, price and button that fit where their stay is',
+    items: ['The team\'s "email their link" says which email goes out (Finish booking link, what\'s still to pay, "You\'re coming!", their request link), and isn\'t offered once a guest is here or for a lead who never asked.', 'Paying the rest now includes extra charges (food, laundry) and works after a stay is fully paid.', 'Stays booked before the portal no longer show guests an estimated price.', 'Someone added to a stay is no longer asked to finish booking, and their invite says the stay is booked when it is.', 'On their arrival day, guests can still move their arrival if they\'re running late.'],
+  },
+  {
     version: 'v4.180.1',
     date: '2026-12-09',
     title: 'No "send the link again" for guests already on site',

@@ -12,7 +12,7 @@
   "description": "An arts and activist co-living community in a regenerative farm",
 
   // Where the portal will live (no trailing slash)
-  "appUrl": "https://myconet-protopia.protopiaregenhood.workers.dev",
+  "appUrl": "https://portal.protopia.community",
 
   "cloudflare": {
     // Worker name: lowercase letters, numbers, dashes. Becomes <workerName>.<subdomain>.workers.dev

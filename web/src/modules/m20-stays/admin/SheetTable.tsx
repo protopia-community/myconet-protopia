@@ -74,8 +74,10 @@ function when(s: NonNullable<ContactRow['stay']>, today: string): string {
   const inDays = (n: number) => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`)
   if (['not_coming', 'declined'].includes(s.status)) return ''
   if (s.checkIn && daysTo(s.checkIn) >= 0) return `Arrives ${inDays(daysTo(s.checkIn))}`
-  if (s.checkOut && daysTo(s.checkOut) >= 0) return `Leaves ${inDays(daysTo(s.checkOut))}`
-  if (s.checkOut) return `Left ${day(s.checkOut)}`
+  // "Left" only for someone who was here: a request whose dates passed never came (the review of 9 Dec)
+  if (s.stage === 'left') return s.checkOut ? `Left ${day(s.checkOut)}` : 'Left'
+  if (s.checkOut && daysTo(s.checkOut) >= 0) return s.stage === 'on_site' ? `Leaves ${inDays(daysTo(s.checkOut))}` : `Until ${day(s.checkOut)}`
+  if (s.checkOut) return 'Dates passed'
   return ''
 }
 

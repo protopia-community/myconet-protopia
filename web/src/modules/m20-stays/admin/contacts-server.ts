@@ -111,9 +111,9 @@ export interface ContactRow {
 }
 
 const EVENT = EVENT_LABEL
-const OPEN: Stage[] = ['new', 'talking', 'call_booked', 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site']
+const OPEN: Stage[] = ['lead', 'new', 'talking', 'call_booked', 'waiting_list', 'confirmed', 'deposit_paid', 'fully_paid', 'arriving', 'on_site']
 // The private link only matters before they come: once On site, an unopened link is no reason to write (Sonia, 9 Dec: "send the link again for oscar? he was on site")
-const BEFORE_ARRIVAL: Stage[] = OPEN.filter(x => x !== 'on_site')
+const BEFORE_ARRIVAL: Stage[] = OPEN.filter(x => x !== 'on_site' && x !== 'lead')
 
 export async function loadContacts(supabase: Db, data: StaysData, everyone: boolean): Promise<ContactRow[]> {
   const today = todayKey()
@@ -205,7 +205,8 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
     const ev = lastEvent.get(s.id)
     const booker = data.people.find(x => x.stay_id === s.id && x.is_booker)
     const needs: Needs[] = []
-    if (s.stage === 'new') needs.push('new')
+    // The stay's needs are the booker's: a companion's row would count one request twice (the review of 9 Dec)
+    if (s.stage === 'new' && person.is_booker) needs.push('new')
     if (pending) needs.push('payment')
     if (staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
     // The Miro board's "Missing items" before arrival: a flag on Ready to arrive
@@ -217,10 +218,10 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
       if (booker && !arrivalOf.get(booker.id)) missing.push('arrival time')
       if (booker && !phoneOf.get(booker.id)) missing.push(s.answers?.no_whatsapp ? 'phone number' : 'WhatsApp')
     }
-    if (missing.length) needs.push('missing')
+    if (missing.length && person.is_booker) needs.push('missing')
     // Approved but no deposit yet, and they arrive within 3 days (the coordinator's re-test: STAY-8665 arrived the next
     // day with the deposit unpaid and wasn't under Needs action)
-    if (s.stage === 'confirmed' && !s.booked_before && s.check_in && s.check_in <= addDays(today, 3) && s.check_out && s.check_out >= today) needs.push('deposit')
+    if (person.is_booker && s.stage === 'confirmed' && !s.booked_before && s.check_in && s.check_in <= addDays(today, 3) && s.check_out && s.check_out >= today) needs.push('deposit')
     if (person.is_booker && booker?.link_sent_at && !booker.link_opened_at && booker.link_sent_at < addDays(today, -2) && BEFORE_ARRIVAL.includes(s.stage)) needs.push('link')
     rows.push({
       key,
@@ -308,7 +309,8 @@ function sheetOf(s: StayRow, pays: StayPaymentRow[], charges: StaysData['charges
   // No total yet, so what's owed is the price list's estimate: whole dollars and the VAT said, like the stay page's "About"
   const estimate = !s.booked_before && total === null && !byNote && wtTotal !== null
   const vat = estimate && price?.base.vat && !ap ? inclVat(price.base.vat.percent) : ''
-  const toBePaid = s.booked_before || (owed === null && !charges.length) ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid)
+  // Nothing is to be paid on a cancelled or declined stay (the review of 9 Dec: "about $304" on a cancelled one)
+  const toBePaid = s.booked_before || s.stage === 'not_coming' || (owed === null && !charges.length) ? null : Math.max(0, (owed ?? 0) + chargesTotal(charges) - paid)
   // How it was paid: what the team said when recording it by hand (Sonia, 8 Dec), else Wise when Wise saw it or the
   // stay has its own Wise link
   const methods = [...new Set(pays.filter(p => p.checked_at || p.wise_seen).map(p => (p.method ? PAY_METHOD_LABEL[p.method] : p.source === 'wise-email' || p.wise_seen || s.pay_link ? 'Wise' : 'Other')))]

@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.3',
+    date: '2026-12-09',
+    title: 'The stays pipeline no longer loses no-shows, leads or unpaid arrivals',
+    items: ['A guest nobody confirmed as arrived is no longer moved to Departed by itself: they stay under "arrivals to confirm".', 'An approved guest who arrives before paying can be confirmed as arrived.', 'A lead can be given a room and dates, so Approve works for leads.', 'Companions no longer get their own actions or double counts in People; the booker\'s row carries the stay.', '"Answer: <dates>" no longer stays on cancelled or departed stays, and people who never came don\'t show "Left".'],
+  },
+  {
     version: 'v4.180.2',
     date: '2026-12-09',
     title: 'Guests get the email, price and button that fit where their stay is',

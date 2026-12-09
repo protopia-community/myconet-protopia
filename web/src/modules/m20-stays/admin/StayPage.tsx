@@ -16,7 +16,7 @@ import { createClient } from '@/core/lib/supabase/client'
 import { defaultDeposit, nights } from '../lib/deal'
 import { paymentReady, STAY_SETTINGS, wisePayMe } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
-import { arrivalToConfirm, BOOKED, canMoveStage, EARLY, STAGE_LABEL, statusOf, type Stage } from '../lib/stages'
+import { arrivalToConfirm, BOOKED, canMoveStage, EARLY, STAGE_LABEL, STATUS_LABEL, statusOf, type Stage } from '../lib/stages'
 import { dates, day, fullName, money, sourceLabel, smsLink, telLink, waHello, whatsappLink, dayAt, when } from '../lib/show'
 import { showPhone } from '../book/PhoneField'
 import { PAY_METHOD_LABEL, PAY_METHODS, type PayMethod, type StayAccess, type StayChargeRow, type StayEventRow } from '../lib/types'
@@ -185,13 +185,13 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
             <summary className="v4-btn v4-btn--secondary v4-btn--sm"><span>More</span></summary>
             <div className="sty-more__menu">
               {linkEmail && primary?.label !== linkEmail && <Button size="sm" variant="secondary" icon="mail" disabled={!!busy} onClick={() => run('link', () => fetch(`/api/stays/admin/${stay.id}/send-link`, { method: 'POST' }))}>{linkEmail}</Button>}
-              {booker && !booker.is_child && stay.stage !== 'left' && primary?.icon !== 'link' && <Button size="sm" variant="secondary" icon="link" disabled={!!busy} onClick={() => void copyLink()}>Copy their private link</Button>}
-              {meetLink && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy the Meet link</Button>}
+              {booker && !booker.is_child && !closed && primary?.icon !== 'link' && <Button size="sm" variant="secondary" icon="link" disabled={!!busy} onClick={() => void copyLink()}>Copy their private link</Button>}
+              {meetLink && [...EARLY, 'waiting_list'].includes(stay.stage) && <Button size="sm" variant="secondary" icon="calendar" onClick={() => { void navigator.clipboard?.writeText(meetLink); void supabase.from('stay_events').insert({ stay_id: stay.id, kind: 'call', body: 'Copied the Meet booking link' }) }}>Copy the Meet link</Button>}
               {stages.length > 1 && (
                 <label className="sty-stage">
                   <span className="sr-only">Change the status</span>
                   <select className="v4-select" value={stay.stage} disabled={!!busy} onChange={e => changeStage(e.target.value)}>
-                    {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STAGE_LABEL[s]}` : s === backTo ? `Not arrived yet (back to ${STAGE_LABEL[s]})` : `Change to ${STAGE_LABEL[s]}`}</option>)}
+                    {stages.map(s => <option key={s} value={s}>{s === stay.stage ? `Status: ${STATUS_LABEL[statusOf(stay.stage, stay.closed_as, stay.booked_before, stay.arrived_at)]}` : s === backTo ? `Not arrived yet (back to ${STAGE_LABEL[s]})` : `Change to ${STAGE_LABEL[s]}`}</option>)}
                   </select>
                 </label>
               )}
@@ -255,7 +255,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
               </p>
             )}
             {stay.booking_id && BOOKED.includes(stay.stage)
-              ? <p className="sty-quiet">Booked in the calendar{stay.stage === 'confirmed' && stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Who stays where</Link></p>
+              ? <p className="sty-quiet">Booked in the calendar{stay.stage === 'confirmed' && stay.hold_until ? `, held until ${dayAt(stay.hold_until)}` : ''}. <Link href="/admin/bookings">Open in Bookings</Link></p>
               : stay.stage === 'not_coming' && <p className="sty-quiet">Not booked: {stay.closed_as === 'declined' ? 'declined' : 'cancelled'}, so the bed is back on the calendar.</p>}
             <h3 className="sty-h3">Who&apos;s coming</h3>
             <ul className="sty-people">
@@ -382,7 +382,7 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
   }))
   return (
     <section className="v4-card sty-block sty-decide">
-      <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Change the deal' : 'Approve or decline'}</h2>
+      <h2 className="sty-h2">{s.stage === 'confirmed' ? 'Approve again' : 'Approve or decline'}</h2>
       {!ready && <p className="sty-quiet">Pick a room and dates below first.</p>}
       {ready && d.bedTaken && (
         // The calendar would refuse Confirm: say so here, with the way out (a live test)
@@ -405,7 +405,7 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
         <label>Hold, days<input className="v4-input" inputMode="numeric" value={hold} onChange={e => setHold(e.target.value)} /></label>
         <label className="sty-wide">Note on the deal (the guest sees it)<input className="v4-input" value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. 25 hours a week of work-trade; food $20 a day" /></label>
         <label className="sty-wide">Wise payment link for the deposit{payMe ? ' (optional)' : ''}<input className="v4-input" type="url" value={payLink} onChange={e => setPayLink(e.target.value)} placeholder={payMe ? 'Made for you: leave empty' : 'https://wise.com/pay/…'} /></label>
-        <label className="sty-wide">Wise link for the balance (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder={payMe ? 'Made for you: leave empty' : 'https://wise.com/pay/…'} /></label>
+        <label className="sty-wide">Wise link for the rest (optional)<input className="v4-input" type="url" value={balanceLink} onChange={e => setBalanceLink(e.target.value)} placeholder={payMe ? 'Made for you: leave empty' : 'https://wise.com/pay/…'} /></label>
         {/* Sonia, 1 Dec: each payment gets the community's Wise link with its amount filled in (lib/wise-link.ts) */}
         <p className="sty-quiet sty-wide">{payMe
           ? <>Leave these empty: the guest&apos;s Pay with Wise opens <b>{payMe.replace('https://', '')}</b> with the amount and <b>{s.ref}</b> filled in, for the deposit, the rest or the whole stay. Paste a link only to use a different one.</>
@@ -414,17 +414,18 @@ function Decide({ d, holdDays, busy, run, error, changeRoom }: { d: StayDetail; 
             : 'Not set up yet: the config has no Wise account details, so without a link the guest is told you\'ll send them on WhatsApp.'}</>}</p>
       </div>
       <div className="sty-row">
-        <Button disabled={!ready || !!d.bedTaken || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Approving…' : d.bedTaken ? 'Change the room first' : s.stage === 'confirmed' ? 'Save the deal' : 'Approve'}</Button>
+        <Button disabled={!ready || !!d.bedTaken || !(t >= 0) || total === '' || !!busy} onClick={confirm}>{busy === 'confirm' ? 'Approving…' : d.bedTaken ? 'Change the room first' : s.stage === 'confirmed' ? 'Approve again and email them' : 'Approve and email them'}</Button>
         {s.stage !== 'confirmed' && !declining && <Button variant="secondary" onClick={() => setDeclining(true)}>Decline</Button>}
       </div>
       <Oops error={error} at={['confirm']} />
       {declining && (
         <div className="sty-form">
+          <p className="sty-quiet sty-wide">They get an email saying we can&apos;t host this stay. The reason stays with the team.</p>
           <label className="sty-wide">Why (for the team only)<input className="v4-input" value={reason} onChange={e => setReason(e.target.value)} /></label>
           <div className="sty-row">
             <Button variant="danger" disabled={!!busy} onClick={() => run('decline', () => fetch(`/api/stays/admin/${s.id}/decline`, {
               method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }),
-            }))}>Decline this stay</Button>
+            }))}>Decline and email them</Button>
             <Button variant="quiet" onClick={() => setDeclining(false)}>Cancel</Button>
           </div>
           <Oops error={error} at={['decline']} />
@@ -453,7 +454,7 @@ function RoomEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: stri
       <div className="sty-row">
         <Button size="sm" disabled={!!busy || (!!inD && !!outD && inD >= outD)} onClick={() => run('room', async () => {
           const r = await supabase.from('stays').update({ item_id: item || null, check_in: inD || null, check_out: outD || null, nothing_free: item ? false : s.nothing_free }).eq('id', s.id)
-          if (!r.error) await supabase.from('stay_events').insert({ stay_id: s.id, kind: 'note', body: `Room and dates changed${s.stage === 'confirmed' ? ': confirm again to move the booking' : ''}` })
+          if (!r.error) await supabase.from('stay_events').insert({ stay_id: s.id, kind: 'note', body: `Room and dates changed${s.stage === 'confirmed' ? ': approve again to move the booking' : ''}` })
           return r
         })}>Save</Button>
         <Button size="sm" variant="quiet" onClick={() => setOpen(false)}>Cancel</Button>
@@ -495,7 +496,7 @@ function AskedDatesCard({ d, admin, busy, run, error, changeFirst }: { d: StayDe
       </dl>
       {clash.length > 0 && (
         <p className="sty-taken"><Result tone="attention">The bed is booked on some of those nights by {clash.map(c => c.ref).join(', ')}.</Result>
-          {admin && <Button size="sm" variant="secondary" icon="bed" onClick={changeFirst}>Move them first</Button>}</p>
+          {admin && <Button size="sm" variant="secondary" icon="bed" onClick={changeFirst}>Change their dates first</Button>}</p>
       )}
       <p className="sty-quiet">The nights aren&apos;t held until you approve.</p>
       {admin && <>
@@ -507,7 +508,7 @@ function AskedDatesCard({ d, admin, busy, run, error, changeFirst }: { d: StayDe
         )}
         <div className="sty-row">
           <Button size="sm" icon="check" disabled={!!busy} onClick={() => answer({ answer: 'approve', addToTotal: canAdd && add })}>{busy === 'asked' ? 'Saving…' : 'Approve'}</Button>
-          <Button size="sm" variant="secondary" icon="calendar" disabled={!!busy} onClick={changeFirst}>Change first</Button>
+          <Button size="sm" variant="secondary" icon="calendar" disabled={!!busy} onClick={changeFirst}>Change their dates first</Button>
           {!declining && <Button size="sm" variant="quiet" disabled={!!busy} onClick={() => setDeclining(true)}>Decline</Button>}
         </div>
         {declining && (
@@ -579,11 +580,11 @@ function Payments({ d, access, busy, run, error }: { d: StayDetail; access: Stay
       <ul className="sty-pays">
         {d.payments.map(p => (
           <li key={p.id}>
-            <b>{money(p.amount, p.currency)} {p.kind === 'balance' ? 'balance' : p.kind === 'full' ? 'whole stay' : 'deposit'}</b>
+            <b>{money(p.amount, p.currency)} {p.kind === 'balance' ? 'the rest' : p.kind === 'full' ? 'whole stay' : 'deposit'}</b>
             <small>{[p.source === 'manual' ? `recorded by the team${p.method ? `, paid by ${PAY_METHOD_LABEL[p.method].toLowerCase()}` : ''}` : p.source === 'wise-email' ? 'from a Wise email' : null, p.claimed_at && `says paid ${dayAt(p.claimed_at)}`, p.wise_seen ? `Wise: ${money(Number(p.wise_seen.amount), String(p.wise_seen.currency ?? p.currency))} ${p.wise_seen.reference ?? ''}` : null].filter(Boolean).join(' · ')}</small>
             {p.screenshot_path && <Button size="sm" variant="quiet" onClick={() => open(p.screenshot_path!)}>Screenshot</Button>}
             {p.checked_at ? <Result tone="good">Checked {dayAt(p.checked_at)}</Result>
-              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', () => fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: p.id }) }))}>Checked</Button>
+              : access.admin ? <Button size="sm" disabled={!!busy} onClick={() => run('check', () => fetch(`/api/stays/admin/${d.stay.id}/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payment: p.id }) }))}>Mark as checked</Button>
               : <Result tone="attention">To check</Result>}
           </li>
         ))}
@@ -801,7 +802,7 @@ function MoneyView({ m, stay, payments }: { m: StayMoney; stay: StayDetail['stay
   )
   const paidLine = m.paid > 0 && <><dt>Paid</dt><dd>{$(m.paid)}</dd></>
   if (cancelled) {
-    const kinds = payments.filter(p => p.checked_at).map(p => (p.kind === 'deposit' ? 'deposit' : p.kind === 'balance' ? 'balance' : 'whole stay'))
+    const kinds = payments.filter(p => p.checked_at).map(p => (p.kind === 'deposit' ? 'deposit' : p.kind === 'balance' ? 'the rest' : 'whole stay'))
     return (
       <div className="sty-money">
         {m.paid > 0

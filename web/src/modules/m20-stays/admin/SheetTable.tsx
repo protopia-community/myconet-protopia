@@ -68,6 +68,12 @@ function ActionCell({ r, access, today, onOpen }: { r: ContactRow; access: StayA
   return <span className="sh-when">{when(r.stay, today)}</span>
 }
 
+/**
+ * Hours a week "not recorded" is a warning only where hours matter: an open stay the team counts as a volunteer (the
+ * review of 9 Dec: every stay added by hand, Booked before included, showed it in orange)
+ */
+const hoursMissing = (r: ContactRow) => !!r.stay && r.sheet?.guestType === 'volunteer' && !['left', 'not_coming', 'declined'].includes(r.stay.status)
+
 /** "Arrives in 5 days", "Leaves tomorrow", "Left 28 Nov": what a row with nothing to do needs you to know */
 function when(s: NonNullable<ContactRow['stay']>, today: string): string {
   const daysTo = (d: string) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000)
@@ -285,16 +291,16 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                       : c === 'type' && r.stay && canSet && typing === r.stay.id ? (
                         <select className={`sh-type sh-type--${r.sheet?.guestType ?? 'guest'}`} value={r.sheet?.guestTypeSet ? r.sheet.guestType : ''} aria-label={`Type for ${r.name}`} autoFocus
                           onChange={e => void setType(r.stay!.id, e.target.value)} onBlur={() => setTyping('')} onKeyDown={e => { if (e.key === 'Escape') setTyping('') }}>
-                          <option value="">{r.sheet ? `Worked out: ${GUEST_TYPE_LABEL[r.sheet.guestType]} ?` : 'Worked out'}</option>
+                          <option value="">{r.sheet ? `Worked out: ${GUEST_TYPE_LABEL[r.sheet.guestType]} (guessed)` : 'Worked out'}</option>
                           {GUEST_TYPES.map(t => <option key={t} value={t}>{GUEST_TYPE_LABEL[t]}</option>)}
                         </select>
                       ) : c === 'type' && r.stay && canSet && r.sheet ? (
                         <button type="button" className={`sh-type sh-type--${r.sheet.guestType} sh-type--btn`} title="Change the type" aria-label={`Type for ${r.name}: ${r.sheet.guestTypeLabel}. Change it`} onClick={() => setTyping(r.stay!.id)}>
-                          {r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}
+                          {r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : <small className="sh-sub" title="Worked out from their nights and hours; click to set it"> (guessed)</small>}
                         </button>
-                      ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' ?'}</span>
+                      ) : c === 'type' && r.sheet ? <span className={`sh-type sh-type--${r.sheet.guestType}`} title={r.sheet.guestTypeSet ? undefined : 'Worked out from their nights and hours'}>{r.sheet.guestTypeLabel}{r.sheet.guestTypeSet ? '' : ' (guessed)'}</span>
                       : c === 'paid' && r.sheet?.noAmount ? <span className="sh-warn" title="Marked paid, but no amount was recorded (imported from the room bookings). Add the total on the stay page.">not recorded</span>
-                      : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay">?</span>
+                      : c === 'toBePaid' && r.sheet?.noAmount ? <span className="sh-warn" title="No total recorded for this stay: add it on the stay page">no total</span>
                       : c === 'toBePaid' && r.sheet?.estimate && r.sheet.toBePaid ? (
                         // No total yet: the price list's estimate, in the stay page's words ("About $304 · incl. 10% VAT")
                         <span title={`By the price list, until a total is set: ${r.sheet.owedNote === 'apprentice' ? `an apprentice: ${money(r.sheet.apprentice ?? 0, r.stay?.currency)} a month, food included` : r.sheet.owedNote === 'food' ? 'their hours pay for a dorm bed, so food only' : r.sheet.owedNote === 'difference' ? 'their hours pay for a dorm bed; this place costs the difference (food is in the extra charges)' : r.sheet.owedNote === 'difference + food' ? 'their hours pay for a dorm bed; this place costs the difference, plus food' : r.sheet.hoursOff ? `the place for these dates, less ${money(r.sheet.hoursOff.perMonth, r.stay?.currency)} a month for ${r.sheet.hoursOff.hours} hours a week` : 'the place for these dates'}`}>about {cell(r, c)}{r.sheet.vat ? <> <small className="sh-sub">{r.sheet.vat}</small></> : null}</span>
@@ -305,9 +311,9 @@ export function SheetTable({ rows, canSet, access, today, onOpen, groupBy = '' }
                           onBlur={e => void setHours(r, e.currentTarget.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = String(r.sheet?.hours ?? ''); e.currentTarget.blur() } }} />
                       ) : c === 'hours' && r.stay && access.admin ? (
                         <button type="button" className="sh-hours-btn" title="Set hours a week" aria-label={`Hours a week for ${r.name}: ${r.sheet?.hours ?? 'not recorded'}. Change it`} onClick={() => setHouring(r.stay!.id)}>
-                          {r.sheet?.hours ? r.sheet.hours : r.sheet?.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn">not recorded</span>}
+                          {r.sheet?.hours ? r.sheet.hours : r.sheet?.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : hoursMissing(r) ? <span className="sh-warn">not recorded</span> : <span className="sh-none">–</span>}
                         </button>
-                      ) : c === 'hours' && r.sheet && !r.sheet.hours ? (r.sheet.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : <span className="sh-warn" title="Nobody recorded their hours a week">not recorded</span>)
+                      ) : c === 'hours' && r.sheet && !r.sheet.hours ? (r.sheet.noWorkTrade ? <span className="sh-sub">{NO_WORK_TRADE}</span> : hoursMissing(r) ? <span className="sh-warn" title="A volunteer with no hours a week recorded">not recorded</span> : <span className="sh-none" title="Nobody recorded hours a week: add them if they volunteer">–</span>)
                       : cell(r, c) || <span className="sh-none">–</span>}
                     </td>
                   ))}

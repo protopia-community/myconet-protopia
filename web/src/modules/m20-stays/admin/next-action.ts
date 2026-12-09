@@ -82,6 +82,12 @@ export function linkEmail(r: ContactRow): string | null {
   return s.application && !s.checkIn ? 'Email their application link' : 'Email their request link'
 }
 
+/**
+ * Needs action: what the Needs action chip, the Contacts tab's number and the row's highlight all count (the review of
+ * 9 Dec: five different counts). A need flag, or a next action due now (Confirm arrival, Answer dates, Approve…)
+ */
+export const needsAction = (r: ContactRow, c: { access: StayAccess; today?: string }) => r.needs.length > 0 || nextAction(r, c).now
+
 /** How soon an action matters, for Today's order */
 export const URGENCY: Record<ActionKey, number> = { check: 0, arrived: 1, dates: 1, wa: 1, call: 1, sms: 1, email: 2, link: 3, confirm: 4, next: 5, meet: 6, note: 7, stage: 7, decline: 8, open: 9 }
 

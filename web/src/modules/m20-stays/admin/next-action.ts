@@ -2,8 +2,8 @@
  * Each person's one next action (Admin › Stays), shared by the rows (the primary button) and Today (the list of those
  * actions that are due now). Not a client file, so the server page can use it too.
  *
- * The order: Check payment ("I paid" or Wise saw money) · Confirm arrival (Arrived?: the daily job moved them On site) · Answer the dates they asked for · Reply on WhatsApp / by email (a new request) · Send the link
- * again (sent 2+ days ago, not opened) · the late next step · Confirm (admins, Talking / Call booked / Waiting list
+ * The order: Check payment ("I paid" or Wise saw money) · Confirm arrival (Arrived?: the daily job moved them On site) · Answer the dates they asked for · Reply on WhatsApp / by email (a new request) · Link not opened:
+ * send again (sent 2+ days ago, not opened, before arrival) · the late next step · Confirm (admins, Talking / Call booked / Waiting list
  * with a room and dates) · Send the Finish booking link (approved, not opened), else ask about the deposit · Remind about the balance · the next step set ·
  * Set a next step (an open request with none) · Open.
  */
@@ -38,7 +38,7 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   // A lead (added by hand from a DM): keep the conversation going until there's a request
   if (s.stage === 'lead' && !r.nextStep) return r.phone ? { key: talk, label: by('Message on WhatsApp', 'Call or text'), now: false } : r.email ? { key: 'email', label: 'Email', now: false } : { key: 'next', label: 'Set a next step', now: false }
   if (s.stage === 'new') return r.phone ? { key: talk, label: by('Reply on WhatsApp', 'Call or text them'), now: true } : r.email ? { key: 'email', label: 'Reply by email', now: true } : { key: 'open', label: 'Open', now: true }
-  if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Send the link again', now: true }
+  if (r.needs.includes('link') && r.email) return { key: 'link', label: 'Link not opened: send again', now: true }
   if (s.missing.length) return r.phone ? { key: talk, label: `Ask for the ${s.missing[0]}`, now: true } : { key: 'open', label: `Missing: ${s.missing.join(', ')}`, now: true }
   if (r.needs.includes('overdue')) return { key: 'next', label: `Next step: ${r.nextStep}`, now: true }
   if (EARLY.includes(s.stage) && c.access.admin && s.canConfirm) return { key: 'confirm', label: 'Approve', now: true }

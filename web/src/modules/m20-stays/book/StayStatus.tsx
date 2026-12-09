@@ -48,6 +48,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   const [copied, setCopied] = useState(false)
   const [asking, setAsking] = useState(false)
   const booker = v.me.is_booker
+  const bookerFirst = v.people.find(p => p.is_booker)?.first_name ?? null
   const noWa = s.answers.no_whatsapp === true
   const asked = EARLY.includes(s.stage) || s.stage === 'waiting_list'
   const booked = ['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage)
@@ -70,7 +71,9 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   // deal is the answer, not the list-price estimate
   const dealOnly = s.total_amount === null && !!s.deal_note?.trim()
   // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts)
-  const est = stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week, { guestType: v.guestType })
+  // An estimate only while it's still a request: not for a stay booked before Stays (its money is in the team's sheet),
+  // nor a cancelled or declined one (the review of 9 Dec)
+  const est = s.booked_before || s.stage === 'not_coming' ? null : stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week, { guestType: v.guestType })
   const nights = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00Z`) - Date.parse(`${s.check_in}T00:00Z`)) / 86400000) : 0
   const nightsWord = `${nights} ${nights === 1 ? 'night' : 'nights'}`
 
@@ -83,7 +86,10 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
       case 'waiting_list': return { icon: 'clock', tint: 'yellow', label: 'On the waiting list', line: "We'll write when something that fits becomes available. You can change your request until then." }
       case 'confirmed': return x.waiting
         ? { icon: 'check', tint: 'green', label: 'Almost booked', line: "We'll confirm as soon as we see your payment. We're excited to have you." }
-        : { icon: 'key', tint: 'blue', label: booker ? `Finish booking by ${day(s.hold_until)}` : 'Your stay is confirmed', line: `Your room is held until ${day(s.hold_until)}. Check your answers, agree to our agreements and pay ${s.agreed_at ? 'the deposit ' : ''}to keep it: a few minutes.` }
+        : booker
+          ? { icon: 'key', tint: 'blue', label: `Finish booking by ${day(s.hold_until)}`, line: `Your place is held until ${day(s.hold_until)}. Check your answers, agree to our agreements${s.total_amount === 0 ? '' : ` and pay ${s.agreed_at ? 'the deposit ' : ''}`} to keep it: a few minutes.` }
+          // A companion can't finish someone else's booking (the review of 9 Dec)
+          : { icon: 'key', tint: 'blue', label: 'Your stay is confirmed', line: `${bookerFirst ?? 'The person who booked'} is finishing the booking. Nothing to do for you.` }
       case 'deposit_paid': case 'fully_paid': case 'arriving':
         // Named after what's left (option C, 6 Dec): checking a payment they said they made, or the rest to pay
         return x.waiting
@@ -91,7 +97,10 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
           : booker && x.due > 0
             ? { icon: 'party', tint: 'green', label: 'Pay the rest before you arrive', line: `You're booked for ${dates(s.check_in, s.check_out)}. We can't wait to have you.` }
             : { icon: 'party', tint: 'green', label: "You're coming!", line: `We can't wait to have you, ${dates(s.check_in, s.check_out)}.` }
-      case 'on_site': return { icon: 'home', tint: 'green', label: "You're here", line: 'Welcome. Ask the team if you need anything.' }
+      // Arrived?: the daily job moved them On site on their arrival day, before anyone met them
+      case 'on_site': return s.arrived_at === null
+        ? { icon: 'home', tint: 'green', label: 'Your arrival day', line: "Welcome! The team will meet you when you arrive. Running late? Change your dates below." }
+        : { icon: 'home', tint: 'green', label: "You're here", line: 'Welcome. Ask the team if you need anything.' }
       case 'left': return { icon: 'heart', tint: 'violet', label: 'Thank you for staying', line: 'We hope to see you again.' }
       default: return s.closed_as === 'declined'
         ? { icon: 'x', tint: 'red', label: "We can't host this stay", line: 'You can ask again for other dates any time.' }

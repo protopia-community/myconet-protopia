@@ -46,14 +46,14 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
     // Due when the hold runs out tomorrow, or they arrive within 3 days with no deposit yet
     const soon = (!!s.holdUntil && s.holdUntil.slice(0, 10) <= addDays(today, 1)) || r.needs.includes('deposit')
     // Not opened, not agreed: the link is what's missing
-    if (!s.agreed && !s.linkOpened && r.email) return { key: 'link', label: 'Send the Finish booking link', now: soon }
+    if (!s.agreed && !s.linkOpened && r.email) return { key: 'link', label: 'Email the Finish booking link', now: soon }
     // They opened it (or agreed) but the deposit isn't in: ask them, not the link again (the coordinator's re-test:
     // STAY-8665 had agreed and opened its link and still showed "Send the Finish booking link")
     if (r.phone) return { key: talk, label: by('Ask about the deposit on WhatsApp', 'Call about the deposit'), now: soon }
     if (r.email) return { key: 'link', label: 'Remind about the deposit', now: soon }
   }
   if (['deposit_paid', 'arriving'].includes(s.stage) && (s.due ?? 0) > 0 && r.email && s.isBooker) {
-    return { key: 'link', label: 'Remind about the balance', now: !!s.checkIn && s.checkIn <= addDays(today, 14) }
+    return { key: 'link', label: 'Remind them what’s still to pay', now: !!s.checkIn && s.checkIn <= addDays(today, 14) }
   }
   // The guest's "You're coming!" email promises a message two days before they arrive: the daily job makes the stay
   // Arriving then, and this asks the team to send it (once a next step is set, that one shows instead)
@@ -61,6 +61,19 @@ export function nextAction(r: ContactRow, c: { access: StayAccess; today?: strin
   if (r.nextStep) return { key: 'next', label: `Next step: ${r.nextStep}`, now: false }
   if (OPEN.includes(s.stage) && (!s.checkOut || s.checkOut >= today)) return { key: 'next', label: 'Set a next step', now: EARLY.includes(s.stage) }
   return { key: 'open', label: 'Open', now: false }
+}
+
+/**
+ * What "Email their link" sends for a row, named by what goes out (the review of 9 Dec: one action had five names and
+ * none said which email). Mirrors the send-link route; null when it sends nothing (On site, over, a lead from a DM)
+ */
+export function linkEmail(r: ContactRow): string | null {
+  const s = r.stay
+  if (!s || !r.email || !s.isBooker || ['left', 'not_coming', 'on_site'].includes(s.stage)) return null
+  if (s.stage === 'lead' && !s.application) return null
+  if (s.stage === 'confirmed') return r.toCheck ? 'Email “Almost booked”' : 'Email the Finish booking link'
+  if (['deposit_paid', 'fully_paid', 'arriving'].includes(s.stage)) return (s.due ?? 0) > 0 && !r.toCheck && s.status !== 'booked_before' ? 'Email what’s still to pay' : 'Email “You’re coming!”'
+  return s.application && !s.checkIn ? 'Email their application link' : 'Email their request link'
 }
 
 /** How soon an action matters, for Today's order */

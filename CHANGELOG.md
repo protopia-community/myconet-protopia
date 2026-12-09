@@ -5,6 +5,29 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.2 — 2026-12-09 — Guests get the email, price and button that fit where their stay is
+
+Sonia asked for a review of the whole stays CRM after Oscar's "Send the link again" while On site (v4.180.1). This is
+the first of four releases from it: what guests receive.
+
+- `api/stays/admin/[id]/send-link`: refuses On site ("They're here already") and a Lead from a DM; sends the
+  application email for an apprentice application, "Almost booked" when a payment waits to be checked (never "pay
+  again"), no balance email for Booked before or a waiting claim; passes `account: 'mine'` when the booker has an
+  account. People (`linkEmail` in `admin/next-action.ts`) and the stay page name the action by what it sends; the stay
+  page remembers it sent the Finish booking email (it goes out after the response) and says "Email sent".
+- `api/stays/link/[token]/paid`: "the rest" is `balanceDue` with charges, at Deposit paid, Fully paid, Ready to arrive
+  and On site while something is due; refused for Booked before.
+- `lib/email-facts.ts`: no estimate once a stay is approved, nor for Booked before (`bookedBefore`). `lib/messages.ts`:
+  "You're coming!" for Booked before doesn't say "we checked your payment"; the companion invite and the lost-link
+  email follow the stage; "Your place is held"; $0 stays aren't asked for a deposit; "Pay the rest" button; the
+  "two days before" line drops once they're Ready to arrive; paying the rest while On site says thank you.
+- Guest page (`book/StayStatus.tsx`, `AskDates.tsx`, `lib/asked-dates.ts`, `lib/my-stay.ts`): no estimate for Booked
+  before or cancelled stays; a companion on an Approved stay reads "{booker} is finishing the booking"; no "Finish
+  booking" button for companions; Arrived? (On site, not confirmed) reads "Your arrival day" and can still move the
+  arrival.
+
+No migration. Not done here: a $0 stay still goes through Finish booking's payment step (only the wording changed).
+
 ## v4.180.1 — 2026-12-09 — No "send the link again" for guests already on site
 
 Sonia: "send the link again for oscar? why, he was on site – these buttons are unclear". The stays rows flagged

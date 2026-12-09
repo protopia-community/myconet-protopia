@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.4',
+    date: '2026-12-09',
+    title: 'People counts one thing and names each action once',
+    items: ['People\'s "New requests to answer" matches the number next to People in the menu, and "Needs action" counts the same rows as the Contacts tab.', 'Clearer words in People and on the stay page: "Volunteer (guessed)", "no total", "No account", "Mark as checked", "Decline and email them", "Approve again and email them", "Change their dates first", "Add a stay or lead".', 'Hours show "not recorded" only for volunteers whose hours are missing; other stays show a quiet dash.', 'The status pill explains "Arrived?", "Booked before" and "Lead" when you hover it.'],
+  },
+  {
     version: 'v4.180.3',
     date: '2026-12-09',
     title: 'The stays pipeline no longer loses no-shows, leads or unpaid arrivals',

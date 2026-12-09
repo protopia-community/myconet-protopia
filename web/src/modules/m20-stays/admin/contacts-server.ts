@@ -207,8 +207,8 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
     const needs: Needs[] = []
     // The stay's needs are the booker's: a companion's row would count one request twice (the review of 9 Dec)
     if (s.stage === 'new' && person.is_booker) needs.push('new')
-    if (pending) needs.push('payment')
-    if (staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
+    if (pending && person.is_booker) needs.push('payment')
+    if (person.is_booker && staff?.next_step && staff.next_step_on && staff.next_step_on <= today && OPEN.includes(s.stage)) needs.push('overdue')
     // The Miro board's "Missing items" before arrival: a flag on Ready to arrive
     const missing: string[] = []
     if (s.stage === 'arriving') {

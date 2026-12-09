@@ -172,6 +172,8 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
 
   return (
     <div className="v4-page sty sty-stay">
+      {/* A way back (the review of 9 Dec: only the side menu got you out) */}
+      <p className="sty-sub"><Link href="/admin/people">← People</Link></p>
       <header className="sty-head">
         <h1 className="v4-ph__title">{booker ? fullName(booker) : 'A stay'}{d.people.length > 1 ? ` + ${d.people.length - 1}` : ''}</h1>
         <p className="sty-sub">

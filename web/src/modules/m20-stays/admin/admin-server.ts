@@ -34,11 +34,12 @@ export interface StaysData {
  * Admin › Stays: the module must be on, the person signed in, and an admin or the hospitality lead.
  * Anyone else signed in sees one line saying who the page is for (decision #79), never someone's data.
  */
-export async function requireStaysTeam(): Promise<{ supabase: Db; userId: string; access: StayAccess } | { locked: true }> {
+export async function requireStaysTeam(here = '/admin/people'): Promise<{ supabase: Db; userId: string; access: StayAccess } | { locked: true }> {
   if (!STAYS_ON) notFound()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/auth/login?next=/admin/stays')
+  // Back to the page they opened once signed in (the review of 9 Dec: a stay link from an email landed on /home)
+  if (!user) redirect(`/auth/login?next=${encodeURIComponent(here)}`)
   const access = await stayAccess(supabase, user.id)
   if (!access.host) return { locked: true }
   return { supabase, userId: user.id, access }

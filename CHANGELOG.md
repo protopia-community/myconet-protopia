@@ -5,6 +5,22 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.5 — 2026-12-09 — Getting around the stays CRM
+
+Release 4 of 4 from the 9 Dec stays CRM review: getting around.
+
+- `app/auth/login/page.tsx`: `afterSignIn()` follows `?next=` (or the middleware's `?redirectTo=`) when it's a path on
+  this site, else Home. `requireStaysTeam(here)` sends the page asked for (`/admin/stays/<id>`, `/admin/people`,
+  `/admin/bookings`, `/admin/stays/new`).
+- Menu (`core/lib/menu-server.ts`, `MenuV4.tsx`): `counts.staysTeam` (from `lib/review-count.ts`: an admin or the
+  hospitality lead); with Stays on, People and Bookings show only to them. The booking-request next step reads the
+  oldest request's item category and opens `/admin/bookings/tools` for tools and spaces.
+- `TabBarV4.tsx` / `AppShell.tsx`: a dot on Menu when People, Bookings or Applications has something waiting.
+- `StayPage.tsx`: "← People" above the title.
+
+No migration. Not done: circle leads without hosting still have no screen to approve requests for their own tools and
+spaces (they never had one with Stays on); Bookings' badge still opens the Calendar rather than a requests list.
+
 ## v4.180.4 — 2026-12-09 — People counts one thing and names each action once
 
 Release 3 of 4 from the 9 Dec stays CRM review: one count, one name.

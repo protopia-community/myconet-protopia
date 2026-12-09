@@ -22,6 +22,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   // Once they're here the link has nothing to do: every email below would be about before (Sonia, 9 Dec: Oscar On site
   // was offered "Send the link again", and it would have sent "We got your request")
   if (stay.stage === 'on_site') return NextResponse.json({ error: "They're here already: write to them on WhatsApp." }, { status: 409 })
+  // Booked and their last night has passed (the click-test of 9 Dec: a stay a week over still offered Finish booking)
+  if (stay.check_out && stay.check_out <= new Date().toISOString().slice(0, 10)) return NextResponse.json({ error: 'Their dates are over: confirm their arrival or cancel the stay.' }, { status: 409 })
   const application = stay.answers?.apprentice
   // A lead added by hand from a DM never sent a request: "We got your request" would be news to them
   if (stay.stage === 'lead' && !application) return NextResponse.json({ error: "A lead hasn't asked for a stay yet: write to them on WhatsApp or by email." }, { status: 409 })

@@ -22,6 +22,7 @@ import { showPhone } from '../book/PhoneField'
 import { PAY_METHOD_LABEL, PAY_METHODS, type PayMethod, type StayAccess, type StayChargeRow, type StayEventRow } from '../lib/types'
 import type { StayDetail } from './admin-server'
 import { askedOf } from '../lib/asked-dates'
+import { datesOver } from './next-action'
 import { AboutEditor, Oops, PeopleEditor, WorkTradeEditor, type ActionError, type Run } from './StayEditors'
 import { GUEST_TYPE_LABEL, type GuestType } from '../lib/guest-type'
 
@@ -140,13 +141,16 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     }
     return r
   })
+  // Booked, never marked arrived, last night passed (the click-test of 9 Dec): no Finish booking email; the team says
+  // whether they came
+  const over = datesOver({ stage: stay.stage, checkOut: stay.check_out }, today())
   type Primary = { label: string; icon: 'check-circle' | 'chat' | 'check' | 'mail' | 'clock' | 'phone' | 'link'; href?: string; onClick?: () => void }
   const primary: Primary | null =
     toCheck && access.admin ? { label: 'Check payment', icon: 'check-circle', onClick: () => go('sty-pay') }
     // Arrived?: the daily job moved them On site on their arrival day; the team confirms (public.stay_arrived, logged)
     // Approved and their arrival day came without the deposit (the daily job leaves it; the morning summary says "you
     // decide"): an admin can still say they're here (stay_arrived takes Approved; the review of 9 Dec)
-    : (arrivalToConfirm(stay) || (stay.stage === 'confirmed' && !!stay.check_in && stay.check_in <= today())) && access.admin ? { label: 'Confirm arrival', icon: 'check', onClick: () => void run('arrived', async () => await supabase.rpc('stay_arrived', { p_stay: stay.id })) }
+    : (arrivalToConfirm(stay) || over || (stay.stage === 'confirmed' && !!stay.check_in && stay.check_in <= today())) && access.admin ? { label: 'Confirm arrival', icon: 'check', onClick: () => void run('arrived', async () => await supabase.rpc('stay_arrived', { p_stay: stay.id })) }
     // They asked for other dates on their private link (Change your dates): answer it
     : askedOf(stay) && access.admin ? { label: 'Answer their dates', icon: 'clock', onClick: () => go('sty-asked') }
     : stay.stage === 'new' && wa ? { label: 'Reply on WhatsApp', icon: 'chat', href: wa, onClick: logWa }
@@ -163,7 +167,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   // The private link by email, named by what goes out (as the send-link route chooses it; as on People): while there's
   // still something for them to do on it (not on site, not over, not a lead who never asked)
   const claim = d.payments.some(p => p.claimed_at && !p.checked_at)
-  const linkEmail = !booker?.email || closed || stay.stage === 'on_site' || (stay.stage === 'lead' && !stay.answers?.apprentice) ? null
+  const linkEmail = !booker?.email || closed || stay.stage === 'on_site' || over || (stay.stage === 'lead' && !stay.answers?.apprentice) ? null
     : stay.stage === 'confirmed' ? (claim ? 'Email “Almost booked”' : 'Email the Finish booking link')
     : ['deposit_paid', 'fully_paid', 'arriving'].includes(stay.stage) ? ('due' in m && (m.due ?? 0) > 0 && !claim ? 'Email what’s still to pay' : 'Email “You’re coming!”')
     : stay.answers?.apprentice && !stay.check_in ? 'Email their application link' : 'Email their request link'
@@ -179,6 +183,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
         <p className="sty-sub">
           <StatusPill status={statusOf(stay.stage, stay.closed_as, stay.booked_before, stay.arrived_at)} /> <span>{dates(stay.check_in, stay.check_out)}{n ? ` · ${n} nights` : ''}</span> <span className="sty-ref">{stay.ref}</span>
         </p>
+        {over && access.admin && <p className="sty-sub">Their last night has passed and nobody marked them arrived. If they came, press Confirm arrival (they move to Departed the next morning). If not, choose Cancelled under More (no email is sent).</p>}
         <div className="sty-actions">
           {primary && <Button size="sm" icon={primary.icon} href={primary.href} onClick={primary.onClick} disabled={!!busy}>{primary.label}</Button>}
           {wa && primary?.href !== wa && <Button size="sm" variant={primary ? 'secondary' : 'primary'} icon="chat" href={wa} onClick={logWa}>WhatsApp</Button>}
@@ -298,7 +303,7 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                         ? <>They pay for the place, {money(off.perMonth, stay.currency)} off a month for {off.hours} hours a week ({wt.fromHours}+ hours{workTradeLength()} cover a dorm bed)</>
                         : <>They pay for the place ({wt.fromHours}+ hours a week{workTradeLength()} cover a dorm bed)</>
                     })()
-                })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>the money</a></>}</dd>
+                })()}{m.kind !== 'none' && m.kind !== 'elsewhere' && <> · <a href="#sty-deal" onClick={e => { e.preventDefault(); go('sty-deal') }}>see Deal and payment</a></>}</dd>
                 <dt>Would help with</dt><dd>{stay.skills.length ? <span className="sty-seals">{stay.skills.map(sk => <span key={sk}><CircleSeal slug={circles.list.find(c => c.name === sk)?.slug} size={18} />{sk}</span>)}</span> : <span className="sty-quiet">Not said</span>}</dd>
                 {d.staff?.guest_type && <><dt>Type</dt><dd>{GUEST_TYPE_LABEL[d.staff.guest_type as GuestType] ?? d.staff.guest_type}</dd></>}
                 {d.staff?.role && <><dt>Role</dt><dd>{d.staff.role}</dd></>}

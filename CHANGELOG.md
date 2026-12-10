@@ -5,6 +5,24 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.180.10 — 2026-12-10 — The booking says what the apprentice program is
+
+Sonia, 10 Dec: "some people may not know what the apprenticeship is". The booking (`m20-stays/book/BookFlow.tsx`)
+already pointed to the program twice, on the place step ("Here for the apprentice program? Read about it") and at
+the bottom of the hours step ("Want to become an apprentice? Read about it"), and neither said what it was.
+
+- **Hours step:** the line becomes a card (`.sb-apcard`, `book.css`) under "Yes, I'd like to" and "Not this time":
+  "Or go further: the apprentice program", the first sentence of `stays.apprentice.summary`, the price a month
+  (`perMonth`), and the facts from the same settings ("6 months minimum · 3–5 people · scholarships"). The whole card
+  opens the program's screen as before; "Back to my booking" still returns to the step with every answer kept. Quieter
+  than the two choices: a white card with a thin green edge, no fill.
+- **Place step:** "Coming for 6 months or more to learn and lead? You don't need to pick a place: see the apprentice
+  program", with a sprout (no months set: "Here to learn and lead?").
+- A community without `stays.apprentice.summary` sees no card, as before (only the plain "Read more" link when a
+  `url` is set).
+
+No migration, no new setting.
+
 ## v4.180.9 — 2026-12-09 — Someone the team marked On site shows On site on People
 
 Sonia, 9 Dec: Alban, who holds the place, didn't show as On site on People: a test stay on his account (Approved, dates

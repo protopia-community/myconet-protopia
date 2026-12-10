@@ -146,8 +146,8 @@
     // Where the team's emails go (new request, "I paid", changes wanted, cancelled, a hold that ran out, the morning
     // summary, Wise received): one address, or a list. Protopia's shared Gmail, so test and real bookings stay out of
     // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
-    // hospitality lead(s), as before
-    "teamEmail": "protopiaregenhood@gmail.com",
+    // hospitality lead(s), as before. Sonia, 10 Dec: protopiacr@gmail.com (Alban's ops Gmail) gets them too
+    "teamEmail": ["protopiaregenhood@gmail.com", "protopiacr@gmail.com"],
     // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
     // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
     "dailyHour": 6

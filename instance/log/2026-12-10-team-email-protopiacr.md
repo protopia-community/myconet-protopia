@@ -1,4 +1,4 @@
-# 2026-12-10 — The team's booking emails go to protopiacr@gmail.com too
+# 2026-12-10 — The team's booking emails go to protopiacr@gmail.com too (deployed, b484d953, version e40b8e72)
 
 - **Why:** Sonia asked whether sign-up and booking notifications reach protopiacr@gmail.com, so the team stays updated.
   They didn't: every team email went only to protopiaregenhood@gmail.com (her choice of 28 Nov).

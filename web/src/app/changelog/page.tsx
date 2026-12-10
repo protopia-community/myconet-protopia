@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.180.10',
+    date: '2026-12-10',
+    title: 'The booking says what the apprentice program is',
+    items: ['Booking a stay, the step about giving time shows the apprentice program as a card under the two choices, with what it is, its price and its facts. Tap it to read more and apply.', 'The first step\'s line about the program now says who it\'s for, and that apprentices don\'t need to pick a place.'],
+  },
+  {
     version: 'v4.180.9',
     date: '2026-12-09',
     title: 'Someone the team marked On site shows On site on People',

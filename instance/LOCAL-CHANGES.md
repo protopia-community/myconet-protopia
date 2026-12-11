@@ -16,11 +16,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 ## 2026-12-11 — Admin › WhatsApp: incoming WhatsApp messages, live (Claude, for Roux)
 - What: the `"whatsapp"` module turned on in `instance/config.jsonc`: an admin-only page, `/admin/whatsapp`, that lists
   the rows of `whatsapp_messages` (filled by the main website's WhatsApp webhook) and checks for new ones every 5 seconds.
+  Admins can reply (free text inside WhatsApp's 24-hour window, an approved template outside it) and set automatic
+  replies (tables, trigger and minute sweep in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, NOT
+  applied yet: waiting for Roux's go-ahead).
 - Why only here: Protopia is the only community with a WhatsApp Business number and the `whatsapp_*` tables (made
   outside the repo's migrations).
 - Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,
   `web/src/core/lib/nav.ts`, `web/src/modules/whatsapp/`, `web/src/app/admin/whatsapp/`, `web/src/app/api/admin/whatsapp/`,
-  `web/scripts/instance.mjs`, `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
+  `web/src/app/api/whatsapp/rules/run/`, `web/scripts/instance.mjs`, `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
 - Core later? yes: `npm run upstream` once the team agrees.
 
 ## 2026-12-11 — The account emails in Protopia's words (Claude, for Sonia)

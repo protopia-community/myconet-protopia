@@ -14,4 +14,14 @@ chat app: conversations (one per phone number, newest first, with a count of new
 conversation as bubbles on the right. Emoji reactions show on the message they react to; voice notes, photos, videos,
 stickers and files play or show through `GET /api/admin/whatsapp/media/<id>`, which fetches them from WhatsApp's Cloud
 API with `WHATSAPP_ACCESS_TOKEN` and keeps a copy in the private Storage bucket `whatsapp-media` when it exists
-(WhatsApp deletes media after about 30 days). No migration.
+(WhatsApp deletes media after about 30 days).
+
+A right-hand column: the conversation's 24-hour window (open with the time left, or closed), automatic replies, and
+WhatsApp's rules for sending in plain words. Under the chat, a reply box: free text while the window is open, an
+approved template (from the business account, with its values) otherwise; `POST /api/admin/whatsapp/send` checks the
+window again, sends with `WHATSAPP_PHONE_NUMBER_ID` and writes the message to `whatsapp_messages` (source 'portal').
+Automatic replies: rules (first message / any message / keywords / outside opening hours → a text or a template,
+after a delay, at most once per N hours per number, in order), each off until an admin turns it on, with a Test that
+sends nothing. A trigger on `whatsapp_messages` queues each inbound message and asks
+`POST /api/whatsapp/rules/run` (key `WHATSAPP_RULES_KEY`), and pg_cron asks again every minute while a reply waits;
+tables and functions in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`.

@@ -5,6 +5,9 @@ import { EmptyState, PageHeader } from '@/core/components/v4'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { fmtDate } from '@/core/lib/format'
 import type { WhatsAppMessage } from './messages'
+import { windowFrom } from './rules'
+import Composer from './Composer'
+import RulesPanel from './RulesPanel'
 
 /**
  * Admin › WhatsApp: the community's WhatsApp Business number as a chat app. Conversations (one per phone number) on
@@ -56,6 +59,9 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
   const busy = useRef(false)
   const known = useRef(new Set(initial.map(m => m.id)))
   const bottom = useRef<HTMLDivElement>(null)
+  // The 24-hour window's countdown moves on its own
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t) }, [])
 
   const check = useCallback(async () => {
     if (busy.current) return
@@ -111,6 +117,8 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
     : conversations
 
   const current = conversations.find(c => c.phone === open) ?? null
+  const lastInbound = current ? [...current.messages].reverse().find(m => isIncoming(m) && m.message_type !== 'reaction') : undefined
+  const win = current ? windowFrom(lastInbound ? when(lastInbound) : null, now) : null
 
   const today = useMemo(() => {
     const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0)
@@ -140,14 +148,20 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
   const bubbles = current?.messages.filter(m => m.message_type !== 'reaction' || !shownIds.has(m.reply_to_wa_message_id)) ?? []
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '48px 20px 40px' }}>
+    <div style={{ maxWidth: 1440, margin: '0 auto', padding: '48px 20px 40px' }}>
       <style>{`
-        .wa-grid { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 220px); min-height: 480px; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--surface); }
+        .wa-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; height: calc(100vh - 220px); min-height: 480px; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--surface); }
         .wa-list { border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; }
         .wa-chat { display: flex; flex-direction: column; min-height: 0; }
+        .wa-panel { border-left: 1px solid var(--rule); overflow-y: auto; min-height: 0; }
         .wa-back { display: none; }
+        @media (max-width: 1100px) {
+          .wa-grid { grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: auto; }
+          .wa-list, .wa-chat { height: calc(100vh - 220px); min-height: 480px; }
+          .wa-panel { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule); }
+        }
         @media (max-width: 760px) {
-          .wa-grid { grid-template-columns: 1fr; }
+          .wa-grid { grid-template-columns: minmax(0, 1fr); }
           .wa-grid[data-open="1"] .wa-list { display: none; }
           .wa-grid[data-open="0"] .wa-chat { display: none; }
           .wa-back { display: inline-flex; }
@@ -231,9 +245,12 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
                   })}
                   <div ref={bottom} />
                 </div>
+                {win && <Composer key={current.phone} phone={current.phone} name={current.name} window={win} onSent={() => void check()} />}
               </>
             )}
           </section>
+
+          <RulesPanel name={current?.name ?? null} window={win} />
         </div>
       )}
     </div>

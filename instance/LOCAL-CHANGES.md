@@ -20,7 +20,7 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   outside the repo's migrations).
 - Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,
   `web/src/core/lib/nav.ts`, `web/src/modules/whatsapp/`, `web/src/app/admin/whatsapp/`, `web/src/app/api/admin/whatsapp/`,
-  `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
+  `web/scripts/instance.mjs`, `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
 - Core later? yes: `npm run upstream` once the team agrees.
 
 ## 2026-12-11 — The account emails in Protopia's words (Claude, for Sonia)

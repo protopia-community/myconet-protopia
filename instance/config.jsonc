@@ -28,7 +28,8 @@
   },
 
   // Optional modules: "meetings" = Sonia's meeting notes via Fireflies (M18, core v4.19.0)
-  "modules": ["meetings"],
+  // "whatsapp" = Admin › WhatsApp, incoming WhatsApp messages from whatsapp_messages, live (Roux, 2026-12-11)
+  "modules": ["meetings", "whatsapp"],
 
   // The look: "v4" = Sonia's redesign (DESIGN-SYSTEM.md › v4). Turned on 2026-11-19 (Oscar).
   "design": "v4",

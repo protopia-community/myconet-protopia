@@ -13,6 +13,16 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-11 — Admin › WhatsApp: incoming WhatsApp messages, live (Claude, for Roux)
+- What: the `"whatsapp"` module turned on in `instance/config.jsonc`: an admin-only page, `/admin/whatsapp`, that lists
+  the rows of `whatsapp_messages` (filled by the main website's WhatsApp webhook) and checks for new ones every 5 seconds.
+- Why only here: Protopia is the only community with a WhatsApp Business number and the `whatsapp_*` tables (made
+  outside the repo's migrations).
+- Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,
+  `web/src/core/lib/nav.ts`, `web/src/modules/whatsapp/`, `web/src/app/admin/whatsapp/`, `web/src/app/api/admin/whatsapp/`,
+  `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
+- Core later? yes: `npm run upstream` once the team agrees.
+
 ## 2026-12-11 — The account emails in Protopia's words (Claude, for Sonia)
 - What: Supabase Auth's email templates (confirm email, reset password, sign-in link, invite, change email) rewritten
   and rendered with the booking emails' layout; applied to Supabase's Auth settings.

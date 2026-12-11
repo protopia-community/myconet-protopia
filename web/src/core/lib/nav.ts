@@ -33,6 +33,11 @@ export interface MenuGroup {
   items: MenuItem[]
 }
 
+/** Admin › WhatsApp: incoming WhatsApp messages, live (module 'whatsapp'; the page lets in admins only) */
+const WHATSAPP_ITEM: MenuItem[] = moduleOn('whatsapp')
+  ? [{ key: 'whatsapp', name: 'WhatsApp', href: '/admin/whatsapp', icon: 'chat', admin: true }]
+  : []
+
 export function menuGroups(communityName: string): MenuGroup[] {
   return [
     { label: 'You', items: [
@@ -66,11 +71,13 @@ export function menuGroups(communityName: string): MenuGroup[] {
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'bed' as const, admin: true },
       { key: 'people', name: 'People', href: '/admin/people', icon: 'users' as const, admin: true },
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
+      ...WHATSAPP_ITEM,
     ] : [
       { key: 'applications', name: 'Applications', href: '/admin/applications', icon: 'inbox' as const, admin: true },
       { key: 'bookings', name: 'Bookings', href: '/admin/bookings', icon: 'box' as const, admin: true },
       // Circle leads may look; only admins change it (the page decides)
       { key: 'permissions', name: 'Permissions', href: '/admin/permissions', icon: 'shield' as const, admin: true },
+      ...WHATSAPP_ITEM,
     ] },
   ]
 }

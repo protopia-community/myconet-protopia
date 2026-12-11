@@ -9,6 +9,7 @@ The community calendar (labelled "Calendar" in the UI; route `/calendar`, with `
 ## What users see here
 
 - **Month / Week / List views** with Today and prev/next navigation; List has Upcoming and Past
+- **Event photos** (List view, decision #158): with `events.themes` in the community config, special events show a theme photo with three pale line drawings cut by its corners (`lib/themes.ts`, `lib/drawings.ts`)
 - **Circle filter** and color coding by circle (no circle = module teal)
 - **Event pop-up** — when, where, online link, description, linked project/proposal, RSVP (Going / Maybe) and who's coming, edit/delete for those allowed
 - **Event form** — title, calendar (core is locked with an explanation for joining members), start/end or all-day, location, online link, description, circle, Ops project, Governance proposal, public toggle
@@ -31,6 +32,7 @@ Query params: `show=daily,core,community,task` (the ticked kinds, any mix; defau
 | `CalendarViews.tsx` | `MonthView`, `WeekView`, `ListView`, `eventColor()` |
 | `EventDetailModal.tsx` | Event pop-up + shared `ModalShell` |
 | `EventFormModal.tsx` | Create/edit form |
+| `lib/themes.ts`, `lib/drawings.ts` | Event themes from the config, and the line drawings over an event's photo |
 | `LinkedEventsList.tsx` | Upcoming events for another module's page (used on `/operations/[id]`) |
 | `lib/calendar.ts` | Local-time date math and formatting — call after mount only |
 | `lib/permissions.ts` | `canCreateKind`, `canEditEvent` — mirror the RLS policies |

@@ -9,5 +9,9 @@ module, `"whatsapp"` in `instance/config.jsonc` › modules (off by default): an
 `public.whatsapp_messages`, which the community's own WhatsApp webhook fills (Protopia: the main website); the table
 isn't in core's migrations, so the module is only for a community that has it. The page reads on the server with the
 service role after checking the person is an admin (the table isn't exposed to the Data API), and asks
-`GET /api/admin/whatsapp?since=` for new or changed messages every 5 seconds while the tab is visible. Incoming, Sent
-and All, a search, and New on messages that arrived while the page was open. No migration.
+`GET /api/admin/whatsapp?since=` for new or changed messages every 5 seconds while the tab is visible. Laid out like a
+chat app: conversations (one per phone number, newest first, with a count of new messages) on the left, the chosen
+conversation as bubbles on the right. Emoji reactions show on the message they react to; voice notes, photos, videos,
+stickers and files play or show through `GET /api/admin/whatsapp/media/<id>`, which fetches them from WhatsApp's Cloud
+API with `WHATSAPP_ACCESS_TOKEN` and keeps a copy in the private Storage bucket `whatsapp-media` when it exists
+(WhatsApp deletes media after about 30 days). No migration.

@@ -9,7 +9,7 @@ import { isAdmin } from '@/core/lib/roles'
  */
 
 export const MESSAGE_COLUMNS =
-  'id, direction, source, wa_message_id, contact_phone, contact_name, message_type, body, template_name, media_mime_type, ' +
+  'id, direction, source, wa_message_id, contact_phone, contact_name, message_type, body, template_name, media_id, media_mime_type, ' +
   'media_filename, reply_to_wa_message_id, status, error, provider_timestamp, sent_at, delivered_at, read_at, failed_at, ' +
   'created_at, updated_at'
 
@@ -23,6 +23,7 @@ export interface WhatsAppMessage {
   message_type: string
   body: string | null
   template_name: string | null
+  media_id: string | null
   media_mime_type: string | null
   media_filename: string | null
   reply_to_wa_message_id: string | null

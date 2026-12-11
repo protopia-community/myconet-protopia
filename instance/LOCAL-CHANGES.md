@@ -19,8 +19,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   Admins can reply (free text inside WhatsApp's 24-hour window, an approved template outside it) and set automatic
   replies (tables, trigger and minute sweep in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, applied
   11 Dec 2026 with Roux's OK: see `instance/log/2026-12-11-whatsapp-rules-migration.md`), with a test mode that limits
-  automations to listed test numbers (`instance/migrations/20270126900000_protopia_whatsapp_test_mode.sql`, NOT applied
-  yet; until it is, automations send nothing).
+  automations to listed test numbers (`instance/migrations/20270126900000_protopia_whatsapp_test_mode.sql`, applied
+  11 Dec 2026 with Roux's OK: see `instance/log/2026-12-11-whatsapp-test-mode-migration.md`).
 - Why only here: Protopia is the only community with a WhatsApp Business number and the `whatsapp_*` tables (made
   outside the repo's migrations).
 - Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,

@@ -1,5 +1,5 @@
 -- Protopia: test mode for automatic WhatsApp replies (Admin › WhatsApp › Automatic replies › Test mode).
--- NOT applied yet: waiting for Roux's OK.
+-- Applied 11 Dec 2026 (Roux's OK).
 --
 -- One settings row. While test_mode is on (the default), automations reply only to the numbers in test_numbers
 -- ([{ "phone": "50688887777", "label": "Roux" }], digits with country code); everyone else is skipped. The portal's

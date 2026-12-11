@@ -83,6 +83,15 @@
   // "assistant": { "secondBrain": true },
 
 
+  // Optional: in the calendar's List view, special events (not the daily rhythm) show a photo with three pale line
+  // drawings cut by the photo's corners (decision #158). An event takes the first theme with one of its words in its
+  // title or category; the photo is picked by title, so a repeating event keeps it. Drawings: notes drum burst hand
+  // spark star bowl bread jug cup moon popcorn eye flame heart tulip can sprout sun pose lotus bird
+  // (web/src/modules/m14-events/lib/drawings.ts). No themes: plain cards, as before.
+  // "events": { "themes": [
+  //   { "words": "party, dance, dj", "photos": ["https://…/party-1.jpg"], "drawings": ["notes", "drum", "burst"] }
+  // ] },
+
   // Optional: email a meeting's notes to its circle's leads (needs MEETINGS_SMTP_PASSWORD, e.g. a
   // Gmail app password for `from`). alwaysTo: portal usernames who get every meeting's notes.
   // "meetings": { "notesEmail": { "from": "you@gmail.com", "smtpHost": "smtp.gmail.com", "smtpPort": 465, "alwaysTo": [] } }

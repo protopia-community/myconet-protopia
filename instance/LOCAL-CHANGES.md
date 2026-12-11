@@ -17,8 +17,8 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - What: the `"whatsapp"` module turned on in `instance/config.jsonc`: an admin-only page, `/admin/whatsapp`, that lists
   the rows of `whatsapp_messages` (filled by the main website's WhatsApp webhook) and checks for new ones every 5 seconds.
   Admins can reply (free text inside WhatsApp's 24-hour window, an approved template outside it) and set automatic
-  replies (tables, trigger and minute sweep in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, NOT
-  applied yet: waiting for Roux's go-ahead).
+  replies (tables, trigger and minute sweep in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, applied
+  11 Dec 2026 with Roux's OK: see `instance/log/2026-12-11-whatsapp-rules-migration.md`).
 - Why only here: Protopia is the only community with a WhatsApp Business number and the `whatsapp_*` tables (made
   outside the repo's migrations).
 - Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,

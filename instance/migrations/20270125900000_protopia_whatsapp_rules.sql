@@ -1,4 +1,4 @@
--- Protopia: automatic WhatsApp replies (Admin › WhatsApp › Automatic replies). NOT APPLIED until Roux says go.
+-- Protopia: automatic WhatsApp replies (Admin › WhatsApp › Automatic replies). Applied 11 Dec 2026 (Roux's OK).
 --
 -- whatsapp_messages is filled by the main website's webhook (made outside the repo's migrations). This adds:
 --   - whatsapp_auto_rules: the rules admins write. Every rule starts OFF.

@@ -3,6 +3,7 @@ import { createServiceClient } from '@/core/lib/supabase/service'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { openByToken } from '@/modules/m20-stays/lib/server'
 import { finishAccount, goodPassword } from '@/modules/m20-stays/lib/account'
+import { noticeNewAccount } from '@/modules/m20-stays/lib/signup-notice'
 
 /**
  * "Create your Protopia Portal account", on the private link (anyone on the stay with an email): sets a password on
@@ -30,5 +31,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   try { await finishAccount(service, user, person, stay, password) } catch {
     return NextResponse.json({ error: 'Could not make your account. Please try again.' }, { status: 500 })
   }
+  noticeNewAccount(service, user, true)
   return NextResponse.json({ ok: true, email: person.email })
 }

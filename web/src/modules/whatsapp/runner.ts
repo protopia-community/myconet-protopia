@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { inTestScope, pickRules, replyText, windowFrom, type AutoRule } from './rules'
 import { readRules, storeError } from './store'
-import { lastInboundAt, sendMessage, WhatsAppError } from './api'
+import { enqueueWhatsApp, lastInboundAt, WhatsAppError } from './api'
 import { automationAllowed, readTestSettings } from './test-mode'
 
 export { automationAllowed }
@@ -11,7 +11,8 @@ export { automationAllowed }
  * every minute while something waits):
  *   1. Each new inbound message in whatsapp_auto_queue is checked against the rules that are on; each rule that
  *      replies gets a run, due after its delay. The message is marked checked either way.
- *   2. Each run whose delay is over is sent (a free-form reply only while the 24-hour window is still open).
+ *   2. Each run whose delay is over is queued in whatsapp_messages for the Lovable site to send (a free-form reply only
+ *      while the 24-hour window is still open). The portal itself never talks to WhatsApp.
  * Test mode (test-mode.ts) comes first: while it's on, a message from a number that isn't a test number is skipped
  * before anything handles it, and a reply waiting to go out is checked again before it's sent.
  * Small batches: a Cloudflare Worker may make only 50 outside calls per request, and the next call picks up the rest.
@@ -122,12 +123,14 @@ async function sendRun(db: SupabaseClient, runId: string, ruleId: string | null,
     return { status: 'skipped', error: 'The 24-hour window closed before the delay was over.' }
   }
   try {
-    const sent = await sendMessage(db, phone, rule.response_kind === 'text'
-      ? { kind: 'text', text: rule.response_text }
-      : { kind: 'template', name: rule.template_name ?? '', language: rule.template_language ?? 'en', params: rule.template_params ?? [] },
-      // One reference per run: if this call is repeated, the website doesn't send it twice
-      `auto-${runId}`)
-    return { status: 'sent', waMessageId: sent.waMessageId ?? undefined }
+    await enqueueWhatsApp(db, rule.response_kind === 'text'
+      ? { kind: 'text', text: rule.response_text, to: phone }
+      : { kind: 'template', name: rule.template_name ?? '', language: rule.template_language ?? 'en', params: rule.template_params ?? [], to: phone },
+      'automation',
+      // The run's id is the message's reference: if this is repeated, only one message is queued
+      runId)
+    // 'sent' here means handed to the site; the message's own row shows whether WhatsApp delivered it
+    return { status: 'sent' }
   } catch (e) {
     return { status: 'failed', error: e instanceof WhatsAppError || e instanceof Error ? e.message : String(e) }
   }

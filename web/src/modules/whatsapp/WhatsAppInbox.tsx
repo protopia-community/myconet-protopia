@@ -259,7 +259,8 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
 
 function Bubble({ m, incoming, isNew, reactions }: { m: WhatsAppMessage; incoming: boolean; isNew: boolean; reactions: string[] }) {
   const t = m.message_type
-  const ticks = incoming ? '' : m.failed_at ? ' · Failed' : m.read_at ? ' · Read' : m.delivered_at ? ' · Delivered' : m.sent_at ? ' · Sent' : ` · ${m.status}`
+  const ticks = incoming ? '' : (m.failed_at || m.status === 'failed') ? ` · Failed${failReason(m.error)}` : m.read_at ? ' · Read' : m.delivered_at ? ' · Delivered'
+    : m.sent_at ? ' · Sent' : m.status === 'queued' ? ' · Queued' : m.status === 'sending' ? ' · Sending…' : ` · ${m.status}`
   return (
     <div style={{ alignSelf: incoming ? 'flex-start' : 'flex-end', maxWidth: 'min(75%, 520px)', position: 'relative', marginBottom: reactions.length ? 12 : 0 }}>
       <div style={{
@@ -289,6 +290,14 @@ function Bubble({ m, incoming, isNew, reactions }: { m: WhatsAppMessage; incomin
       )}
     </div>
   )
+}
+
+/** Why a message failed, in a few words ("window_closed" → "the 24-hour window had closed") */
+function failReason(e: unknown): string {
+  const raw = typeof e === 'string' ? e : e && typeof e === 'object' ? String((e as { code?: unknown; message?: unknown }).message ?? (e as { code?: unknown }).code ?? '') : ''
+  if (!raw) return ''
+  if (/window_closed/i.test(raw)) return ': the 24-hour window had closed'
+  return `: ${raw.replace(/_/g, ' ').slice(0, 120)}`
 }
 
 /** A voice note plays, a photo or sticker shows, a video plays, a file downloads */

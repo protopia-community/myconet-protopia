@@ -6,9 +6,8 @@
   can't make the webhook's insert fail) and the pg_cron job `protopia-whatsapp-rules` (every minute, calls the portal
   only while something waits). No rules exist; every new rule starts off.
 - Still needed before any automatic reply is sent: the Vault secret `whatsapp_rules_key` (`myconet_url` is already
-  there), the PR merged and deployed, and the Worker secrets `WHATSAPP_RULES_KEY` (same value as the Vault secret) and
-  `WHATSAPP_PORTAL_SECRET` (same value as the website's; the portal sends through the website's Lovable WhatsApp
-  connection, so no Meta token is needed). Until the Vault secret is set,
+  there), the PR merged and deployed, and the Worker secret `WHATSAPP_RULES_KEY` (same value as the Vault secret). The
+  portal holds no WhatsApp secret: replies are queued as rows in `whatsapp_messages` and the Lovable site sends them. Until the Vault secret is set,
   the trigger and the job call nothing, and messages just wait in the queue. Messages older than 6 hours when they're
   checked never get an automatic reply.
 - To undo: `select cron.unschedule('protopia-whatsapp-rules'); drop trigger whatsapp_rules_enqueue on public.whatsapp_messages;`

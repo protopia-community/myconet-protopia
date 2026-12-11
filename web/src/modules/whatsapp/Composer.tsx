@@ -6,8 +6,8 @@ import { useTemplates } from './templates-client'
 
 /**
  * The reply box under a conversation. Inside WhatsApp's 24-hour window: a free-form message. Outside it: an approved
- * template, with its values. Either way it's a real WhatsApp message from the business number, sent by
- * POST /api/admin/whatsapp/send, which checks the window again itself.
+ * template, with its values. Either way it's a real WhatsApp message from the business number, queued by
+ * POST /api/admin/whatsapp/send (which checks the window again itself); the community's Lovable site sends it.
  */
 export default function Composer({ phone, name, window: w, onSent }: { phone: string; name: string; window: Window; onSent: () => void }) {
   const [text, setText] = useState('')
@@ -38,7 +38,7 @@ export default function Composer({ phone, name, window: w, onSent }: { phone: st
       const res = await fetch('/api/admin/whatsapp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       const r = await res.json().catch(() => ({}))
       if (!res.ok) { setNote({ ok: false, text: r.error ?? `Not sent (${res.status}).` }); return }
-      setNote({ ok: true, text: 'Sent.' })
+      setNote({ ok: true, text: 'Queued: the website sends it in a moment.' })
       setText(''); setValues([]); setRef(crypto.randomUUID())
       onSent()
     } catch {

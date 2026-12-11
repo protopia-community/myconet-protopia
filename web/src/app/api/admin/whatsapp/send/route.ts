@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { sendMessage, WhatsAppError, type Outgoing } from '@/modules/whatsapp/api'
+import { enqueueWhatsApp, WhatsAppError, type Outgoing } from '@/modules/whatsapp/api'
 import { whatsappAdmin, noStore } from '@/modules/whatsapp/gate'
 
 /**
  * POST /api/admin/whatsapp/send { phone, client_ref, text } or { phone, client_ref, template: { name, language, params } }:
- * sends a real WhatsApp message from the business number, through the website (admins only). A free-form text only
- * within 24 hours of the person's last message; the server checks that itself. The page makes one client_ref per
- * message, so a retry never sends it twice.
+ * queues a real WhatsApp message (admins only); the community's Lovable site sends it from the business number. A
+ * free-form text only within 24 hours of the person's last message; the server checks that itself. The page makes one
+ * client_ref (uuid) per message, so a retry never queues it twice.
  */
 export async function POST(req: NextRequest) {
   const gate = await whatsappAdmin()
@@ -23,11 +23,11 @@ export async function POST(req: NextRequest) {
     out = { kind: 'text', text: String(body.text ?? '') }
   }
   try {
-    const ref = /^[\w-]{8,80}$/.test(body.client_ref ?? '') ? `portal-${body.client_ref}` : `portal-${crypto.randomUUID()}`
-    const sent = await sendMessage(gate.db, phone, out, ref)
-    return NextResponse.json(sent, { headers: noStore })
+    const ref = /^[0-9a-f-]{36}$/i.test(body.client_ref ?? '') ? body.client_ref! : crypto.randomUUID()
+    const queued = await enqueueWhatsApp(gate.db, { ...out, to: phone }, 'portal', ref)
+    return NextResponse.json(queued, { headers: noStore })
   } catch (e) {
     const status = e instanceof WhatsAppError ? e.status : 500
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not send.' }, { status })
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not queue the message.' }, { status })
   }
 }

@@ -148,6 +148,8 @@
     // people's own inboxes (Sonia, 28 Nov: "let's just use protopiaregenhood for now"). Empty = every admin and the
     // hospitality lead(s), as before. Sonia, 10 Dec: protopiacr@gmail.com (Alban's ops Gmail) gets them too
     "teamEmail": ["protopiaregenhood@gmail.com", "protopiacr@gmail.com"],
+    // The same inbox(es) get an email when someone makes an account (Sonia, 11 Dec: "Yes, add sign-ups")
+    "signupEmail": true,
     // The daily jobs (holds, reminders, Ready to arrive, the morning summary to teamEmail) run every morning at this
     // hour, Costa Rica time, from the Worker's own Cron Trigger (Sonia, 29 Nov: "Yes, set it up"). Key: STAYS_DAILY_SECRET
     "dailyHour": 6

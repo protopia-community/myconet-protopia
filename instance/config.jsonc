@@ -137,6 +137,9 @@
     // after a stay ends (Sonia, 29 Nov: "leave a review after stay should be high on the list"). Empty = never asked.
     // Protopia Community's Google Maps listing (Sonia, 4 Dec: "there is a google location"); its "write a review" link
     "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJERpWGompCo8RfIpIb8Uu87E",
+    // The email two days before arrival links the guest welcome guide (the PDF on Drive, owner protopiacr, anyone with
+    // the link: instance/log/2026-11-28-stay-documents.md): getting here, what to bring, check-in (Sonia, 11 Dec)
+    "arrivalGuide": { "url": "https://drive.google.com/file/d/10d1gvcJUklrMn9fHy64pltN4ayApp7W2/view", "title": "your guest welcome guide" },
     // Cloudflare Turnstile on the public booking link (the site key is public). Without it and TURNSTILE_SECRET_KEY,
     // the public link stays closed; signed-in "Plan a stay" still works
     "turnstileSiteKey": "0x4AAAAAAGXORG_af_eFy4_r",

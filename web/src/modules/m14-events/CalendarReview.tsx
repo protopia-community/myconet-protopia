@@ -19,6 +19,8 @@ import type { CalendarEvent, EventKind, EventRsvp, EventsView } from './types'
 import { addDays, COMMUNITY_TZ, dayKey, fmtDayLong, fmtMonthTitle, fmtTime, fmtWeekTitle, groupByDay, isPast, sameDay, startOfDay, wall } from './lib/calendar'
 import { EVENT_KINDS, KIND_META } from './lib/permissions'
 import { categoryColor, eventColor } from './lib/colors'
+import { cornerDrawings } from './lib/drawings'
+import type { EventCover } from './lib/themes'
 import { fmtDate } from '@/core/lib/format'
 
 /** A tag in an event type's colour (#44: Calendar keeps its colour per event type) */
@@ -218,18 +220,34 @@ export function FilterButton({ phone, count, signedIn, kinds, kindCounts, onKind
 
 // ─── One event: a card in its type's colour (#44) ─────────────────────────────────────────────
 
-export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDay = false }: {
+/** A special event's photo with its three pale line drawings, cut by opposite corners (#158) */
+function CoverPhoto({ cover, onBroken }: { cover: EventCover; onBroken: () => void }) {
+  const filterId = `evd${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  return (
+    <span className="evr-card__photo" aria-hidden>
+      <img src={cover.photo} alt="" loading="lazy" decoding="async" onError={onBroken} />
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" dangerouslySetInnerHTML={{ __html: cornerDrawings(cover.drawings, cover.seed, filterId) }} />
+    </span>
+  )
+}
+
+export function EventCard({ event: e, rsvps, userId, onOpen, dim = false, showDay = false, cover = null }: {
   event: CalendarEvent; rsvps: EventRsvp[]; userId: string | null; onOpen: (id: string) => void
   dim?: boolean
   /** Inside "This week": say which day */
   showDay?: boolean
+  /** A special event's theme photo (List view, lib/themes.ts) */
+  cover?: EventCover | null
 }) {
   const circles = useCircles()
+  const [broken, setBroken] = useState(false)
+  const photo = cover && !broken ? cover : null
   const going = rsvps.filter(r => r.event_id === e.id && r.status === 'going').length
   const mine = userId ? rsvps.find(r => r.event_id === e.id && r.user_id === userId) : null
   const hasCircle = circles.has(e.circle)
   return (
-    <button type="button" className={cx('evr-card', 'evr-card--kind', `evr-card--${e.kind}`, dim && 'evr-card--dim')} style={kindTagStyle(eventColor(e))} onClick={() => onOpen(e.id)}>
+    <button type="button" className={cx('evr-card', 'evr-card--kind', `evr-card--${e.kind}`, photo && 'evr-card--photo', dim && 'evr-card--dim')} style={kindTagStyle(eventColor(e))} onClick={() => onOpen(e.id)}>
+      {photo && <CoverPhoto cover={photo} onBroken={() => setBroken(true)} />}
       <span className="evr-card__time">
         {showDay && <small>{fmtDate(e.starts_at, 'dowDay', { timeZone: COMMUNITY_TZ })}</small>}
         {e.all_day ? 'All day' : fmtTime(e.starts_at)}

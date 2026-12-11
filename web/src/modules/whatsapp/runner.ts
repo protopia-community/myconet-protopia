@@ -49,7 +49,7 @@ export async function runRules(db: SupabaseClient, now = Date.now()): Promise<Ru
     const { data: claimed } = await db.from('whatsapp_auto_rule_runs').update({ status: 'sending' })
       .eq('id', run.id).eq('status', 'pending').select('id')
     if (!claimed?.length) continue
-    const outcome = await sendRun(db, run.rule_id, run.contact_phone, now)
+    const outcome = await sendRun(db, run.id, run.rule_id, run.contact_phone, now)
     await db.from('whatsapp_auto_rule_runs').update({
       status: outcome.status, error: outcome.error ?? null, wa_message_id: outcome.waMessageId ?? null,
       sent_at: outcome.status === 'sent' ? new Date().toISOString() : null,
@@ -92,7 +92,7 @@ async function checkMessage(db: SupabaseClient, rules: AutoRule[], messageId: st
   return picks.length
 }
 
-async function sendRun(db: SupabaseClient, ruleId: string | null, phone: string, now: number):
+async function sendRun(db: SupabaseClient, runId: string, ruleId: string | null, phone: string, now: number):
   Promise<{ status: 'sent' | 'skipped' | 'failed'; error?: string; waMessageId?: string }> {
   if (!ruleId) return { status: 'skipped', error: 'The rule was deleted.' }
   const { data } = await db.from('whatsapp_auto_rules').select('*').eq('id', ruleId).maybeSingle()
@@ -105,9 +105,10 @@ async function sendRun(db: SupabaseClient, ruleId: string | null, phone: string,
   try {
     const sent = await sendMessage(db, phone, rule.response_kind === 'text'
       ? { kind: 'text', text: rule.response_text }
-      : { kind: 'template', name: rule.template_name ?? '', language: rule.template_language ?? 'en', params: rule.template_params ?? [],
-          preview: `Template: ${rule.template_name}` }, 'auto')
-    return { status: 'sent', waMessageId: sent.waMessageId, error: sent.warning }
+      : { kind: 'template', name: rule.template_name ?? '', language: rule.template_language ?? 'en', params: rule.template_params ?? [] },
+      // One reference per run: if this call is repeated, the website doesn't send it twice
+      `auto-${runId}`)
+    return { status: 'sent', waMessageId: sent.waMessageId ?? undefined }
   } catch (e) {
     return { status: 'failed', error: e instanceof WhatsAppError || e instanceof Error ? e.message : String(e) }
   }

@@ -12,14 +12,16 @@ service role after checking the person is an admin (the table isn't exposed to t
 `GET /api/admin/whatsapp?since=` for new or changed messages every 5 seconds while the tab is visible. Laid out like a
 chat app: conversations (one per phone number, newest first, with a count of new messages) on the left, the chosen
 conversation as bubbles on the right. Emoji reactions show on the message they react to; voice notes, photos, videos,
-stickers and files play or show through `GET /api/admin/whatsapp/media/<id>`, which fetches them from WhatsApp's Cloud
-API with `WHATSAPP_ACCESS_TOKEN` and keeps a copy in the private Storage bucket `whatsapp-media` when it exists
+stickers and files play or show through `GET /api/admin/whatsapp/media/<id>`, which fetches them through the community's
+website (`GET /api/public/whatsapp/media/<id>` on the Lovable app that holds the WhatsApp connection) and keeps a copy in the private Storage bucket `whatsapp-media` when it exists
 (WhatsApp deletes media after about 30 days).
 
 A right-hand column: the conversation's 24-hour window (open with the time left, or closed), automatic replies, and
 WhatsApp's rules for sending in plain words. Under the chat, a reply box: free text while the window is open, an
-approved template (from the business account, with its values) otherwise; `POST /api/admin/whatsapp/send` checks the
-window again, sends with `WHATSAPP_PHONE_NUMBER_ID` and writes the message to `whatsapp_messages` (source 'portal').
+approved template (from the website's template list, with its values) otherwise; `POST /api/admin/whatsapp/send` checks
+the window again and sends through the website's `POST /api/public/whatsapp/send` (Lovable's WhatsApp connection, so no
+Meta token; settings `WHATSAPP_SITE_URL` and `WHATSAPP_PORTAL_SECRET`), with a reference per message so a retry never
+sends twice. The website writes the message to `whatsapp_messages` (source 'portal').
 Automatic replies: rules (first message / any message / keywords / outside opening hours → a text or a template,
 after a delay, at most once per N hours per number, in order), each off until an admin turns it on, with a Test that
 sends nothing. A trigger on `whatsapp_messages` queues each inbound message and asks

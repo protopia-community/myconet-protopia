@@ -211,7 +211,7 @@ function RuleEditor({ rule, onSave, onClose, onDelete }: { rule: AutoRule; onSav
         </>
       ) : (
         <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {t.error ? <span style={{ fontSize: 12, color: 'var(--rv-bad, #b91c1c)' }}>{t.error}</span> : (
+          {t.error ? <span style={{ fontSize: 12, color: t.error.startsWith('Template list not available') ? 'var(--ink-3)' : 'var(--rv-bad, #b91c1c)' }}>{t.error}</span> : (
             <select value={r.template_name ? `${r.template_name}|${r.template_language}` : ''} style={field}
               onChange={e => { const [n, l] = e.target.value.split('|'); setR(x => ({ ...x, template_name: n || null, template_language: l || null, template_params: [] })) }}>
               <option value="">{t.loading ? 'Loading templates…' : 'Choose an approved template…'}</option>

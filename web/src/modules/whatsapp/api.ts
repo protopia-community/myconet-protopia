@@ -2,45 +2,43 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { windowFrom } from './rules'
 
 /**
- * Sending on WhatsApp's Cloud API, on the server only. Needs WHATSAPP_ACCESS_TOKEN (the token the main website's
- * webhook uses), WHATSAPP_PHONE_NUMBER_ID (the business number's id in Meta, not the number itself) and, for the
- * template list, WHATSAPP_BUSINESS_ACCOUNT_ID. Every message sent from the portal is also written to whatsapp_messages
- * (source 'portal' or 'auto'), so it shows in the chat; the webhook then updates its delivered/read status.
+ * Sending on WhatsApp, on the server only, through Protopia's website (the Lovable app that holds the WhatsApp Business
+ * connection): its /api/public/whatsapp/* endpoints send through Lovable's connector gateway, so the portal needs no
+ * Meta token. Settings: WHATSAPP_SITE_URL (default https://protopia-community-hub.lovable.app) and
+ * WHATSAPP_PORTAL_SECRET (the same value as the website's WHATSAPP_PORTAL_SECRET). The website writes each message it
+ * sends to whatsapp_messages itself (source 'portal'), so it shows in the chat and its status updates arrive.
  */
-
-const GRAPH = () => `https://graph.facebook.com/${process.env.WHATSAPP_GRAPH_VERSION || 'v21.0'}`
 
 export class WhatsAppError extends Error {
   constructor(message: string, public status = 502) { super(message) }
 }
 
-function config(...need: ('token' | 'phone' | 'waba')[]) {
-  const c = {
-    token: process.env.WHATSAPP_ACCESS_TOKEN ?? '',
-    phone: process.env.WHATSAPP_PHONE_NUMBER_ID ?? '',
-    waba: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID ?? '',
-  }
-  const names = { token: 'WHATSAPP_ACCESS_TOKEN', phone: 'WHATSAPP_PHONE_NUMBER_ID', waba: 'WHATSAPP_BUSINESS_ACCOUNT_ID' }
-  const missing = need.filter(n => !c[n]).map(n => names[n])
-  if (missing.length) throw new WhatsAppError(`Set ${missing.join(' and ')} to ${need.includes('waba') ? 'list templates' : 'send WhatsApp messages'}.`, 503)
-  return c
+const DEFAULT_SITE = 'https://protopia-community-hub.lovable.app'
+
+function config() {
+  const secret = process.env.WHATSAPP_PORTAL_SECRET ?? ''
+  if (!secret) throw new WhatsAppError('Set WHATSAPP_PORTAL_SECRET (the same value as on the website) to send WhatsApp messages.', 503)
+  return { site: (process.env.WHATSAPP_SITE_URL || DEFAULT_SITE).replace(/\/$/, ''), secret }
 }
 
-async function graph<T>(path: string, init?: RequestInit): Promise<T> {
-  const { token } = config('token')
-  const res = await fetch(`${GRAPH()}${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    cache: 'no-store',
-  })
-  const body = await res.json().catch(() => ({})) as { error?: { message?: string; error_user_msg?: string; code?: number } }
-  if (!res.ok) {
-    const e = body.error
-    // 131047: outside the 24-hour window
-    const msg = e?.code === 131047 ? 'More than 24 hours since their last message: only an approved template can be sent.' : e?.error_user_msg || e?.message
-    throw new WhatsAppError(`WhatsApp said: ${msg ?? res.status}`)
+/** A call to the website's WhatsApp endpoints, with the shared secret */
+export async function site(path: string, init?: RequestInit): Promise<Response> {
+  const { site: base, secret } = config()
+  try {
+    return await fetch(`${base}/api/public/whatsapp${path}`, {
+      ...init,
+      headers: { Authorization: `Bearer ${secret}`, ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...(init?.headers ?? {}) },
+      cache: 'no-store',
+    })
+  } catch {
+    throw new WhatsAppError('Could not reach the website to send on WhatsApp.')
   }
-  return body as T
+}
+
+async function errorOf(res: Response, what: string): Promise<WhatsAppError> {
+  const body = await res.json().catch(() => ({})) as { error?: string; message?: string }
+  if (res.status === 401 || res.status === 403) return new WhatsAppError('The website refused the portal: WHATSAPP_PORTAL_SECRET doesn’t match the website’s.', 502)
+  return new WhatsAppError(`${what}: ${body.error ?? body.message ?? `the website answered ${res.status}`}`)
 }
 
 export interface Template {
@@ -52,29 +50,34 @@ export interface Template {
   params: number
 }
 
-/** The approved templates of the business account */
+/** The approved templates of the business account, as the website lists them */
 export async function listTemplates(): Promise<Template[]> {
-  const { waba } = config('token', 'waba')
+  const res = await site('/templates')
+  if (res.status === 404) throw new WhatsAppError('Template list not available yet.', 404)
+  if (!res.ok) throw await errorOf(res, 'Could not list the templates')
+  type Raw = { name: string; language?: string | { code?: string }; category?: string; status?: string; body?: string; components?: { type: string; text?: string }[] }
+  const body = await res.json().catch(() => ({})) as { templates?: Raw[]; data?: Raw[] }
   const out: Template[] = []
-  type Page = { data: { name: string; language: string; category: string; status: string; components?: { type: string; text?: string }[] }[]; paging?: { next?: string; cursors?: { after?: string } } }
-  let after = ''
-  for (let i = 0; i < 5; i++) {
-    const page = await graph<Page>(`/${waba}/message_templates?status=APPROVED&limit=100&fields=name,language,category,status,components${after ? `&after=${after}` : ''}`)
-    for (const t of page.data) {
-      if (t.status !== 'APPROVED') continue
-      const body = t.components?.find(c => c.type === 'BODY')?.text ?? ''
-      const params = new Set(body.match(/\{\{\s*\w+\s*\}\}/g) ?? []).size
-      out.push({ name: t.name, language: t.language, category: t.category, body, params })
-    }
-    after = page.paging?.next ? page.paging.cursors?.after ?? '' : ''
-    if (!after) break
+  for (const t of body.templates ?? body.data ?? []) {
+    if (t.status && t.status.toUpperCase() !== 'APPROVED') continue
+    const text = t.body ?? t.components?.find(c => c.type?.toUpperCase() === 'BODY')?.text ?? ''
+    const language = typeof t.language === 'string' ? t.language : t.language?.code ?? ''
+    out.push({ name: t.name, language, category: (t.category ?? '').toUpperCase(), body: text, params: new Set(text.match(/\{\{\s*\w+\s*\}\}/g) ?? []).size })
   }
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.language.localeCompare(b.language))
 }
 
+/** A voice note, photo, video, sticker or file, by WhatsApp's media id */
+export async function fetchMedia(mediaId: string): Promise<{ bytes: ArrayBuffer; mime: string }> {
+  const res = await site(`/media/${encodeURIComponent(mediaId)}`)
+  if (res.status === 404) throw new WhatsAppError('This file isn’t available (the website can’t fetch media yet, or WhatsApp no longer has it).', 404)
+  if (!res.ok) throw await errorOf(res, 'Could not fetch the file')
+  return { bytes: await res.arrayBuffer(), mime: res.headers.get('content-type') ?? '' }
+}
+
 export type Outgoing =
   | { kind: 'text'; text: string }
-  | { kind: 'template'; name: string; language: string; params: string[]; preview?: string }
+  | { kind: 'template'; name: string; language: string; params: string[] }
 
 /** When the person last wrote to the business number, or null */
 export async function lastInboundAt(db: SupabaseClient, phone: string): Promise<string | null> {
@@ -85,11 +88,11 @@ export async function lastInboundAt(db: SupabaseClient, phone: string): Promise<
 }
 
 /**
- * Sends one message and writes it to whatsapp_messages. A free-form text is refused outside the 24-hour window
- * (checked here, whatever the page thought). Returns WhatsApp's message id and a warning if the row couldn't be saved.
+ * Sends one message through the website. A free-form text is refused outside the 24-hour window (checked here, whatever
+ * the page thought). `clientRef` makes it safe to retry: the website sends each reference once.
  */
-export async function sendMessage(db: SupabaseClient, phone: string, out: Outgoing, source: 'portal' | 'auto'):
-  Promise<{ waMessageId: string; warning?: string }> {
+export async function sendMessage(db: SupabaseClient, phone: string, out: Outgoing, clientRef: string):
+  Promise<{ id: string | null; waMessageId: string | null; status: string }> {
   const to = phone.replace(/[^\d]/g, '')
   if (!to) throw new WhatsAppError('No phone number.', 400)
   if (out.kind === 'text') {
@@ -99,36 +102,23 @@ export async function sendMessage(db: SupabaseClient, phone: string, out: Outgoi
       throw new WhatsAppError('More than 24 hours since their last message: only an approved template can be sent.', 409)
     }
   }
-  const { phone: phoneId } = config('token', 'phone')
   const payload = out.kind === 'text'
-    ? { type: 'text', text: { body: out.text, preview_url: /https?:\/\//.test(out.text) } }
+    ? { to, text: out.text, client_ref: clientRef }
     : {
-        type: 'template',
+        to,
+        client_ref: clientRef,
         template: {
           name: out.name,
-          language: { code: out.language },
+          language: out.language,
           ...(out.params.length ? { components: [{ type: 'body', parameters: out.params.map(text => ({ type: 'text', text })) }] } : {}),
         },
       }
-  const res = await graph<{ messages?: { id: string }[] }>(`/${phoneId}/messages`, {
-    method: 'POST',
-    body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to, ...payload }),
-  })
-  const waMessageId = res.messages?.[0]?.id ?? ''
-  const now = new Date().toISOString()
-  const { error } = await db.from('whatsapp_messages').insert({
-    direction: 'outbound',
-    source,
-    wa_message_id: waMessageId || null,
-    contact_phone: phone,
-    message_type: out.kind,
-    body: out.kind === 'text' ? out.text : out.preview ?? null,
-    template_name: out.kind === 'template' ? out.name : null,
-    template_language: out.kind === 'template' ? out.language : null,
-    status: 'sent',
-    provider_timestamp: now,
-    sent_at: now,
-    raw: { to, ...payload, sent_by: source },
-  })
-  return { waMessageId, warning: error ? `Sent, but not saved to the chat: ${error.message}` : undefined }
+  const res = await site('/send', { method: 'POST', body: JSON.stringify(payload) })
+  if (!res.ok) throw await errorOf(res, 'Not sent')
+  const r = await res.json().catch(() => ({})) as { id?: string; status?: string; wa_message_id?: string; error?: string | { message?: string } }
+  if (r.error || r.status === 'failed') {
+    const msg = typeof r.error === 'string' ? r.error : r.error?.message
+    throw new WhatsAppError(`Not sent: ${msg ?? 'WhatsApp refused the message.'}`)
+  }
+  return { id: r.id ?? null, waMessageId: r.wa_message_id ?? null, status: r.status ?? 'sent' }
 }

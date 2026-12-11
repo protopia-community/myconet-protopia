@@ -18,6 +18,8 @@ export default function Composer({ phone, name, window: w, onSent }: { phone: st
   const mode: 'text' | 'template' = w.open && !wantTemplate ? 'text' : 'template'
   const [choice, setChoice] = useState('')
   const [values, setValues] = useState<string[]>([])
+  // One reference per message being written: a retry of the same message is never sent twice
+  const [ref, setRef] = useState(() => crypto.randomUUID())
   const t = useTemplates()
 
   useEffect(() => { if (mode === 'template') t.ask() }, [mode, t])
@@ -27,8 +29,8 @@ export default function Composer({ phone, name, window: w, onSent }: { phone: st
 
   const send = async () => {
     const body = mode === 'text'
-      ? { phone, text }
-      : template ? { phone, template: { name: template.name, language: template.language, params: values.slice(0, template.params), preview } } : null
+      ? { phone, client_ref: ref, text }
+      : template ? { phone, client_ref: ref, template: { name: template.name, language: template.language, params: values.slice(0, template.params) } } : null
     if (!body) return
     if (!confirm(`Send this as a real WhatsApp message to ${name}?`)) return
     setBusy(true); setNote(null)
@@ -36,8 +38,8 @@ export default function Composer({ phone, name, window: w, onSent }: { phone: st
       const res = await fetch('/api/admin/whatsapp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       const r = await res.json().catch(() => ({}))
       if (!res.ok) { setNote({ ok: false, text: r.error ?? `Not sent (${res.status}).` }); return }
-      setNote({ ok: !r.warning, text: r.warning ?? 'Sent.' })
-      setText(''); setValues([])
+      setNote({ ok: true, text: 'Sent.' })
+      setText(''); setValues([]); setRef(crypto.randomUUID())
       onSent()
     } catch {
       setNote({ ok: false, text: 'Could not reach the portal. Not sent.' })
@@ -70,7 +72,7 @@ export default function Composer({ phone, name, window: w, onSent }: { phone: st
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {t.error ? (
-            <span style={{ fontSize: 12.5, color: 'var(--rv-bad, #b91c1c)' }}>{t.error} <button onClick={t.retry} style={{ border: 0, background: 'none', textDecoration: 'underline', cursor: 'pointer', color: 'inherit', fontSize: 12.5 }}>Try again</button></span>
+            <span style={{ fontSize: 12.5, color: t.error.startsWith('Template list not available') ? 'var(--ink-3)' : 'var(--rv-bad, #b91c1c)' }}>{t.error} <button onClick={t.retry} style={{ border: 0, background: 'none', textDecoration: 'underline', cursor: 'pointer', color: 'inherit', fontSize: 12.5 }}>Try again</button></span>
           ) : (
             <select value={choice} onChange={e => { setChoice(e.target.value); setValues([]) }} aria-label="Template" style={field} disabled={t.loading}>
               <option value="">{t.loading ? 'Loading templates…' : t.templates.length ? 'Choose an approved template…' : 'No approved templates'}</option>

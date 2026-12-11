@@ -4,6 +4,12 @@ import { ChangelogView } from './ChangelogView'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.182.0',
+    date: '2026-12-11',
+    title: 'Emails before and after a stay, and when the team changes one',
+    items: ['Two days before arriving, guests get an email with how to get here and the community\'s welcome guide.', 'A day or two after they leave, guests get a thank you, with the link to leave a review.', 'Cancelling a stay or changing its dates, the team can email the guest about it.', 'The team gets an email when an arrival day passed and nobody confirmed the guest arrived.'],
+  },
+  {
     version: 'v4.181.0',
     date: '2026-12-11',
     title: 'The team hears when someone makes an account',

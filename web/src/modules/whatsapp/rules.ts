@@ -195,3 +195,41 @@ export function fillTemplate(body: string, params: string[]): string {
   const names = [...new Set(body.match(/\{\{\s*\w+\s*\}\}/g) ?? [])]
   return names.reduce((text, name, i) => (params[i] ? text.split(name).join(params[i]) : text), body)
 }
+
+/* ── Test mode ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+export interface TestNumber { phone: string; label: string }
+export interface TestSettings { test_mode: boolean; test_numbers: TestNumber[] }
+
+/** Until the settings exist: test mode on, nobody in it, so no automation sends anything */
+export const SAFE_TEST_SETTINGS: TestSettings = { test_mode: true, test_numbers: [] }
+
+/** A phone number as digits with country code ("+506 8888-7777" → "50688887777"); '' if it can't be one */
+export function phoneDigits(phone: string): string {
+  const d = String(phone ?? '').replace(/^\s*00/, '').replace(/\D/g, '')
+  return d.length >= 7 && d.length <= 15 ? d : ''
+}
+
+/** "+50688887777" */
+export const fmtPhone = (phone: string) => `+${phoneDigits(phone) || phone}`
+
+/** Whether automations may act for this number: always when test mode is off, else only for a test number */
+export function inTestScope(s: TestSettings, phone: string): boolean {
+  if (!s.test_mode) return true
+  const d = phoneDigits(phone)
+  return !!d && s.test_numbers.some(n => phoneDigits(n.phone) === d)
+}
+
+/** Settings as stored, cleaned: numbers as digits, no duplicates, labels trimmed */
+export function normaliseTestSettings(raw: Partial<{ test_mode: unknown; test_numbers: unknown }> | null | undefined): TestSettings {
+  if (!raw) return SAFE_TEST_SETTINGS
+  const seen = new Set<string>()
+  const numbers: TestNumber[] = []
+  for (const n of Array.isArray(raw.test_numbers) ? raw.test_numbers : []) {
+    const phone = phoneDigits(typeof n === 'string' ? n : (n as TestNumber)?.phone ?? '')
+    if (!phone || seen.has(phone)) continue
+    seen.add(phone)
+    numbers.push({ phone, label: typeof n === 'string' ? '' : String((n as TestNumber)?.label ?? '').trim().slice(0, 60) })
+  }
+  return { test_mode: raw.test_mode !== false, test_numbers: numbers.slice(0, 100) }
+}

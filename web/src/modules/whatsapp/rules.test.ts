@@ -69,3 +69,19 @@ test('links and template replies read back', () => {
   assert.equal(replyText(rule({ response_kind: 'template', template_name: 'welcome', template_language: 'en', template_params: ['Ana'] })),
     'Template “welcome” (en) with “Ana”')
 })
+
+test('test mode: only test numbers while it is on, everyone when it is off, nobody without settings', async () => {
+  const { inTestScope, normaliseTestSettings, phoneDigits, SAFE_TEST_SETTINGS } = await import('./rules.ts')
+  assert.equal(phoneDigits('+506 8888-7777'), '50688887777')
+  assert.equal(phoneDigits('0044 7700 900123'), '447700900123')
+  assert.equal(phoneDigits('12'), '')
+  const s = normaliseTestSettings({ test_mode: true, test_numbers: [{ phone: '+506 8888 7777', label: ' Roux ' }, '50688887777', 'junk'] })
+  assert.deepEqual(s.test_numbers, [{ phone: '50688887777', label: 'Roux' }])
+  assert.equal(inTestScope(s, '50688887777'), true)
+  assert.equal(inTestScope(s, '+506-8888-7777'), true)
+  assert.equal(inTestScope(s, '50611112222'), false)
+  assert.equal(inTestScope({ ...s, test_mode: false }, '50611112222'), true)
+  assert.equal(inTestScope(SAFE_TEST_SETTINGS, '50688887777'), false)
+  assert.equal(normaliseTestSettings(null).test_mode, true)
+  assert.equal(normaliseTestSettings({ test_numbers: [] }).test_mode, true)
+})

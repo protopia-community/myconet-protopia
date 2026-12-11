@@ -18,12 +18,14 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
   the rows of `whatsapp_messages` (filled by the main website's WhatsApp webhook) and checks for new ones every 5 seconds.
   Admins can reply (free text inside WhatsApp's 24-hour window, an approved template outside it) and set automatic
   replies (tables, trigger and minute sweep in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, applied
-  11 Dec 2026 with Roux's OK: see `instance/log/2026-12-11-whatsapp-rules-migration.md`).
+  11 Dec 2026 with Roux's OK: see `instance/log/2026-12-11-whatsapp-rules-migration.md`), with a test mode that limits
+  automations to listed test numbers (`instance/migrations/20270126900000_protopia_whatsapp_test_mode.sql`, NOT applied
+  yet; until it is, automations send nothing).
 - Why only here: Protopia is the only community with a WhatsApp Business number and the `whatsapp_*` tables (made
   outside the repo's migrations).
 - Files: `instance/config.jsonc`; **core exception** until it ships in core: `web/src/core/lib/modules.ts`,
   `web/src/core/lib/nav.ts`, `web/src/modules/whatsapp/`, `web/src/app/admin/whatsapp/`, `web/src/app/api/admin/whatsapp/`,
-  `web/src/app/api/whatsapp/rules/run/`, `web/scripts/instance.mjs`, `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
+  `web/src/app/api/whatsapp/rules/run/`, `web/scripts/instance.mjs`, `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`, `instance/migrations/20270126900000_protopia_whatsapp_test_mode.sql`, `changes/whatsapp-inbox.md`. Needs Oz's or Sonia's OK.
 - Core later? yes: `npm run upstream` once the team agrees.
 
 ## 2026-12-11 — The account emails in Protopia's words (Claude, for Sonia)

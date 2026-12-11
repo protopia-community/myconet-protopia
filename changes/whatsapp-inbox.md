@@ -27,3 +27,9 @@ after a delay, at most once per N hours per number, in order), each off until an
 sends nothing. A trigger on `whatsapp_messages` queues each inbound message and asks
 `POST /api/whatsapp/rules/run` (key `WHATSAPP_RULES_KEY`), and pg_cron asks again every minute while a reply waits;
 tables and functions in `instance/migrations/20270125900000_protopia_whatsapp_rules.sql`.
+Test mode (on by default): while it's on, automations only answer the test numbers an admin lists (with labels; "Add
+this conversation" adds the open chat's number); everyone else is skipped before any handler runs and shows as
+"skipped: test mode" in the log. Turning it off asks first. Other modules check it with `automationAllowed(db, phone)`
+(`web/src/modules/whatsapp/test-mode.ts`, re-exported from `runner.ts`). Stored in `whatsapp_auto_settings`
+(`instance/migrations/20270126900000_protopia_whatsapp_test_mode.sql`, not applied yet); until it exists, automations
+send nothing.

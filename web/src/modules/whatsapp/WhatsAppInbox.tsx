@@ -250,7 +250,7 @@ export default function WhatsAppInbox({ initial, initialError }: { initial: What
             )}
           </section>
 
-          <RulesPanel name={current?.name ?? null} window={win} />
+          <RulesPanel name={current?.name ?? null} phone={current?.phone ?? null} window={win} />
         </div>
       )}
     </div>

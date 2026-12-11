@@ -8,6 +8,7 @@ import {
   monthGrid, sameDay, startOfDay, wall, weekDays,
 } from './lib/calendar'
 import { EventCard } from './CalendarReview'
+import { eventCover } from './lib/themes'
 import { InlineIcon } from '@/core/components/v4'
 
 // Moved to lib/colors.ts so the design-review cards can share them; re-exported for the existing imports
@@ -339,13 +340,15 @@ function WeekCards({ anchor, events, now, onOpen }: {
 }
 
 /** One event as a row with its time, place, circle and RSVPs (List and Day views) */
-function EventRow({ event: e, rsvps, userId, onOpen, dim = false }: {
+function EventRow({ event: e, rsvps, userId, onOpen, dim = false, withPhoto = false }: {
   event: CalendarEvent; rsvps: EventRsvp[]; userId: string | null; onOpen: (id: string) => void
   /** Already over (Day view) */
   dim?: boolean
+  /** List view: a special event with a theme shows its photo (#158) */
+  withPhoto?: boolean
 }) {
   // The design review: a neutral card (CalendarReview.tsx)
-  return <EventCard event={e} rsvps={rsvps} userId={userId} onOpen={onOpen} dim={dim} />
+  return <EventCard event={e} rsvps={rsvps} userId={userId} onOpen={onOpen} dim={dim} cover={withPhoto ? eventCover(e) : null} />
 }
 
 // ─── Day ─────────────────────────────────────────────────────────────────────
@@ -420,7 +423,7 @@ export function ListView({ events, rsvps, userId, now, showPast, onOpen }: {
             {sameDay(g.day, now) ? 'Today · ' : ''}{fmtDayLong(g.day)}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {g.items.map(e => <EventRow key={e.id} event={e} rsvps={rsvps} userId={userId} onOpen={onOpen} dim={isPast(e, now)} />)}
+            {g.items.map(e => <EventRow key={e.id} event={e} rsvps={rsvps} userId={userId} onOpen={onOpen} dim={isPast(e, now)} withPhoto />)}
           </div>
         </div>
       ))}

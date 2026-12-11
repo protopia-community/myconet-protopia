@@ -127,6 +127,17 @@ html[data-review] .evr-mine { color: var(--ink, #111317); font-weight: 600; }
   html[data-review] .evr-card { padding: 12px; gap: 10px; }
   html[data-review] .evr-card__time { width: 62px; font-size: 13px; letter-spacing: -.01em; }
 }
+/* A special event's theme photo (List view, #158): the photo on the left, its pale line drawings cut by
+   opposite corners; on a phone the photo goes on top, the full width of the card */
+html[data-review] .evr-card--photo { align-items: center; }
+html[data-review] .evr-card__photo { position: relative; flex: 0 0 232px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #2a2620; }
+html[data-review] .evr-card__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html[data-review] .evr-card__photo::before { content: ''; position: absolute; inset: 0; background: rgba(20, 16, 10, .12); z-index: 1; }
+html[data-review] .evr-card__photo svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+@media (max-width: 640px) {
+  html[data-review] .evr-card--photo { flex-wrap: wrap; align-items: flex-start; }
+  html[data-review] .evr-card__photo { flex-basis: 100%; }
+}
 
 /* ─── The phone agenda ─────────────────────────────────────────────────── */
 html[data-review] .evr-agenda { display: grid; gap: 20px; }

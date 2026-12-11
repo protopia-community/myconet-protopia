@@ -45,6 +45,9 @@ export interface StaySettings {
   /** Where a guest leaves a review (Google, a volunteering site…): the menu's next step asks for one in the two weeks after a
    *  stay ends. Empty = never asked */
   reviewUrl: string
+  /** The guide a guest gets two days before arriving (how to get here, what to bring, the first day): a link, https
+   *  only, and what to call it ("your welcome guide"). Empty url = the email links their stay instead */
+  arrivalGuide: { url: string; title: string }
 }
 
 function read(): StaySettings | null {
@@ -88,6 +91,10 @@ function read(): StaySettings | null {
       },
       sheetName: typeof v.sheetName === 'string' ? v.sheetName.trim().slice(0, 40) : '',
       reviewUrl: typeof v.reviewUrl === 'string' && /^https:\/\//.test(v.reviewUrl) ? v.reviewUrl : '',
+      arrivalGuide: {
+        url: typeof v.arrivalGuide?.url === 'string' && /^https:\/\//.test(v.arrivalGuide.url) ? v.arrivalGuide.url : '',
+        title: typeof v.arrivalGuide?.title === 'string' && v.arrivalGuide.title.trim() ? v.arrivalGuide.title.trim().slice(0, 60) : 'your welcome guide',
+      },
     }
   } catch {
     return null

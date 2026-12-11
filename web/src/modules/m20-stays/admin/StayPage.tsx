@@ -112,9 +112,18 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
   }, [moreOpen])
   const changeStage = (to: string) => {
     if (to === stay.stage) return
-    if (to === 'not_coming' && !window.confirm(`Cancel this stay? ${stay.booking_id && BOOKED.includes(stay.stage) ? 'Its bed goes back on the calendar. ' : ''}No email is sent.`)) return
+    // Cancelling asks next whether to email the guest (Sonia, 11 Dec: "all of them"); before, no email was ever sent
+    let tell = false
+    if (to === 'not_coming') {
+      if (!window.confirm(`Cancel this stay? ${stay.booking_id && BOOKED.includes(stay.stage) ? 'Its bed goes back on the calendar.' : ''}`.trim())) return
+      tell = !!booker?.email && window.confirm(`Email ${booker.first_name || 'the guest'} that the stay is cancelled? Cancel = no email.`)
+    }
     setMoreOpen(false)
-    void run('stage', async () => await supabase.from('stays').update({ stage: to }).eq('id', stay.id))
+    void run('stage', async () => {
+      const r = await supabase.from('stays').update({ stage: to }).eq('id', stay.id)
+      if (r.error || !tell) return r
+      return await fetch(`/api/stays/admin/${stay.id}/tell-cancelled`, { method: 'POST' })
+    })
   }
 
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
@@ -545,6 +554,9 @@ function DatesEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: str
   const asked = askedOf(s)
   const [inD, setIn] = useState(asked?.checkIn ?? s.check_in ?? '')
   const [outD, setOut] = useState(asked?.checkOut ?? s.check_out ?? '')
+  const booker = d.people.find(p => p.is_booker) ?? d.people[0]
+  // Email the booker the new dates: on for a stay still to come, off once they're here (Sonia, 11 Dec)
+  const [tell, setTell] = useState(s.stage !== 'on_site')
   if (!open) return <Button size="sm" variant="quiet" icon="calendar" onClick={() => setOpen(true)}>Change dates</Button>
   const onSite = s.stage === 'on_site'
   const same = inD === (s.check_in ?? '') && outD === (s.check_out ?? '')
@@ -556,12 +568,13 @@ function DatesEditor({ d, busy, run, open, setOpen }: { d: StayDetail; busy: str
       <label>Leaves<input className="v4-input" type="date" value={outD} min={inD || undefined} onChange={e => setOut(e.target.value)} /></label>
       <p className="sty-quiet sty-wide">
         {n && before && n !== before ? `${n} nights instead of ${before}. ` : ''}
-        The room booking moves with the dates. The total stays {s.total_amount != null ? money(s.total_amount, s.currency) : 'as it is'}: change it in Deal and payment if it should. No email goes to the guest.
+        The room booking moves with the dates. The total stays {s.total_amount != null ? money(s.total_amount, s.currency) : 'as it is'}: change it in Deal and payment if it should.
         {onSite && outD && outD < today() ? ' They left already, so the stay moves to Departed.' : ''}
       </p>
+      {booker?.email && <label className="sty-tick sty-wide"><input type="checkbox" checked={tell} onChange={e => setTell(e.target.checked)} /> Email {booker.first_name || 'the guest'} the new dates</label>}
       <div className="sty-row">
         <Button size="sm" disabled={!!busy || !inD || !outD || inD >= outD || same} onClick={() => run('room', () => fetch(`/api/stays/admin/${s.id}/dates`, {
-          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ checkIn: inD, checkOut: outD }),
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ checkIn: inD, checkOut: outD, tell: tell && !!booker?.email }),
         }))}>{busy === 'room' ? 'Saving…' : 'Save the dates'}</Button>
         <Button size="sm" variant="quiet" onClick={() => { setIn(s.check_in ?? ''); setOut(s.check_out ?? ''); setOpen(false) }}>Cancel</Button>
       </div>

@@ -64,6 +64,7 @@ export function loadInstance() {
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
     if (sr.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sr.email.from ?? '')) problems.push('stays.email.from: an email address')
     if (sr.teamEmail !== undefined && !((typeof sr.teamEmail === 'string' || Array.isArray(sr.teamEmail)) && teamEmails(sr).every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))) problems.push('stays.teamEmail: an email address, or a list of them')
+    if (sr.arrivalGuide?.url && !/^https:\/\//.test(sr.arrivalGuide.url)) problems.push('stays.arrivalGuide.url: an https:// link')
     if (sr.signupEmail !== undefined && typeof sr.signupEmail !== 'boolean') problems.push('stays.signupEmail: true or false')
   }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
@@ -132,6 +133,7 @@ function staysPublic(sr) {
     },
     sheetName: typeof sr.sheetName === 'string' ? sr.sheetName.slice(0, 40) : '',
     reviewUrl: sr.reviewUrl ?? '',
+    arrivalGuide: { url: typeof sr.arrivalGuide?.url === 'string' ? sr.arrivalGuide.url : '', title: typeof sr.arrivalGuide?.title === 'string' ? sr.arrivalGuide.title : '' },
   }
 }
 

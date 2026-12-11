@@ -306,6 +306,67 @@ export const toGuest = {
       reach: reachOf(f), why: GUEST_WHY,
     }
   },
+  /** The team cancelled the stay (the stay page's Cancel, with "Email them" chosen). Sonia, 11 Dec: "all of them" */
+  cancelledByTeam: (s: S, link: string): StayEmail => (f = NO_FACTS) => {
+    const d = when(f, s)
+    return {
+      subject: withRef(`Your stay is cancelled, ${shortRange(d.checkIn, d.checkOut)}`, f),
+      headline: `Your stay is cancelled${hi(f)}`,
+      lines: [`We've cancelled your stay for ${dates(d.checkIn, d.checkOut)}.`, "If anything about a payment is still open, we'll write to you about it."],
+      card: guestCard(f, s, { price: false, photo: false, status: { label: 'Cancelled', tone: 'bad' } }),
+      button: { label: 'See your stay', url: link },
+      next: 'If this is a surprise, or you want other dates, reply to this email.',
+      reach: reachOf(f), why: GUEST_WHY,
+    }
+  },
+  /** The team changed a booked stay's dates (Change dates on the stay page, with "Email them" ticked) */
+  datesChanged: (s: S, before: S, link: string): StayEmail => (f = NO_FACTS) => ({
+    subject: withRef(`Your stay's new dates: ${shortRange(s.check_in, s.check_out)}`, f),
+    headline: `Your stay has new dates${hi(f)}`,
+    lines: [
+      `You're now staying ${dates(s.check_in, s.check_out)}.`,
+      ...(before.check_in && before.check_out ? [`Before, it was ${dates(before.check_in, before.check_out)}.`] : []),
+    ],
+    card: guestCard(f, s, { price: false, status: { label: 'New dates', tone: 'good' } }),
+    button: { label: 'Your stay', url: link },
+    next: "If these dates don't work for you, reply to this email.",
+    reach: reachOf(f), why: GUEST_WHY,
+  }),
+  /** Two days before arrival (the daily job, once): getting here, what to bring, the welcome guide (stays.arrivalGuide) */
+  beforeArrival: (s: S, guide: { url: string; title: string } | null, link: string): StayEmail => (f = NO_FACTS) => {
+    const d = when(f, s)
+    return {
+      subject: withRef(`See you on ${day(d.checkIn)}! Getting to ${COMMUNITY_NAME}`, f),
+      headline: `See you soon${hi(f)}!`,
+      lines: [
+        `You arrive on ${fmtDate(d.checkIn ?? '', 'long')}.`,
+        guide?.url
+          ? `How to get here, what to bring and how your first day goes are all in ${guide.title || 'the welcome guide'}.`
+          : 'Your private link has everything about your stay.',
+      ],
+      card: guestCard(f, s, { price: false, status: { label: "You're coming!", tone: 'good' } }),
+      button: guide?.url ? { label: `Open ${guide.title || 'the welcome guide'}`, url: guide.url } : { label: 'Your stay', url: link },
+      links: guide?.url ? [{ label: 'Your stay', url: link }] : undefined,
+      next: arrivalNext({ ...f, stage: 'arriving' }),
+      reach: reachOf(f), why: GUEST_WHY,
+    }
+  },
+  /** A day or two after they left (the daily job, once): thanks, and the review link (stays.reviewUrl) when there is one */
+  afterStay: (s: S, reviewUrl: string, link: string): StayEmail => (f = NO_FACTS) => {
+    const d = when(f, s)
+    return {
+      subject: withRef(`Thank you for staying at ${COMMUNITY_NAME}`, f),
+      headline: `Thank you${hi(f)}!`,
+      lines: [
+        `It was a joy to have you with us${d.checkIn && d.checkOut ? `, ${dates(d.checkIn, d.checkOut)}` : ''}.`,
+        ...(reviewUrl ? ['If you have a minute, a short review helps other people find us.'] : []),
+      ],
+      button: reviewUrl ? { label: 'Leave a review', url: reviewUrl } : { label: 'Your stay', url: link },
+      links: reviewUrl ? [{ label: 'Your stay', url: link }] : undefined,
+      next: "You're welcome back any time: reply to this email, or ask for new dates from your private link.",
+      reach: reachOf(f), why: GUEST_WHY,
+    }
+  },
   /** The team said yes to the other dates they asked for (Change your dates): the stay has them now */
   datesApproved: (s: S, more: string | null, link: string): StayEmail => (f = NO_FACTS) => ({
     subject: withRef(`Your new dates: ${shortRange(s.check_in, s.check_out)}`, f),
@@ -465,6 +526,15 @@ export const toTeamDaily = {
     card: teamCard(f, undefined, { extra: [{ label: 'Hold', value: 'Ran out: the room is available again', strong: true }] }),
     button: { label: 'Open the stay', url },
     next: 'Ask them if they still want to come; approve the stay again to hold a room.',
+  }),
+  /** The day after an arrival day, nobody has tapped Confirm arrival (the daily job, once): maybe a no-show */
+  notArrived: (name: string, checkIn: string, url: string): StayEmail => (f = NO_FACTS) => teamMsg(f, {
+    subject: `${name} was due yesterday: did they arrive?`,
+    headline: `Did ${name} arrive?`,
+    lines: [`They were due on ${day(checkIn)}, and nobody has tapped Confirm arrival yet.`],
+    card: teamCard(f, undefined, { extra: [{ label: 'Arrival', value: 'Not confirmed', strong: true }] }),
+    button: { label: 'Open the stay', url },
+    next: "If they're here, tap Confirm arrival. If not, call them, then move or cancel the stay.",
   }),
   /** The morning summary, only when there's something to do (not about one stay: no card, no reference) */
   morning: (lines: string[], url: string): StayMessage => ({

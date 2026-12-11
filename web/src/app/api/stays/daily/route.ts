@@ -1,7 +1,7 @@
 import { sameSecret } from '@/core/lib/secret'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
-import { STAYS_ON } from '@/modules/m20-stays/lib/config'
+import { STAY_SETTINGS, STAYS_ON } from '@/modules/m20-stays/lib/config'
 import { balanceDue } from '@/modules/m20-stays/lib/deal'
 import { appUrl, sendStayMessage } from '@/modules/m20-stays/lib/mail'
 import { toGuest, toTeamDaily } from '@/modules/m20-stays/lib/messages'
@@ -31,6 +31,10 @@ import type { StayPaymentRow, StayRow } from '@/modules/m20-stays/lib/types'
  *      Sonia, 8 Dec, a guest arrived on 4 Dec and was still Ready to arrive on the 8th) until the team taps Confirm
  *      arrival; once only (a stay the team moved back with "Not arrived yet" stays where they put it); stays on site
  *      whose departure has passed become Left.
+ *   3b. Emails that follow the calendar, each once per stay: two days before arrival the guest gets how to get here
+ *      (only with stays.arrivalGuide); one to three days after they left, a thank you with the review link (only with
+ *      stays.reviewUrl), so a community turns each on by setting its link; the
+ *      day after an arrival day nobody confirmed, the team is asked whether they came (never for test stays).
  *   4. Forget what is due (stays_forget_due).
  *   5. The morning summary to admins and the hospitality lead, only when something waits (arrivals to confirm too).
  * Not here yet: the 48-hour form (step 8). The Wise email reader posts to /api/stays/payments/incoming on its own.
@@ -133,6 +137,34 @@ export async function POST(req: NextRequest) {
   // for the team to decide, never quietly Departed (the review of 9 Dec)
   const { data: gone } = await service.from('stays').select('id').eq('stage', 'on_site').not('arrived_at', 'is', null).lt('check_out', today).limit(20)
   for (const s of gone ?? []) { await service.from('stays').update({ stage: 'left' }).eq('id', s.id); count('left') }
+
+  // 3b. Guest and team emails that follow the calendar (Sonia, 11 Dec: "all of them"), each once per stay. Only for
+  // stays whose day comes after this was added, so no old stay gets one. Three of each a run (a Worker makes about 50
+  // outside calls a request); the windows are two or three days wide, so the rest go the next morning
+  // Two days before arrival: getting here and the welcome guide (only with stays.arrivalGuide set)
+  const { data: soon } = !STAY_SETTINGS?.arrivalGuide.url ? { data: [] } : await service.from('stays').select('*').in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', addDays(today, 1)).lte('check_in', addDays(today, 2)).limit(20)
+  for (const s of (soon ?? []) as StayRow[]) {
+    if ((done.before_arrival ?? 0) >= 3) break
+    if (await sent(s.id, 'before_arrival')) continue
+    await tellBooker(service, s.id, link => toGuest.beforeArrival(s, STAY_SETTINGS?.arrivalGuide ?? null, link), { wait: true })
+    await mark(s.id, 'before_arrival'); count('before_arrival')
+  }
+  // A day to three after they left: thank you, and the review link (only with stays.reviewUrl set)
+  const { data: left } = !STAY_SETTINGS?.reviewUrl ? { data: [] } : await service.from('stays').select('*').eq('stage', 'left').gte('check_out', addDays(today, -3)).lt('check_out', today).limit(20)
+  for (const s of (left ?? []) as StayRow[]) {
+    if ((done.after_stay ?? 0) >= 3) break
+    if (await sent(s.id, 'after_stay')) continue
+    await tellBooker(service, s.id, link => toGuest.afterStay(s, STAY_SETTINGS?.reviewUrl ?? '', link), { wait: true })
+    await mark(s.id, 'after_stay'); count('after_stay')
+  }
+  // The day after an arrival day nobody confirmed: ask the team (test stays left out)
+  const { data: unconfirmed } = await service.from('stays').select('*').eq('stage', 'on_site').is('arrived_at', null).eq('check_in', addDays(today, -1)).limit(20)
+  for (const s of (unconfirmed ?? []) as StayRow[]) {
+    if ((done.not_arrived ?? 0) >= 3) break
+    if (testStays.has(s.id) || await sent(s.id, 'not_arrived')) continue
+    await sendStayMessage(service, s.id, 'team', toTeamDaily.notArrived(partyName(await peopleOf(s.id)), s.check_in!, `${appUrl()}/admin/stays/${s.id}`), 'team', { wait: true })
+    await mark(s.id, 'not_arrived'); count('not_arrived')
+  }
 
   // 4. Forget what is due
   const { data: forgot } = await service.rpc('stays_forget_due')

@@ -228,7 +228,10 @@ the stay's log as "email not sent"** (subject only, never the link), and nothing
 sent / waiting list, added by someone, confirmed (Finish booking), almost booked (after "I paid"), you're coming,
 declined, cancelled (when they cancel), lost link, and from the daily jobs the hold reminder and the balance due; to the
 team: new request, changes wanted, "says they paid", Wise received, cancelled, a hold that ran out, and the morning
-summary.
+summary. With `stays.signupEmail` (`STAYS_SIGNUP_EMAIL=1`) the team also hears when someone makes an account
+(`lib/signup-notice.ts`): when a Sign up's confirmation link is opened (`/auth/callback`, a confirmation from the last 15
+minutes), or when a guest makes their account on the private link. Not for a booker's password chosen in the booking
+form (the "New request" email covers them).
 
 **Who "the team" is** (`lib/mail.ts › teamEmails`): the shared address in `stays.teamEmail` (one address or a list →
 `STAYS_TEAM_EMAIL`, comma-separated) when it's set, so every team email reaches one inbox the team shares and test

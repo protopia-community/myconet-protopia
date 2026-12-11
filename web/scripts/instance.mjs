@@ -64,6 +64,7 @@ export function loadInstance() {
     if (sr.holdDays !== undefined && !(Number.isInteger(sr.holdDays) && sr.holdDays >= 1 && sr.holdDays <= 30)) problems.push('stays.holdDays: a whole number of days, 1–30')
     if (sr.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sr.email.from ?? '')) problems.push('stays.email.from: an email address')
     if (sr.teamEmail !== undefined && !((typeof sr.teamEmail === 'string' || Array.isArray(sr.teamEmail)) && teamEmails(sr).every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))) problems.push('stays.teamEmail: an email address, or a list of them')
+    if (sr.signupEmail !== undefined && typeof sr.signupEmail !== 'boolean') problems.push('stays.signupEmail: true or false')
   }
   if (problems.length) throw new Error(`instance/config.jsonc:\n  - ${problems.join('\n  - ')}`)
   return cfg
@@ -181,6 +182,8 @@ function publicEnv(cfg) {
     } : {}),
     // Where the team's emails go (lib/mail.ts › teamEmails), comma-separated; empty = every admin and the hospitality lead(s)
     ...(cfg.stays?.requests === true ? { STAYS_TEAM_EMAIL: teamEmails(cfg.stays).join(',') } : {}),
+    // The team hears when someone makes an account (modules/m20-stays/lib/signup-notice.ts): "1" = on
+    STAYS_SIGNUP_EMAIL: cfg.stays?.requests === true && cfg.stays.signupEmail === true ? '1' : '',
     // The hour Stays' daily jobs run in the community's time zone (web/worker.ts; the key: STAYS_DAILY_SECRET)
     ...(staysDailyHour(cfg) !== null ? { STAYS_DAILY_HOUR: String(staysDailyHour(cfg)) } : {}),
     // The commit this build came from: /api/version reports it, and the deploy check compares it

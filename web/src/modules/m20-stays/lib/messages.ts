@@ -482,6 +482,26 @@ export const toTeamDaily = {
 
 /** The team's emails about the booking itself, not one stay */
 export const toTeamNotice = {
+  /** Someone made an account (lib/signup-notice.ts): confirmed their email after Sign up, or set a password on their
+   *  stay's private link. Only with stays.signupEmail on (Sonia, 11 Dec: "Yes, add sign-ups") */
+  newAccount: (o: { name: string; email: string; invitedBy: string | null; fromStay: boolean; url: string }): StayMessage => ({
+    subject: `New account on the ${PORTAL}: ${o.name}`,
+    headline: `${o.name} made an account`,
+    lines: [
+      o.fromStay
+        ? `${o.name} made their account from their stay's private link.`
+        : `${o.name} signed up and confirmed their email. They're setting up their profile now.`,
+    ],
+    card: { rows: [
+      { label: 'Name', value: o.name, strong: true },
+      { label: 'Email', value: o.email },
+      ...(o.invitedBy ? [{ label: 'Invited by', value: o.invitedBy }] : []),
+    ] },
+    cardFirst: true,
+    button: { label: 'Open People', url: o.url },
+    next: 'Say hello, or check who they are, from their row in Admin › People.',
+    reach: `Sent by the ${PORTAL}.`, why: TEAM_WHY,
+  }),
   /** Finish booking can't read an agreements note from the second brain (lib/agreement-copies.ts): at most once a day */
   agreementsUnread: (o: { title: string; path: string; why: string; savedOn: string | null; noteUrl: string }): StayMessage => ({
     subject: `Booking can't read the ${o.title} from the second brain`,

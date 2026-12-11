@@ -193,6 +193,9 @@ function publicEnv(cfg) {
     NEXT_PUBLIC_HOSTING_QUESTIONS: cfg.hostingQuestions ? '1' : '',
     // Who sees each section of a profile, chosen per section (core/lib/instance.ts › SECTION_VISIBILITY): "1" = on
     NEXT_PUBLIC_SECTION_VISIBILITY: cfg.sectionVisibility ? '1' : '',
+    // Special events show a theme photo with pale line drawings in the calendar's List view (#158):
+    // "events": { "themes": [{ words, photos, drawings }] } (modules/m14-events/lib/themes.ts); none = plain cards
+    NEXT_PUBLIC_EVENT_THEMES: Array.isArray(cfg.events?.themes) && cfg.events.themes.length ? JSON.stringify(cfg.events.themes) : '',
   }
 }
 

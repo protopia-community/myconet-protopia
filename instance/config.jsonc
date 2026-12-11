@@ -46,6 +46,22 @@
   // code 29 Nov, decision #134). Migration 20270111000000_profile_visibility.sql is applied; the database switch goes with
   // the deploy: `update public.community_settings set section_visibility = true where id;`. Off: both back to false.
   "sectionVisibility": true,
+  // The calendar's List view: special events show a photo of the place with three pale line drawings cut by the
+  // photo's corners (Sonia, 2026-12-11, decision #158; mock-up "Calendar directions", option "One line, big, cut by the
+  // corners"). The first theme with a word in the event's title or category wins; photos are the branding bucket's.
+  // Drawings: web/src/modules/m14-events/lib/drawings.ts. Remove "events" for plain cards again.
+  "events": {
+    "themes": [
+      { "words": "hike, waterfall, pool party, swim, forest walk", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-waterfall.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/place-waterfall-1-1.jpg"], "drawings": ["sun", "bird", "sprout"] },
+      { "words": "party, afrobeat, dance, dj, festival, jungle punk", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-fire-4.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-fire-3.jpg"], "drawings": ["notes", "drum", "burst"] },
+      { "words": "movie, film, cinema", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/place-honey-house-2.jpg"], "drawings": ["moon", "popcorn", "star"] },
+      { "words": "dinner, potluck, lunch, breakfast, brunch, cooking, feast, cacao ceremony", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-honey-4.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-honey-kitchen.jpg"], "drawings": ["bread", "bowl", "jug"] },
+      { "words": "sharing circle, coherence, ceremony, new moon, celebration, gathering", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-fire-1.jpg"], "drawings": ["heart", "flame", "hand"] },
+      { "words": "garden, farming, planting, harvest, cacao", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-garden.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-garden-cacao.jpg"], "drawings": ["sprout", "tulip", "can"] },
+      { "words": "yoga, crossfit, movement, embodi, breath, meditation, workout", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-play-4.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-play-shala.jpg"], "drawings": ["lotus", "pose", "sun"] },
+      { "words": "art, clay, journaling, decor, photography, bleach, craft, design", "photos": ["https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-honey-inside.jpg", "https://shekagkenahesvjdktqc.supabase.co/storage/v1/object/public/branding/web-tree-net.jpg"], "drawings": ["eye", "star", "heart"] }
+    ]
+  },
   // Joining the Protopia Portal is instant: six short screens after Welcome, no application and no steward;
   // people choose themselves whether other members see them (Sonia, 2026-11-28; step 1 of "Coming to Protopia").
   // ON since 28 Nov, when Sonia asked to see it. To turn it off: false here AND

@@ -13,7 +13,7 @@ import { inclVat, moneyElsewhere, stayMoney, type StayMoney } from '../lib/money
 import { clashesWith } from '../lib/clash'
 import { StatusPill } from './StatusPill'
 import { createClient } from '@/core/lib/supabase/client'
-import { defaultDeposit, nights } from '../lib/deal'
+import { defaultDeposit, moneyReceived, nights } from '../lib/deal'
 import { paymentReady, STAY_SETTINGS, wisePayMe } from '../lib/config'
 import { EVENT_LABEL } from '../lib/event-words'
 import { arrivalToConfirm, BOOKED, canMoveStage, EARLY, STAGE_LABEL, STATUS_LABEL, statusOf, type Stage } from '../lib/stages'
@@ -126,6 +126,33 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
     })
   }
 
+  // Delete: a test, a duplicate, a mistake (Alban, 14 Dec). Out of the portal, kept in the database (stay_delete). Not a
+  // guest who isn't coming: that's Cancelled. This leaves the page instead of reading the stay again (run)
+  const hasMoney = moneyReceived(d.payments)
+  const removeStay = async () => {
+    const who = booker ? fullName(booker) : 'this guest'
+    const said = d.payments.find(p => p.claimed_at && !p.checked_at)
+    const lines = [
+      `Delete ${who}'s stay (${stay.ref}, ${dates(stay.check_in, stay.check_out)})?`,
+      stay.booking_id && BOOKED.includes(stay.stage) ? 'Their bed goes back on the calendar.' : '',
+      said ? `They say they paid${said.amount ? ` ${money(Number(said.amount), said.currency)}` : ''} and nobody has checked it yet.` : '',
+      `The stay disappears from the portal for everyone, and their private link stops working. The data is kept in the database, but you can't bring it back from here. No email is sent.`,
+      stages.includes('not_coming') && stay.stage !== 'not_coming' ? `If they just aren't coming, change the status to Cancelled instead: the stay stays in the list.` : '',
+    ]
+    if (!window.confirm(lines.filter(Boolean).join('\n\n'))) return
+    setMoreOpen(false); setBusy('delete'); setError(null)
+    try {
+      const res = await fetch(`/api/stays/admin/${stay.id}`, { method: 'DELETE' })
+      const out = await res.json().catch(() => ({})) as { error?: string }
+      if (!res.ok) throw new Error(out.error ?? `Failed (${res.status})`)
+      router.push('/admin/people')
+      router.refresh()
+    } catch (e) {
+      setError({ at: 'delete', text: e instanceof Error ? e.message : String(e) })
+      setBusy('')
+    }
+  }
+
   // The one next action, as on People (Sonia: "the one next action as the main button, plus WhatsApp and More")
   // "I don't have WhatsApp": Call and Text instead of wa.me
   const noWa = stay.answers?.no_whatsapp === true
@@ -211,12 +238,15 @@ export function StayPage({ d: loaded, access, meetLink, holdDays }: { d: StayDet
                   </select>
                 </label>
               )}
+              {access.admin && (hasMoney
+                ? <p className="sty-quiet sty-more__note">Money came in for this stay, so it can&apos;t be deleted. {stages.includes('not_coming') && stay.stage !== 'not_coming' ? 'Change its status to Cancelled instead.' : ''}</p>
+                : <Button size="sm" variant="danger" icon="trash" disabled={!!busy} onClick={() => void removeStay()}>Delete this stay</Button>)}
             </div>
           </details>
         </div>
         {emailed && <p className="sty-sub" role="status">Email sent, with a fresh private link.</p>}
         {link && <LinkBox link={link} wa={wa} onClose={() => setLink('')} />}
-        <Oops error={error} at={['link', 'stage', 'copy', 'arrived']} />
+        <Oops error={error} at={['link', 'stage', 'copy', 'arrived', 'delete']} />
       </header>
 
       {/* Sections in Sonia's order: About them · Contact · Accommodation · Work-trade · Deal and payment · Next step · Log */}

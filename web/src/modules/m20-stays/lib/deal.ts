@@ -19,6 +19,10 @@ export function balanceDue(total: number | null, checked: { amount: number | nul
   return cents(Math.max(0, (total ?? 0) + chargesTotal(charges) - paid))
 }
 
+/** Money came in for this stay: an admin checked a payment, or Wise reported one. Such a stay is cancelled, never deleted
+ *  (the guest's own "I paid", not checked yet, isn't proof) */
+export const moneyReceived = (payments: { checked_at: string | null; wise_seen: unknown }[]) => payments.some(p => !!p.checked_at || !!p.wise_seen)
+
 /** Nights between two YYYY-MM-DD dates */
 export function nights(checkIn: string | null, checkOut: string | null): number | null {
   if (!checkIn || !checkOut) return null

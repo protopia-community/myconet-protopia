@@ -145,7 +145,10 @@ export async function loadContacts(supabase: Db, data: StaysData, everyone: bool
   const { data: profs } = everyone
     ? await supabase.from('user_profiles').select('id, first_name, last_name, avatar_url, show_to_members').order('first_name').limit(2000)
     : pids.length ? await supabase.from('user_profiles').select('id, first_name, last_name, avatar_url, show_to_members').in('id', pids) : { data: [] }
-  const profile = new Map((profs ?? []).map(p => [p.id as string, p as { id: string; first_name: string | null; last_name: string | null; avatar_url: string | null; show_to_members: boolean | null }]))
+  // Guests with no account whose only stays were deleted (public.stay_delete): out of the portal, so out of "no stay" too
+  const { data: hidden } = everyone ? await supabase.rpc('stays_hidden_profiles') : { data: [] }
+  const gone = new Set<string>(hidden ?? [])
+  const profile = new Map((profs ?? []).filter(p => !gone.has(p.id)).map(p => [p.id as string, p as { id: string; first_name: string | null; last_name: string | null; avatar_url: string | null; show_to_members: boolean | null }]))
 
   // Where they are, by the team's word (readable by admins and the hospitality lead only)
   const presenceOf = new Map<string, ContactRow['presence']>()

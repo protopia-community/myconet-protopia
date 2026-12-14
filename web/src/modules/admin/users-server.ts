@@ -8,6 +8,10 @@ export async function loadUsersAdmin(supabase: Db) {
     .select('id, username, first_name, last_name, role, lead_circles, approved, created_at')
     .order('created_at', { ascending: false })
 
+  // Guests with no account whose only stays an admin deleted (m20-stays, public.stay_delete): kept, not shown
+  const { data: hidden } = await supabase.rpc('stays_hidden_profiles')
+  const gone = new Set<string>(hidden ?? [])
+
   // Questions the assistant couldn't answer, for the badge on the Questions tab
   const { count: openQuestions } = await supabase
     .from('assistant_questions')
@@ -28,7 +32,7 @@ export async function loadUsersAdmin(supabase: Db) {
   }
 
   return {
-    initialUsers: (users ?? []) as AdminUserRow[],
+    initialUsers: (users ?? []).filter(u => !gone.has(u.id)) as AdminUserRow[],
     openQuestions: openQuestions ?? 0,
     circleUnits: (units ?? []) as { id: string; circle: string }[],
     initialMemberOf: memberOf,

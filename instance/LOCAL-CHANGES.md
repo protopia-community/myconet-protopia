@@ -15,6 +15,10 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2026-12-28 — Info sheet and role cards (Claude, for Roux)
+- What: `/info` as a bottom tab for everyone; ten role cards in the Playbook, with PDFs, opened from Today and the Schedule.
+- Files: `web/src/modules/info/`, `web/src/app/info/`, `web/src/core/lib/nav.ts`, `instance/migrations/20270403900000_protopia_role_cards.sql` (run it first).
+
 ## 2026-12-28 — Bookings by drag and drop, one stay in several rooms (Claude, for Roux)
 - What: drag, confirm and undo on the calendar; add someone there, on the portal or not; the same on a person's page and on WhatsApp.
 - Files: `web/src/modules/m20-stays/` (`lib/rooms.ts`, `admin/CalendarBoard.tsx`, `admin/RoomPlan.tsx`, `admin/AddPerson.tsx`, `rooms.css`),

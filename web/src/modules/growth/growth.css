@@ -68,3 +68,8 @@
   .grw-link { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; padding: 10px 4px; } .grw-link__name { grid-column: 1 / -1; }
   .grw-link > :not(:first-child) { text-align: left; } .grw-link > [data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--ink-3, #6b7180); }
 }
+
+/* Marketing, sales and guests at a glance */
+.grw-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.grw-lines { margin: 0; font-size: 15px; } .grw-lines > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; } .grw-lines > div + div { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.1)); } .grw-lines dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 960px) { .grw-glance { grid-template-columns: minmax(0, 1fr); } }

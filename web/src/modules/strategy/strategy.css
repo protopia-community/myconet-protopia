@@ -1,0 +1,8 @@
+/* A strategy's text (modules/strategy), for Sales and Marketing */
+.stg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; } .stg-top .stg-hint { flex: 1 1 auto; } .stg-top .v4-input { width: auto; min-height: 44px; } .stg-top .v4-btn { min-height: 44px; }
+.stg-hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-3, #6b7180); }
+.stg-card { max-width: 860px; padding: 22px 26px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.stg-card .gt-table { overflow-x: auto; } .stg-card table { min-width: 680px; overflow-wrap: break-word; }
+.stg-short { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--rule-soft, rgba(17,19,23,.1)); font-size: 16px; }
+.stg-form { max-width: 860px; } .stg-body { font-size: 15px; line-height: 1.5; } .stg-acts { display: flex; gap: 8px; margin-top: 12px; }
+@media (max-width: 640px) { .stg-card { padding: 16px; } }

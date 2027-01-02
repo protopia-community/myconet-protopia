@@ -34,7 +34,7 @@ const fit = (name: string, words: string, term: string) => Math.max(fits(name, w
 function pagesFor(term: string, role: string): Hit[] {
   const can = { team: isCircleAdmin(role), admin: isAdmin(role) }
   // Bookings and Data gaps let in admins (and the hospitality lead, who has them in the menu); the Inbox and Money admins only
-  const own = MENU.filter(i => (!i.admin || can.team) && (can.admin || !['inbox', 'money', 'bookings', 'gaps'].includes(i.key)))
+  const own = MENU.filter(i => (!i.admin || can.team) && (can.admin || !['inbox', 'sales', 'bookings', 'gaps'].includes(i.key)))
     .map(i => ({ name: i.name, href: i.href, under: i.under, fit: fit(i.name, WORDS[i.key] ?? '', term) + .5 }))
   const inner = PLACES.filter(p => mayOpen(p.who, can) && (!p.module || moduleOn(p.module)))
     .map(p => ({ name: p.name, href: p.href, under: p.under, fit: fit(p.name, p.words ?? '', term) }))

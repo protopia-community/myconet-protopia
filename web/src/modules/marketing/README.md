@@ -1,4 +1,6 @@
-# Marketing assets
+# Marketing
+
+Also here: the strategy (`/marketing/strategy`, `modules/strategy`) and the content calendar (`calendar/README.md`).
 
 What the community posts and prints, in folders. Route: `/marketing` (menu › Work). Instance migration `20270415900000`.
 

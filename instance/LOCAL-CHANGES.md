@@ -15,6 +15,12 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2027-01-02 — Sales, Marketing and Performance (Claude, for the sales lead)
+- What: Money becomes part of Sales (revenue by pillar, tracker, strategy), Marketing assets becomes Marketing (strategy, content calendar), Growth becomes Performance. How: `web/src/modules/sales/README.md`.
+- Why only here: Protopia's own way of selling.
+- Files: `web/src/modules/sales/`, `web/src/modules/strategy/`, `web/src/modules/marketing/calendar/`, `web/src/modules/growth/`, `web/src/app/`, `instance/migrations/20270535900000_protopia_sales.sql`, `supabase/tests/sales-boundary.sql`
+- Core later? no
+
 ## 2027-01-02 — Versions of a video on trial (Claude, for Roux)
 - What: two to six versions of a video go out as Instagram trial reels, compare after three days, and the best one gets a day in the plan. How: `web/src/modules/marketing/README.md`.
 - Why only here: part of the posting plan.

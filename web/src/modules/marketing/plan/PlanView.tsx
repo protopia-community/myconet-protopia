@@ -19,6 +19,7 @@ import SlotsDialog from './SlotsDialog'
 import { fitsText } from './words'
 import { dayProgram, goesTo, helps, isOpen, isReady, sumOf, fits, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type lostOnes, type Result, type Stand, type Why } from './lib'
 import '../marketing.css'
+import { monthAt, purposeLabel, type Entry } from '../calendar/lib'
 import './plan.css'
 
 export const api = () => createClient() as unknown as SupabaseClient
@@ -65,7 +66,7 @@ async function send(ids: string[]): Promise<string> {
   return [...wrong].join(' ')
 }
 
-export default function PlanView({ monday, now, items, lost, ctx, people, openPost, ...me }: { openPost: string | null; lost: ReturnType<typeof lostOnes> | null; monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
+export default function PlanView({ monday, now, items, lost, ctx, people, openPost, meant, ...me }: { meant: Entry[]; openPost: string | null; lost: ReturnType<typeof lostOnes> | null; monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
   const router = useRouter()
   const [open, setOpen] = useState<string | null>(openPost)
   const [slots, setSlots] = useState(false)
@@ -138,7 +139,8 @@ export default function PlanView({ monday, now, items, lost, ctx, people, openPo
           return (
             <li key={day} className={day === today ? 'is-today' : day < today ? 'is-past' : undefined}>
               <div className="pln-day"><h2>{fmtDate(day, 'weekday')}{day === today && <small>Today</small>}</h2>
-                {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}</div>
+                {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}
+                {meant.filter(e => e.day === day).map(e => <Link key={e.id} href={`/marketing/calendar?month=${monthAt(day)}`} prefetch={false}><Icon name="info" size={16} /><span>Content calendar: {purposeLabel(e.purpose)}{e.topic ? <>, <span translate="no">{e.topic}</span></> : <>, open</>}</span></Link>)}</div>
               {items.some(i => i.day === day) && items.every(i => i.day !== day || is(i) === 'before') && <p className="mkt-hint">The plan hadn’t started yet.</p>}
               <ul>{shown.filter(i => i.day === day && is(i) !== 'before').map(i => (
                 <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} why={fitsText(fits(i, ctx.program))} liked={me.team && i.posts.length > 0 ? together(ctx, i) : null} onOpen={() => setOpen(keyOf(i))} /></li>

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Growth (Roux, 31 Dec 2026): how many people are here, coming and leaving, where new people came from, and what each link
+ * Performance (Growth until 2 Jan 2027; Roux, 31 Dec 2026, and the sales lead): how marketing and sales are going, how many people are here, coming and leaving, where new people came from, and what each link
  * brought. What isn't known is said, never shown as a zero, and a projection says what it is based on.
  */
 import { useRouter } from 'next/navigation'
@@ -11,12 +11,16 @@ import { fmtDate, plural } from '@/core/lib/format'
 import LinkDialog from './LinkDialog'
 import PeopleChart, { WeekBars } from './PeopleChart'
 import { addDays, groupLeads, hits, leadsPerWeek, linkRows, MIN_WEEKS, mondayOf, originLabel, PERIODS, project, startOf, sumOf, WAYS, type Growth, type Link, type LinkRow, type Period, type Sum } from './lib'
+import type { Money } from '@/modules/money/lib'
+import type { Result } from '@/modules/marketing/plan/lib'
+import type { Counts } from '@/modules/sales/lib'
+import Glance from './Glance'
 import './growth.css'
 
 const LINKS_SHOWN = 12
 const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '')
 
-export default function GrowthPage({ growth: g, app }: { growth: Growth; app: string }) {
+export default function GrowthPage({ growth: g, app, posts, deals, money, admin }: { growth: Growth; app: string; posts: Result[] | null; deals: Counts | null; money: Money | null; admin: boolean }) {
   const router = useRouter()
   const [period, setPeriod] = useState<Period>(12)
   const [by, setBy] = useState<'origin' | 'way'>('origin')
@@ -42,8 +46,11 @@ export default function GrowthPage({ growth: g, app }: { growth: Growth; app: st
 
   return (
     <div className="v4-page v4-page--wide grw">
-      <PageHeader title="Growth" subtitle="Who comes, who leaves, where they came from and which link brought them. Only the team sees this page."
+      <PageHeader title="Performance" subtitle="How marketing and sales are going, who comes and leaves, and where new people and partners come from. Only the team sees this page."
         actions={<Button icon="plus" onClick={() => setOpen('new')}>New link</Button>} />
+
+      <div className="grw-period"><ChipRow>{PERIODS.map(n => <Chip key={n} on={period === n} onClick={() => setPeriod(n)}>{`${n} weeks`}</Chip>)}</ChipRow></div>
+      <Glance period={period} start={start} leads={total} posts={posts} deals={deals} money={money} admin={admin} />
 
       <section aria-labelledby="grw-people">
         <h2 id="grw-people">People here</h2>
@@ -62,8 +69,6 @@ export default function GrowthPage({ growth: g, app }: { growth: Growth; app: st
           )}
         </div>
       </section>
-
-      <div className="grw-period"><ChipRow>{PERIODS.map(n => <Chip key={n} on={period === n} onClick={() => setPeriod(n)}>{`${n} weeks`}</Chip>)}</ChipRow></div>
 
       <section aria-labelledby="grw-new">
         <h2 id="grw-new">New contacts</h2>
@@ -92,7 +97,7 @@ export default function GrowthPage({ growth: g, app }: { growth: Growth; app: st
       <section aria-labelledby="grw-links">
         <div className="grw-head"><h2 id="grw-links">Links</h2>{opened > 0 && <span className="grw-hint">{plural(opened, 'time')} opened, {weeksWord}</span>}</div>
         {links.length === 0 ? (
-          <div className="v4-card grw-empty"><p>No links yet. Make one for each place we’re found: the Instagram bio, a poster, a partner’s page. A post scheduled in Marketing assets gets its own by itself.</p><Button variant="secondary" icon="plus" onClick={() => setOpen('new')}>Make the first link</Button></div>
+          <div className="v4-card grw-empty"><p>No links yet. Make one for each place we’re found: the Instagram bio, a poster, a partner’s page. A post scheduled in Marketing gets its own by itself.</p><Button variant="secondary" icon="plus" onClick={() => setOpen('new')}>Make the first link</Button></div>
         ) : (
           <div className="v4-card grw-links">
             <div className="grw-links__top" aria-hidden="true"><span>Link</span><span>Opened</span><span>Visits</span><span>Contacts</span><span>Booked</span></div>
@@ -106,7 +111,7 @@ export default function GrowthPage({ growth: g, app }: { growth: Growth; app: st
         <h2 id="grw-missing">What this can’t show yet</h2>
         <ul className="v4-card grw-missing">
           {!g.counted_since && <li><Icon name="help" size={20} /><span><b>Website visits</b> They count from the day the website’s part goes live. Earlier visits were never counted.</span></li>}
-          <li><Icon name="help" size={20} /><span><b>Followers, views and likes</b> They need our channels connected in Postiz.</span></li>
+          <li><Icon name="help" size={20} /><span><b>Followers</b> Views and likes come in for posts that went out from the posting plan; how many follow us doesn’t.</span></li>
           <li><Icon name="help" size={20} /><span><b>Someone who comes back another day</b> A visit is counted without cookies, so the link is known only until they close the page. If they book later on their own, it shows as not known.</span></li>
         </ul>
       </section>

@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
       ['/resources', '/amenities'],
       ['/stays', '/amenities'],
       ['/bookings', '/amenities'],
+      // Money is part of Sales, and Growth became Performance (the sales lead, 2 Jan 2027)
+      ['/money', '/sales/money'],
+      ['/growth', '/performance'],
       // Admin is People and Bookings (Sonia, 28 Nov): Users and Permissions are People › Roles (which opens People
       // itself when Stays is off)
       ...(STAYS

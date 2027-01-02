@@ -8,7 +8,7 @@ export function UnmatchedMoney({ rows }: { rows: Unmatched[] }) {
   return (
     <List>
       {rows.map(r => (
-        <ListRow key={r.id} href="/money#who" title={`${money(r.amount, r.currency ?? 'USD')}${r.sender ? ` from ${r.sender}` : ''}`}
+        <ListRow key={r.id} href="/sales/money#who" title={`${money(r.amount, r.currency ?? 'USD')}${r.sender ? ` from ${r.sender}` : ''}`}
           meta={<>{[day((r.received_at ?? r.created_at).slice(0, 10)), r.reference ? `“${r.reference}”` : 'no message'].join(' · ')}<span className="sty-flag"><Result tone="attention">Say whose it is</Result></span></>} />
       ))}
     </List>

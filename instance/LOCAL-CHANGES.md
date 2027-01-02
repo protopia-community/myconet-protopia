@@ -566,3 +566,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: part of the posting schedule.
 - Files: `web/src/app/api/marketing/postiz/` (`webhook`, `run`), `web/src/modules/marketing/` (`postiz.ts`, `postiz-server.ts`), `web/worker.ts`.
 - Core later? With the posting schedule.
+
+## 2027-01-02: Likes and views on the posting plan (Roux)
+- What: the portal reads likes, views and comments of posts that went out from Postiz and shows them beside the opened links.
+- Why only here: part of the posting schedule.
+- Files: `web/src/app/api/marketing/postiz/run/route.ts`, `web/src/modules/marketing/` (`postiz.ts`, `postiz-server.ts`, `plan/`), `web/worker.ts`, `core/i18n/dict/es.json`, `instance/migrations/20270527900000_protopia_post_numbers.sql`, `supabase/tests/post-numbers-boundary.sql`.
+- Core later? With the posting schedule.

@@ -9,7 +9,7 @@ import { endingOf, isMarketingTeam, type Asset } from './assets'
 import { fromWall } from '@/modules/m14-events/lib/calendar'
 import { goesTo, placeOf, plan, PLATFORM_NAMES, type PlanRow } from './plan/lib'
 import { loadPlan } from './plan/server'
-import { channelsOf, longest, platformLabel, readPost, settingsFor, UNSURE, whyNot, wordsFor, type Channel, type Choice } from './postiz'
+import { channelsOf, dueNumbers, longest, numbersOf, platformLabel, readPost, settingsFor, UNSURE, whyNot, wordsFor, type Channel, type Choice, type Numbers } from './postiz'
 
 /** The key is the server secret POSTIZ_API_KEY (Postiz › Settings). Without it nothing about posting shows */
 export const postizOn = () => !!process.env.POSTIZ_API_KEY
@@ -163,4 +163,30 @@ export async function check() {
     const all = a?.posted_where?.includes(where) ? a.posted_where : [a?.posted_where, where].filter(Boolean).join(', ')
     await db.from('marketing_assets').update({ status: 'posted', posted_where: all.slice(0, 300), posted_on: a?.posted_on ?? day }).eq('id', p.asset_id)
   }
+}
+
+/** Likes and views of what went out, a few posts at a time, saved together. How many were read */
+export async function readNumbers(): Promise<number> {
+  const db = createServiceClient(), now = new Date()
+  const numbers = () => (db as unknown as SupabaseClient).from('marketing_post_numbers')
+  const { data: posts, error } = await db.from('marketing_posts').select('id, postiz_id, post_at').eq('state', 'published').not('postiz_id', 'is', null).gt('post_at', new Date(now.getTime() - 60 * 86_400_000).toISOString()).order('post_at', { ascending: false }).limit(1000)
+  if (error) throw new Error(error.message)
+  if (!posts.length) return 0
+  const { data: had, error: no } = await numbers().select('post_id, views, likes, comments, shares, read_at').in('post_id', posts.map(p => p.id))
+  // Before its database file is run
+  if (no) { console.error('postiz numbers', no.message); return 0 }
+  const before = new Map(((had ?? []) as (Numbers & { post_id: string; read_at: string })[]).map(n => [n.post_id, n]))
+  const rows: (Numbers & { post_id: string; read_at: string })[] = []
+  for (const p of dueNumbers(posts.map(x => ({ ...x, read_at: before.get(x.id)?.read_at ?? null })), now.getTime())) {
+    let told: Numbers | null
+    // It had enough, or isn't there: the rest waits for the next hour
+    try { told = numbersOf(await ask(`/analytics/post/${encodeURIComponent(p.postiz_id!)}?date=90`)) } catch { break }
+    const old = before.get(p.id)
+    // What it doesn't tell this time stays as we had it
+    rows.push({ post_id: p.id, read_at: now.toISOString(), views: told?.views ?? old?.views ?? null, likes: told?.likes ?? old?.likes ?? null, comments: told?.comments ?? old?.comments ?? null, shares: told?.shares ?? old?.shares ?? null })
+  }
+  if (!rows.length) return 0
+  const { error: kept } = await numbers().upsert(rows)
+  if (kept) throw new Error(kept.message)
+  return rows.length
 }

@@ -304,12 +304,17 @@ export function helps(i: Item, steps: PlanStep[]): PlanStep | null {
 export interface Result {
   id: string; asset_id: string; name: string; reason: string | null; slot: SlotId | null; topic: string | null
   platform: string; post_at: string; url: string | null; opened: number; visits: number; contacts: number
+  /** From Postiz. Empty: the platform doesn't tell, or not yet */
+  views?: number | null; likes?: number | null; comments?: number | null; shares?: number | null
 }
 /** One line per reason or kind of post, the ones people act on first */
-export function sums(results: Result[], by: 'reason' | 'slot'): { key: string; posts: number; opened: number; contacts: number }[] {
+/** Together, leaving out what isn't known. Nothing known: null */
+export const sumOf = (ns: (number | null | undefined)[]): number | null => { const k = ns.filter(n => n != null); return k.length ? k.reduce((a, b) => a + b, 0) : null }
+export interface Sum { key: string; posts: number; views: number | null; likes: number | null; opened: number; contacts: number }
+export function sums(results: Result[], by: 'reason' | 'slot'): Sum[] {
   const m = new Map<string, Result[]>()
   for (const r of results) { const k = r[by]; if (k) m.set(k, [...(m.get(k) ?? []), r]) }
-  return [...m].map(([k, rs]) => ({ key: k, posts: rs.length, opened: rs.reduce((n, r) => n + r.opened, 0), contacts: rs.reduce((n, r) => n + r.contacts, 0), each: mean(rs) }))
-    .sort((a, b) => b.each - a.each).map(({ key, posts, opened, contacts }) => ({ key, posts, opened, contacts }))
+  return [...m].map(([k, rs]) => ({ key: k, posts: rs.length, views: sumOf(rs.map(r => r.views)), likes: sumOf(rs.map(r => r.likes)), opened: rs.reduce((n, r) => n + r.opened, 0), contacts: rs.reduce((n, r) => n + r.contacts, 0), each: mean(rs) }))
+    .sort((a, b) => b.each - a.each).map(({ key, posts, views, likes, opened, contacts }) => ({ key, posts, views, likes, opened, contacts }))
 }
 export { wordsFor }

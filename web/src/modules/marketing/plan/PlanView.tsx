@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Button, Icon, PageHeader, Result } from '@/core/components/v4'
+import { Button, Icon, PageHeader, Result as Badge } from '@/core/components/v4'
 import { createClient } from '@/core/lib/supabase/client'
 import { fmtDate, fmtDateRange, plural } from '@/core/lib/format'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -14,7 +14,7 @@ import { reasons } from '../assets'
 import PlanTabs from './PlanTabs'
 import PostDialog from './PostDialog'
 import SlotsDialog from './SlotsDialog'
-import { dayProgram, goesTo, helps, isReady, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type Stand, type Why } from './lib'
+import { dayProgram, goesTo, helps, isReady, sumOf, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type Result, type Stand, type Why } from './lib'
 import '../marketing.css'
 import './plan.css'
 
@@ -36,6 +36,17 @@ export function WhyLine({ why }: { why: Why }) {
 
 /** What someone wrote beside a post, such as what it has to wait for: read before it goes */
 const noted = (list: Item[]) => list.filter(i => i.row?.note).map(i => `${fmtDate(i.day, 'weekday')}, ${i.topic?.title ?? i.slot.name}: ${i.row!.note}`)
+
+/** Likes and views, where the app tells */
+export function Liked({ r }: { r: Pick<Result, 'views' | 'likes' | 'comments'> | undefined }) {
+  if (!r || (r.views == null && r.likes == null && r.comments == null)) return null
+  return <>{r.views != null && <span>{r.views === 1 ? <>Seen once</> : <>Seen {r.views} times</>}</span>}{r.likes != null && <span>{plural(r.likes, 'like')}</span>}{r.comments != null && r.comments > 0 && <span>{plural(r.comments, 'comment')}</span>}</>
+}
+/** All the places one post went to, together */
+function together(ctx: Ctx, i: Item) {
+  const rs = ctx.results.filter(r => i.posts.some(p => p.id === r.id)), sum = (k: 'views' | 'likes' | 'comments') => sumOf(rs.map(r => r[k]))
+  return { views: sum('views'), likes: sum('likes'), comments: sum('comments') }
+}
 
 /** One after the other: each is a file to hand over and a post per place */
 async function send(ids: string[]): Promise<string> {
@@ -109,7 +120,7 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
               <div className="pln-day"><h2>{fmtDate(day, 'weekday')}{day === today && <small>Today</small>}</h2>
                 {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}</div>
               <ul>{items.filter(i => i.day === day).map(i => (
-                <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} step={helps(i, ctx.program.steps)?.title ?? null} onOpen={() => setOpen(keyOf(i))} /></li>
+                <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} step={helps(i, ctx.program.steps)?.title ?? null} liked={me.team && i.posts.length > 0 ? together(ctx, i) : null} onOpen={() => setOpen(keyOf(i))} /></li>
               ))}</ul>
             </li>
           )
@@ -123,7 +134,7 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
   )
 }
 
-function PostTile({ i, at, src, maker, step, onOpen }: { i: Item; at: Stand; src: string | null; maker: string | null; step: string | null; onOpen: () => void }) {
+function PostTile({ i, at, src, maker, step, liked, onOpen }: { liked: Pick<Result, 'views' | 'likes' | 'comments'> | null; i: Item; at: Stand; src: string | null; maker: string | null; step: string | null; onOpen: () => void }) {
   const skipped = at === 'skipped'
   return (
     <button type="button" className={`v4-card pln-post${skipped ? ' is-off' : ''}`} onClick={onOpen}>
@@ -135,10 +146,11 @@ function PostTile({ i, at, src, maker, step, onOpen }: { i: Item; at: Stand; src
           {i.suggested && i.topic && <small>{i.slot.id === 'auto' ? <WhyLine why={i.topic.why} /> : <>To capture at {i.topic.from}</>}</small>}
           {i.asset?.caption && <small className="pln-words" translate="no">{i.asset.caption}</small>}
           {i.row?.note && at !== 'posted' && <small className="pln-step pln-tip"><Icon name="info" size={16} />{i.row.note}</small>}
+          {liked && <small className="pln-liked"><Liked r={liked} /></small>}
           {step && <small className="pln-step"><Icon name="flag" size={16} />{step}</small>}
         </span>
       </span>}
-      <span className="pln-post__foot"><Result tone={STAND[at].tone} icon={null}>{STAND[at].label}</Result><small>{goesTo(i).map(p => PLATFORM_NAMES[p]).join(', ')}</small></span>
+      <span className="pln-post__foot"><Badge tone={STAND[at].tone} icon={null}>{STAND[at].label}</Badge><small>{goesTo(i).map(p => PLATFORM_NAMES[p]).join(', ')}</small></span>
     </button>
   )
 }
@@ -183,9 +195,9 @@ function Came({ ctx }: { ctx: Ctx }) {
       <h2 id="pln-came">What came of it</h2>
       {!rs.length ? <p className="v4-card pln-none">Nothing has gone out from here yet. Once posts do, you see here how often each link was opened and who got in touch, and posts people act on are suggested more.</p> : (
         <div className="v4-card pln-sums">
-          <div className="pln-sums__top"><span>Last 120 days</span><span>Posts</span><span>Opened</span><span>Contacts</span></div>
-          {[...by, ...kinds.map(k => ({ ...k, key: ctx.slots.find(s => s.id === k.key)?.name ?? k.key }))].map(r => <div key={r.key}><span>{r.key}</span><b>{r.posts}</b><span>{r.opened}</span><span>{r.contacts}</span></div>)}
-          <p className="mkt-hint">Only what came by a post’s own link. Likes and views are in the apps themselves. A reason with three posts or more counts in what’s suggested.</p>
+          <div className="pln-sums__top"><span>Last 120 days</span><span>Posts</span><span>Views</span><span>Likes</span><span>Opened</span><span>Contacts</span></div>
+          {[...by, ...kinds.map(k => ({ ...k, key: ctx.slots.find(s => s.id === k.key)?.name ?? k.key }))].map(r => <div key={r.key}><span>{r.key}</span><b>{r.posts}</b><span>{r.views ?? '–'}</span><span>{r.likes ?? '–'}</span><span>{r.opened}</span><span>{r.contacts}</span></div>)}
+          <p className="mkt-hint">Opened and contacts came by a post’s own link. Views and likes come from Postiz a few times a day; – means the app doesn’t tell. What people open counts in what’s suggested, likes don’t.</p>
         </div>
       )}
     </section>

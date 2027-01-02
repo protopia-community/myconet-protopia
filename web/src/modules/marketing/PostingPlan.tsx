@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button, Result, type Tone } from '@/core/components/v4'
 import { fmtDate } from '@/core/lib/format'
@@ -22,7 +23,7 @@ export async function posting(body: Record<string, unknown>): Promise<string | n
 }
 
 /** Where this file goes and went, and, for the team, putting an approved one in the Postiz schedule */
-export default function PostingPlan({ asset, posts, on, team }: { asset: Asset; posts: Post[]; on: boolean; team: boolean }) {
+export default function PostingPlan({ asset, posts, on, posting: goes, team }: { asset: Asset; posts: Post[]; on: boolean; posting: boolean; team: boolean }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -48,7 +49,8 @@ export default function PostingPlan({ asset, posts, on, team }: { asset: Asset; 
           {may && waits(p) && p.state !== 'sending' && <Button size="sm" variant="quiet" disabled={busy} onClick={() => takeOff(p)}>Take off</Button>}
         </li>
       ))}</ul>}
-      {may && !open && <Button variant="secondary" icon="calendar" onClick={() => setOpen(true)}>Schedule a post</Button>}
+      {may && !goes && <p className="mkt-hint">Automated posting is off. It’s turned on in the <Link href="/marketing/plan" prefetch={false}>posting plan</Link>.</p>}
+      {may && goes && !open && <Button variant="secondary" icon="calendar" onClick={() => setOpen(true)}>Schedule a post</Button>}
       {may && open && <PlanForm asset={asset} onDone={() => { setOpen(false); router.refresh() }} onCancel={() => setOpen(false)} />}
       {error && <p className="v4-error-box" role="alert">{error}</p>}
     </section>

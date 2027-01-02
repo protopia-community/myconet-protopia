@@ -105,3 +105,18 @@
 .pln-when .v4-field { flex: 1 1 130px; min-width: 0; margin: 0; }
 .pln-when .v4-input { width: 100%; min-width: 0; }
 .pln-when .v4-btn { min-height: 44px; }
+
+/* One switch for the whole plan */
+.pln-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 12px 18px; }
+.pln-switch > span { flex: 1 1 200px; min-width: 0; display: grid; gap: 2px; }
+.pln-switch b { font-size: 15px; font-weight: 600; }
+.pln-switch small { font-size: 14px; line-height: 1.45; color: var(--ink-2, #3a3f4a); }
+.pln-switch .v4-error-box { flex: 1 1 100%; margin: 0; }
+.pln-switch button { flex: none; display: grid; align-items: center; width: 48px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pln-switch i { display: block; position: relative; width: 48px; height: 28px; border-radius: 14px; background: var(--ink-4); transition: background .15s; }
+.pln-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.pln-switch [aria-checked="true"] i { background: var(--ink); }
+.pln-switch [aria-checked="true"] i::after { transform: translateX(20px); }
+.pln-switch button:disabled { opacity: .5; cursor: default; }
+.pln-switch button:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .pln-switch i, .pln-switch i::after { transition: none; } }

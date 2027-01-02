@@ -15,6 +15,10 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2027-01-02 — One switch for the automated posting (Claude, for Roux)
+- What: an admin's switch on the posting plan; off, nothing is handed to Postiz and nothing counts as missed. How: `web/src/modules/marketing/README.md`.
+- Files: `web/src/modules/marketing/`, `web/src/app/api/marketing/`, `web/src/core/i18n/dict/es.json`, `instance/migrations/20270530900000_protopia_posting_switch.sql`, `supabase/tests/posting-switch-boundary.sql`.
+
 ## 2027-01-01 — Birthdays (Claude, for Roux)
 - What: a birthday (day and month) on each person, asked for as a data gap, and a heads-up on Today from a week before. How: `web/src/modules/birthdays/README.md`.
 - Files: `web/src/modules/birthdays/`, `web/src/modules/gaps/`, `web/src/modules/m00-dashboard/` (`NeedsTeam.tsx`, `TodayV4.tsx`), `web/src/modules/m01-network/ProfileSections.tsx`, `web/src/modules/people/` (`PersonCards.tsx`, `PersonPage.tsx`, `person-server.ts`), `web/src/core/i18n/dict/`, `web/scripts/i18n-lists.json`, `instance/migrations/20270521900000_protopia_birthdays.sql`, `instance/migrations/20270522900000_protopia_birthdays_asked_in_portal.sql`, `supabase/tests/birthdays-boundary.sql`.

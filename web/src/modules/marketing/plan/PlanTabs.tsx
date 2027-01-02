@@ -1,11 +1,12 @@
 import Link from 'next/link'
 
-/** The two halves of marketing: what we have, and when it goes out */
-export default function PlanTabs({ at }: { at: 'assets' | 'plan' }) {
+const TABS = [{ id: 'assets', href: '/marketing', label: 'Assets' }, { id: 'plan', href: '/marketing/plan', label: 'Posting plan' }, { id: 'videos', href: '/marketing/videos', label: 'Videos' }] as const
+
+/** What we have, when it goes out, and what is filmed next */
+export default function PlanTabs({ at }: { at: (typeof TABS)[number]['id'] }) {
   return (
     <nav className="mkt-tabs v4-seg v4-seg--links" aria-label="Marketing">
-      <Link href="/marketing" prefetch={false} className={at === 'assets' ? 'on' : undefined} aria-current={at === 'assets' ? 'page' : undefined}>Assets</Link>
-      <Link href="/marketing/plan" prefetch={false} className={at === 'plan' ? 'on' : undefined} aria-current={at === 'plan' ? 'page' : undefined}>Posting plan</Link>
+      {TABS.map(t => <Link key={t.id} href={t.href} prefetch={false} className={at === t.id ? 'on' : undefined} aria-current={at === t.id ? 'page' : undefined}>{t.label}</Link>)}
     </nav>
   )
 }

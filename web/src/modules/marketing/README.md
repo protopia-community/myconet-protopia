@@ -56,11 +56,17 @@ approved files, for the team.
 
 ## Posting plan
 
-`/marketing/plan` (`plan/`), instance migration `20270519900000`. Three posts a day (`marketing_slots`: our assets, a film, someone here), each with an hour and places the team can change.
+`/marketing/plan` (`plan/`), instance migration `20270519900000`. Up to three posts a day (`marketing_slots`: our assets, a video, someone here), each with an hour and places the team can change.
 
 - **What they are about** is worked out on each load (`plan/lib.ts › topics`, `plan`) from public events, standing sessions, our own confirmed programs and the steps of the order of
   events that have a `post_reason`. Nothing of that is stored, so it moves with the program. A retreat of someone else's is never named, and while one has the whole place nobody is invited to come by.
   That counts from its entry in the year, from a calendar event with "No other guests on these days", and while nobody has decided it yet. Our own meetings aren't suggested.
+- **Videos** (`plan/Videos.tsx`, `/marketing/videos`, instance migration `20270531900000`): a standing post can be so many a week (`marketing_slots.per_week`; the videos: two), an aim and no
+  promise. Each one to make has a short brief (`marketing_ideas`: what, shots, why, who or what it needs and by when to ask) and a day, or is a spare. Chosen ones count first, the plan suggests the
+  rest spread over the week (`lib.ts › plan, fill`). "I can't make this one" (`marketing_idea_cant`) lets it wait with the reason and gives its day to the first spare one. One that wasn't made is
+  *unmade*, never missed. The maker and the team write them. `/api/marketing/videos?week=` is a week on one page as a PDF, drawn without a library (`pdf.ts`, `brief.ts`).
+- **How it fits** (`lib.ts › fits`, `words.ts`): every post says what it's part of: someone's own words (`marketing_plan.why`, or the brief's), else the step it helps, the program, the event, our week.
+- **Whose posts:** "Only …'s" shows one maker's posts; a maker who isn't on the team starts with their own.
 - **Chosen ones** (`marketing_plan`) stay. `topic_mark` keeps the days and hours they were planned with; when those no longer match, the post says "The plan changed" and is not handed over.
 - **The yes** (`marketing_plan_yes`) is an admin's, for one post or the week at once, for the file and words as they were on the page. Changing the words takes it back.
   Films and posts from people also need "Everyone who can be recognised said yes".

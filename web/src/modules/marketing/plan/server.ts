@@ -5,7 +5,7 @@ import { COMMUNITY_TZ } from '@/modules/m14-events/lib/calendar'
 import { COLUMNS as SESSION_COLUMNS } from '@/modules/regular/lib'
 import { ASSET_SELECT, FOLDER_SELECT, type Asset, type Folder } from '../assets'
 import { POST_SELECT, type Post } from '../postiz'
-import { PLAN_COLUMNS, plus, SLOT_COLUMNS, type Ctx, type Missed, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot, type Turned } from './lib'
+import { IDEA_COLUMNS, plus, type Ctx, type Idea, type Missed, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot, type Turned } from './lib'
 
 const parts = new Intl.DateTimeFormat('en-CA', { timeZone: COMMUNITY_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 /** An instant on the community's clock: "2027-01-04T08:00" */
@@ -22,11 +22,11 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
   const db = client as SupabaseClient
   const none = Promise.resolve({ data: null, error: null })
   const clock = onOurClock(Date.now()), today = clock.slice(0, 10)
-  const [slots, rows, assets, folders, posts, events, closing, sessions, years, steps, checks, now, results, missed, turned] = await Promise.all([
-    db.from('marketing_slots').select(SLOT_COLUMNS),
+  const [slots, rows, assets, folders, posts, events, closing, sessions, years, steps, checks, now, results, missed, turned, ideas] = await Promise.all([
+    db.from('marketing_slots').select('*'),
     // A week more before it, so nothing is suggested that was just there, and the two weeks of which the page shows what didn't go
     // out. Everything after it: a post next month about the same counts too
-    db.from('marketing_plan').select(PLAN_COLUMNS).gte('day', [plus(from, -8), plus(today, -15)].sort()[0]).order('day').limit(1000),
+    db.from('marketing_plan').select('*').gte('day', [plus(from, -8), plus(today, -15)].sort()[0]).order('day').limit(1000),
     db.from('marketing_assets').select(ASSET_SELECT).order('name').limit(1000),
     db.from('marketing_folders').select(FOLDER_SELECT).limit(500),
     db.from('marketing_posts').select(`${POST_SELECT}, plan_id`).neq('state', 'cancelled').order('post_at', { ascending: false }).limit(1000),
@@ -43,6 +43,7 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
     // Not there before its database file is run
     db.from('marketing_missed').select('plan_id, what, url, to:moved_to(day, at)').order('decided_at', { ascending: false }).limit(1000),
     db.from('marketing_posting').select('at, is_on').order('at', { ascending: false }).limit(200),
+    db.from('marketing_ideas').select(IDEA_COLUMNS).order('sort').order('created_at').limit(300),
   ])
   if (slots.error || rows.error || !slots.data?.length) return null
   const measures = new Map(((now.data ?? []) as Measure[]).map(m => [m.key, { ...m, value: m.value == null ? null : Number(m.value) }]))
@@ -51,7 +52,7 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
   return {
     slots: slots.data as Slot[], rows: rows.data as PlanRow[], assets: (assets.data ?? []) as unknown as Asset[], folders: (folders.data ?? []) as Folder[],
     posts: (posts.data ?? []) as unknown as (Post & { plan_id: string | null })[], results: (results.data ?? []) as Result[], missed: (missed.data ?? []) as unknown as Missed[], now: clock,
-    posting: ((turned.data ?? []) as Turned[]).map(t => ({ ...t, at: onOurClock(t.at) })).reverse(),
+    posting: ((turned.data ?? []) as Turned[]).map(t => ({ ...t, at: onOurClock(t.at) })).reverse(), ideas: (ideas.data ?? []) as Idea[],
     program: {
       events: (events.data ?? []).map((e): PlanEvent => {
         const at = onOurClock(e.starts_at), end = e.ends_at ? onOurClock(e.ends_at) : null

@@ -9,14 +9,19 @@ import { whyNot, wordsFor, type Post } from '../postiz.ts'
 
 export type SlotId = 'auto' | 'film' | 'people'
 export type TopicKind = 'event' | 'session' | 'year' | 'step' | 'own'
-export interface Slot { id: SlotId; sort: number; name: string; at: string; platforms: string[]; maker_id: string | null; is_on: boolean }
+export interface Slot { id: SlotId; sort: number; name: string; at: string; platforms: string[]; maker_id: string | null; is_on: boolean
+  /** How many a week; empty: every day */
+  per_week?: number | null }
 export interface PlanRow {
   id: string; day: string; slot: SlotId; at: string | null; platforms: string[] | null
   topic_kind: TopicKind | null; topic_id: string | null; topic: string | null; topic_mark: string | null
   asset_id: string | null; note: string | null; people_ok: boolean; state: 'open' | 'yes' | 'skipped'; yes_at: string | null
+  /** How it fits the bigger picture, in someone's own words */
+  why?: string | null
 }
-export const SLOT_COLUMNS = 'id, sort, name, at, platforms, maker_id, is_on'
-export const PLAN_COLUMNS = 'id, day, slot, at, platforms, topic_kind, topic_id, topic, topic_mark, asset_id, note, people_ok, state, yes_at'
+/** A film to make next, with its brief (marketing_ideas, instance migration 20270531900000) */
+export interface Idea { id: string; slot: SlotId; title: string; what: string | null; shots: string[]; why: string | null; needs: string | null; ask_by: string | null; make: string | null; day: string | null; state: 'next' | 'waiting'; reason: string | null; sort: number }
+export const IDEA_COLUMNS = 'id, slot, title, what, shots, why, needs, ask_by, make, day, state, reason, sort'
 export const PLATFORM_NAMES: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', threads: 'Threads' }
 /** Postiz has two kinds of Instagram and LinkedIn; here each is one place */
 export const placeOf = (platform: string) => platform.split('-')[0]
@@ -170,6 +175,8 @@ export interface Item {
   changed: 'moved' | 'gone' | null
   /** What was decided about it after it didn't go out */
   missed?: Missed | null
+  /** The film someone planned for it, with its brief */
+  idea?: Idea | null
   /** Automated posting was off when its time came: nothing was meant to go out */
   off?: boolean
 }
@@ -186,6 +193,7 @@ export const wasOn = (turned: Turned[] | undefined, at: string) => !turned || !!
 export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null })[]; program: Program; results: Result[]; missed?: Missed[]
   /** When the automated posting was turned on and off, on the community's clock, oldest first. Empty: always off. Left out: on */
   posting?: Turned[]
+  ideas?: Idea[]
   /** The community's day and hour, "2027-01-04T08:00": what passed without going out is free to be suggested again */
   now?: string }
 
@@ -225,16 +233,37 @@ export function plan(days: string[], c: Ctx): Item[] {
   // What didn't go out only counts for the days that are over too: from now on it still has to be told
   const near = (k: string, day: string, made: boolean, past: boolean) => Math.min(99, ...told.filter(t => t.key === k && t.made === made && (past || !t.lost)).map(t => Math.abs(between(t.day, day))))
 
+  const today = c.now?.slice(0, 10) ?? '', fills = new Map<string, string[]>()
+  /** A post that isn't there every day: what is chosen counts, and the plan suggests the rest, spread over what is left of the week */
+  const fill = (slot: Slot, day: string) => {
+    const monday = mondayOf(day), k = `${slot.id}${monday}`, got = fills.get(k)
+    if (got) return got
+    const week = weekOf(monday)
+    const has = week.filter(d => c.rows.some(r => r.day === d && r.slot === slot.id && r.state !== 'skipped' && (r.topic || r.asset_id)) || ideaOn(c, slot.id, d))
+    const shut = new Set(c.rows.filter(r => r.slot === slot.id && r.state === 'skipped').map(r => r.day)), add: string[] = [], n = slot.per_week!
+    const wish = Array.from({ length: n }, (_, x) => week[Math.round(((x + 1) * 7) / (n + 1)) - 1]), gap = n > 3 ? 1 : 2
+    for (const d of [...wish, ...week]) {
+      if (has.length + add.length >= n) break
+      if (d < today || shut.has(d) || [...has, ...add].some(x => Math.abs(between(x, d)) < gap)) continue
+      add.push(d)
+    }
+    fills.set(k, add)
+    return add
+  }
+
   const out: Item[] = []
   for (const day of days) for (const slot of slots) {
     const row = c.rows.find(r => r.day === day && r.slot === slot.id) ?? null
     const base = { day, slot, row, at: hm(row?.at ?? slot.at), platforms: row?.platforms ?? slot.platforms, posts: row ? c.posts.filter(p => p.plan_id === row.id && p.state !== 'cancelled') : [], missed: row ? c.missed?.find(m => m.plan_id === row.id) ?? null : null }
     if (!wasOn(c.posting, `${day}T${base.at}`)) Object.assign(base, { off: true })
     const asset = row?.asset_id ? c.assets.find(a => a.id === row.asset_id) ?? null : null
-    if (row && (row.topic || asset || row.state === 'skipped')) {
-      out.push({ ...base, ...topicOf(row, c.program), asset, suggested: false })
+    const idea = row?.state === 'skipped' ? null : ideaOn(c, slot.id, day)
+    if (row && (row.topic || asset || row.state === 'skipped') || idea) {
+      const mine = row ? topicOf(row, c.program) : { topic: null, changed: null }
+      out.push({ ...base, ...mine, topic: mine.topic ?? (idea && ideaTopic(idea)), idea, asset, suggested: false })
       continue
     }
+    if (slot.per_week && !fill(slot, day).includes(day)) continue
     const past = over(day, base.at), taken = past ? new Map([...used, ...lostFiles]) : used
     const all = topics(c.program, day).map(t => ({ t, score: t.score - again(near(key(t), day, slot.id !== 'auto', past)) }))
     let topic: Topic | null = null, file: Asset | null = null
@@ -257,6 +286,28 @@ export function plan(days: string[], c: Ctx): Item[] {
   }
   return out
 }
+export const ideaTopic = (i: Idea): Topic => ({ kind: 'own', id: `idea:${i.id}`, title: i.title, mark: '', why: { k: 'chosen' } })
+/** The day a film is planned for: where the plan has it by now, or the day it was given. Null: a spare one, or something else took its day */
+export function ideaDay(i: Idea, c: Pick<Ctx, 'rows' | 'missed'>): string | null {
+  if (i.state !== 'next') return null
+  const at = c.rows.filter(r => r.topic_id === `idea:${i.id}` && r.state !== 'skipped' && c.missed?.find(m => m.plan_id === r.id)?.what !== 'moved').at(-1)
+  if (at) return at.day
+  const other = i.day && c.rows.find(r => r.day === i.day && r.slot === i.slot)
+  return other && (other.topic || other.state === 'skipped') ? null : i.day
+}
+const ideaOn = (c: Ctx, slot: SlotId, day: string) => c.ideas?.find(i => i.slot === slot && ideaDay(i, c) === day) ?? null
+
+export interface Video { idea: Idea; day: string | null; item: Item | null }
+/** What someone films next: planned ahead and not there yet, what wasn't made in time, the spare ones, and those that wait for something */
+export function videos(c: Ctx, today: string): { next: Video[]; unmade: Video[]; spare: Video[]; waiting: Idea[] } {
+  const all = (c.ideas ?? []).map(idea => {
+    const day = ideaDay(idea, c)
+    return { idea, day, item: day ? plan([day], c).find(i => i.slot.id === idea.slot) ?? null : null }
+  })
+  const open = all.filter(v => v.idea.state === 'next' && !v.item?.asset).sort((a, b) => (a.day ?? '').localeCompare(b.day ?? '') || a.idea.sort - b.idea.sort)
+  return { next: open.filter(v => v.day && v.day >= today), unmade: open.filter(v => v.day && v.day < today), spare: open.filter(v => !v.day), waiting: all.filter(v => v.idea.state === 'waiting').map(v => v.idea) }
+}
+
 /** Its time passed and it didn't go anywhere: what it was about still has to be told */
 function isLost(r: PlanRow, c: Ctx): boolean {
   if (!c.now || `${r.day}T${hm(r.at ?? c.slots.find(s => s.id === r.slot)?.at ?? '00:00')}` >= c.now) return false
@@ -288,14 +339,14 @@ export const goesTo = (i: Pick<Item, 'platforms' | 'asset'>) => i.asset ? i.plat
 
 // ── Where each one stands ────────────────────────────────────────────────────
 
-export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed' | 'gap' | 'late' | 'moved' | 'let_go' | 'before' | 'off'
+export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed' | 'gap' | 'late' | 'moved' | 'let_go' | 'before' | 'off' | 'unmade'
 export const STAND: Record<Stand, { label: string; tone: 'neutral' | 'good' | 'attention' | 'bad' }> = {
   posted: { label: 'Posted', tone: 'neutral' }, problem: { label: 'Didn’t go', tone: 'bad' }, scheduled: { label: 'Scheduled', tone: 'good' },
   changed: { label: 'The plan changed', tone: 'bad' }, yes: { label: 'Approved', tone: 'good' }, ask: { label: 'Needs a yes', tone: 'attention' },
   people: { label: 'Ask who’s in it', tone: 'attention' }, words: { label: 'Needs words', tone: 'attention' }, file: { label: 'Still to make', tone: 'neutral' },
   skipped: { label: 'No post', tone: 'neutral' }, missed: { label: 'Didn’t go out', tone: 'bad' },
   gap: { label: 'Not chosen in time', tone: 'neutral' }, late: { label: 'Not sure it went', tone: 'attention' }, moved: { label: 'Moved', tone: 'neutral' }, let_go: { label: 'Let go', tone: 'neutral' },
-  before: { label: 'Before the plan', tone: 'neutral' }, off: { label: 'Posting was off', tone: 'neutral' },
+  before: { label: 'Before the plan', tone: 'neutral' }, off: { label: 'Posting was off', tone: 'neutral' }, unmade: { label: 'Not made', tone: 'neutral' },
 }
 
 /** `now`: the community's day and hour, "2027-01-04T08:00" */
@@ -307,6 +358,8 @@ export function stand(i: Item, now: string): Stand {
   if (i.posts.length && minutes(now) - minutes(`${i.day}T${i.at}`) > 60) return 'late'
   if (i.posts.length) return i.changed ? 'changed' : 'scheduled'
   if (i.row?.state === 'skipped') return 'skipped'
+  // Two a week is an aim: a film that wasn't made is no alarm
+  if (`${i.day}T${i.at}` < now && i.idea && !i.asset) return 'unmade'
   if (`${i.day}T${i.at}` < now) return i.suggested && i.day < PLAN_SINCE ? 'before' : i.off ? 'off' : i.suggested ? 'gap' : 'missed'
   if (i.changed && i.row) return 'changed'
   if (!i.asset) return 'file'
@@ -331,14 +384,31 @@ export function ahead(c: Ctx, now: string): (PlanRow & { at: string })[] {
 /** What the yes is about: the post exactly as it is on the page */
 export const yesTo = (i: Item) => ({
   day: i.day, slot: i.slot.id, asset_id: i.asset!.id, caption: i.asset!.caption ?? '',
-  ...(i.suggested && i.topic ? topicFields(i.topic) : {}),
+  ...keep(i),
 })
+/** What nobody wrote into the plan yet: a suggestion, or the film planned for that day */
+export const keep = (i: Item) => (i.topic && (i.suggested || (i.idea && !i.row?.topic)) ? topicFields(i.topic) : {})
 export const topicFields = (t: Topic) => ({ topic_kind: t.kind, topic_id: t.id, topic: t.title.slice(0, 120), topic_mark: t.mark })
 
 /** The step of the order of events a post helps, if any: by what it is about, or by its file's reason */
 export function helps(i: Item, steps: PlanStep[]): PlanStep | null {
   const live = steps.filter(s => s.post_reason && ['now', 'next', 'running'].includes(s.state))
   return live.find(s => i.topic?.kind === 'step' && i.topic.id === s.id) ?? live.find(s => i.asset?.reason?.toLowerCase() === s.post_reason!.toLowerCase()) ?? null
+}
+
+/** How a post fits the bigger picture, the strongest reason first: someone's own words, the step it helps, the program, the event, our week */
+export type Fits = { k: 'said'; text: string } | { k: 'step'; title: string; now: boolean } | { k: 'year'; title: string; from: string; to: string; on: boolean } | { k: 'event'; title: string; day: string; same: boolean } | { k: 'week'; days: number } | { k: 'reason'; reason: string } | { k: 'life' }
+export function fits(i: Item, p: Program): Fits {
+  const said = i.row?.why ?? i.idea?.why
+  if (said) return { k: 'said', text: said }
+  const step = helps(i, p.steps)
+  if (step) return { k: 'step', title: step.title, now: step.state !== 'next' }
+  const t = i.topic, d = t ? dates(t, p) : null
+  if (t?.kind === 'year' && d) return { k: 'year', title: t.title, ...d, on: d.from <= i.day }
+  if (t?.kind === 'event' && d) return { k: 'event', title: t.title, day: d.from, same: d.from === i.day }
+  const s = t?.kind === 'session' ? p.sessions.find(x => x.id === t.id) : undefined
+  if (s) return { k: 'week', days: s.days.length }
+  return i.asset?.reason && i.slot.id === 'auto' ? { k: 'reason', reason: i.asset.reason } : { k: 'life' }
 }
 
 // ── What didn't go out ───────────────────────────────────────────────────────

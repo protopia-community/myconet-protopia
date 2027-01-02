@@ -12,7 +12,7 @@ export async function orderPosts(db: SupabaseClient, order: Promise<{ steps: Pat
   const now = onOurClock(Date.now()), today = now.slice(0, 10)
   const ctx = await loadPlan(db, today, plus(today, 6), true, order).catch(() => null)
   if (!ctx) return null
-  const all = plan(Array.from({ length: 7 }, (_, i) => plus(today, i)), ctx).map(i => ({ i, s: stand(i, now) })).filter(({ s }) => !isOpen(s) && !['skipped', 'before', 'moved', 'let_go', 'off'].includes(s))
+  const all = plan(Array.from({ length: 7 }, (_, i) => plus(today, i)), ctx).map(i => ({ i, s: stand(i, now) })).filter(({ s }) => !isOpen(s) && !['skipped', 'before', 'moved', 'let_go', 'off', 'unmade'].includes(s))
   const { loud, gaps } = lostOnes(plan(lately(today), ctx), ctx, now)
   return {
     lost: [

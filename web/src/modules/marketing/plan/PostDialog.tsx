@@ -13,8 +13,10 @@ import { platformLabel, UNSURE } from '../postiz'
 import { ACCEPT, addFile, addRows, tileIcon, useSigned } from '../files'
 import { api, Liked, WhyLine, type Person, type Viewer } from './PlanView'
 import { Decided, Lost } from './Missed'
+import { Brief } from './Videos'
+import { fitsText } from './words'
 import { Places } from './SlotsDialog'
-import { canPost, fit, goesTo, isOpen, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
+import { canPost, fit, fits, goesTo, ideaDay, ideaTopic, isOpen, keep, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
 
 const FOLDER = 'From people here'
 type Change = Record<string, unknown>
@@ -37,7 +39,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
   const mayWrite = !over && !locked && !!a && at !== 'skipped' && (team || (a.created_by === userId && i.row?.state !== 'yes'))
   // Who makes it, or anyone when nobody does, puts their own in
   const mayAdd = !over && !locked && i.slot.id !== 'auto' && i.row?.state !== 'skipped' && (team || (i.row?.state !== 'yes' && (!i.slot.maker_id || i.slot.maker_id === userId) && (!a || a.created_by === userId)))
-  const kept = i.suggested && i.topic ? topicFields(i.topic) : {}
+  const kept = keep(i)
   const working = !!busy || saving
   const cant = a ? [...new Set(i.platforms.flatMap(p => { const no = takes(p, a); return no ? [no] : [] }))] : []
 
@@ -98,7 +100,9 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
         : a && at !== 'skipped' && a.caption && <p className="mkt-words pln-caption" translate="no">{a.caption}</p>}
       {a && at !== 'skipped' && <p className="mkt-hint"><Link className="pln-link" href={`/marketing?asset=${a.id}`} prefetch={false}>Open the file</Link></p>}
       {cant.map(c => <p key={c} className="mkt-hint">{c}</p>)}
-      {at !== 'skipped' && !a && i.topic?.from && i.slot.id !== 'auto' && <p className="pln-brief"><b>{i.topic.title}, {i.topic.from}</b>One real moment, as it is. Ten to thirty seconds, or a photo. Ask everyone who can be recognised.</p>}
+      {at !== 'skipped' && i.idea && !a && <Brief idea={{ ...i.idea, why: null }} today={now.slice(0, 10)} />}
+      {at !== 'skipped' && <p className="pln-fits"><Icon name="flag" size={16} /><span>{fitsText(fits(i, ctx.program))}</span></p>}
+      {at !== 'skipped' && !a && !i.idea && i.topic?.from && i.slot.id !== 'auto' && <p className="pln-brief"><b>{i.topic.title}, {i.topic.from}</b>One real moment, as it is. Ten to thirty seconds, or a photo. Ask everyone who can be recognised.</p>}
 
       {i.posts.length > 0 && <div className="mkt-plan"><ul>{i.posts.map(p => (
         <li key={p.id}><span><b>{platformLabel(p.platform)}</b> {p.channel_name}{p.error && <small>{p.error}</small>}<small className="pln-liked"><Liked r={ctx.results.find(r => r.id === p.id)} /></small></span>
@@ -134,6 +138,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
             {own !== null && <div className="pln-own"><input className="v4-input" aria-label="What it’s about" maxLength={120} value={own} onChange={e => setOwn(e.target.value)} /><Button variant="secondary" disabled={working || !own.trim()} onClick={async () => { if (await save({ topic_kind: 'own', topic_id: '', topic: own, topic_mark: '', ...(i.suggested ? { asset_id: '' } : {}) })) setOwn(null) }}>Save</Button></div>}
             <label className="v4-field"><span>What time</span><input className="v4-input" type="time" disabled={working} defaultValue={i.at} onBlur={e => { if (e.target.value && e.target.value !== i.at) void change({ at: e.target.value }) }} /></label>
             <div className="v4-field"><span>Where</span><Places value={i.platforms} disabled={working} onChange={platforms => void change({ platforms })} /></div>
+            <label className="v4-field"><span>How it fits the bigger picture</span><input key={i.row?.why ?? ''} className="v4-input" maxLength={300} disabled={working} defaultValue={i.row?.why ?? ''} placeholder={fitsText(fits({ ...i, row: i.row && { ...i.row, why: null } }, ctx.program))} onBlur={e => { const why = e.target.value.trim(); if (why !== (i.row?.why ?? '')) void (i.row ? save({ why }) : change({ why })) }} /></label>
             <label className="v4-field"><span>Note <small>for who makes it</small></span><textarea className="v4-input" rows={2} maxLength={500} disabled={working} value={note} onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (i.row?.note ?? '')) void change({ note }) }} /></label>
           </>}
           <div className="v4-modal__foot">
@@ -149,7 +154,8 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
 
 /** What that day could be about, with what it's about now on top when it's none of those any more */
 function offers(ctx: Ctx, i: Item): Topic[] {
-  const list: Topic[] = topics(ctx.program, i.day)
+  const spare = (ctx.ideas ?? []).filter(x => x.slot === i.slot.id && x.state === 'next' && !ideaDay(x, ctx)).map(ideaTopic)
+  const list: Topic[] = [...spare, ...topics(ctx.program, i.day)]
   return i.topic && !list.some(t => t.kind === i.topic!.kind && t.id === i.topic!.id) ? [i.topic, ...list] : list
 }
 

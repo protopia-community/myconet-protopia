@@ -15,6 +15,12 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2027-01-02 — Versions of a video on trial (Claude, for Roux)
+- What: two to six versions of a video go out as Instagram trial reels, compare after three days, and the best one gets a day in the plan. How: `web/src/modules/marketing/README.md`.
+- Why only here: part of the posting plan.
+- Files: `web/src/modules/marketing/`, `web/src/app/api/marketing/posts/`, `instance/migrations/20270534900000_protopia_trials.sql`, `supabase/tests/trials-boundary.sql`
+- Core later? maybe
+
 ## 2027-01-02 — The third post of the day fills itself (Claude, for Roux)
 - What: finished footage and designs in which nobody can be recognised are suggested in the third post of the posting plan; a tick on the file says so.
 - Why only here: the posting plan is Protopia's.

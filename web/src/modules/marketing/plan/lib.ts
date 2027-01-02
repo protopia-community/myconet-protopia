@@ -6,6 +6,7 @@
  */
 import { endingOf, type Asset, type Folder } from '../assets.ts'
 import { whyNot, type Post } from '../postiz.ts'
+import type { Trial } from './trials.ts'
 
 export type SlotId = 'auto' | 'film' | 'people'
 export type TopicKind = 'event' | 'session' | 'year' | 'step' | 'own'
@@ -191,10 +192,12 @@ export interface Turned { at: string; is_on: boolean }
 /** Was the automated posting on at that hour? */
 export const wasOn = (turned: Turned[] | undefined, at: string) => !turned || !!turned.filter(t => t.at <= at).at(-1)?.is_on
 
-export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null })[]; program: Program; results: Result[]; missed?: Missed[]
+export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null; trial_id?: string | null })[]; program: Program; results: Result[]; missed?: Missed[]
   /** When the automated posting was turned on and off, on the community's clock, oldest first. Empty: always off. Left out: on */
   posting?: Turned[]
   ideas?: Idea[]
+  /** Left out before its database file is run */
+  trials?: Trial[]
   /** The community's day and hour, "2027-01-04T08:00": what passed without going out is free to be suggested again */
   now?: string }
 
@@ -230,6 +233,8 @@ export function plan(days: string[], c: Ctx): Item[] {
     if (r.asset_id) (lost.has(r.id) ? lostFiles : used).set(r.asset_id, r.day)
   }
   for (const p of c.posts) if (p.state !== 'cancelled' && p.state !== 'error') used.set(p.asset_id, p.post_at.slice(0, 10))
+  // What is being tried isn't suggested as well
+  for (const t of c.trials ?? []) if (t.state === 'open' || t.state === 'yes') for (const a of t.assets) used.set(a, t.day)
   const likes = learned(c.results)
   // A poster about something and a film of it happening go together, so each kind only looks at its own
   // What didn't go out only counts for the days that are over too: from now on it still has to be told
@@ -510,7 +515,7 @@ export const lately = (today: string) => Array.from({ length: 15 }, (_, n) => pl
 
 // ── Finished posts ───────────────────────────────────────────────────────────
 
-export interface Finished { asset: Asset; /** Where it stands in the plan: still ahead, or the last time it was there */ at: { day: string; slot: SlotId } | null }
+export interface Finished { asset: Asset; /** Where it stands in the plan: still ahead, or the last time it was there */ at: { day: string; slot: SlotId } | null; /** The trial it is a version of, until that is over */ trial?: string }
 /** The library: what is finished and has no day, what has one, and what went out. The newest first, and by day */
 export function library(c: Ctx, now: string): { ready: Finished[]; planned: Finished[]; out: Finished[] } {
   const ready: Finished[] = [], planned: Finished[] = [], out: Finished[] = []
@@ -518,9 +523,10 @@ export function library(c: Ctx, now: string): { ready: Finished[]; planned: Fini
   for (const asset of [...c.assets].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
     if (!asset.ready_at) continue
     const rows = c.rows.filter(r => r.asset_id === asset.id && r.state !== 'skipped'), next = rows.find(r => at(r) >= now), last = next ?? rows.at(-1)
-    const f = { asset, at: last ? { day: last.day, slot: last.slot } : null }
-    if (next || c.posts.some(p => p.asset_id === asset.id && ['sending', 'scheduled', 'held'].includes(p.state))) planned.push(f)
-    else if (asset.status === 'posted' || c.posts.some(p => p.asset_id === asset.id && p.state === 'published')) out.push(f)
+    const trial = c.trials?.find(t => (t.state === 'open' || t.state === 'yes') && t.assets.includes(asset.id))
+    const f = { asset, at: last ? { day: last.day, slot: last.slot } : null, ...(trial && !next ? { trial: trial.name } : {}) }
+    if (next || trial || c.posts.some(p => p.asset_id === asset.id && ['sending', 'scheduled', 'held'].includes(p.state))) planned.push(f)
+    else if (asset.status === 'posted' || c.posts.some(p => p.asset_id === asset.id && !p.trial_id && p.state === 'published')) out.push(f)
     else ready.push(f)
   }
   return { ready, planned: planned.sort((a, b) => (a.at?.day ?? '').localeCompare(b.at?.day ?? '')), out }

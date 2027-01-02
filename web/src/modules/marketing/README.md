@@ -72,6 +72,16 @@ event or session, the day it was missed on counts as moved, and it needs a new y
   there, approved and with words first, clips before pictures (`plan/lib.ts › spareFile`). Nobody has to be asked, so an admin's yes is enough; unticking it takes that yes back. Nothing left: a moment from the day, for
   someone here to make. A file with people in it is never suggested there; someone chooses it and asks them.
 
+## Versions on trial
+
+Part of the library (`plan/Trials.tsx`, `plan/trials.ts`; table `marketing_trials`, instance migration `20270534900000`). Two to six finished videos, one a day at the same hour, go to Instagram as **trial reels**: only people who
+don't follow us see them (`postiz.ts › settingsFor`: `is_trial_reel`, graduation `MANUAL`, so nothing is shared with followers by itself). An admin says yes to all of them at once, for their words as they are; other words
+take it back. Nothing goes while automated posting is off, and turning it on hands them over too (`postiz-server.ts › scheduleTrial`).
+
+- **Comparing:** the hourly look keeps each version's views and likes the first time it reads them 72 hours or more after it went out (`first`), so a later version isn't behind. Most views wins; within a fifth it says it's close.
+- **The best one** gets a free day in the plan for every channel and its own yes there (`marketing_trial_pick`). A post of a trial (`marketing_posts.trial_id`) doesn't make its file *posted*. Versions aren't suggested elsewhere meanwhile.
+- Instagram decides whether an account may use trial reels; a refusal shows on the version.
+
 ## Posting plan
 
 `/marketing/plan` (`plan/`), instance migration `20270519900000`. Up to three posts a day (`marketing_slots`: our assets, a video, finished footage or someone here), each with an hour and places the team can change.

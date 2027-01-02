@@ -20,7 +20,9 @@ export const POST_SELECT = 'id, asset_id, channel_id, channel_name, platform, po
 export const waits = (p: Pick<Post, 'state'>) => p.state === 'sending' || p.state === 'scheduled' || p.state === 'held'
 
 export interface Channel { id: string; name: string; platform: string; ready: boolean }
-export interface Choice { story: boolean; ai: boolean }
+export interface Choice { story: boolean; ai: boolean
+  /** An Instagram trial reel: only people who don't follow us see it, until someone shares it with everyone in Instagram itself */
+  trial?: boolean }
 
 /** The platforms a file can go to from here: how long its words may be, whether it takes a picture, a clip or both */
 const PLATFORMS: Record<string, { label: string; max: number; takes: 'both' | 'video' }> = {
@@ -85,6 +87,7 @@ export function settingsFor(platform: string, name: string, video: boolean, c: C
   const ai = c.ai && hasAiLabel(platform, video)
   const s: Record<string, unknown> = { __type: platform }
   if (hasStory(platform)) s.post_type = c.story ? 'story' : 'post'
+  if (c.trial && video && hasStory(platform)) { s.is_trial_reel = true; s.graduation_strategy = 'MANUAL' }
   if (platform === 'youtube') { s.title = name.slice(0, 100); s.type = 'public'; s.selfDeclaredMadeForKids = 'no' }
   if (platform === 'tiktok') {
     // Our own place is what we show: TikTok wants that said (brand_organic_toggle)

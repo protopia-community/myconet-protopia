@@ -11,19 +11,21 @@ import { kindOf, titleFrom } from '../assets'
 import { ACCEPT, addOne, tileIcon, useSigned } from '../files'
 import PlanTabs from './PlanTabs'
 import { api } from './PlanView'
+import Trials from './Trials'
 import Words from './Words'
 import { freeDays, hm, library, takes, type Ctx, type Finished, type Slot } from './lib'
 import '../marketing.css'
 import './plan.css'
 
-export default function Library({ ctx, now, team, userId }: { ctx: Ctx; now: string; team: boolean; userId: string }) {
+export default function Library({ ctx, now, team, admin, goes, userId }: { ctx: Ctx; now: string; team: boolean; admin: boolean; goes: boolean; userId: string }) {
   const router = useRouter()
   const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   const [said, setSaid] = useState<{ title: string; day: string; slot: string } | null>(null)
   const [error, setError] = useState('')
   const all = library(ctx, now), list = [...all.ready, ...all.planned, ...all.out]
-  const url = useSigned(list.flatMap(f => f.asset.small_path ?? []))
+  const tried = new Set(ctx.trials?.flatMap(t => t.assets))
+  const url = useSigned([...new Set([...list.map(f => f.asset), ...ctx.assets.filter(a => tried.has(a.id))].flatMap(a => a.small_path ?? []))])
   const chosen = list.find(f => f.asset.id === open) ?? null
 
   async function upload(file: File) {
@@ -50,7 +52,8 @@ export default function Library({ ctx, now, team, userId }: { ctx: Ctx; now: str
       <h2 className="pln-lib__h">Ready for a day</h2>
       {all.ready.length ? tiles(all.ready, f => !f.asset.caption?.trim() ? <Result tone="attention" icon={null}>Needs words</Result> : f.at ? <>Was planned for {fmtDate(f.at.day, 'day')}</> : <>No day yet</>)
         : <p className="v4-card pln-none">Nothing waits here. What’s added here, or doesn’t go out on its day, is kept until it does.</p>}
-      {all.planned.length > 0 && <><h2 className="pln-lib__h">Has a day</h2>{tiles(all.planned, f => f.at ? <>{fmtDate(f.at.day, 'weekday')}</> : <>In the schedule</>)}</>}
+      <Trials ctx={ctx} now={now} team={team} admin={admin} goes={goes} url={url} onOpen={id => { setOpen(id); setSaid(null) }} />
+      {all.planned.length > 0 && <><h2 className="pln-lib__h">Has a day</h2>{tiles(all.planned, f => f.trial ? <>Being tried</> : f.at ? <>{fmtDate(f.at.day, 'weekday')}</> : <>In the schedule</>)}</>}
       {all.out.length > 0 && <details className="pln-lib__out"><summary>Went out ({all.out.length})</summary>{tiles(all.out, f => <>{f.asset.posted_on ? fmtDate(f.asset.posted_on, 'day') : 'Posted'}</>)}</details>}
       {chosen && <One key={chosen.asset.id} f={chosen} has={all.planned.includes(chosen)} gone={all.out.includes(chosen)} ctx={ctx} now={now} team={team} userId={userId} onClose={() => setOpen(null)}
         onPut={(day, slot) => { setSaid({ title: chosen.asset.name, day, slot }); setOpen(null); router.refresh() }} />}
@@ -96,7 +99,7 @@ function One({ f, has, gone, ctx, now, team, userId, onPut, onClose }: { f: Fini
         <Words asset={a} places={on} again={has && a.status === 'approved'} disabled={busy} />
         {a.nobody !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.nobody} onChange={e => void change({ nobody: e.target.checked })} /><span>Nobody can be recognised in it<small>A place, a plant, an animal or a drawing. Once it’s finished, the plan suggests it by itself.</small></span></label>}
       </> : a.caption && <p className="mkt-words pln-caption" translate="no">{a.caption}</p>}
-      {has ? <p className="mkt-hint">{f.at ? <Link className="pln-link" href={`/marketing/plan?week=${f.at.day}&post=${f.at.day}/${f.at.slot}`} prefetch={false}>Planned for {fmtDate(f.at.day, 'weekday')}</Link> : <>It’s in the schedule.</>}</p>
+      {has ? <p className="mkt-hint">{f.at ? <Link className="pln-link" href={`/marketing/plan?week=${f.at.day}&post=${f.at.day}/${f.at.slot}`} prefetch={false}>Planned for {fmtDate(f.at.day, 'weekday')}</Link> : f.trial ? <>It’s a version on trial: {f.trial}.</> : <>It’s in the schedule.</>}</p>
         : !gone && mine && (cant ? <p className="mkt-hint">{cant}</p> : slot && (
           <section className="pln-miss" aria-label="Give it a day">
             <h3>Give it a day</h3>

@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { isAdmin } from '@/core/lib/roles'
 import { createClient } from '@/core/lib/supabase/server'
 import { EmptyState, PageHeader } from '@/core/components/v4'
 import { isMarketingTeam } from '../assets'
-import { plus } from './lib'
+import { postizOn } from '../postiz-server'
+import { plus, wasOn } from './lib'
 import { loadPlan, onOurClock } from './server'
 import Library from './Library'
 
@@ -18,5 +20,5 @@ export default async function LibraryPage() {
   if (accepted.data !== true) return <div className="v4-page">{title}<EmptyState icon="image" title="For the community" text="It opens once you have a stay, a role or a task here." /></div>
   const ctx = await loadPlan(supabase, today, plus(today, 27), team)
   if (!ctx) return <div className="v4-page">{title}<EmptyState icon="image" title="Not ready yet" text="Try again in a few minutes." /></div>
-  return <Library ctx={ctx} now={now} team={team} userId={user.id} />
+  return <Library ctx={ctx} now={now} team={team} admin={isAdmin(me?.role ?? 'explorer')} goes={postizOn() && wasOn(ctx.posting, now)} userId={user.id} />
 }

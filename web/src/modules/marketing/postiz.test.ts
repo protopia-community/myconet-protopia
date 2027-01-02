@@ -40,6 +40,8 @@ test('LinkedIn gets the words without the hashtags', () => {
 })
 test('each platform gets its own settings', () => {
   assert.deepEqual(settingsFor('instagram', 'Gold', false, { story: true, ai: true }), { __type: 'instagram', post_type: 'story', made_with_ai: true })
+  assert.deepEqual(settingsFor('instagram', 'Gold', true, { story: false, ai: false, trial: true }), { __type: 'instagram', post_type: 'post', is_trial_reel: true, graduation_strategy: 'MANUAL' })
+  assert.equal('is_trial_reel' in settingsFor('tiktok', 'Gold', true, { story: false, ai: false, trial: true }), false)
   assert.deepEqual(settingsFor('linkedin-page', 'Gold', false, { story: false, ai: true }), { __type: 'linkedin-page' })
   assert.equal(settingsFor('tiktok', 'Gold', true, { story: false, ai: true }).video_made_with_ai, true)
   assert.equal('video_made_with_ai' in settingsFor('tiktok', 'Gold', false, { story: false, ai: true }), false)

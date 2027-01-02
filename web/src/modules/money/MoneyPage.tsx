@@ -13,7 +13,9 @@ import { InOut, LeftOver } from './Charts'
 import Dialogs, { editOf, type Open } from './Dialogs'
 import { addMonths, byKind, cash, catLabel, items, monthOf, months, range, sum, toUsd, usd, VIEWS, type Dir, type Item, type Kind, type Money, type Repeat, type Stay, type StayState, type View } from './lib'
 import WhoPaid, { type Board } from './WhoPaid'
+import SalesTabs from '@/modules/sales/SalesTabs'
 import './money.css'
+import '@/modules/sales/sales.css'
 
 const LINES_SHOWN = 12
 
@@ -37,9 +39,10 @@ export default function MoneyPage({ money: m, board, connected }: { money: Money
 
   return (
     <div className="v4-page v4-page--wide mny">
-      <PageHeader title="Money" subtitle="What comes in and goes out each month, and what’s already known for the months ahead. Only admins see this page."
+      <PageHeader title="Money" subtitle="Revenue, costs and what’s left each month, and what’s already known for the months ahead. Only admins see this page."
         actions={<><Button variant="secondary" icon="plus" onClick={() => add('in')}>Money in</Button><Button icon="plus" onClick={() => add('out')}>Money out</Button></>} />
 
+      <SalesTabs at="money" />
       {board && <WhoPaid board={board} connected={connected} />}
 
       <section aria-labelledby="mny-month">

@@ -1,6 +1,6 @@
 # Money: in and out each month, and the months ahead
 
-`/money`, admins only. One read, `public.money_now()`; one way to change things, `public.money_act()`. Both check it's an admin.
+`/sales/money`, a tab of Sales (`modules/sales`), admins only. `/money` opens it. One read, `public.money_now()`; one way to change things, `public.money_act()`. Both check it's an admin.
 
 - **Each amount lives in one place.** Payments on stays, paid laundry, prices and receipts in Shopping and costs in Accounts are read from there.
   What no page has (rent, pay, repairs, a retreat's deposit) is entered here: `money_entries`, once or every month.

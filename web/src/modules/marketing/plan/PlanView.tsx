@@ -16,8 +16,10 @@ import { LostList } from './Missed'
 import PostingSwitch from './PostingSwitch'
 import PostDialog from './PostDialog'
 import SlotsDialog from './SlotsDialog'
-import { dayProgram, goesTo, helps, isOpen, isReady, sumOf, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type lostOnes, type Result, type Stand, type Why } from './lib'
+import { fitsText } from './words'
+import { dayProgram, goesTo, helps, isOpen, isReady, sumOf, fits, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type lostOnes, type Result, type Stand, type Why } from './lib'
 import '../marketing.css'
+import { monthAt, purposeLabel, type Entry } from '../calendar/lib'
 import './plan.css'
 
 export const api = () => createClient() as unknown as SupabaseClient
@@ -55,7 +57,7 @@ function together(ctx: Ctx, i: Item) {
 }
 
 /** These don't count as posts to get ready */
-const QUIET: Stand[] = ['skipped', 'before', 'moved', 'let_go', 'off']
+const QUIET: Stand[] = ['skipped', 'before', 'moved', 'let_go', 'off', 'unmade']
 
 /** One after the other: each is a file to hand over and a post per place */
 async function send(ids: string[]): Promise<string> {
@@ -64,9 +66,9 @@ async function send(ids: string[]): Promise<string> {
   return [...wrong].join(' ')
 }
 
-export default function PlanView({ monday, now, items, lost, ctx, people, ...me }: { lost: ReturnType<typeof lostOnes> | null; monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
+export default function PlanView({ monday, now, items, lost, ctx, people, openPost, meant, ...me }: { meant: Entry[]; openPost: string | null; lost: ReturnType<typeof lostOnes> | null; monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
   const router = useRouter()
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(openPost)
   const [slots, setSlots] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -74,7 +76,11 @@ export default function PlanView({ monday, now, items, lost, ctx, people, ...me 
   const keyOf = (i: Item) => `${i.day}/${i.slot.id}`
   const at = new Map(items.map(i => [keyOf(i), stand(i, now)]))
   const is = (i: Item) => at.get(keyOf(i))!
-  const counted = items.filter(i => !QUIET.includes(is(i)) && !isOpen(is(i))), ready = counted.filter(i => isReady(is(i)))
+  // Who makes posts sees their own first; anyone can look at one person's or at all of them
+  const makers = people.filter(p => ctx.slots.some(s => s.is_on && s.maker_id === p.id))
+  const [only, setOnly] = useState(() => (!me.team && makers.some(p => p.id === me.userId) ? me.userId : ''))
+  const shown = only ? items.filter(i => i.slot.maker_id === only) : items
+  const counted = shown.filter(i => !QUIET.includes(is(i)) && !isOpen(is(i))), ready = counted.filter(i => isReady(is(i)))
   const asks = items.filter(i => is(i) === 'ask'), waiting = items.filter(i => is(i) === 'yes')
   const url = useSigned(items.flatMap(i => i.asset?.small_path ?? []))
   const chosen = [...items, ...(lost ? [...lost.loud, ...lost.gaps].map(x => x.item) : [])].find(i => keyOf(i) === open) ?? null
@@ -99,6 +105,7 @@ export default function PlanView({ monday, now, items, lost, ctx, people, ...me 
     router.refresh()
   }
   const hand = (list: Item[]) => run(() => send(list.map(i => i.row!.id)))
+  const film = ctx.slots.find(s => s.id === 'film' && s.is_on)
   const week = (d: string) => `/marketing/plan?week=${d}`
 
   return (
@@ -115,38 +122,43 @@ export default function PlanView({ monday, now, items, lost, ctx, people, ...me 
           {(today < monday || today > sunday) && <Link className="pln-now" href="/marketing/plan" prefetch={false}>This week</Link>}
         </span>
         <span className="pln-count" role="status"><b>{ready.length} of {counted.length}</b> posts ready</span>
+        {film && <a className="v4-btn v4-btn--secondary" href={`/api/marketing/videos?week=${monday}`} target="_blank" rel="noopener"><Icon name="file" size={16} /><span>{makers.find(p => p.id === film.maker_id) ? `${makers.find(p => p.id === film.maker_id)!.name}’s videos as PDF` : 'Videos as PDF'}</span></a>}
         {me.admin && asks.length > 0 && <Button icon="check" disabled={busy} onClick={() => { if (window.confirm(`Say yes to ${plural(asks.length, 'post')}, as they are here?${me.posting ? ' They go into the schedule at their times.' : ''}${noted(asks).map(n => `\n\n${n}`).join('')}`)) void yes(asks) }}>{busy ? 'Saving…' : `Say yes to ${plural(asks.length, 'post')}`}</Button>}
         {me.team && me.posting && waiting.length > 0 && <Button variant="secondary" icon="calendar" disabled={busy} onClick={() => { if (window.confirm([`Put ${plural(waiting.length, 'approved post')} in the schedule?`, ...noted(waiting)].join('\n\n'))) void hand(waiting) }}>{busy ? 'Sending to Postiz…' : `Put ${plural(waiting.length, 'approved post')} in the schedule`}</Button>}
       </div>
       {error && <p className="v4-error-box" role="alert">{error}</p>}
       {me.team && <PostingSwitch ctx={ctx} now={now} {...me} disabled={busy} onSend={ids => run(() => send(ids))} />}
-      {me.team && lost && <LostList lost={lost} postiz={me.postiz} onOpen={i => setOpen(keyOf(i))} />}
-      {me.team && <Serves ctx={ctx} items={items} />}
+      {makers.length > 0 && <div className="v4-chiprow pln-who" role="group" aria-label="Whose posts">{[{ id: '', name: '' }, ...makers].map(p => <button key={p.id} type="button" aria-pressed={only === p.id} className={`v4-chip${only === p.id ? ' v4-chip--on' : ''}`} onClick={() => setOnly(p.id)}>{p.id ? <>Only {p.name}’s</> : <>All posts</>}</button>)}</div>}
+      {me.team && !only && lost && <LostList lost={lost} postiz={me.postiz} onOpen={i => setOpen(keyOf(i))} />}
+      {me.team && !only && <Serves ctx={ctx} items={items} />}
 
       <ol className="pln-days">
         {Array.from({ length: 7 }, (_, n) => plus(monday, n)).map(day => {
           const on = dayProgram(ctx.program, day)
+          if (only && !shown.some(i => i.day === day)) return null
           return (
             <li key={day} className={day === today ? 'is-today' : day < today ? 'is-past' : undefined}>
               <div className="pln-day"><h2>{fmtDate(day, 'weekday')}{day === today && <small>Today</small>}</h2>
-                {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}</div>
+                {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}
+                {meant.filter(e => e.day === day).map(e => <Link key={e.id} href={`/marketing/calendar?month=${monthAt(day)}`} prefetch={false}><Icon name="info" size={16} /><span>Content calendar: {purposeLabel(e.purpose)}{e.topic ? <>, <span translate="no">{e.topic}</span></> : <>, open</>}</span></Link>)}</div>
               {items.some(i => i.day === day) && items.every(i => i.day !== day || is(i) === 'before') && <p className="mkt-hint">The plan hadn’t started yet.</p>}
-              <ul>{items.filter(i => i.day === day && is(i) !== 'before').map(i => (
-                <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} step={helps(i, ctx.program.steps)?.title ?? null} liked={me.team && i.posts.length > 0 ? together(ctx, i) : null} onOpen={() => setOpen(keyOf(i))} /></li>
+              <ul>{shown.filter(i => i.day === day && is(i) !== 'before').map(i => (
+                <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} why={fitsText(fits(i, ctx.program))} liked={me.team && i.posts.length > 0 ? together(ctx, i) : null} onOpen={() => setOpen(keyOf(i))} /></li>
               ))}</ul>
             </li>
           )
         })}
       </ol>
+      {only && !shown.length && <p className="v4-card pln-none">Nothing of theirs this week.</p>}
 
-      {me.team && <Came ctx={ctx} />}
+      {me.team && !only && <Came ctx={ctx} />}
       {chosen && <PostDialog key={open} item={chosen} at={stand(chosen, now)} ctx={ctx} people={people} now={now} {...me} saving={busy} failed={error} onYes={() => yes([chosen])} onHand={() => hand([chosen])} onClose={() => { setOpen(null); setError('') }} />}
       {slots && <SlotsDialog slots={ctx.slots} people={people} onClose={() => setSlots(false)} />}
     </div>
   )
 }
 
-function PostTile({ i, at, src, maker, step, liked, onOpen }: { liked: Pick<Result, 'views' | 'likes' | 'comments'> | null; i: Item; at: Stand; src: string | null; maker: string | null; step: string | null; onOpen: () => void }) {
+function PostTile({ i, at, src, maker, why, liked, onOpen }: { liked: Pick<Result, 'views' | 'likes' | 'comments'> | null; i: Item; at: Stand; src: string | null; maker: string | null; why: string; onOpen: () => void }) {
   const skipped = at === 'skipped'
   return (
     <button type="button" className={`v4-card pln-post${skipped ? ' is-off' : ''}`} onClick={onOpen}>
@@ -155,11 +167,12 @@ function PostTile({ i, at, src, maker, step, liked, onOpen }: { liked: Pick<Resu
         <span className="pln-pic">{src ? <img src={src} alt="" loading="lazy" /> : <Icon name={i.asset ? tileIcon(i.asset.path) : i.slot.id === 'film' ? 'eye' : 'image'} size={24} />}</span>
         <span className="pln-what">
           <b>{i.topic?.title ?? i.asset?.name ?? (i.slot.id === 'people' ? 'A moment from the day' : 'Nothing chosen yet')}</b>
-          {i.suggested && i.topic && <small>{i.slot.id === 'auto' ? <WhyLine why={i.topic.why} /> : <>To capture at {i.topic.from}</>}</small>}
+          {i.suggested && i.topic && <small>{i.slot.id === 'auto' || !i.topic.from ? <WhyLine why={i.topic.why} /> : <>To capture at {i.topic.from}</>}</small>}
+          {i.idea?.what && !i.asset && <small>{i.idea.what}</small>}
           {i.asset?.caption && <small className="pln-words" translate="no">{i.asset.caption}</small>}
           {i.row?.note && at !== 'posted' && <small className="pln-step pln-tip"><Icon name="info" size={16} />{i.row.note}</small>}
           {liked && <small className="pln-liked"><Liked r={liked} /></small>}
-          {step && <small className="pln-step"><Icon name="flag" size={16} />{step}</small>}
+          <small className="pln-step"><Icon name="flag" size={16} /><span>{why}</span></small>
         </span>
       </span>}
       <span className="pln-post__foot"><Badge tone={STAND[at].tone} icon={null}>{STAND[at].label}</Badge><small>{goesTo(i).map(p => PLATFORM_NAMES[p]).join(', ')}</small></span>

@@ -1,0 +1,72 @@
+-- Words for each channel and the library of finished posts (instance/migrations/20270532900000_protopia_library.sql). Needs the
+-- community's migrations. Made-up people only.
+\set ON_ERROR_STOP 1
+begin;
+create schema tests; create table tests.r (n serial, label text, pass boolean, got text); grant usage on schema tests to public; grant all on tests.r to public; grant usage on sequence tests.r_n_seq to public;
+create function tests.ok(label text, pass boolean, got text default null) returns void language sql as $$ insert into tests.r (label, pass, got) values (label, coalesce(pass, false), left(got, 300)) $$;
+create function tests.try(q text) returns text language plpgsql volatile as $$ declare r text; begin execute q into r; return coalesce(r, 'null'); exception when others then return 'ERROR ' || sqlerrm; end $$;
+create function tests.be(u text) returns void language sql as $$ select set_config('request.jwt.claims', case when u = '' then '' else json_build_object('sub', '00000000-0000-0000-0000-00000000000' || u, 'role', 'authenticated')::text end, true), set_config('request.jwt.claim.sub', case when u = '' then '' else '00000000-0000-0000-0000-00000000000' || u end, true) $$;
+insert into auth.users (id, email, raw_user_meta_data) select ('00000000-0000-0000-0000-00000000000' || x)::uuid, x || '@example.test', json_build_object('first_name', n)::jsonb from (values ('1', 'Ada'), ('2', 'Bo'), ('3', 'Cy')) v(x, n);
+update public.user_profiles set role = 'admin', approved = true where id::text ~ '-0{11}1$';
+update public.user_profiles set role = 'member', approved = true where id::text ~ '-0{11}[23]$';
+create function tests.d(n int) returns date language sql stable security definer as $$ select private.community_today() + n $$;
+select tests.be('');
+delete from public.marketing_posts; delete from public.marketing_plan; delete from public.marketing_ideas;
+update public.marketing_slots set maker_id = '00000000-0000-0000-0000-000000000002', is_on = true where id = 'film'; update public.marketing_slots set maker_id = null, at = '18:00' where id = 'people';
+insert into public.marketing_folders (id, name) values ('00000000-0000-0000-0001-000000000001', 'Tests');
+create function tests.a(n text) returns uuid language sql immutable as $$ select ('00000000-0000-0000-0002-00000000000' || n)::uuid $$;
+insert into public.marketing_assets (id, folder_id, name, path, caption, created_by) select tests.a(n), '00000000-0000-0000-0001-000000000001', 'Clip ' || n, '00000000-0000-0000-0000-00000000000' || u || '/00000000-0000-0000-0000-00000000000' || n || '.mp4', 'Words', ('00000000-0000-0000-0000-00000000000' || u)::uuid from (values ('1', '2'), ('2', '2'), ('3', '3'), ('4', '1')) v(n, u);
+create function tests.put(a text, n int, s text default 'film') returns text language sql volatile as $$ select tests.try(format('select public.marketing_library_put(%L, %L, %L)', tests.a(a), tests.d(n), s)) $$;
+create function tests.row(n int, s text default 'film') returns jsonb language sql volatile security definer as $$ select to_jsonb(p) from public.marketing_plan p where day = tests.d(n) and slot = s $$;
+create function tests.asset(a text) returns jsonb language sql volatile security definer as $$ select to_jsonb(p) from public.marketing_assets p where id = tests.a(a) $$;
+create function tests.words(a text, w text) returns text language sql volatile as $$ select tests.try(format('update public.marketing_assets set words = %L where id = %L returning words', w, tests.a(a))) $$;
+insert into public.marketing_ideas (title, day) values ('Cocoa', tests.d(4));
+-- One that was approved and didn't go out
+insert into public.marketing_plan (id, day, slot, asset_id, topic_kind, topic, why, people_ok, state) values ('00000000-0000-0000-0004-000000000001', tests.d(-2), 'film', tests.a('1'), 'own', 'The porch', 'It shows home', true, 'yes');
+grant execute on all functions in schema tests to public;
+select tests.ok('what is in the plan is in the library', tests.asset('1')->>'ready_at' is not null and tests.asset('2')->>'ready_at' is null);
+
+set local role authenticated; select tests.be('3');
+select tests.ok('someone else can''t give it a day', tests.put('1', 3) ~ 'decides that' and tests.put('3', 3) ~ 'decides that');
+select tests.ok('nor write its words', tests.words('1', '{"tiktok":"x"}') ~ 'Only whoever|^null$', tests.words('1', '{"tiktok":"x"}'));
+select tests.ok('their own goes where nobody makes it', tests.put('3', 3, 'people') !~ 'ERROR' and tests.row(3, 'people')->>'topic' = 'Clip 3', tests.row(3, 'people')::text);
+select tests.ok('not among the portal''s', tests.put('3', 5, 'auto') ~ 'decides that');
+select tests.be('2');
+select tests.ok('the maker writes one channel''s words', tests.words('2', '{"tiktok":"Short","youtube_title":"Porch"}') ~ 'Short');
+select tests.ok('only for channels we know', tests.words('2', '{"fax":"x"}') ~ 'words_ok' and tests.words('2', '[]') ~ 'words_ok' and tests.words('2', '{"tiktok":1}') ~ 'words_ok' and tests.words('2', 'null') ~ 'words_ok');
+select tests.ok('a title has an end', tests.words('2', json_build_object('youtube_title', repeat('x', 101))::text) ~ 'words_ok');
+select tests.ok('not on a day that is over', tests.put('1', -1) ~ 'is over');
+select tests.ok('nor where a video is planned', tests.put('1', 4) ~ 'has a post already');
+select tests.ok('the maker gives it another day', tests.put('1', 3) = tests.row(3)->>'id');
+select tests.ok('what it was about goes along, the yes doesn''t', tests.row(3) @> '{"topic":"The porch","why":"It shows home","people_ok":true,"state":"open"}', tests.row(3)::text);
+select tests.ok('and the day it was missed is settled', (select what = 'moved' and moved_to::text = tests.row(3)->>'id' from public.marketing_missed where plan_id = '00000000-0000-0000-0004-000000000001'));
+select tests.ok('one day at a time', tests.put('1', 6) ~ 'has a day already');
+select tests.ok('and one post a day', tests.put('2', 3) ~ 'has a post already');
+select tests.ok('taken out of that day it stays in the library', tests.try(format('select public.marketing_plan_set(%L, ''film'', ''{"asset_id":""}'')', tests.d(3))) !~ 'ERROR' and tests.asset('1')->>'ready_at' is not null);
+select tests.be('1');
+select tests.ok('the team gives any of them a day', tests.put('2', 7) !~ 'ERROR' and tests.put('4', 5, 'auto') !~ 'ERROR');
+select tests.ok('a yes is for the words of every channel', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"film","asset_id":"%s","caption":"Words","words":{},"people_ok":true}]'')', tests.d(7), tests.a('2'))) ~ 'changed the words');
+select tests.ok('as they are', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"film","asset_id":"%s","caption":"Words","words":{"tiktok":"Short","youtube_title":"Porch"},"people_ok":true}]'')', tests.d(7), tests.a('2'))) !~ 'ERROR' and tests.row(7)->>'state' = 'yes');
+select tests.ok('a page from before still says yes', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"auto","asset_id":"%s","caption":"Words"}]'')', tests.d(5), tests.a('4'))) !~ 'ERROR' and tests.row(5, 'auto')->>'state' = 'yes');
+select tests.be('2');
+select tests.ok('another channel''s words ask for a new yes', tests.words('2', '{"tiktok":"Shorter"}') ~ 'Shorter' and tests.row(7)->>'state' = 'open' and tests.asset('2')->>'status' = 'draft', tests.row(7)::text);
+select tests.be('1');
+select tests.ok('approved again', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"film","asset_id":"%s","caption":"Words","people_ok":true}]'')', tests.d(7), tests.a('2'))) !~ 'ERROR');
+-- Nobody in it, nobody to ask (20270533900000)
+select tests.ok('without that the yes waits', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"people","asset_id":"%s","caption":"Words"}]'')', tests.d(3), tests.a('3'))) ~ 'First ask');
+select tests.be('2');
+select tests.ok('someone else can''t say nobody is in it', tests.try(format('update public.marketing_assets set nobody = true where id = %L returning nobody', tests.a('3'))) !~ 'true|^t$' and tests.asset('3')->>'nobody' = 'false');
+select tests.be('1');
+select tests.ok('the team can', tests.try(format('update public.marketing_assets set nobody = true where id = %L returning nobody', tests.a('3'))) ~ 't');
+select tests.ok('then an admin''s yes is enough', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"people","asset_id":"%s","caption":"Words"}]'')', tests.d(3), tests.a('3'))) !~ 'ERROR' and tests.row(3, 'people')->>'state' = 'yes');
+select tests.ok('taken back, the yes goes too', tests.try(format('update public.marketing_assets set nobody = false where id = %L returning nobody', tests.a('3'))) !~ 'ERROR' and tests.row(3, 'people')->>'state' = 'open');
+reset role; select tests.be('');
+insert into public.marketing_posts (asset_id, channel_id, channel_name, platform, post_at, state) values (tests.a('2'), 'c', 'c', 'tiktok', now() + interval '7 days', 'scheduled');
+set local role authenticated; select tests.be('1');
+select tests.ok('while it waits in the schedule they stay', tests.words('2', '{}') ~ 'posting schedule');
+reset role; set local role anon; select tests.be('');
+select tests.ok('a visitor can''t', tests.put('1', 9) ~ 'denied');
+reset role;
+select case when pass then 'ok   ' else 'FAIL ' end || label || case when pass then '' else ' → ' || coalesce(got, '') end from tests.r order by n;
+select count(*) filter (where not pass) || ' failed of ' || count(*) from tests.r;
+rollback;

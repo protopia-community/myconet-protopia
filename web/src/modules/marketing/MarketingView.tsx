@@ -63,7 +63,7 @@ export default function MarketingView({ folders, assets, posts, postiz, posting:
       onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
       onDrop={e => { if (e.dataTransfer.files.length) { e.preventDefault(); setOver(false); setAdding([...e.dataTransfer.files]) } }}>
-      <PageHeader title="Marketing assets" subtitle="Posters, photos, clips and logos, with their words and where they were posted."
+      <PageHeader title="Marketing" subtitle="Posters, photos, clips and logos, with their words and where they were posted."
         actions={<>
           <Button size="sm" variant="secondary" icon="folder" onClick={() => setFolderForm('new')}>New folder</Button>
           <Button size="sm" icon="upload" onClick={() => setAdding([])}>Add files</Button>

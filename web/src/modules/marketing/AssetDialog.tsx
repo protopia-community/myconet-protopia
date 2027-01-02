@@ -15,7 +15,7 @@ import { downloadAddress, removeFiles, useSigned } from './files'
 /** Today where the person is, as the date field wants it */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
-type Change = Partial<Pick<Asset, 'name' | 'caption' | 'status' | 'posted_where' | 'posted_on' | 'public_link' | 'folder_id' | 'reason' | 'uses'>>
+type Change = Partial<Pick<Asset, 'name' | 'caption' | 'status' | 'posted_where' | 'posted_on' | 'public_link' | 'ready_at' | 'nobody' | 'folder_id' | 'reason' | 'uses'>>
 
 /** One file: see it, take it, its words, and what happened to it */
 export default function AssetDialog({ asset: a, folders, posts, postiz, posting, offered, team, mine, onClose }: {
@@ -38,7 +38,7 @@ export default function AssetDialog({ asset: a, folders, posts, postiz, posting,
 
   async function save(change: Change, words: string) {
     setBusy(true); setError(''); setSaid('')
-    const { data, error: e } = await createClient().from('marketing_assets').update(change).eq('id', a.id).select('id')
+    const { data, error: e } = await createClient().from('marketing_assets').update(change as never).eq('id', a.id).select('id')
     setBusy(false)
     if (e || !data?.length) { setError(e?.message ?? 'That can’t be changed.'); return }
     setSaid(words); setPosted(null)
@@ -60,6 +60,7 @@ export default function AssetDialog({ asset: a, folders, posts, postiz, posting,
     await removeFiles(a)
     router.refresh(); onClose()
   }
+  const keep = (on: boolean) => save({ ready_at: on ? new Date().toISOString() : null }, on ? 'It’s in the library now.' : 'It’s out of the library.')
   const setStatus = (s: AssetStatus) => save({ status: s }, s === 'approved' ? 'Approved.' : 'It’s a draft again.')
 
   return (
@@ -91,6 +92,8 @@ export default function AssetDialog({ asset: a, folders, posts, postiz, posting,
           <Button type="submit" disabled={busy}>Save</Button>
         </form>
       )}
+      {mayEdit && a.status !== 'posted' && a.ready_at !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.ready_at} onChange={e => void keep(e.target.checked)} /><span>Finished: keep it in the library<small>There it can be given a day.</small></span></label>}
+      {mayEdit && a.status !== 'posted' && a.nobody !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.nobody} onChange={e => void save({ nobody: e.target.checked }, 'Saved.')} /><span>Nobody can be recognised in it<small>A place, a plant, an animal or a drawing. Once it’s finished, the plan suggests it by itself.</small></span></label>}
       <PostingPlan asset={a} posts={posts} on={postiz} posting={posting} team={team} />
       {said && <p className="mkt-hint" role="status">{said}</p>}
       {error && <p className="v4-error-box" role="alert">{error}</p>}

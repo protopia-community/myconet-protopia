@@ -5,18 +5,20 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ModalShell } from '@/core/components/ModalShell'
 import { Button, Icon, Result } from '@/core/components/v4'
-import { createClient } from '@/core/lib/supabase/client'
+import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { fmtDate } from '@/core/lib/format'
 import { finds, kindOf, STATUS_WORDS, type Asset } from '../assets'
 import { posting } from '../PostingPlan'
 import { platformLabel, UNSURE } from '../postiz'
-import { ACCEPT, addFile, addRows, tileIcon, useSigned } from '../files'
+import { ACCEPT, addOne, tileIcon, useSigned } from '../files'
 import { api, Liked, WhyLine, type Person, type Viewer } from './PlanView'
 import { Decided, Lost } from './Missed'
+import { Brief } from './Videos'
+import Words from './ChannelWords'
+import { fitsText } from './words'
 import { Places } from './SlotsDialog'
-import { canPost, fit, goesTo, isOpen, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
+import { canPost, firstWords, fit, fits, goesTo, ideaDay, ideaTopic, isOpen, keep, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
 
-const FOLDER = 'From people here'
 type Change = Record<string, unknown>
 
 /** One post of one day: what it's about, its picture or clip and words, its hour and places, and the yes */
@@ -37,7 +39,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
   const mayWrite = !over && !locked && !!a && at !== 'skipped' && (team || (a.created_by === userId && i.row?.state !== 'yes'))
   // Who makes it, or anyone when nobody does, puts their own in
   const mayAdd = !over && !locked && i.slot.id !== 'auto' && i.row?.state !== 'skipped' && (team || (i.row?.state !== 'yes' && (!i.slot.maker_id || i.slot.maker_id === userId) && (!a || a.created_by === userId)))
-  const kept = i.suggested && i.topic ? topicFields(i.topic) : {}
+  const kept = keep(i)
   const working = !!busy || saving
   const cant = a ? [...new Set(i.platforms.flatMap(p => { const no = takes(p, a); return no ? [no] : [] }))] : []
 
@@ -51,30 +53,13 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
   }
   // A suggestion becomes the plan with the first thing someone changes in it; who isn't on the team only adds the file
   const change = (p: Change) => save(team ? { ...kept, ...(i.suggested && a ? { asset_id: a.id } : {}), ...p } : p)
-  /** The words are the file's own, so they are the same on the assets page */
-  async function write(text: string) {
-    const caption = text.trim() ? text : null
-    if (!a || caption === (a.caption ?? null)) return
-    setBusy('Saving…'); setError('')
-    const { data, error: e } = await createClient().from('marketing_assets').update({ caption }).eq('id', a.id).select('id')
-    setBusy(''); setError(e?.message ?? (data?.length ? '' : 'That can’t be changed.'))
-    router.refresh()
-  }
   const about = (t: Topic | null) => save(t ? { ...topicFields(t), asset_id: a && !i.suggested ? a.id : '' } : { topic: '', topic_kind: '', topic_id: '', topic_mark: '' })
 
   async function upload(file: File) {
     setBusy('Adding it…'); setError('')
-    const db = createClient()
-    let folder = ctx.folders.find(f => f.name.toLowerCase() === FOLDER.toLowerCase() && !f.parent_id)?.id
-    if (!folder) {
-      const { data } = await db.from('marketing_folders').insert({ name: FOLDER }).select('id').single()
-      folder = data?.id
-    }
-    const row = folder ? await addFile(file, folder, userId, { reason: 'Show the place', uses: [file.type.startsWith('video/') ? 'reel' : 'post'] }).catch(() => 'The connection dropped. Try again.') : 'The connection dropped. Try again.'
-    const why = typeof row === 'string' ? row : await addRows([row])
-    const { data: made } = typeof row === 'string' || why ? { data: null } : await db.from('marketing_assets').select('id').eq('path', row.path).maybeSingle()
+    const made = await addOne(file, ctx.folders, userId, { name: i.topic?.title, caption: firstWords(i, COMMUNITY_NAME) }, part => setBusy(part < 1 ? `Making it fit: ${Math.round(part * 100)}%` : 'Adding it…'))
     setBusy('')
-    if (!made) { setError(why || 'The connection dropped. Try again.'); return }
+    if (typeof made === 'string') { setError(made); return }
     await change({ asset_id: made.id, people_ok: false })
   }
   async function takeOff(id: string, channel: string) {
@@ -93,12 +78,13 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
       )}
       <p className="mkt-hint pln-line"><Result tone={STAND[at].tone} icon={null}>{STAND[at].label}</Result>{goesTo(i).map(p => PLATFORM_NAMES[p]).join(', ')}{maker && <span>{maker} makes it</span>}</p>
       {at === 'yes' && !goes && <p className="mkt-hint">It goes out at its time once automated posting is on.</p>}
-      {mayWrite ? <label className="v4-field pln-write"><span>Words that go with it{at === 'yes' && <small>changing them asks for a new yes</small>}</span>
-        <textarea key={a!.id} className="v4-input" rows={a!.caption ? 5 : 3} maxLength={3000} defaultValue={a!.caption ?? ''} onBlur={e => void write(e.target.value)} /></label>
+      {mayWrite ? <Words asset={a!} places={goesTo(i)} again={at === 'yes'} disabled={working} />
         : a && at !== 'skipped' && a.caption && <p className="mkt-words pln-caption" translate="no">{a.caption}</p>}
       {a && at !== 'skipped' && <p className="mkt-hint"><Link className="pln-link" href={`/marketing?asset=${a.id}`} prefetch={false}>Open the file</Link></p>}
       {cant.map(c => <p key={c} className="mkt-hint">{c}</p>)}
-      {at !== 'skipped' && !a && i.topic?.from && i.slot.id !== 'auto' && <p className="pln-brief"><b>{i.topic.title}, {i.topic.from}</b>One real moment, as it is. Ten to thirty seconds, or a photo. Ask everyone who can be recognised.</p>}
+      {at !== 'skipped' && i.idea && !a && <Brief idea={{ ...i.idea, why: null }} today={now.slice(0, 10)} />}
+      {at !== 'skipped' && <p className="pln-fits"><Icon name="flag" size={16} /><span>{fitsText(fits(i, ctx.program))}</span></p>}
+      {at !== 'skipped' && !a && !i.idea && i.topic?.from && i.slot.id !== 'auto' && <p className="pln-brief"><b>{i.topic.title}, {i.topic.from}</b>One real moment, as it is. Ten to thirty seconds, or a photo. Ask everyone who can be recognised.</p>}
 
       {i.posts.length > 0 && <div className="mkt-plan"><ul>{i.posts.map(p => (
         <li key={p.id}><span><b>{platformLabel(p.platform)}</b> {p.channel_name}{p.error && <small>{p.error}</small>}<small className="pln-liked"><Liked r={ctx.results.find(r => r.id === p.id)} /></small></span>
@@ -111,14 +97,14 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
         {admin && at === 'ask' && <Button icon="check" disabled={working} onClick={() => void onYes()}>{saving ? 'Saving…' : 'Say yes to it'}</Button>}
         {team && at === 'yes' && goes && <Button icon="calendar" disabled={working} onClick={() => void onHand()}>{saving ? 'Sending to Postiz…' : 'Put it in the schedule'}</Button>}
         {mayAdd && <label className={`v4-btn v4-btn--${a ? 'secondary' : 'primary'} pln-up`}><Icon name="upload" size={16} /><span>{a ? 'Another photo or clip' : 'Add a photo or clip'}</span><input type="file" accept={ACCEPT} disabled={working} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f) }} /></label>}
-        {mayPlan && at !== 'skipped' && <Button variant="secondary" icon="image" disabled={working} onClick={() => setPicking(!picking)}>Choose from our assets</Button>}
-        {mayPlan && at !== 'skipped' && a && !i.suggested && <Button variant="quiet" disabled={working} onClick={() => save({ asset_id: '' })}>Take the picture out</Button>}
+        {mayAdd && at !== 'skipped' && (team || ctx.assets.some(x => x.ready_at && x.created_by === userId && x.id !== a?.id)) && <Button variant="secondary" icon="image" disabled={working} onClick={() => setPicking(!picking)}>{team ? <>Choose from our assets</> : <>Choose from the library</>}</Button>}
+        {mayPlan && at !== 'skipped' && a && !i.suggested && <Button variant="quiet" disabled={working} onClick={() => save({ asset_id: '' })}>Back to the library</Button>}
       </div>
-      {mayAdd && a && at !== 'skipped' && <label className="mkt-check"><input type="checkbox" disabled={working} checked={i.row?.people_ok ?? false} onChange={e => void change({ people_ok: e.target.checked })} /><span>Everyone who can be recognised said yes<small>Tick it too when nobody is in it.</small></span></label>}
+      {mayAdd && a && !a.nobody && at !== 'skipped' && <label className="mkt-check"><input type="checkbox" disabled={working} checked={i.row?.people_ok ?? false} onChange={e => void change({ people_ok: e.target.checked })} /><span>Everyone who can be recognised said yes<small>Tick it too when nobody is in it.</small></span></label>}
       {at === 'ask' && !admin && <p className="mkt-hint">An admin says yes before it goes out.</p>}
       {busy && <p className="mkt-hint" role="status">{busy}</p>}
       {(error || failed) && <p className="v4-error-box" role="alert">{error || failed}</p>}
-      {picking && <Pick ctx={ctx} item={i} disabled={working} onPick={async x => { if (await change({ asset_id: x.id })) setPicking(false) }} />}
+      {picking && <Pick ctx={ctx} item={i} own={team ? null : userId} disabled={working} onPick={async x => { if (await change({ asset_id: x.id })) setPicking(false) }} />}
 
       {mayPlan && (
         <div className="v4-form v4-modal pln-edit">
@@ -134,6 +120,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
             {own !== null && <div className="pln-own"><input className="v4-input" aria-label="What it’s about" maxLength={120} value={own} onChange={e => setOwn(e.target.value)} /><Button variant="secondary" disabled={working || !own.trim()} onClick={async () => { if (await save({ topic_kind: 'own', topic_id: '', topic: own, topic_mark: '', ...(i.suggested ? { asset_id: '' } : {}) })) setOwn(null) }}>Save</Button></div>}
             <label className="v4-field"><span>What time</span><input className="v4-input" type="time" disabled={working} defaultValue={i.at} onBlur={e => { if (e.target.value && e.target.value !== i.at) void change({ at: e.target.value }) }} /></label>
             <div className="v4-field"><span>Where</span><Places value={i.platforms} disabled={working} onChange={platforms => void change({ platforms })} /></div>
+            <label className="v4-field"><span>How it fits the bigger picture</span><input key={i.row?.why ?? ''} className="v4-input" maxLength={300} disabled={working} defaultValue={i.row?.why ?? ''} placeholder={fitsText(fits({ ...i, row: i.row && { ...i.row, why: null } }, ctx.program))} onBlur={e => { const why = e.target.value.trim(); if (why !== (i.row?.why ?? '')) void (i.row ? save({ why }) : change({ why })) }} /></label>
             <label className="v4-field"><span>Note <small>for who makes it</small></span><textarea className="v4-input" rows={2} maxLength={500} disabled={working} value={note} onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (i.row?.note ?? '')) void change({ note }) }} /></label>
           </>}
           <div className="v4-modal__foot">
@@ -149,15 +136,16 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
 
 /** What that day could be about, with what it's about now on top when it's none of those any more */
 function offers(ctx: Ctx, i: Item): Topic[] {
-  const list: Topic[] = topics(ctx.program, i.day)
+  const spare = (ctx.ideas ?? []).filter(x => x.slot === i.slot.id && x.state === 'next' && !ideaDay(x, ctx)).map(ideaTopic)
+  const list: Topic[] = [...spare, ...topics(ctx.program, i.day)]
   return i.topic && !list.some(t => t.kind === i.topic!.kind && t.id === i.topic!.id) ? [i.topic, ...list] : list
 }
 
-function Pick({ ctx, item, disabled, onPick }: { ctx: Ctx; item: Item; disabled: boolean; onPick: (a: Asset) => void }) {
+function Pick({ ctx, item, own, disabled, onPick }: { /** Only what this person added and finished */ own: string | null; ctx: Ctx; item: Item; disabled: boolean; onPick: (a: Asset) => void }) {
   const [typed, setTyped] = useState('')
   const about = item.topic ? { title: item.topic.title, reason: item.topic.kind === 'step' ? item.topic.title : undefined } : null
-  const score = (a: Asset) => (about ? fit(a, about, ctx.folders) * 10 : 0) + (a.status === 'approved' ? 2 : 0) + (a.caption ? 1 : 0)
-  const list = ctx.assets.filter(a => canPost(a) && finds(a, ctx.folders, typed)).sort((a, b) => score(b) - score(a) || b.created_at.localeCompare(a.created_at)).slice(0, 24)
+  const score = (a: Asset) => (about ? fit(a, about, ctx.folders) * 10 : 0) + (a.ready_at && a.status !== 'posted' ? 5 : 0) + (a.status === 'approved' ? 2 : 0) + (a.caption ? 1 : 0)
+  const list = ctx.assets.filter(a => canPost(a) && (!own || (a.ready_at && a.created_by === own)) && finds(a, ctx.folders, typed)).sort((a, b) => score(b) - score(a) || b.created_at.localeCompare(a.created_at)).slice(0, 24)
   const url = useSigned(list.flatMap(a => a.small_path ?? []))
   return (
     <div className="pln-pick">

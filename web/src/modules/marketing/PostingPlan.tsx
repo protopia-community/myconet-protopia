@@ -8,7 +8,7 @@ import { fmtDate } from '@/core/lib/format'
 import { COMMUNITY_TZ, communityPlace } from '@/modules/m14-events/lib/calendar'
 import { canPress } from '@/modules/growth/lib'
 import { endingOf, kindOf, type Asset } from './assets'
-import { hasAiLabel, hasStory, platformLabel, UNSURE, waits, whyNot, wordsFor, type Channel, type Post, type PostState } from './postiz'
+import { hasAiLabel, hasStory, platformLabel, UNSURE, waits, whyNot, wordsOn, type Channel, type Post, type PostState } from './postiz'
 
 const WORDS: Record<PostState, { label: string; tone: Tone }> = {
   sending: { label: 'On its way', tone: 'neutral' }, scheduled: { label: 'Scheduled', tone: 'good' }, held: { label: 'Draft in Postiz', tone: 'attention' },
@@ -76,8 +76,8 @@ function PlanForm({ asset: a, onDone, onCancel }: { asset: Asset; onDone: () => 
 
   const channel = list?.find(c => c.id === v.channel), video = kindOf(a.path) === 'video'
   const story = v.story && !!channel && hasStory(channel.platform)
-  const words = wordsFor(channel?.platform ?? '', a.caption)
-  const no = channel && (channel.ready ? whyNot(channel.platform, { ending: endingOf(a.path), bytes: a.bytes, caption: a.caption }, story) : 'It has to be connected again in Postiz first.')
+  const words = wordsOn(channel?.platform ?? '', a)
+  const no = channel && (channel.ready ? whyNot(channel.platform, { ending: endingOf(a.path), bytes: a.bytes, caption: a.caption, words: a.words }, story) : 'It has to be connected again in Postiz first.')
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -101,7 +101,7 @@ function PlanForm({ asset: a, onDone, onCancel }: { asset: Asset; onDone: () => 
       {channel && hasStory(channel.platform) && <label className="mkt-check"><input type="checkbox" checked={v.story} onChange={e => setV({ ...v, story: e.target.checked })} /><span>As a story<small>Without its words. A poll or a question sticker is added in Instagram itself.</small></span></label>}
       {channel && hasAiLabel(channel.platform, video) && <label className="mkt-check"><input type="checkbox" checked={v.ai} onChange={e => setV({ ...v, ai: e.target.checked })} /><span>Say it was made with AI</span></label>}
       {!story && <p className="mkt-hint">{words ? `Goes out with its words: “${words.length > 140 ? `${words.slice(0, 140)}…` : words}”` : 'It has no words yet, so it goes out without any.'}</p>}
-      {!story && words !== (a.caption ?? '') && <p className="mkt-hint">LinkedIn gets it without the hashtags.</p>}
+      {!story && channel?.platform.startsWith('linkedin') && words !== (a.caption ?? '') && a.words?.linkedin === undefined && <p className="mkt-hint">LinkedIn gets it without the hashtags.</p>}
       {channel && !no && <p className="mkt-hint">{canPress(channel.platform) && !story ? 'It goes out with a link of its own, so Growth shows who came by it.' : 'It gets a link of its own in Growth. A link in the words can’t be pressed here, so put it in a link sticker or the bio.'}</p>}
       {(no || error) && <p className="v4-error-box" role="alert">{no || error}</p>}
       <div className="mkt-do"><Button type="submit" disabled={busy || !v.channel || !v.day || !!no}>{busy ? 'Sending to Postiz…' : 'Put it in the schedule'}</Button><Button variant="quiet" disabled={busy} onClick={onCancel}>Cancel</Button></div>

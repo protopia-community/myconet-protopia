@@ -78,7 +78,7 @@ export function Lost({ i, at, ctx, now, team, admin, postiz, posting: goes }: { 
     const { data, error: e } = await api().rpc('marketing_plan_missed', { p_day: i.day, p_slot: i.slot.id, p: { ...(i.topic ? topicFields(i.topic) : {}), asset_id: i.asset?.id ?? '', ...p } })
     let why = e?.message ?? ''
     if (!e && p.what === 'move' && again) {
-      const yes = await api().rpc('marketing_plan_yes', { p_items: [{ day, slot: i.slot.id, asset_id: i.asset!.id, caption: i.asset!.caption ?? '' }] })
+      const yes = await api().rpc('marketing_plan_yes', { p_items: [{ day, slot: i.slot.id, asset_id: i.asset!.id, caption: i.asset!.caption ?? '', words: i.asset!.words ?? {} }] })
       why = yes.error?.message ?? (goes ? await posting({ action: 'plan', id: data as string }) ?? '' : '')
     }
     setBusy(false); setError(why)

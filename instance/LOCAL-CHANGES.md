@@ -15,6 +15,34 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2027-01-02 — Sales, Marketing and Performance (Claude, for the sales lead)
+- What: Money becomes part of Sales (revenue by pillar, tracker, strategy), Marketing assets becomes Marketing (strategy, content calendar), Growth becomes Performance. How: `web/src/modules/sales/README.md`.
+- Why only here: Protopia's own way of selling.
+- Files: `web/src/modules/sales/`, `web/src/modules/strategy/`, `web/src/modules/marketing/calendar/`, `web/src/modules/growth/`, `web/src/app/`, `instance/migrations/20270535900000_protopia_sales.sql`, `supabase/tests/sales-boundary.sql`
+- Core later? no
+
+## 2027-01-02 — Versions of a video on trial (Claude, for Roux)
+- What: two to six versions of a video go out as Instagram trial reels, compare after three days, and the best one gets a day in the plan. How: `web/src/modules/marketing/README.md`.
+- Why only here: part of the posting plan.
+- Files: `web/src/modules/marketing/`, `web/src/app/api/marketing/posts/`, `instance/migrations/20270534900000_protopia_trials.sql`, `supabase/tests/trials-boundary.sql`
+- Core later? maybe
+
+## 2027-01-02 — The third post of the day fills itself (Claude, for Roux)
+- What: finished footage and designs in which nobody can be recognised are suggested in the third post of the posting plan; a tick on the file says so.
+- Why only here: the posting plan is Protopia's.
+- Files: `web/src/modules/marketing/` (plan, library, file), `instance/migrations/20270533900000_protopia_third_row.sql`, `supabase/tests/library-boundary.sql`
+- Core later? maybe
+
+## 2027-01-02 — A library of finished posts, and words for each channel (Claude, for Roux)
+- What: finished posts without a day are kept and can be given one, each channel can have its own words, and phone videos are made to fit in the browser.
+- Why only here: part of the posting plan.
+- Files: `web/src/modules/marketing/`, `web/src/app/marketing/library/`, `web/next.config.ts`, `web/package.json`, `core/lib/places.ts`, `core/i18n/dict/es.json`, `instance/migrations/20270532900000_protopia_library.sql`, `supabase/tests/library-boundary.sql`.
+- Core later? With the posting plan.
+
+## 2027-01-02 — Two videos a week (Claude, for Roux)
+- What: the next videos with a short brief, swapping one that can't be made, a number per week for a standing post, how each post fits, one person's posts only, and a week as a one-page PDF. How: `web/src/modules/marketing/README.md`.
+- Files: `web/src/modules/marketing/plan/`, `web/src/app/marketing/videos/`, `web/src/app/api/marketing/videos/`, `web/src/core/lib/places.ts`, `web/src/core/i18n/dict/es.json`, `instance/migrations/20270531900000_protopia_videos.sql`, `supabase/tests/videos-boundary.sql`.
+
 ## 2027-01-02 — One switch for the automated posting (Claude, for Roux)
 - What: an admin's switch on the posting plan; off, nothing is handed to Postiz and nothing counts as missed. How: `web/src/modules/marketing/README.md`.
 - Files: `web/src/modules/marketing/`, `web/src/app/api/marketing/`, `web/src/core/i18n/dict/es.json`, `instance/migrations/20270530900000_protopia_posting_switch.sql`, `supabase/tests/posting-switch-boundary.sql`.

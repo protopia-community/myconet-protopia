@@ -17,7 +17,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
   if (!user) {
     return (
       <div className="v4-page">
-        <PageHeader title="Marketing assets" />
+        <PageHeader title="Marketing" />
         <p className="v4-hint"><Link href={`/auth/login?next=${encodeURIComponent(sp.asset ? `/marketing?asset=${sp.asset}` : '/marketing')}`}>Sign in</Link> to see them.</p>
       </div>
     )
@@ -34,7 +34,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
   if (folders.error || assets.error || mayAdd.data !== true) {
     return (
       <div className="v4-page">
-        <PageHeader title="Marketing assets" />
+        <PageHeader title="Marketing" />
         <EmptyState icon="image" title={mayAdd.data === true ? 'Not ready yet' : 'For the community'} text={mayAdd.data === true ? 'Try again in a few minutes.' : 'It opens once you have a stay, a role or a task here.'} />
       </div>
     )

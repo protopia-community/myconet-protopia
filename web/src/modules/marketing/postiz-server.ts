@@ -36,6 +36,37 @@ export async function whoAsks(): Promise<{ id: string; team: boolean } | null> {
   return accepted === true ? { id: user.id, team: isMarketingTeam(me?.role ?? '') } : null
 }
 
+/** Automated posting: an admin's switch on the plan. Off until someone turns it on, and when it can't be read */
+export async function postingOn(): Promise<boolean> {
+  const { data } = await (createServiceClient() as unknown as SupabaseClient).from('marketing_posting').select('is_on').order('at', { ascending: false }).limit(1).maybeSingle()
+  return data?.is_on === true
+}
+const OFF = 'Automated posting is off. An admin turns it on in the posting plan.'
+
+/** Turned by an admin, as themselves: the database says who may. Off also takes out what waits in Postiz; how many couldn't be */
+export async function turn(on: boolean): Promise<{ left: number }> {
+  const { error } = await (await createClient() as unknown as SupabaseClient).rpc('marketing_posting_set', { p_on: on })
+  if (error) throw new Said(['P0001', '42501'].includes(error.code) ? error.message : 'It couldn’t be saved. Try again.')
+  return { left: on || !postizOn() ? 0 : await takeAllOut() }
+}
+
+/** Everything of ours that waits in Postiz comes out. In the plan it stays approved, so it goes back in when posting is on again */
+export async function takeAllOut(): Promise<number> {
+  await check().catch((e: unknown) => console.error('postiz out', e instanceof Error ? e.message : e))
+  const db = createServiceClient()
+  const { data, error } = await db.from('marketing_posts').select('id, postiz_id').in('state', ['sending', 'scheduled']).order('post_at').limit(500)
+  if (error) throw new Error(error.message)
+  let left = data.length
+  for (const p of data) {
+    // Still on its way there: the hourly look takes it out
+    if (!p.postiz_id) continue
+    try { await ask(`/posts/${encodeURIComponent(p.postiz_id)}`, { method: 'DELETE' }) } catch { break }
+    await db.from('marketing_posts').update({ state: 'cancelled', error: null, checked_at: new Date().toISOString() }).eq('id', p.id)
+    left--
+  }
+  return left
+}
+
 export async function channels(): Promise<Channel[]> {
   return channelsOf(await ask('/integrations'), COMMUNITY_NAME)
 }
@@ -43,6 +74,7 @@ export async function channels(): Promise<Channel[]> {
 export async function schedule(by: string, assetId: string, channelId: string, at: Date, choice: Choice, planId?: string) {
   if (!(at.getTime() > Date.now() + 4 * 60_000)) throw new Said('Choose a time at least five minutes from now.')
   if (at.getTime() > Date.now() + 366 * 86_400_000) throw new Said('That is more than a year away.')
+  if (!await postingOn()) throw new Said(OFF)
   const db = createServiceClient()
   const [{ data }, list] = await Promise.all([db.from('marketing_assets').select('id, name, path, bytes, caption, status, reason').eq('id', assetId).maybeSingle(), channels()])
   const a = data as Pick<Asset, 'id' | 'name' | 'path' | 'bytes' | 'caption' | 'status' | 'reason'> | null
@@ -71,6 +103,8 @@ export async function schedule(by: string, assetId: string, channelId: string, a
     const said = choice.story ? '' : wordsFor(channel.platform, a.caption), hosts = GROWTH?.hosts ?? []
     const link = GROWTH ? await linkForPost({ post_id: row.id, name: a.name, target: pageIn(a.caption ?? '', hosts) ?? GROWTH.site, source: channel.platform.split('-')[0], campaign: a.reason }, by) : null
     const words = link && !choice.story ? withLink(channel.platform, said, shortUrl(process.env.NEXT_PUBLIC_APP_URL || '', link.code), hosts, longest(channel.platform)) : said
+    // It may have been turned off while the file went over
+    if (!await postingOn()) throw new Said(OFF)
     sent = true
     const made = await ask('/posts', { method: 'POST', body: JSON.stringify({
       type: 'schedule', date: at.toISOString(), shortLink: false, tags: [],
@@ -84,7 +118,7 @@ export async function schedule(by: string, assetId: string, channelId: string, a
     // Once it was on its way and no answer came, it may be there: never tried again by itself
     const why = sent ? UNSURE : e instanceof Said ? e.message : 'Postiz didn’t answer. Try again.'
     if (!(e instanceof Said)) console.error('postiz schedule', e instanceof Error ? e.message : e)
-    await db.from('marketing_posts').update({ state: 'error', error: why }).eq('id', row.id)
+    await db.from('marketing_posts').update(why === OFF ? { state: 'cancelled' } : { state: 'error', error: why }).eq('id', row.id)
     throw new Said(why)
   }
 }
@@ -94,6 +128,7 @@ export async function schedule(by: string, assetId: string, channelId: string, a
  * that moved or is off, nobody said yes to that. A place that has it already is left alone, so a second try only adds what is missing
  */
 export async function schedulePlanned(by: string, id: string) {
+  if (!await postingOn()) throw new Said(OFF)
   const db = createServiceClient()
   const { data: found } = await (db as unknown as SupabaseClient).from('marketing_plan').select('*').eq('id', id).maybeSingle()
   const row = found as PlanRow | null

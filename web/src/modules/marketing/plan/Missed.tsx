@@ -12,6 +12,7 @@ import { causeOf, effects, hm, nextDay, STAND, topicFields, type Cause, type Ctx
 /** What stood in the way, in words */
 export function CauseLine({ cause }: { cause: Cause }) {
   switch (cause) {
+    case 'off': return <>Automated posting was off, so nothing went out.</>
     case 'refused': return <>Postiz or the channel refused it.</>
     case 'late': return <>Postiz hasn’t said that it went out. Look at the channel itself first, so it doesn’t go twice.</>
     case 'chosen': return <>The plan suggested it, and nobody chose it in time.</>
@@ -62,7 +63,7 @@ export function LostList({ lost, postiz, onOpen }: { lost: ReturnType<typeof los
 }
 
 /** In the post itself: why, what it means, and what to do now */
-export function Lost({ i, at, ctx, now, team, admin, postiz }: { i: Item; at: Stand; ctx: Ctx; now: string } & Viewer) {
+export function Lost({ i, at, ctx, now, team, admin, postiz, posting: goes }: { i: Item; at: Stand; ctx: Ctx; now: string } & Viewer) {
   const router = useRouter()
   const best = nextDay(i, ctx, now), es = effects(i, ctx, now), today = now.slice(0, 10)
   const [day, setDay] = useState(best?.day ?? ''), [time, setTime] = useState(best?.at ?? hm(i.slot.at))
@@ -78,7 +79,7 @@ export function Lost({ i, at, ctx, now, team, admin, postiz }: { i: Item; at: St
     let why = e?.message ?? ''
     if (!e && p.what === 'move' && again) {
       const yes = await api().rpc('marketing_plan_yes', { p_items: [{ day, slot: i.slot.id, asset_id: i.asset!.id, caption: i.asset!.caption ?? '' }] })
-      why = yes.error?.message ?? (postiz ? await posting({ action: 'plan', id: data as string }) ?? '' : '')
+      why = yes.error?.message ?? (goes ? await posting({ action: 'plan', id: data as string }) ?? '' : '')
     }
     setBusy(false); setError(why)
     router.refresh()

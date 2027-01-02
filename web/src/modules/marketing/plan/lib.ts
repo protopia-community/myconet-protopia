@@ -170,13 +170,22 @@ export interface Item {
   changed: 'moved' | 'gone' | null
   /** What was decided about it after it didn't go out */
   missed?: Missed | null
+  /** Automated posting was off when its time came: nothing was meant to go out */
+  off?: boolean
 }
 /** marketing_missed (instance migration 20270529900000), with where a moved one is now */
 export interface Missed { plan_id: string; what: 'moved' | 'by_hand' | 'let_go'; url: string | null; to: { day: string; at: string | null } | null }
 /** The plan went live during 1 January 2027: what it would have suggested before that was never missed */
 export const PLAN_SINCE = '2027-01-02'
 
+/** marketing_posting (instance migration 20270530900000) */
+export interface Turned { at: string; is_on: boolean }
+/** Was the automated posting on at that hour? */
+export const wasOn = (turned: Turned[] | undefined, at: string) => !turned || !!turned.filter(t => t.at <= at).at(-1)?.is_on
+
 export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null })[]; program: Program; results: Result[]; missed?: Missed[]
+  /** When the automated posting was turned on and off, on the community's clock, oldest first. Empty: always off. Left out: on */
+  posting?: Turned[]
   /** The community's day and hour, "2027-01-04T08:00": what passed without going out is free to be suggested again */
   now?: string }
 
@@ -220,6 +229,7 @@ export function plan(days: string[], c: Ctx): Item[] {
   for (const day of days) for (const slot of slots) {
     const row = c.rows.find(r => r.day === day && r.slot === slot.id) ?? null
     const base = { day, slot, row, at: hm(row?.at ?? slot.at), platforms: row?.platforms ?? slot.platforms, posts: row ? c.posts.filter(p => p.plan_id === row.id && p.state !== 'cancelled') : [], missed: row ? c.missed?.find(m => m.plan_id === row.id) ?? null : null }
+    if (!wasOn(c.posting, `${day}T${base.at}`)) Object.assign(base, { off: true })
     const asset = row?.asset_id ? c.assets.find(a => a.id === row.asset_id) ?? null : null
     if (row && (row.topic || asset || row.state === 'skipped')) {
       out.push({ ...base, ...topicOf(row, c.program), asset, suggested: false })
@@ -278,14 +288,14 @@ export const goesTo = (i: Pick<Item, 'platforms' | 'asset'>) => i.asset ? i.plat
 
 // ── Where each one stands ────────────────────────────────────────────────────
 
-export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed' | 'gap' | 'late' | 'moved' | 'let_go' | 'before'
+export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed' | 'gap' | 'late' | 'moved' | 'let_go' | 'before' | 'off'
 export const STAND: Record<Stand, { label: string; tone: 'neutral' | 'good' | 'attention' | 'bad' }> = {
   posted: { label: 'Posted', tone: 'neutral' }, problem: { label: 'Didn’t go', tone: 'bad' }, scheduled: { label: 'Scheduled', tone: 'good' },
   changed: { label: 'The plan changed', tone: 'bad' }, yes: { label: 'Approved', tone: 'good' }, ask: { label: 'Needs a yes', tone: 'attention' },
   people: { label: 'Ask who’s in it', tone: 'attention' }, words: { label: 'Needs words', tone: 'attention' }, file: { label: 'Still to make', tone: 'neutral' },
   skipped: { label: 'No post', tone: 'neutral' }, missed: { label: 'Didn’t go out', tone: 'bad' },
   gap: { label: 'Not chosen in time', tone: 'neutral' }, late: { label: 'Not sure it went', tone: 'attention' }, moved: { label: 'Moved', tone: 'neutral' }, let_go: { label: 'Let go', tone: 'neutral' },
-  before: { label: 'Before the plan', tone: 'neutral' },
+  before: { label: 'Before the plan', tone: 'neutral' }, off: { label: 'Posting was off', tone: 'neutral' },
 }
 
 /** `now`: the community's day and hour, "2027-01-04T08:00" */
@@ -297,7 +307,7 @@ export function stand(i: Item, now: string): Stand {
   if (i.posts.length && minutes(now) - minutes(`${i.day}T${i.at}`) > 60) return 'late'
   if (i.posts.length) return i.changed ? 'changed' : 'scheduled'
   if (i.row?.state === 'skipped') return 'skipped'
-  if (`${i.day}T${i.at}` < now) return !i.suggested ? 'missed' : i.day < PLAN_SINCE ? 'before' : 'gap'
+  if (`${i.day}T${i.at}` < now) return i.suggested && i.day < PLAN_SINCE ? 'before' : i.off ? 'off' : i.suggested ? 'gap' : 'missed'
   if (i.changed && i.row) return 'changed'
   if (!i.asset) return 'file'
   if (!goesTo(i).length) return 'file'
@@ -310,6 +320,13 @@ const minutes = (t: string) => Date.parse(`${t}:00Z`) / 60_000
 export const isOpen = (s: Stand) => s === 'missed' || s === 'problem' || s === 'gap' || s === 'late'
 /** Ready: nobody has to do anything any more */
 export const isReady = (s: Stand) => s === 'posted' || s === 'scheduled' || s === 'yes'
+
+/** Approved, still ahead and not in the schedule yet, the next one first: what goes in when automated posting is turned on. What's over never does */
+export function ahead(c: Ctx, now: string): (PlanRow & { at: string })[] {
+  return c.rows.filter(r => r.state === 'yes' && !c.posts.some(p => p.plan_id === r.id && p.state !== 'cancelled'))
+    .map(r => ({ ...r, at: hm(r.at ?? c.slots.find(s => s.id === r.slot)?.at ?? '00:00') }))
+    .filter(r => minutes(`${r.day}T${r.at}`) - minutes(now) > 5).sort((a, b) => `${a.day}${a.at}`.localeCompare(`${b.day}${b.at}`))
+}
 
 /** What the yes is about: the post exactly as it is on the page */
 export const yesTo = (i: Item) => ({
@@ -326,9 +343,10 @@ export function helps(i: Item, steps: PlanStep[]): PlanStep | null {
 
 // ── What didn't go out ───────────────────────────────────────────────────────
 
-export type Cause = 'refused' | 'late' | 'changed' | 'file' | 'words' | 'people' | 'yes' | 'channels' | 'schedule' | 'chosen'
+export type Cause = 'off' | 'refused' | 'late' | 'changed' | 'file' | 'words' | 'people' | 'yes' | 'channels' | 'schedule' | 'chosen'
 /** What stood in the way: the first thing that was still missing when its time came */
 export function causeOf(i: Item, at: Stand, postiz: boolean): Cause {
+  if (at === 'off') return 'off'
   if (at === 'problem') return 'refused'
   if (at === 'late') return 'late'
   if (at === 'gap') return 'chosen'

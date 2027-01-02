@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Asset, Folder } from '../assets.ts'
 import type { Post } from '../postiz.ts'
-import { causeOf, closed, dayProgram, effects, fit, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, weekOf, yesTo, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
+import { ahead, causeOf, closed, dayProgram, effects, fit, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, wasOn, weekOf, yesTo, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
 
 // Monday 4 January 2027
 const MON = '2027-01-04', NOW = '2027-01-04T06:00'
@@ -200,4 +200,23 @@ test('what matters comes by itself, the rest is a number', () => {
   const ok = { ...c, rows: [row(), row({ id: 'r2', day: '2027-01-12', topic_kind: 'year', topic_id: 'y', topic: 'Maker month', topic_mark: markOf.year(p.years[0]), asset_id: 'a3' })] }
   assert.equal(lostOnes(plan(lately(now.slice(0, 10)), ok), ok, now).gaps.length, 0)
   assert.equal(lately('2027-01-04')[0], '2027-01-02')
+})
+
+test('while automated posting is off nothing is missed', () => {
+  const off = ctx({ rows: [row({ state: 'yes' })], now: LATER, posting: [] }), i = of(off).auto
+  assert.equal(stand(i, LATER), 'off'); assert.equal(causeOf(i, 'off', true), 'off')
+  assert.deepEqual(lostOnes(plan(lately(TUE), off), off, LATER), { loud: [], gaps: [], rest: 0 })
+  // Turned on after its time: still not missed. Turned on before it: missed
+  const at = (posting: Ctx['posting']) => stand(of({ ...off, posting }).auto, LATER)
+  assert.equal(at([{ at: `${MON}T08:01`, is_on: true }]), 'off')
+  assert.equal(at([{ at: `${MON}T07:00`, is_on: true }]), 'missed')
+  assert.equal(at([{ at: `${MON}T06:00`, is_on: true }, { at: `${MON}T07:00`, is_on: false }]), 'off')
+  assert.ok(!wasOn([], NOW) && wasOn(undefined, NOW))
+  // What is ahead looks as it always does
+  assert.equal(stand(of({ ...off, now: NOW }).auto, NOW), 'yes')
+})
+test('turning it on never sends what is over', () => {
+  const r = (id: string, day: string, over: Partial<PlanRow> = {}) => row({ id, day, state: 'yes', ...over })
+  const c = ctx({ rows: [r('b', '2027-01-07'), r('old', MON), r('a', TUE, { at: '18:00' }), r('open', '2027-01-08', { state: 'open' }), r('now', TUE, { at: LATER.slice(11) }), r('in', '2027-01-09')], posts: [{ plan_id: 'in', state: 'scheduled' } as Ctx['posts'][number]] })
+  assert.deepEqual(ahead(c, LATER).map(x => x.id), ['a', 'b'])
 })

@@ -18,10 +18,10 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 type Change = Partial<Pick<Asset, 'name' | 'caption' | 'status' | 'posted_where' | 'posted_on' | 'public_link' | 'folder_id' | 'reason' | 'uses'>>
 
 /** One file: see it, take it, its words, and what happened to it */
-export default function AssetDialog({ asset: a, folders, posts, postiz, offered, team, mine, onClose }: {
+export default function AssetDialog({ asset: a, folders, posts, postiz, posting, offered, team, mine, onClose }: {
   asset: Asset; folders: Folder[]
   /** Where this one was put in the posting schedule */
-  posts: Post[]; postiz: boolean; offered: string[]; team: boolean; mine: boolean; onClose: () => void
+  posts: Post[]; postiz: boolean; posting: boolean; offered: string[]; team: boolean; mine: boolean; onClose: () => void
 }) {
   const router = useRouter()
   const mayEdit = team || mine
@@ -91,7 +91,7 @@ export default function AssetDialog({ asset: a, folders, posts, postiz, offered,
           <Button type="submit" disabled={busy}>Save</Button>
         </form>
       )}
-      <PostingPlan asset={a} posts={posts} on={postiz} team={team} />
+      <PostingPlan asset={a} posts={posts} on={postiz} posting={posting} team={team} />
       {said && <p className="mkt-hint" role="status">{said}</p>}
       {error && <p className="v4-error-box" role="alert">{error}</p>}
 

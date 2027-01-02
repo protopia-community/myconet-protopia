@@ -14,10 +14,10 @@ import { tileIcon, useSigned } from './files'
 import PlanTabs from './plan/PlanTabs'
 import './marketing.css'
 
-export interface Props { folders: Folder[]; assets: Asset[]; posts: Post[]; postiz: boolean; team: boolean; userId: string; openFolder: string | null; openAsset: string | null }
+export interface Props { folders: Folder[]; assets: Asset[]; posts: Post[]; postiz: boolean; posting: boolean; team: boolean; userId: string; openFolder: string | null; openAsset: string | null }
 
 /** Folders, what is in them, and one search over everything. Which folder is open is in the address, so Back works */
-export default function MarketingView({ folders, assets, posts, postiz, team, userId, openFolder, openAsset }: Props) {
+export default function MarketingView({ folders, assets, posts, postiz, posting: goes, team, userId, openFolder, openAsset }: Props) {
   const router = useRouter()
   const params = useSearchParams()
   const [typed, setTyped] = useState('')
@@ -132,7 +132,7 @@ export default function MarketingView({ folders, assets, posts, postiz, team, us
       {folderForm && <FolderDialog folder={folderForm === 'edit' ? folder : null} inside={folderForm === 'new' ? (folder?.parent_id ? up : folder) : null}
         empty={!!folder && !inside.length && !assets.some(a => a.folder_id === folder.id)}
         onClose={to => { setFolderForm(null); if (to !== undefined) { go({ folder: to }); router.refresh() } }} />}
-      {asset && <AssetDialog key={asset.id} asset={asset} folders={folders} posts={posts.filter(p => p.asset_id === asset.id)} postiz={postiz} offered={reasons(assets, true)} team={team} mine={asset.created_by === userId}
+      {asset && <AssetDialog key={asset.id} asset={asset} folders={folders} posts={posts.filter(p => p.asset_id === asset.id)} postiz={postiz} posting={goes} offered={reasons(assets, true)} team={team} mine={asset.created_by === userId}
         onClose={() => go({ asset: null, folder: folder?.id ?? (openAsset === asset.id ? asset.folder_id : null) }, true)} />}
     </div>
   )

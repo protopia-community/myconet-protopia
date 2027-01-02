@@ -25,6 +25,11 @@ What the community posts and prints, in folders. Route: `/marketing` (menu › W
 Instance migration `20270417900000`. Off until the server secret `POSTIZ_API_KEY` is set; then **Schedule a post** shows on
 approved files, for the team.
 
+- **One switch** (`marketing_posting`, instance migration `20270530900000`; `plan/PostingSwitch.tsx`): automated posting is off until an admin turns
+  it on in the plan, also once the key is there, and when it can't be read. Off: everything is planned and approved as usual, nothing is handed to
+  Postiz (`postiz-server.ts › postingOn`), and what waited there is taken out (`takeAllOut`; the hourly look finishes what didn't work).
+  Its history tells a missed post from one whose time passed while it was off (`plan/lib.ts › wasOn`). Turning it on puts the approved posts
+  still ahead in the schedule (`ahead`), never what is over.
 - **Channels:** only those in the Postiz group with the community's name (`postiz.ts › channelsOf`). One Postiz workspace can
   hold other people's channels: they are neither shown nor accepted.
 - **Going in** (`postiz-server.ts › schedule`): written in `marketing_posts` first, then Postiz fetches the file from an address

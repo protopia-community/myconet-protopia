@@ -13,6 +13,7 @@ import { tileIcon, useSigned } from '../files'
 import { reasons } from '../assets'
 import PlanTabs from './PlanTabs'
 import { LostList } from './Missed'
+import PostingSwitch from './PostingSwitch'
 import PostDialog from './PostDialog'
 import SlotsDialog from './SlotsDialog'
 import { dayProgram, goesTo, helps, isOpen, isReady, sumOf, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type lostOnes, type Result, type Stand, type Why } from './lib'
@@ -21,7 +22,11 @@ import './plan.css'
 
 export const api = () => createClient() as unknown as SupabaseClient
 
-export interface Viewer { team: boolean; admin: boolean; userId: string; postiz: boolean }
+export interface Viewer { team: boolean; admin: boolean; userId: string
+  /** Our channels are connected */
+  postiz: boolean
+  /** …and the automated posting is on */
+  posting: boolean }
 export interface Person { id: string; name: string }
 
 /** Why a post is about this, in words */
@@ -50,7 +55,7 @@ function together(ctx: Ctx, i: Item) {
 }
 
 /** These don't count as posts to get ready */
-const QUIET: Stand[] = ['skipped', 'before', 'moved', 'let_go']
+const QUIET: Stand[] = ['skipped', 'before', 'moved', 'let_go', 'off']
 
 /** One after the other: each is a file to hand over and a post per place */
 async function send(ids: string[]): Promise<string> {
@@ -82,17 +87,18 @@ export default function PlanView({ monday, now, items, lost, ctx, people, ...me 
     setBusy(true); setError('')
     const { data, error: e } = await api().rpc('marketing_plan_yes', { p_items: list.map(yesTo) })
     let why = e ? e.message : ''
-    if (!e && me.postiz) why = await send(data as string[])
+    if (!e && me.posting) why = await send(data as string[])
     setBusy(false); setError(why)
     router.refresh()
     return !why
   }
-  async function hand(list: Item[]) {
+  async function run(act: () => Promise<string>) {
     setBusy(true); setError('')
-    setError(await send(list.map(i => i.row!.id)))
+    setError(await act())
     setBusy(false)
     router.refresh()
   }
+  const hand = (list: Item[]) => run(() => send(list.map(i => i.row!.id)))
   const week = (d: string) => `/marketing/plan?week=${d}`
 
   return (
@@ -109,11 +115,11 @@ export default function PlanView({ monday, now, items, lost, ctx, people, ...me 
           {(today < monday || today > sunday) && <Link className="pln-now" href="/marketing/plan" prefetch={false}>This week</Link>}
         </span>
         <span className="pln-count" role="status"><b>{ready.length} of {counted.length}</b> posts ready</span>
-        {me.admin && asks.length > 0 && <Button icon="check" disabled={busy} onClick={() => { if (window.confirm(`Say yes to ${plural(asks.length, 'post')}, as they are here?${me.postiz ? ' They go into the schedule at their times.' : ''}${noted(asks).map(n => `\n\n${n}`).join('')}`)) void yes(asks) }}>{busy ? 'Saving…' : `Say yes to ${plural(asks.length, 'post')}`}</Button>}
-        {me.team && me.postiz && waiting.length > 0 && <Button variant="secondary" icon="calendar" disabled={busy} onClick={() => { if (window.confirm([`Put ${plural(waiting.length, 'approved post')} in the schedule?`, ...noted(waiting)].join('\n\n'))) void hand(waiting) }}>{busy ? 'Sending to Postiz…' : `Put ${plural(waiting.length, 'approved post')} in the schedule`}</Button>}
+        {me.admin && asks.length > 0 && <Button icon="check" disabled={busy} onClick={() => { if (window.confirm(`Say yes to ${plural(asks.length, 'post')}, as they are here?${me.posting ? ' They go into the schedule at their times.' : ''}${noted(asks).map(n => `\n\n${n}`).join('')}`)) void yes(asks) }}>{busy ? 'Saving…' : `Say yes to ${plural(asks.length, 'post')}`}</Button>}
+        {me.team && me.posting && waiting.length > 0 && <Button variant="secondary" icon="calendar" disabled={busy} onClick={() => { if (window.confirm([`Put ${plural(waiting.length, 'approved post')} in the schedule?`, ...noted(waiting)].join('\n\n'))) void hand(waiting) }}>{busy ? 'Sending to Postiz…' : `Put ${plural(waiting.length, 'approved post')} in the schedule`}</Button>}
       </div>
       {error && <p className="v4-error-box" role="alert">{error}</p>}
-      {!me.postiz && me.team && <p className="pln-note"><Icon name="info" size={20} /><span>Our channels aren’t connected to the portal yet, so approved posts wait here.{waiting.length > 0 && <> The first one is due on {fmtDate(waiting[0].day, 'weekday')} at {waiting[0].at}, and only goes out by itself once they are.</>}</span></p>}
+      {me.team && <PostingSwitch ctx={ctx} now={now} {...me} disabled={busy} onSend={ids => run(() => send(ids))} />}
       {me.team && lost && <LostList lost={lost} postiz={me.postiz} onOpen={i => setOpen(keyOf(i))} />}
       {me.team && <Serves ctx={ctx} items={items} />}
 

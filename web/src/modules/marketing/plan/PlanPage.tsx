@@ -4,7 +4,7 @@ import { isAdmin } from '@/core/lib/roles'
 import { EmptyState, PageHeader } from '@/core/components/v4'
 import { isMarketingTeam } from '../assets'
 import { postizOn } from '../postiz-server'
-import { lately, lostOnes, mondayOf, plan, plus, weekOf } from './lib'
+import { lately, lostOnes, wasOn, mondayOf, plan, plus, weekOf } from './lib'
 import { loadPlan, onOurClock } from './server'
 import PlanView from './PlanView'
 
@@ -24,7 +24,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const [ctx, people] = await Promise.all([loadPlan(supabase, monday, plus(monday, 6), team), supabase.from('user_profiles').select('id, first_name, username').eq('approved', true).order('first_name')])
   if (!ctx) return <div className="v4-page">{title}<EmptyState icon="calendar" title="Not ready yet" text="Try again in a few minutes." /></div>
   return (
-    <PlanView key={monday} monday={monday} now={now} items={plan(weekOf(monday), ctx)} lost={team && monday === first ? lostOnes(plan(lately(today), ctx), ctx, now) : null} ctx={ctx} team={team} admin={isAdmin(role)} userId={user.id} postiz={postizOn()}
+    <PlanView key={monday} monday={monday} now={now} items={plan(weekOf(monday), ctx)} lost={team && monday === first ? lostOnes(plan(lately(today), ctx), ctx, now) : null} ctx={ctx} team={team} admin={isAdmin(role)} userId={user.id} postiz={postizOn()} posting={postizOn() && wasOn(ctx.posting, now)}
       people={(people.data ?? []).map(p => ({ id: p.id, name: p.first_name || p.username || '' })).filter(p => p.name)} />
   )
 }

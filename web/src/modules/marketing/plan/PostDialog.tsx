@@ -20,7 +20,7 @@ const FOLDER = 'From people here'
 type Change = Record<string, unknown>
 
 /** One post of one day: what it's about, its picture or clip and words, its hour and places, and the yes */
-export default function PostDialog({ item: i, at, ctx, people, now, team, admin, userId, postiz, saving, failed, onYes, onHand, onClose }: {
+export default function PostDialog({ item: i, at, ctx, people, now, team, admin, userId, postiz, posting: goes, saving, failed, onYes, onHand, onClose }: {
   item: Item; at: Stand; ctx: Ctx; people: Person[]; now: string; saving: boolean; failed: string
   onYes: () => Promise<boolean>; onHand: () => Promise<void>; onClose: () => void
 } & Viewer) {
@@ -86,13 +86,13 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
   return (
     <ModalShell title={<>{fmtDate(i.day, 'weekday')}, {i.at} · {i.slot.name}</>} onClose={onClose} maxWidth={640}>
       {at === 'changed' && <p className="v4-error-box" role="alert">{i.changed === 'gone' ? `“${i.topic?.title}” isn’t on any more.` : `“${i.topic?.title}” was moved since this was planned.`} {locked ? 'Take it off the schedule if it no longer fits.' : 'Choose what it’s about again, then say yes once more.'}</p>}
-      {isOpen(at) && <Lost key={`${i.day}/${i.slot.id}`} i={i} at={at} ctx={ctx} now={now} team={team} admin={admin} userId={userId} postiz={postiz} />}
+      {(isOpen(at) || at === 'off') && <Lost key={`${i.day}/${i.slot.id}`} i={i} at={at} ctx={ctx} now={now} team={team} admin={admin} userId={userId} postiz={postiz} posting={goes} />}
       {i.missed && <Decided i={i} team={team} />}
       {a && at !== 'skipped' && (
         <div className="mkt-show">{kindOf(a.path) === 'video' ? <video src={src ?? undefined} controls playsInline preload="metadata" /> : src && <img src={src} alt={a.name} />}</div>
       )}
       <p className="mkt-hint pln-line"><Result tone={STAND[at].tone} icon={null}>{STAND[at].label}</Result>{goesTo(i).map(p => PLATFORM_NAMES[p]).join(', ')}{maker && <span>{maker} makes it</span>}</p>
-      {at === 'yes' && !postiz && <p className="mkt-hint">It goes into the schedule once our channels are connected.</p>}
+      {at === 'yes' && !goes && <p className="mkt-hint">It goes out at its time once automated posting is on.</p>}
       {mayWrite ? <label className="v4-field pln-write"><span>Words that go with it{at === 'yes' && <small>changing them asks for a new yes</small>}</span>
         <textarea key={a!.id} className="v4-input" rows={a!.caption ? 5 : 3} maxLength={3000} defaultValue={a!.caption ?? ''} onBlur={e => void write(e.target.value)} /></label>
         : a && at !== 'skipped' && a.caption && <p className="mkt-words pln-caption" translate="no">{a.caption}</p>}
@@ -109,7 +109,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
 
       <div className="mkt-do">
         {admin && at === 'ask' && <Button icon="check" disabled={working} onClick={() => void onYes()}>{saving ? 'Saving…' : 'Say yes to it'}</Button>}
-        {team && at === 'yes' && postiz && <Button icon="calendar" disabled={working} onClick={() => void onHand()}>{saving ? 'Sending to Postiz…' : 'Put it in the schedule'}</Button>}
+        {team && at === 'yes' && goes && <Button icon="calendar" disabled={working} onClick={() => void onHand()}>{saving ? 'Sending to Postiz…' : 'Put it in the schedule'}</Button>}
         {mayAdd && <label className={`v4-btn v4-btn--${a ? 'secondary' : 'primary'} pln-up`}><Icon name="upload" size={16} /><span>{a ? 'Another photo or clip' : 'Add a photo or clip'}</span><input type="file" accept={ACCEPT} disabled={working} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f) }} /></label>}
         {mayPlan && at !== 'skipped' && <Button variant="secondary" icon="image" disabled={working} onClick={() => setPicking(!picking)}>Choose from our assets</Button>}
         {mayPlan && at !== 'skipped' && a && !i.suggested && <Button variant="quiet" disabled={working} onClick={() => save({ asset_id: '' })}>Take the picture out</Button>}

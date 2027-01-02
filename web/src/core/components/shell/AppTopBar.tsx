@@ -14,6 +14,7 @@ import { COMMUNITY_NAME } from '@/core/lib/instance'
 import { useBranding } from '@/core/components/BrandingProvider'
 import TopBarSearch from '@/core/components/shell/TopBarSearch'
 import BellPanel from '@/core/components/shell/BellPanel'
+import { AssistantButton } from '@/modules/assistant/Assistant'
 import { profileDetailsOf } from '@/core/lib/public-profile'
 import { initials } from '@/core/lib/format'
 import { pausePush } from '@/modules/chat/push-client'
@@ -147,6 +148,8 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     if (!main) return
     const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
     const mark = () => {
+      // Another page is already on screen, and its own turn comes next: don't write the last one's name over it
+      if (window.location.pathname !== pathname) return
       // Outside the menu, the page's own heading (PageHeader's h1) names it in the bar
       const own = pageTitle ? null : main.querySelector<HTMLHeadingElement>('h1.v4-ph__title')
       const name = pageTitle || own?.textContent?.trim() || COMMUNITY_NAME
@@ -319,6 +322,7 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
 
       {/* Right */}
       <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto', flexShrink: 0 }}>
+        <AssistantButton />
         <LanguagePicker signedIn={isIn} />
         {/* Bell: what needs you and recent activity (BellPanel) */}
         {user && role && <BellPanel userId={user.id} role={role} />}

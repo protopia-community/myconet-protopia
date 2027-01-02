@@ -1,6 +1,6 @@
 # Growth: people in and out, where they come from, tracked links
 
-`/growth`, for admins and circle leads. One read, `public.growth_now()`: sums only, never a name.
+`/performance`, for admins and circle leads (`/growth` until 2 January 2027, which opens it). On top, marketing and sales at a glance (`Glance.tsx`); money only for admins. One read, `public.growth_now()`: sums only, never a name.
 
 - **A tracked link** is six letters and figures. Short address `/go/<code>` (counts it, then sends on with the UTM tags), or the page's own address with
   the tags on it. The code is `utm_content` everywhere, so it is the one thing that travels. On WhatsApp it is in the message: `(via k7m2pq)`.

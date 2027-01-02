@@ -20,7 +20,9 @@ export const POST_SELECT = 'id, asset_id, channel_id, channel_name, platform, po
 export const waits = (p: Pick<Post, 'state'>) => p.state === 'sending' || p.state === 'scheduled' || p.state === 'held'
 
 export interface Channel { id: string; name: string; platform: string; ready: boolean }
-export interface Choice { story: boolean; ai: boolean }
+export interface Choice { story: boolean; ai: boolean
+  /** An Instagram trial reel: only people who don't follow us see it, until someone shares it with everyone in Instagram itself */
+  trial?: boolean }
 
 /** The platforms a file can go to from here: how long its words may be, whether it takes a picture, a clip or both */
 const PLATFORMS: Record<string, { label: string; max: number; takes: 'both' | 'video' }> = {
@@ -60,8 +62,15 @@ export function wordsFor(platform: string, caption: string | null): string {
   return caption.split('\n').filter(l => !TAG_LINE.test(l)).map(l => l.replace(TAGS_AFTER, '').replace(TAG_INSIDE, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+/** What one place gets instead of the words everywhere (marketing_assets.words); `youtube_title` is the video's title there */
+export type ChannelWords = Record<string, string>
+/** What goes out on this platform: its own words, or those for everywhere */
+export const wordsOn = (platform: string, a: { caption: string | null; words?: ChannelWords | null }) => wordsFor(platform, a.words?.[platform.split('-')[0]] ?? a.caption)
+export const YOUTUBE_TITLE = 100
+export const titleOn = (a: { name: string; words?: ChannelWords | null }) => (a.words?.youtube_title || a.name).slice(0, YOUTUBE_TITLE)
+
 /** Why this file can't go to this channel, in words, or null. `ending` is the file's: jpg, png, mp4… */
-export function whyNot(platform: string, a: { ending: string; bytes: number; caption: string | null }, story: boolean): string | null {
+export function whyNot(platform: string, a: { ending: string; bytes: number; caption: string | null; words?: ChannelWords | null }, story: boolean): string | null {
   const p = PLATFORMS[platform]
   if (!p) return 'This channel can’t be used from here.'
   const video = a.ending === 'mp4'
@@ -69,7 +78,7 @@ export function whyNot(platform: string, a: { ending: string; bytes: number; cap
   if (p.takes === 'video' && !video) return `${p.label} only takes clips.`
   if (!video && a.bytes > 10 * 1024 * 1024) return 'A picture can be 10 MB at most.'
   if (story && !hasStory(platform)) return 'Only Instagram has stories here.'
-  if (!story && wordsFor(platform, a.caption).length > p.max) return `Its words are too long for ${p.label}: ${p.max} characters at most.`
+  if (!story && wordsOn(platform, a).length > p.max) return `Its words are too long for ${p.label}: ${p.max} characters at most.`
   return null
 }
 
@@ -78,6 +87,7 @@ export function settingsFor(platform: string, name: string, video: boolean, c: C
   const ai = c.ai && hasAiLabel(platform, video)
   const s: Record<string, unknown> = { __type: platform }
   if (hasStory(platform)) s.post_type = c.story ? 'story' : 'post'
+  if (c.trial && video && hasStory(platform)) { s.is_trial_reel = true; s.graduation_strategy = 'MANUAL' }
   if (platform === 'youtube') { s.title = name.slice(0, 100); s.type = 'public'; s.selfDeclaredMadeForKids = 'no' }
   if (platform === 'tiktok') {
     // Our own place is what we show: TikTok wants that said (brand_organic_toggle)

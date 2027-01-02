@@ -10,7 +10,7 @@ import { moduleOn } from '@/core/lib/modules'
 import { isAdmin, isCircleAdmin, isJoiningOrAbove } from '@/core/lib/roles'
 import { fits, mayOpen, PLACES, WORDS } from '@/core/lib/places'
 import { COMMUNITY_NAME } from '@/core/lib/instance'
-import { ASK_EVENT } from '@/modules/assistant/AssistantChat'
+import { ASK_EVENT } from '@/core/lib/agent-context'
 import { LISTED } from '@/core/lib/listed'
 import { fmtDate } from '@/core/lib/format'
 import { tr } from '@/core/i18n/current'
@@ -34,7 +34,7 @@ const fit = (name: string, words: string, term: string) => Math.max(fits(name, w
 function pagesFor(term: string, role: string): Hit[] {
   const can = { team: isCircleAdmin(role), admin: isAdmin(role) }
   // Bookings and Data gaps let in admins (and the hospitality lead, who has them in the menu); the Inbox and Money admins only
-  const own = MENU.filter(i => (!i.admin || can.team) && (can.admin || !['inbox', 'money', 'bookings', 'gaps'].includes(i.key)))
+  const own = MENU.filter(i => (!i.admin || can.team) && (can.admin || !['inbox', 'sales', 'bookings', 'gaps'].includes(i.key)))
     .map(i => ({ name: i.name, href: i.href, under: i.under, fit: fit(i.name, WORDS[i.key] ?? '', term) + .5 }))
   const inner = PLACES.filter(p => mayOpen(p.who, can) && (!p.module || moduleOn(p.module)))
     .map(p => ({ name: p.name, href: p.href, under: p.under, fit: fit(p.name, p.words ?? '', term) }))

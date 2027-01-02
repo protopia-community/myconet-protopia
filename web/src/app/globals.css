@@ -447,9 +447,8 @@ select:not([multiple]):not([size])::-ms-expand { display: none; }
   }
 }
 
-/* Reserve space so the fixed "Ask Protopia" bubble never covers the footer
-   or the last of the page content. */
-.app-shell-layout main { padding-bottom: 84px; }
+/* Air under the last of the page */
+.app-shell-layout main { padding-bottom: 24px; }
 .app-shell-layout main:has(.blueprint-shell-wrapper) { padding-bottom: 0; }
 
 /* ─── Mobile layout utilities ───────────────────────────────────── */
@@ -812,9 +811,8 @@ a:has(.dash-stat-card--link):hover .dash-stat-card--link {
   [data-design="v4"] .topbar-modules-btn { display: none !important; }
   [data-design="v4"] .app-shell-sidenav { height: calc(100dvh - var(--topbar-h) - var(--tabbar-h)) !important; width: min(300px, 86vw) !important; }
   [data-design="v4"] .mobile-nav-backdrop { bottom: var(--tabbar-h); }
-  [data-design="v4"] .app-shell-layout main { padding-bottom: calc(84px + var(--tabbar-h)); }
+  [data-design="v4"] .app-shell-layout main { padding-bottom: calc(24px + var(--tabbar-h)); }
   [data-design="v4"] .app-shell-layout main:has(.blueprint-shell-wrapper) { padding-bottom: var(--tabbar-h); }
-  [data-design="v4"] .assistant-dot { bottom: calc(20px + var(--tabbar-h)) !important; }
 }
 
 /* ─── v4 About {community} (modules/m04-blueprint/AboutV4.tsx) ─── */

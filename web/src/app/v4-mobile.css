@@ -111,6 +111,4 @@
   html[data-design="v4"] :is(input[type="checkbox"], input[type="radio"]):not(.no-min-height, .sr-only) { width: 22px; height: 22px; min-height: 22px; flex-shrink: 0; }
   html[data-design="v4"] label:has(> :is(input[type="checkbox"], input[type="radio"]):first-child) { min-height: 44px; align-content: center; }
   html[data-design="v4"] label:has(> :is(input[type="checkbox"], input[type="radio"]):first-child):where([class*=check], [class*=tick], .brn-check, :not([class])) { align-items: center; }
-  /* The assistant's round button never sits over something open on top of the page */
-  html[data-design="v4"] body:has(.lo-drawer, .pp, .modal-shell__dialog, .pm-dialog) .assistant-dot { display: none !important; }
 }

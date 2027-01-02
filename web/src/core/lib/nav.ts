@@ -70,14 +70,14 @@ export function menuGroups(communityName: string): MenuGroup[] {
       { key: 'order', name: 'Order of events', href: '/order', icon: 'flag', admin: true },
       // The main numbers as green, amber and red, by part and by circle (Roux, 29 Dec 2026). Team only
       { key: 'lights', name: 'Traffic lights', href: '/lights', icon: 'lights', admin: true },
-      // Who comes and leaves, where they came from and which link brought them (modules/growth; Roux, 31 Dec 2026). Team only
-      { key: 'growth', name: 'Growth', href: '/growth', icon: 'sprout', admin: true },
-      // What comes in and goes out each month, and the months ahead (modules/money; Roux, 1 Jan 2027). Admins only (MenuV4)
-      { key: 'money', name: 'Money', href: '/money', icon: 'coins', admin: true },
+      // How marketing and sales are going, who comes and leaves, where they came from and which link brought them (modules/growth; Roux, 31 Dec 2026). Team only
+      { key: 'performance', name: 'Performance', href: '/performance', icon: 'sprout', admin: true },
+      // Revenue by pillar, the tracker, money in and out and the strategy (modules/sales, modules/money; the sales lead, 2 Jan 2027). Admins only (MenuV4)
+      { key: 'sales', name: 'Sales', href: '/sales', icon: 'coins', admin: true },
       { key: 'operations', name: 'Operations', href: '/operations', icon: 'board' },
       ...(moduleOn('meetings') ? [{ key: 'meetings', name: 'Meetings', href: '/meetings', icon: 'mic' as const, joiningUp: true }] : []),
       // Posters, photos, clips and logos in folders (modules/marketing; Roux, 29 Dec 2026)
-      { key: 'marketing', name: 'Marketing assets', href: '/marketing', icon: 'image', joiningUp: true },
+      { key: 'marketing', name: 'Marketing', href: '/marketing', icon: 'image', joiningUp: true },
       { key: 'governance', name: 'Governance', href: '/governance', icon: 'scale' },
       // The living brain (Roux, 22 Dec 2026): what the portal noticed, what it learned and the numbers behind the order of events. Team only
       { key: 'brain', name: 'Living brain', href: '/brain', icon: 'brain', admin: true },

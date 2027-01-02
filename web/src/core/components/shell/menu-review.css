@@ -40,8 +40,6 @@ html[data-review] .mv4-lock.open .mv4-lockwhy { display: block; }
   html[data-review] .menu-v4 .mv4-in-tabs { display: none !important; }
   html[data-review] .menu-v4 .mv4-group:not(:has(.mv4-item:not(.mv4-in-tabs))) { display: none; }
   /* The shade covers the page and its top bar, not the tab bar (the Menu tab stays tappable) */
-  /* The assistant's round button would sit on top of the sheet */
-  html[data-review] body:has(.menu-v4.mobile-open) .assistant-dot { display: none !important; }
   html[data-review] .mobile-nav-backdrop { display: block; top: 0 !important; bottom: var(--tabbar-h) !important; background: rgba(17, 19, 23, .32) !important; backdrop-filter: none !important; }
 }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {

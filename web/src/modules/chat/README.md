@@ -38,9 +38,8 @@ A live chat for the community, in topics. On with `"chat"` in `modules` (instanc
   (`sweepFiles`, also every hour), with those whose message never came. Nothing else is deleted: all files together may take
   300 MB (`private.chat_files_most`), admins hear on Today and in the chat from 80% on, and once it's full new ones are
   refused while writing goes on. The portal doesn't listen to voice notes.
-- **Ask the assistant** (`AiRoom.tsx`, `/chat?ask`): one's own conversations with `/api/assistant`, kept in `chat_ai` and
-  `chat_ai_messages`, opened only by their owner. Every source is read with the asker's rights. Questions and answers are also
-  in Admin › Questions, as from the pop-up; the page says so.
+- **The assistant** has its own page (`/assistant`, `modules/assistant/`); the first line of the list leads there, and so does the
+  older `/chat?ask`. Its conversations are kept in `chat_ai` and `chat_ai_messages`, opened only by their owner.
 - **Notifications** (`webpush.ts`, `push-client.ts`, `public/sw.js`): Web Push with the platform's crypto. The keys are made on
   first use (`private.chat_keys`). Each person chooses per topic: every message, mentions, nothing. At most 40 devices a message.
   In the iPhone and Android app the phone shows them itself: its address is kept in `chat_push` as `fcm:<token>` and `fcm.ts`

@@ -25,7 +25,6 @@ html[data-app] .topbar { padding-top: var(--app-top); }
 @media (max-width: 768px) { html[data-app][data-review] .app-shell-sidenav.menu-v4 { max-height: calc(100dvh - var(--tabbar-h) - 64px - var(--app-top)) !important; } }
 html[data-app] :is(.lo-drawer, .pp) { padding-top: var(--app-top); }
 html[data-app] .lo-drawer { padding-bottom: calc(40px + var(--app-foot)); }
-html[data-app] .assistant-box { bottom: calc(16px + var(--app-foot)) !important; max-height: calc(100dvh - 32px - var(--app-top) - var(--app-foot)); }
 /* Pages without the portal's bars */
 html[data-app][data-review] :is(.arv, .fx, .bdgp) { padding-top: calc(24px + var(--app-top)); }
 html[data-app] .sx { padding-top: var(--app-top); }
@@ -37,7 +36,7 @@ html[data-app] .langp-corner { margin-top: var(--app-top); }
 /* A page moved up for the keyboard goes under the clock, not through it */
 html[data-app][data-keyboard]::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg, #f1f4fc); z-index: 900; }
 html[data-app] form button { scroll-margin-bottom: 12px; }
-html[data-app][data-keyboard] :is(.v4-tabbar, .assistant-dot, .chat-rule) { display: none !important; }
+html[data-app][data-keyboard] :is(.v4-tabbar, .asst-rule, .chat-rule) { display: none !important; }
 
 /* A long press belongs to text and pictures, not to buttons and bars */
 html[data-app] :is(button, summary, [role=button], .topbar, .v4-tabbar, .menu-v4, .v4-btn) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

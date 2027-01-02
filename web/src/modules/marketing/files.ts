@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/core/lib/supabase/client'
 import { fit } from '@/modules/m19-map/lib/finds'
-import { endingFor, kindOf, MAX_BYTES, MIME, sizeWords, titleFrom } from './assets'
+import { needsMp4, toMp4 } from './mp4'
+import { endingFor, kindOf, MAX_BYTES, MIME, sizeWords, titleFrom, type Folder } from './assets'
 
 const BUCKET = 'marketing'
 const HOUR = 3600
@@ -65,7 +66,8 @@ function frame(url: string): Promise<HTMLVideoElement | null> {
   })
 }
 
-type NewRow = {
+export type NewRow = {
+  caption?: string | null; ready_at?: string
   folder_id: string; name: string; path: string; small_path: string | null; bytes: number
   width: number | null; height: number | null; reason: string | null; uses: string[]
 }
@@ -73,10 +75,15 @@ type NewRow = {
 /**
  * Stores one file and a little picture for the list, and answers with its row for addRows(), or with what went wrong. A
  * photo is drawn again as a JPEG, which turns an iPhone's format into one everybody can open and drops where it was
- * taken; designs (PNG, SVG, PDF) stay as they are.
+ * taken; designs (PNG, SVG, PDF) stay as they are. A MOV or a clip that is too big becomes an MP4 that fits (`tell`: how far it is).
  */
-export async function addFile(file: File, folder: string, userId: string, about: { reason: string | null; uses: string[] }): Promise<NewRow | string> {
+export async function addFile(file: File, folder: string, userId: string, about: { reason: string | null; uses: string[] }, tell?: (share: number) => void): Promise<NewRow | string> {
   let type = file.type || MIME[file.name.split('.').pop()?.toLowerCase() ?? ''] || ''
+  if (needsMp4(type, file.size)) {
+    const made = await toMp4(file, tell)
+    // A small MOV can still be kept, only not posted
+    if (typeof made !== 'string') { file = made; type = 'video/mp4' } else if (file.size > MAX_BYTES) return made
+  }
   let body: Blob = file, w: number | null = null, h: number | null = null, small: Blob | null = null
   const url = URL.createObjectURL(file)
   try {
@@ -123,13 +130,27 @@ export async function addFile(file: File, folder: string, userId: string, about:
 export async function addRows(rows: NewRow[]): Promise<string | null> {
   if (!rows.length) return null
   const db = createClient()
-  const { error } = await db.from('marketing_assets').insert(rows)
+  const { error } = await db.from('marketing_assets').insert(rows as never)
   if (!error) return null
   // The answer can get lost after they were saved; one in means all are
   const { data: there } = await db.from('marketing_assets').select('id').eq('path', rows[0].path).maybeSingle()
   if (there) return null
   await db.storage.from(BUCKET).remove(rows.flatMap(r => (r.small_path ? [r.path, r.small_path] : [r.path])))
   return error.message
+}
+
+const FOLDER = 'From people here'
+/** One finished photo or clip from the plan or the library: stored with its name and words, in the folder for what people here send. Answers with its id, or what went wrong */
+export async function addOne(file: File, folders: Folder[], userId: string, about: { name?: string | null; caption?: string | null; ready?: boolean }, tell?: (share: number) => void): Promise<{ id: string } | string> {
+  const db = createClient(), lost = 'The connection dropped. Try again.'
+  let folder = folders.find(f => f.name.toLowerCase() === FOLDER.toLowerCase() && !f.parent_id)?.id
+  if (!folder) folder = (await db.from('marketing_folders').insert({ name: FOLDER }).select('id').single()).data?.id
+  if (!folder) return lost
+  const row = await addFile(file, folder, userId, { reason: 'Show the place', uses: [kindOf(file.name) === 'video' ? 'reel' : 'post'] }, tell).catch(() => lost)
+  if (typeof row === 'string') return row
+  const why = await addRows([{ ...row, ...(about.name ? { name: about.name.slice(0, 120) } : {}), ...(about.caption ? { caption: about.caption } : {}), ...(about.ready ? { ready_at: new Date().toISOString() } : {}) }])
+  const { data } = why ? { data: null } : await db.from('marketing_assets').select('id').eq('path', row.path).maybeSingle()
+  return data ?? (why || lost)
 }
 
 export async function removeFiles(a: { path: string; small_path: string | null }) {

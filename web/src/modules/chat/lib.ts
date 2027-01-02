@@ -214,5 +214,3 @@ export function typingWords(names: string[]): string {
 }
 
 /** A private chat with the assistant */
-export interface AiChat { id: string; title: string; at: string }
-export interface AiMessage { id: number; role: 'user' | 'assistant'; body: string }

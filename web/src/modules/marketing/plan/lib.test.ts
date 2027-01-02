@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Asset, Folder } from '../assets.ts'
 import type { Post } from '../postiz.ts'
-import { ahead, causeOf, closed, dayProgram, effects, fit, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, wasOn, weekOf, yesTo, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
+import { ahead, firstWords, freeDays, library, causeOf, closed, dayProgram, effects, fit, fits, ideaDay, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, videos, wasOn, weekOf, yesTo, type Ctx, type Idea, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
 
 // Monday 4 January 2027
 const MON = '2027-01-04', NOW = '2027-01-04T06:00'
@@ -124,8 +124,8 @@ test('a picture goes only where pictures go', () => {
   assert.deepEqual(goesTo(of(ctx()).auto), ['instagram'])
 })
 test('the yes carries what was on the page', () => {
-  assert.deepEqual(yesTo(of(ctx()).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', topic_kind: 'session', topic_id: 'b', topic: 'Natural building', topic_mark: '1,4|09:00|' })
-  assert.deepEqual(yesTo(of(ctx({ rows: [row()] })).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words' })
+  assert.deepEqual(yesTo(of(ctx()).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', words: {}, topic_kind: 'session', topic_id: 'b', topic: 'Natural building', topic_mark: '1,4|09:00|' })
+  assert.deepEqual(yesTo(of(ctx({ rows: [row()] })).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', words: {} })
 })
 test('what people act on comes sooner, once there are three posts to go by', () => {
   const r = (reason: string, opened: number, contacts = 0): Result => ({ id: '', asset_id: '', name: '', reason, slot: 'auto', topic: null, platform: 'instagram', post_at: '', url: null, opened, visits: 0, contacts })
@@ -219,4 +219,80 @@ test('turning it on never sends what is over', () => {
   const r = (id: string, day: string, over: Partial<PlanRow> = {}) => row({ id, day, state: 'yes', ...over })
   const c = ctx({ rows: [r('b', '2027-01-07'), r('old', MON), r('a', TUE, { at: '18:00' }), r('open', '2027-01-08', { state: 'open' }), r('now', TUE, { at: LATER.slice(11) }), r('in', '2027-01-09')], posts: [{ plan_id: 'in', state: 'scheduled' } as Ctx['posts'][number]] })
   assert.deepEqual(ahead(c, LATER).map(x => x.id), ['a', 'b'])
+})
+
+const two = slots.map(s => (s.id === 'film' ? { ...s, per_week: 2 } : s))
+const idea = (id: string, day: string | null, over: Partial<Idea> = {}): Idea => ({ id, slot: 'film', title: `Film ${id}`, what: null, shots: [], why: null, needs: null, ask_by: null, make: null, day, state: 'next', reason: null, sort: 0, ...over })
+const filmDays = (c: Ctx) => plan(weekOf(MON), c).filter(i => i.slot.id === 'film').map(i => i.day)
+test('two films a week, not one a day', () => {
+  const c = ctx({ slots: two, now: NOW })
+  assert.deepEqual(filmDays(c), ['2027-01-05', '2027-01-08'])
+  // The other posts stay every day, and one day at a time gives the same answer
+  assert.equal(plan(weekOf(MON), c).filter(i => i.slot.id === 'auto').length, 7)
+  assert.equal(plan(['2027-01-06'], c).some(i => i.slot.id === 'film'), false)
+  // What's planned counts, and the other one isn't right beside it
+  assert.deepEqual(filmDays({ ...c, ideas: [idea('a', '2027-01-08')] }), ['2027-01-05', '2027-01-08'])
+  assert.deepEqual(filmDays({ ...c, ideas: [idea('a', '2027-01-06'), idea('b', '2027-01-10')] }), ['2027-01-06', '2027-01-10'])
+  // A third one someone wants is there too; days that are over get no suggestion, and a day without a post stays without
+  assert.equal(filmDays({ ...c, ideas: [idea('a', '2027-01-06'), idea('b', '2027-01-10'), idea('c', '2027-01-08')] }).length, 3)
+  assert.deepEqual(filmDays({ ...c, now: '2027-01-08T09:00' }), ['2027-01-08', '2027-01-10'])
+  const none = plan(weekOf(MON), { ...c, rows: [row({ slot: 'film', day: '2027-01-05', topic: null, topic_id: null, topic_kind: null, asset_id: null, state: 'skipped' })] }).filter(i => i.slot.id === 'film')
+  assert.ok(none.filter(i => i.suggested).length === 2 && !none.some(i => i.suggested && i.day === '2027-01-05'))
+})
+test('a planned film keeps its name when the clip comes, and is no alarm when it does not', () => {
+  const c = ctx({ slots: two, now: LATER, ideas: [idea('a', MON, { why: 'It opens the story.' }), idea('b', '2027-01-08')], rows: [row({ id: 'x', slot: 'film', day: '2027-01-08', topic: null, topic_id: null, topic_kind: null, topic_mark: null, asset_id: 'a1' })] })
+  const all = plan(weekOf(MON), c).filter(i => i.slot.id === 'film')
+  assert.deepEqual(all.map(i => [i.topic?.title, i.suggested]), [['Film a', false], ['Film b', false]])
+  assert.equal(stand(all[0], LATER), 'unmade'); assert.deepEqual(fits(all[0], c.program), { k: 'said', text: 'It opens the story.' })
+  // The yes writes down what it is about
+  assert.equal((yesTo(all[1]) as { topic_id?: string }).topic_id, 'idea:b')
+})
+test('the next films: ahead and not there yet; moved, spare and waiting ones apart', () => {
+  const moved = row({ id: 'm', slot: 'film', day: '2027-01-12', topic_kind: 'own', topic_id: 'idea:m', topic: 'Film m', topic_mark: null, asset_id: null })
+  const other = row({ id: 'o', slot: 'film', day: '2027-01-09', topic_kind: 'own', topic_id: '', topic: 'Something else', topic_mark: null, asset_id: null })
+  const c = ctx({ slots: two, now: LATER, rows: [moved, other], ideas: [idea('old', MON), idea('m', '2027-01-06'), idea('n', '2027-01-07'), idea('pushed', '2027-01-09'), idea('s', null), idea('w', null, { state: 'waiting', reason: 'No pods' })] })
+  const v = videos(c, TUE), ids = (x: { idea: Idea }[]) => x.map(y => y.idea.id)
+  assert.deepEqual([ids(v.next), ids(v.unmade), ids(v.spare), v.waiting.map(i => i.id)], [['n', 'm'], ['old'], ['pushed', 's'], ['w']])
+  assert.equal(ideaDay(c.ideas![1], c), '2027-01-12')
+})
+test('every post says how it fits', () => {
+  const s = step(), c = ctx({ program: program({ steps: [s], years: [year('y', 'Maker month', '2027-02-01', '2027-02-10')] }) }), i = of(c).auto
+  assert.equal(fits({ ...i, topic: { kind: 'session', id: 'b', title: 'Natural building', mark: '', why: { k: 'weekly' } }, asset: null }, c.program).k, 'week')
+  assert.equal(fits({ ...i, topic: { kind: 'step', id: s.id, title: 'Launch', mark: '', why: { k: 'chosen' } } }, c.program).k, 'step')
+  assert.deepEqual(fits({ ...i, asset: null, topic: { kind: 'year', id: 'y', title: 'Maker month', mark: '', why: { k: 'chosen' } } }, c.program), { k: 'year', title: 'Maker month', from: '2027-02-01', to: '2027-02-10', on: false })
+  assert.equal(fits({ ...i, topic: null, asset: null }, c.program).k, 'life')
+})
+
+test('the library: what is finished and has no day, has one, or went out', () => {
+  const on = { ready_at: '2027-01-02T00:00:00Z' }
+  const c = ctx({
+    assets: [asset('new', 'New', on), asset('lost', 'Lost', on), asset('day', 'Has a day', on), asset('sent', 'Sent', on), asset('hand', 'By hand', { ...on, status: 'posted' }), asset('not', 'Not finished')],
+    rows: [row({ id: '1', day: '2027-01-02', asset_id: 'lost' }), row({ id: '2', day: '2027-01-02', asset_id: 'day' }), row({ id: '3', day: '2027-01-08', asset_id: 'day', state: 'open' }), row({ id: '4', day: '2027-01-09', asset_id: 'new', state: 'skipped' })],
+    posts: [{ id: 'p', asset_id: 'sent', channel_id: 'c', channel_name: 'c', platform: 'tiktok', post_at: '2027-01-02T10:00:00Z', state: 'published', error: null, url: null, checked_at: '', plan_id: null }],
+  })
+  const l = library(c, NOW), ids = (k: keyof typeof l) => l[k].map(f => f.asset.id).sort()
+  assert.deepEqual([ids('ready'), ids('planned'), ids('out')], [['lost', 'new'], ['day'], ['hand', 'sent']])
+  assert.equal(l.planned[0].at?.day, '2027-01-08')
+  assert.equal(l.ready.find(f => f.asset.id === 'lost')!.at?.day, '2027-01-02')
+})
+test('the third post takes a finished one nobody is in, once, and what someone chose stays', () => {
+  const on = { ready_at: '2027-01-02T00:00:00Z', nobody: true }
+  const c = ctx({ assets: [asset('pic', 'Sunset', on), asset('cow', 'The cow', { ...on, path: 'u/cow.mp4' }), asset('wait', 'No words', { ...on, caption: null }), asset('who', 'The team', { ready_at: on.ready_at }), asset('not', 'Not finished', { nobody: true })] })
+  const got = plan(weekOf(MON), c).filter(i => i.slot.id === 'people')
+  assert.deepEqual(got.slice(0, 4).map(i => i.asset?.id), ['cow', 'pic', 'wait', undefined])
+  assert.deepEqual([stand(got[0], NOW), stand(got[2], NOW), stand(got[3], NOW)], ['ask', 'words', 'file'])
+  assert.equal(got[3].topic?.kind, 'session')
+  const own = of({ ...c, rows: [row({ slot: 'people', asset_id: 'who', state: 'open' })] }).people
+  assert.equal(own.asset?.id, 'who'); assert.equal(stand(own, NOW), 'people')
+})
+test('free days: from now on, where nothing is chosen, planned to film or called off', () => {
+  const film = slots[2], c = ctx({ rows: [row({ slot: 'film', day: '2027-01-05' }), row({ slot: 'film', day: '2027-01-06', topic: null, asset_id: null, state: 'skipped' }), row({ slot: 'auto', day: '2027-01-07' })], ideas: [idea('a', '2027-01-08')] })
+  assert.deepEqual(freeDays(c, film, NOW, 6), [MON, '2027-01-07', '2027-01-09'])
+  assert.equal(freeDays(c, film, `${MON}T12:30`, 6)[0], '2027-01-07')
+})
+test('words to start with: those written ahead, the brief, or what it is about', () => {
+  assert.equal(firstWords({ idea: idea('a', null, { caption: 'Ready words', what: 'x' }), topic: null }, 'Ours'), 'Ready words')
+  assert.equal(firstWords({ idea: idea('a', null, { title: 'Cocoa', what: 'Pod to cup.' }), topic: null }, 'Ours'), 'Cocoa.\n\nPod to cup.')
+  assert.equal(firstWords({ idea: null, topic: topics(program(), MON)[0] }, 'Ours'), 'Natural building at Ours.')
+  assert.equal(firstWords({ idea: null, topic: null }, 'Ours'), null)
 })

@@ -29,7 +29,7 @@ export default function SlotsDialog({ slots, people, onClose }: { slots: Slot[];
     for (const s of v) {
       const was = slots.find(x => x.id === s.id)!
       if (JSON.stringify(was) === JSON.stringify(s)) continue
-      const { data, error: e } = await api().from('marketing_slots').update({ name: s.name.trim(), at: s.at, platforms: s.platforms, maker_id: s.maker_id, is_on: s.is_on }).eq('id', s.id).select('id')
+      const { data, error: e } = await api().from('marketing_slots').update({ name: s.name.trim(), at: s.at, platforms: s.platforms, maker_id: s.maker_id, is_on: s.is_on, per_week: s.per_week ?? null }).eq('id', s.id).select('id')
       if (e || !data?.length) { setBusy(false); setError(e?.message ?? 'That can’t be changed.'); return }
     }
     router.refresh(); onClose()
@@ -37,7 +37,7 @@ export default function SlotsDialog({ slots, people, onClose }: { slots: Slot[];
   return (
     <ModalShell title="Times and places" onClose={onClose} maxWidth={560}>
       <form className="v4-form v4-modal" onSubmit={save}>
-        <p className="mkt-hint">The posts of every day. A day where you chose something else keeps it. Times are in {communityPlace()}.</p>
+        <p className="mkt-hint">The standing posts. A day where you chose something else keeps it. Times are in {communityPlace()}.</p>
         {v.map(s => (
           <fieldset key={s.id} className="pln-slot" disabled={busy}>
             <div className="mkt-two">
@@ -47,7 +47,10 @@ export default function SlotsDialog({ slots, people, onClose }: { slots: Slot[];
             <Places value={s.platforms} onChange={platforms => set(s.id, { platforms })} />
             {s.id !== 'auto' && <label className="v4-field"><span>Who makes it</span>
               <select className="v4-input" value={s.maker_id ?? ''} onChange={e => set(s.id, { maker_id: e.target.value || null })}><option value="">Anyone here</option>{people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
-            <label className="mkt-check"><input type="checkbox" checked={s.is_on} onChange={e => set(s.id, { is_on: e.target.checked })} /><span>Every day</span></label>
+            <label className="v4-field"><span>How often</span>
+              <select className="v4-input" value={s.is_on ? s.per_week ?? 'daily' : 'off'} onChange={e => { const n = e.target.value; set(s.id, { is_on: n !== 'off', ...(n === 'off' ? {} : { per_week: n === 'daily' ? null : +n }) }) }}>
+                <option value="daily">Every day</option>{[6, 5, 4, 3, 2].map(n => <option key={n} value={n}>{n} times a week</option>)}<option value={1}>Once a week</option><option value="off">Not for now</option>
+              </select>{!s.is_on && <small>It isn’t shown in the plan. You can bring it back here.</small>}</label>
           </fieldset>
         ))}
         {error && <p className="v4-error-box" role="alert">{error}</p>}

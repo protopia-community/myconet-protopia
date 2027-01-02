@@ -9,7 +9,7 @@ import { loadPlan, onOurClock } from './server'
 import PlanView from './PlanView'
 
 /** Which post goes out when, a week at a time (Roux, 1 Jan 2027). Nothing leaves without a yes */
-export default async function PlanPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+export default async function PlanPage({ searchParams }: { searchParams: Promise<{ week?: string; post?: string }> }) {
   const sp = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -25,6 +25,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   if (!ctx) return <div className="v4-page">{title}<EmptyState icon="calendar" title="Not ready yet" text="Try again in a few minutes." /></div>
   return (
     <PlanView key={monday} monday={monday} now={now} items={plan(weekOf(monday), ctx)} lost={team && monday === first ? lostOnes(plan(lately(today), ctx), ctx, now) : null} ctx={ctx} team={team} admin={isAdmin(role)} userId={user.id} postiz={postizOn()} posting={postizOn() && wasOn(ctx.posting, now)}
+      openPost={sp.post ?? null}
       people={(people.data ?? []).map(p => ({ id: p.id, name: p.first_name || p.username || '' })).filter(p => p.name)} />
   )
 }

@@ -11,6 +11,7 @@
  *     in `wrangler tail` and the Worker's logs) and Cloudflare lists it under the Worker's cron events.
  *   - Calendar invites: every hour, POST /api/calendar/invites/run with the same key.
  *   - Wise: every hour, POST /api/money/wise/run with the same key. Reads what came in, should a notice have been missed.
+ *   - Postiz: every hour, POST /api/marketing/postiz/run with the same key. What became of the posts that wait, should a notice have been missed.
  *   - The chat: every hour, POST /api/chat/read with the same key. The portal reads the topics it may read.
  */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -83,7 +84,7 @@ const worker = {
   async scheduled(controller: { scheduledTime: number; cron: string }, env: Env, ctx: Ctx) {
     const at = new Date(controller.scheduledTime)
     const hour = localHour(env.COMMUNITY_TIME_ZONE || 'UTC', at)
-    const jobs: Promise<void>[] = [hourly(env, 'calendar invites', '/api/calendar/invites/run'), hourly(env, 'chat', '/api/chat/read'), hourly(env, 'wise', '/api/money/wise/run')]
+    const jobs: Promise<void>[] = [hourly(env, 'calendar invites', '/api/calendar/invites/run'), hourly(env, 'chat', '/api/chat/read'), hourly(env, 'wise', '/api/money/wise/run'), hourly(env, 'postiz', '/api/marketing/postiz/run')]
     if (env.STAYS_DAILY_HOUR !== undefined && env.STAYS_DAILY_HOUR !== '' && Number(env.STAYS_DAILY_HOUR) === hour) jobs.push(staysDaily(env))
     // Each job runs to its end whatever happens to the other; a failure still shows on the cron event
     const all = Promise.allSettled(jobs).then(done => {

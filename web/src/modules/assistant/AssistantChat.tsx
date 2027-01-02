@@ -1,7 +1,7 @@
 'use client'
 
 import BackLayer from '@/core/components/BackLayer'
-import { Icon, InlineIcon } from '@/core/components/v4'
+import { InlineIcon } from '@/core/components/v4'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -224,20 +224,8 @@ export default function AssistantChat({ isLoggedIn }: { isLoggedIn: boolean }) {
     return () => { window.removeEventListener(ASK_EVENT, onAsk); window.removeEventListener(INSTRUCT_EVENT, onInstruct) }
   }, [])
 
-  if (!open) {
-    return (
-      // A small floating dot (v4.36.0): ask, or tell the agent to do something with what's on this page
-      <button className="assistant-dot" onClick={() => setOpen(true)} aria-label={isLoggedIn ? 'Ask or tell the assistant' : `Ask ${COMMUNITY_NAME}`} title={isLoggedIn ? 'Ask or tell the assistant' : `Ask ${COMMUNITY_NAME}`} style={{
-        position: 'fixed', right: 20, bottom: 20, zIndex: 150, width: 52, height: 52,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        borderRadius: '50%', border: 'none', cursor: 'pointer',
-        background: 'var(--accent-color)', color: '#fff', fontSize: 22,
-        boxShadow: '0 6px 20px rgba(0,0,0,.18)',
-      }}>
-        <Icon name="spark" size={22} />
-      </button>
-    )
-  }
+  // No button of its own over the page (Roux, 2 Jan 2027): it opens from the search in the top bar, and from pages that ask it
+  if (!open) return null
 
   return (
     <div className="assistant-box" role="dialog" aria-label={`Ask ${COMMUNITY_NAME}`} style={{

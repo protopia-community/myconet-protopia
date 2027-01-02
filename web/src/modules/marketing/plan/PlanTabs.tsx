@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
-const TABS = [{ id: 'assets', href: '/marketing', label: 'Assets' }, { id: 'plan', href: '/marketing/plan', label: 'Posting plan' }, { id: 'videos', href: '/marketing/videos', label: 'Videos' }] as const
+const TABS = [{ id: 'assets', href: '/marketing', label: 'Assets' }, { id: 'plan', href: '/marketing/plan', label: 'Plan' }, { id: 'videos', href: '/marketing/videos', label: 'Videos' }, { id: 'library', href: '/marketing/library', label: 'Library' }] as const
 
-/** What we have, when it goes out, and what is filmed next */
+/** What we have, when it goes out, what is filmed next, and what is finished */
 export default function PlanTabs({ at }: { at: (typeof TABS)[number]['id'] }) {
   return (
     <nav className="mkt-tabs v4-seg v4-seg--links" aria-label="Marketing">

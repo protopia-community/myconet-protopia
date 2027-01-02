@@ -29,6 +29,7 @@ export default function AddFiles({ first, folders, folder, userId, offered, onCl
   const [name, setName] = useState('')
   const [about, setAbout] = useState<{ reason: string; uses: string[] }>({ reason: '', uses: [] })
   const [at, setAt] = useState<number | null>(null)
+  const [part, setPart] = useState<number | null>(null)
   const [wrong, setWrong] = useState<{ name: string; why: string }[]>([])
   const [went, setWent] = useState<string | undefined>()
   const [error, setError] = useState('')
@@ -45,8 +46,8 @@ export default function AddFiles({ first, folders, folder, userId, offered, onCl
     }
     const bad: { name: string; why: string }[] = [], good: { file: File; row: Exclude<Awaited<ReturnType<typeof addFile>>, string> }[] = []
     for (const [i, f] of files.entries()) {
-      setAt(i)
-      const row = await addFile(f, target, userId, { reason: about.reason.trim() || null, uses: about.uses }).catch(() => DROPPED)
+      setAt(i); setPart(null)
+      const row = await addFile(f, target, userId, { reason: about.reason.trim() || null, uses: about.uses }, setPart).catch(() => DROPPED)
       if (typeof row === 'string') bad.push({ name: f.name, why: row })
       else good.push({ file: f, row })
     }
@@ -64,7 +65,7 @@ export default function AddFiles({ first, folders, folder, userId, offered, onCl
       <div className="v4-form v4-modal">
         <label className="mkt-pick">
           <b>{files.length ? `${plural(files.length, 'file')} chosen` : 'Choose files'}</b>
-          <small>{files.length ? files.slice(0, 3).map(f => f.name).join(', ') + (files.length > 3 ? '…' : '') : `Pictures, PDFs, MP4 or MOV clips, up to ${sizeWords(MAX_BYTES)} each`}</small>
+          <small>{files.length ? files.slice(0, 3).map(f => f.name).join(', ') + (files.length > 3 ? '…' : '') : `Pictures, PDFs, MP4 or MOV clips, up to ${sizeWords(MAX_BYTES)} each. Bigger clips are made to fit.`}</small>
           <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={e => { setFiles([...(e.target.files ?? [])]); setWrong([]); e.target.value = '' }} />
         </label>
         <label className="v4-field"><span>Folder</span>
@@ -79,7 +80,7 @@ export default function AddFiles({ first, folders, folder, userId, offered, onCl
         {error && <p className="v4-error-box" role="alert">{error}</p>}
         {wrong.length > 0 && <div className="v4-error-box" role="alert">{plural(wrong.length, 'file')} didn’t get in:<ul className="mkt-wrong">{wrong.map(w => <li key={w.name}><b>{w.name}</b>: {w.why}</li>)}</ul></div>}
         <div className="v4-modal__foot">
-          <span className="mkt-hint" role="status">{busy ? `Adding ${at + 1} of ${files.length}…` : ''}</span>
+          <span className="mkt-hint" role="status">{busy ? part !== null && part < 1 ? `Making it fit: ${Math.round(part * 100)}%` : `Adding ${at + 1} of ${files.length}…` : ''}</span>
           <Button disabled={busy || !files.length || !to || (to === 'new' && !name.trim())} onClick={add}>{wrong.length ? 'Try again' : 'Add'}</Button>
         </div>
       </div>

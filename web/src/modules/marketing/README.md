@@ -6,7 +6,9 @@ What the community posts and prints, in folders. Route: `/marketing` (menu › W
 - **Files** (`marketing_assets`): pictures, PDFs, MP4 and MOV, up to 25 MB each and 400 MB together
   (`private.marketing_has_room()`), in the private bucket `marketing`, with a little picture beside each for the list.
   `files.ts › addFile` stores each file and `addRows` saves their rows in one go (one save per file made every open page reload); it draws photos again as JPEG (an iPhone's format opens everywhere, and where it was taken is dropped);
-  PNG, SVG, PDF and clips stay as they are, so a clip can still say where it was filmed.
+  PNG, SVG and PDF stay as they are. A MOV, or a clip over 25 MB, becomes an MP4 that fits before it is sent (`mp4.ts`, with mediabunny, in the browser: up to 1080p, without
+  where it was filmed; about three minutes at most). It needs a browser that can read and write such video: Chrome and Safari do. A smaller MP4 stays as it is, so it can still say
+  where it was filmed. The server's bundle has an empty stand-in for it (`mp4-server.ts`, `next.config.ts`).
 - **Who:** accepted people (`private.i_am_accepted()`) read and add, and can say an approved one was posted. Whoever added one
   and the team (admins, circle leads) change and remove it. Only the team approves. New words by someone who isn't on the team
   make it a draft again. The database decides (`private.marketing_asset_guard`); the page only hides buttons.
@@ -53,6 +55,18 @@ approved files, for the team.
   Only the numbers as they stand now are kept (`marketing_post_numbers`), for the team. What a platform doesn't tell is empty, never 0.
   They show on the plan and under "What came of it", and don't count in the suggestions: an opened link and a contact do.
 - A poll or question sticker on a story can't be sent through Postiz; it is added in Instagram itself.
+
+## Words for each channel
+
+Instance migration `20270532900000`. `caption` is for everywhere; `words` holds what one channel gets instead, and YouTube's title (`postiz.ts › wordsOn, titleOn`; `plan/Words.tsx`). A channel
+without its own shows the ones for everywhere, LinkedIn without hashtags. Changing any of them takes back a yes, and none change while it waits in the schedule. A file put in at a slot of the plan starts
+with the words written ahead for that video (`marketing_ideas.caption`), or its brief (`plan/lib.ts › firstWords`).
+
+## Library
+
+`/marketing/library` (`plan/Library.tsx`, `plan/lib.ts › library, freeDays`): finished posts that haven't gone out. No store of its own: an asset with `ready_at`, set by whoever uploads it there, by the tick on
+the file, and by the database as soon as it's put in the plan. So what was missed, replaced or taken out of a day is kept. `marketing_library_put()` gives one a free day: what it was about goes along, except an
+event or session, the day it was missed on counts as moved, and it needs a new yes.
 
 ## Posting plan
 

@@ -1,7 +1,7 @@
 // Run: cd web && npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { channelsOf, dueCheck, dueNumbers, nextPost, noticed, numbersOf, readPost, settingsFor, whyNot, wordsFor, type Post } from './postiz.ts'
+import { channelsOf, dueCheck, dueNumbers, nextPost, noticed, numbersOf, readPost, settingsFor, titleOn, whyNot, wordsFor, wordsOn, type Post } from './postiz.ts'
 
 const png = { ending: 'png', bytes: 1000, caption: 'Hello' }
 const post = (over: Partial<Post> = {}): Post => ({ id: '1', asset_id: 'a', channel_id: 'c', channel_name: 'Ours', platform: 'instagram', post_at: '2027-01-06T14:00:00.000Z', state: 'scheduled', error: null, url: null, checked_at: '2027-01-06T13:30:00.000Z', ...over })
@@ -89,4 +89,17 @@ test('a new post is looked at often, an old one seldom, ten at most', () => {
   const many = dueNumbers([...Array.from({ length: 15 }, () => p(200, 30)), p(5, null)], now)
   assert.equal(many.length, 10)
   assert.equal(many[0].read_at, null)
+})
+
+test('a channel gets its own words, or those for everywhere', () => {
+  const a = { name: 'The porch', caption: 'Come by. #mud #jungle', words: { tiktok: 'Short', linkedin: 'Ours #here', youtube_title: 'A porch in the jungle' } }
+  assert.equal(wordsOn('tiktok', a), 'Short')
+  assert.equal(wordsOn('instagram-standalone', a), 'Come by. #mud #jungle')
+  assert.equal(wordsOn('linkedin-page', { ...a, words: {} }), 'Come by.')
+  assert.equal(wordsOn('facebook', { ...a, words: { facebook: '' } }), '')
+  assert.equal(wordsOn('facebook', { caption: null }), '')
+  assert.equal(titleOn(a), 'A porch in the jungle')
+  assert.equal(titleOn({ name: 'The porch' }), 'The porch')
+  assert.match(whyNot('threads', { ending: 'jpg', bytes: 1, caption: 'x', words: { threads: 'y'.repeat(501) } }, false)!, /too long for Threads/)
+  assert.equal(whyNot('threads', { ending: 'jpg', bytes: 1, caption: 'y'.repeat(501), words: { threads: 'y' } }, false), null)
 })

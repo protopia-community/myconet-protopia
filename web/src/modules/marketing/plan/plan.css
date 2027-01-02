@@ -158,3 +158,21 @@
 .mkt-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .mkt-tabs a { flex: none; }
 @media (max-width: 600px) { .mkt-tabs.v4-seg--links a { padding: 0 10px; font-size: 13px; } }
+
+/* Words for each channel, and the library of finished posts */
+.pln-words-by { margin: 0 0 12px; display: grid; gap: 8px; }
+.pln-words-by .v4-chiprow { flex-wrap: wrap; }
+.pln-words-by .v4-chip { min-height: 44px; }
+.pln-words-by .mkt-hint, .pln-words-by .mkt-do { margin: 0; }
+.pln-own-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.pln-up.is-busy { opacity: .7; cursor: default; font-variant-numeric: tabular-nums; }
+.pln .pln-lib__h { margin: 0 0 10px; font-size: 16px; }
+.pln-none + .pln-lib__h { margin-top: 24px; }
+.pln-lib .mkt-pic { aspect-ratio: 4 / 5; }
+.pln-lib .mkt-pic img { object-fit: cover; }
+.pln-lib__out { margin-bottom: 24px; }
+.pln-lib__out summary { min-height: 44px; line-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pln-miss h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.pln-miss .v4-field { margin: 0; }
+.pln-in { text-decoration: underline; text-underline-offset: 3px; }
+.pln-file { display: inline-flex; align-items: center; text-decoration: none; }

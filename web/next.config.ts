@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   },
   // Also set here so `next dev` shows the right name without a generated env file
   env: { NEXT_PUBLIC_COMMUNITY_NAME: instance.displayName },
+  // Only the browser makes clips fit (modules/marketing/mp4.ts): the server's own bundle stays without it
+  turbopack: { resolveAlias: { mediabunny: { browser: 'mediabunny', default: './src/modules/marketing/mp4-server.ts' } } },
   experimental: {
     // Pages you've opened (or whose link you pointed at) stay ready in the browser for five minutes, so going back to
     // one shows it at once. LiveRefresh (core/components/LiveRefresh.tsx) throws them away the moment anything changes

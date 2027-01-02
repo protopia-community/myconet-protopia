@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Asset, Folder } from '../assets.ts'
 import type { Post } from '../postiz.ts'
-import { ahead, causeOf, closed, dayProgram, effects, fit, fits, ideaDay, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, videos, wasOn, weekOf, yesTo, type Ctx, type Idea, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
+import { ahead, firstWords, freeDays, library, causeOf, closed, dayProgram, effects, fit, fits, ideaDay, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, videos, wasOn, weekOf, yesTo, type Ctx, type Idea, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
 
 // Monday 4 January 2027
 const MON = '2027-01-04', NOW = '2027-01-04T06:00'
@@ -124,8 +124,8 @@ test('a picture goes only where pictures go', () => {
   assert.deepEqual(goesTo(of(ctx()).auto), ['instagram'])
 })
 test('the yes carries what was on the page', () => {
-  assert.deepEqual(yesTo(of(ctx()).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', topic_kind: 'session', topic_id: 'b', topic: 'Natural building', topic_mark: '1,4|09:00|' })
-  assert.deepEqual(yesTo(of(ctx({ rows: [row()] })).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words' })
+  assert.deepEqual(yesTo(of(ctx()).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', words: {}, topic_kind: 'session', topic_id: 'b', topic: 'Natural building', topic_mark: '1,4|09:00|' })
+  assert.deepEqual(yesTo(of(ctx({ rows: [row()] })).auto), { day: MON, slot: 'auto', asset_id: 'a1', caption: 'Words', words: {} })
 })
 test('what people act on comes sooner, once there are three posts to go by', () => {
   const r = (reason: string, opened: number, contacts = 0): Result => ({ id: '', asset_id: '', name: '', reason, slot: 'auto', topic: null, platform: 'instagram', post_at: '', url: null, opened, visits: 0, contacts })
@@ -261,4 +261,28 @@ test('every post says how it fits', () => {
   assert.equal(fits({ ...i, topic: { kind: 'step', id: s.id, title: 'Launch', mark: '', why: { k: 'chosen' } } }, c.program).k, 'step')
   assert.deepEqual(fits({ ...i, asset: null, topic: { kind: 'year', id: 'y', title: 'Maker month', mark: '', why: { k: 'chosen' } } }, c.program), { k: 'year', title: 'Maker month', from: '2027-02-01', to: '2027-02-10', on: false })
   assert.equal(fits({ ...i, topic: null, asset: null }, c.program).k, 'life')
+})
+
+test('the library: what is finished and has no day, has one, or went out', () => {
+  const on = { ready_at: '2027-01-02T00:00:00Z' }
+  const c = ctx({
+    assets: [asset('new', 'New', on), asset('lost', 'Lost', on), asset('day', 'Has a day', on), asset('sent', 'Sent', on), asset('hand', 'By hand', { ...on, status: 'posted' }), asset('not', 'Not finished')],
+    rows: [row({ id: '1', day: '2027-01-02', asset_id: 'lost' }), row({ id: '2', day: '2027-01-02', asset_id: 'day' }), row({ id: '3', day: '2027-01-08', asset_id: 'day', state: 'open' }), row({ id: '4', day: '2027-01-09', asset_id: 'new', state: 'skipped' })],
+    posts: [{ id: 'p', asset_id: 'sent', channel_id: 'c', channel_name: 'c', platform: 'tiktok', post_at: '2027-01-02T10:00:00Z', state: 'published', error: null, url: null, checked_at: '', plan_id: null }],
+  })
+  const l = library(c, NOW), ids = (k: keyof typeof l) => l[k].map(f => f.asset.id).sort()
+  assert.deepEqual([ids('ready'), ids('planned'), ids('out')], [['lost', 'new'], ['day'], ['hand', 'sent']])
+  assert.equal(l.planned[0].at?.day, '2027-01-08')
+  assert.equal(l.ready.find(f => f.asset.id === 'lost')!.at?.day, '2027-01-02')
+})
+test('free days: from now on, where nothing is chosen, planned to film or called off', () => {
+  const film = slots[2], c = ctx({ rows: [row({ slot: 'film', day: '2027-01-05' }), row({ slot: 'film', day: '2027-01-06', topic: null, asset_id: null, state: 'skipped' }), row({ slot: 'auto', day: '2027-01-07' })], ideas: [idea('a', '2027-01-08')] })
+  assert.deepEqual(freeDays(c, film, NOW, 6), [MON, '2027-01-07', '2027-01-09'])
+  assert.equal(freeDays(c, film, `${MON}T12:30`, 6)[0], '2027-01-07')
+})
+test('words to start with: those written ahead, the brief, or what it is about', () => {
+  assert.equal(firstWords({ idea: idea('a', null, { caption: 'Ready words', what: 'x' }), topic: null }, 'Ours'), 'Ready words')
+  assert.equal(firstWords({ idea: idea('a', null, { title: 'Cocoa', what: 'Pod to cup.' }), topic: null }, 'Ours'), 'Cocoa.\n\nPod to cup.')
+  assert.equal(firstWords({ idea: null, topic: topics(program(), MON)[0] }, 'Ours'), 'Natural building at Ours.')
+  assert.equal(firstWords({ idea: null, topic: null }, 'Ours'), null)
 })

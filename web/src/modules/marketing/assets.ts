@@ -14,6 +14,10 @@ export interface Asset {
   width: number | null
   height: number | null
   caption: string | null
+  /** What a channel gets instead (postiz.ts › wordsOn) */
+  words?: Record<string, string>
+  /** In the library of finished posts since then (instance migration 20270532900000) */
+  ready_at?: string | null
   status: AssetStatus
   posted_where: string | null
   posted_on: string | null
@@ -26,7 +30,8 @@ export interface Asset {
   by: { first_name: string | null; last_name: string | null; username: string | null } | null
 }
 export const FOLDER_SELECT = 'id, name, parent_id, created_by'
-export const ASSET_SELECT = 'id, folder_id, name, path, small_path, bytes, width, height, caption, status, posted_where, posted_on, public_link, reason, uses, created_by, created_at, by:user_profiles(first_name, last_name, username)'
+// Everything, so the pages also open before a database file with a new column is run
+export const ASSET_SELECT = '*, by:user_profiles(first_name, last_name, username)'
 
 export const STATUS_WORDS: Record<AssetStatus, { label: string; tone: 'neutral' | 'good' | 'attention' }> = {
   draft: { label: 'Draft', tone: 'attention' },

@@ -5,7 +5,7 @@ import { COMMUNITY_TZ } from '@/modules/m14-events/lib/calendar'
 import { COLUMNS as SESSION_COLUMNS } from '@/modules/regular/lib'
 import { ASSET_SELECT, FOLDER_SELECT, type Asset, type Folder } from '../assets'
 import { POST_SELECT, type Post } from '../postiz'
-import { IDEA_COLUMNS, plus, type Ctx, type Idea, type Missed, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot, type Turned } from './lib'
+import { plus, type Ctx, type Idea, type Missed, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot, type Turned } from './lib'
 
 const parts = new Intl.DateTimeFormat('en-CA', { timeZone: COMMUNITY_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 /** An instant on the community's clock: "2027-01-04T08:00" */
@@ -43,7 +43,7 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
     // Not there before its database file is run
     db.from('marketing_missed').select('plan_id, what, url, to:moved_to(day, at)').order('decided_at', { ascending: false }).limit(1000),
     db.from('marketing_posting').select('at, is_on').order('at', { ascending: false }).limit(200),
-    db.from('marketing_ideas').select(IDEA_COLUMNS).order('sort').order('created_at').limit(300),
+    db.from('marketing_ideas').select('*').order('sort').order('created_at').limit(300),
   ])
   if (slots.error || rows.error || !slots.data?.length) return null
   const measures = new Map(((now.data ?? []) as Measure[]).map(m => [m.key, { ...m, value: m.value == null ? null : Number(m.value) }]))

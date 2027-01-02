@@ -9,7 +9,7 @@ import { endingOf, isMarketingTeam, type Asset } from './assets'
 import { fromWall } from '@/modules/m14-events/lib/calendar'
 import { goesTo, placeOf, plan, PLATFORM_NAMES, type PlanRow } from './plan/lib'
 import { loadPlan } from './plan/server'
-import { channelsOf, dueNumbers, longest, numbersOf, platformLabel, readPost, settingsFor, UNSURE, whyNot, wordsFor, type Channel, type Choice, type Numbers } from './postiz'
+import { channelsOf, dueNumbers, longest, numbersOf, platformLabel, readPost, settingsFor, titleOn, UNSURE, whyNot, wordsOn, type Channel, type Choice, type Numbers } from './postiz'
 
 /** The key is the server secret POSTIZ_API_KEY (Postiz › Settings). Without it nothing about posting shows */
 export const postizOn = () => !!process.env.POSTIZ_API_KEY
@@ -76,15 +76,15 @@ export async function schedule(by: string, assetId: string, channelId: string, a
   if (at.getTime() > Date.now() + 366 * 86_400_000) throw new Said('That is more than a year away.')
   if (!await postingOn()) throw new Said(OFF)
   const db = createServiceClient()
-  const [{ data }, list] = await Promise.all([db.from('marketing_assets').select('id, name, path, bytes, caption, status, reason').eq('id', assetId).maybeSingle(), channels()])
-  const a = data as Pick<Asset, 'id' | 'name' | 'path' | 'bytes' | 'caption' | 'status' | 'reason'> | null
+  const [{ data }, list] = await Promise.all([db.from('marketing_assets').select('*').eq('id', assetId).maybeSingle(), channels()])
+  const a = data as Pick<Asset, 'id' | 'name' | 'path' | 'bytes' | 'caption' | 'words' | 'status' | 'reason'> | null
   if (!a) throw new Said('That file is gone.')
   if (a.status === 'draft') throw new Said('Someone on the team approves it first.')
   const channel = list.find(c => c.id === channelId)
   if (!channel) throw new Said('That channel isn’t one of ours in Postiz.')
   if (!channel.ready) throw new Said(`${channel.name} has to be connected again in Postiz first.`)
   const ending = endingOf(a.path), video = ending === 'mp4'
-  const no = whyNot(channel.platform, { ending, bytes: a.bytes, caption: a.caption }, choice.story)
+  const no = whyNot(channel.platform, { ending, bytes: a.bytes, caption: a.caption, words: a.words }, choice.story)
   if (no) throw new Said(no)
 
   // Written down first, so a second tap finds it; the database checks once more that it is approved
@@ -97,18 +97,19 @@ export async function schedule(by: string, assetId: string, channelId: string, a
     const file = await ask('/upload-from-url', { method: 'POST', body: JSON.stringify({ url: signed.signedUrl }) }, 60_000) as { id?: string; path?: string }
     if (!file?.id || !file.path) throw new Said('Postiz didn’t take the file.')
     // What was approved is what goes out: read again, because the file took a moment
-    const { data: now } = await db.from('marketing_assets').select('caption, status').eq('id', a.id).maybeSingle()
-    if (!now || now.status === 'draft' || now.caption !== a.caption) throw new Said('Someone changed it just now. Look at it again.')
+    const { data: got } = await db.from('marketing_assets').select('*').eq('id', a.id).maybeSingle()
+    const now = got as typeof a | null
+    if (!now || now.status === 'draft' || now.name !== a.name || now.caption !== a.caption || JSON.stringify(now.words) !== JSON.stringify(a.words)) throw new Said('Someone changed it just now. Look at it again.')
     // Every post gets a link of its own, so what comes of it can be counted. Without one it still goes out
-    const said = choice.story ? '' : wordsFor(channel.platform, a.caption), hosts = GROWTH?.hosts ?? []
-    const link = GROWTH ? await linkForPost({ post_id: row.id, name: a.name, target: pageIn(a.caption ?? '', hosts) ?? GROWTH.site, source: channel.platform.split('-')[0], campaign: a.reason }, by) : null
+    const said = choice.story ? '' : wordsOn(channel.platform, a), hosts = GROWTH?.hosts ?? []
+    const link = GROWTH ? await linkForPost({ post_id: row.id, name: a.name, target: pageIn(said || (a.caption ?? ''), hosts) ?? GROWTH.site, source: channel.platform.split('-')[0], campaign: a.reason }, by) : null
     const words = link && !choice.story ? withLink(channel.platform, said, shortUrl(process.env.NEXT_PUBLIC_APP_URL || '', link.code), hosts, longest(channel.platform)) : said
     // It may have been turned off while the file went over
     if (!await postingOn()) throw new Said(OFF)
     sent = true
     const made = await ask('/posts', { method: 'POST', body: JSON.stringify({
       type: 'schedule', date: at.toISOString(), shortLink: false, tags: [],
-      posts: [{ integration: { id: channel.id }, value: [{ content: words, image: [{ id: file.id, path: file.path }] }], settings: settingsFor(channel.platform, a.name, video, choice) }],
+      posts: [{ integration: { id: channel.id }, value: [{ content: words, image: [{ id: file.id, path: file.path }] }], settings: settingsFor(channel.platform, channel.platform === 'youtube' ? titleOn(a) : a.name, video, choice) }],
     }) }, 40_000).catch((e: unknown) => { if (e instanceof Said) sent = false; throw e }) as { postId?: string }[]
     const postId = Array.isArray(made) ? made[0]?.postId : undefined
     if (!postId) throw new Error('no post id')

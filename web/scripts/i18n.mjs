@@ -25,7 +25,7 @@ const SKIP = [
   /\.test\.ts$/, /\.d\.ts$/, /core\/types\//, /core\/i18n\//, /app\/changelog\//, /app\/design\//, /circle-land|circle-glyphs|v4\/icons\.ts|lucide-compat|badge-art/,
   /app\/api\/(?!stays|join|calendar|events|chat|laundry|shopping)/, /app\/badge\//, /icon-meanings/, /plan\/pdf\.ts$/,
   /lib\/(messages|email|email-layout|invites|invite-plan|google-calendar|google|second-brain|site-crawl|do-plan|do-actions|draft-tasks|board-review|doc-scan|agreements|fireflies|feeds|brain|smtp|mail)\.ts$/,
-  /whatsapp\/ai\/engine|whatsapp\/team\/(engine|anything)|laundry\/whatsapp\.ts|schedule\/voice\.ts|brain\/ai\.ts|chat\/server\.ts/,
+  /whatsapp\/ai\/engine|whatsapp\/team\/(engine|anything)|assistant\/lib\/(agent|agent-server|buttons)|laundry\/whatsapp\.ts|schedule\/voice\.ts|brain\/ai\.ts|chat\/server\.ts/,
 ]
 const ATTRS_SKIP = /^(className|style|href|src|srcSet|key|id|name|type|d|viewBox|fill|stroke|role|rel|target|method|action|inputMode|autoComplete|sizes|media|as|variant|size|htmlFor|value|defaultValue|icon|translate|lang|data-(?!label|tip).*|aria-(?!label|description).*|points|transform|accept|pattern)$/
 const ATTRS_TEXT = /^(placeholder|title|alt|label|aria-label|aria-description|subtitle|hint)$/

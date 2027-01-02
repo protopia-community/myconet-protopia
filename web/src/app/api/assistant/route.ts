@@ -1,4 +1,4 @@
-import { after, NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/core/lib/supabase/server'
 import { createServiceClient } from '@/core/lib/supabase/service'
@@ -11,8 +11,7 @@ import { liveSources } from '@/modules/assistant/lib/live'
 
 // Portal assistant: answers from the community's Blueprint and documents (MiniMax, streamed).
 // Visitors get FREE_QUESTIONS before signing in; signed-in people a daily cap.
-// { messages } answers a conversation the browser keeps; { question, conversation } one kept for the person who asks
-// (the chat's assistant, modules/chat/AiRoom.tsx): the answer is saved even when they leave before it's complete.
+// { messages } is the conversation, which the browser keeps. For people who haven't joined; everyone else has ./turn.
 const FREE_QUESTIONS = 2
 const DAILY_CAP = 200
 const MAX_TURNS = 8
@@ -27,10 +26,9 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.MINIMAX_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'The assistant is not set up yet (no AI key).' }, { status: 500 })
 
-  let body: { messages?: unknown; question?: unknown; conversation?: unknown }
+  let body: { messages?: unknown }
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 }) }
-  const kept = typeof body.question === 'string' && moduleOn('chat')
-  let messages = (kept ? [{ role: 'user', content: body.question }] : Array.isArray(body.messages) ? body.messages : [])
+  const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m): m is { role: 'user' | 'assistant'; content: string } =>
       !!m && typeof m === 'object' && ['user', 'assistant'].includes((m as { role: string }).role) && typeof (m as { content: unknown }).content === 'string')
     .slice(-MAX_TURNS)
@@ -41,7 +39,6 @@ export async function POST(req: NextRequest) {
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (kept && !user) return NextResponse.json({ error: 'Sign in first.', needLogin: true }, { status: 401 })
 
   // Count this question: visitors per hashed IP (30 days), people per account (24 h)
   const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
@@ -58,19 +55,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "You've reached today's question limit. Try again tomorrow." }, { status: 429 })
   }
   const remaining = user ? null : Math.max(0, FREE_QUESTIONS - (count as number))
-
-  // A conversation that's kept: the question goes in with the person's own rights, and what was said before comes from there
-  let conversationId: string | null = null
-  if (kept) {
-    const own = supabase as unknown as SupabaseClient
-    const asked = await own.rpc('chat_ai_ask', { p_chat: typeof body.conversation === 'string' ? body.conversation : null, p_body: messages[0].content })
-    if (asked.error) return NextResponse.json({ error: asked.error.message }, { status: asked.error.code === '42501' ? 403 : 400 })
-    conversationId = asked.data as string
-    const { data: said } = await own.rpc('chat_ai_open', { p_chat: conversationId })
-    if (Array.isArray(said) && said.length) {
-      messages = (said as { role: 'user' | 'assistant'; body: string }[]).slice(-MAX_TURNS).map(m => ({ role: m.role, content: m.body.slice(0, MAX_MESSAGE_CHARS) }))
-    }
-  }
 
   // RLS returns only what this person may see: leads also get sensitive documents
   const [{ data: bp }, { data: docs }, playbook, live] = await Promise.all([
@@ -104,8 +88,7 @@ export async function POST(req: NextRequest) {
     }),
   }).catch(() => null)
   if (!upstream?.ok || !upstream.body) {
-    // With the conversation, so trying again goes on in it
-    return NextResponse.json({ error: 'The assistant is busy. Try again in a moment.' }, { status: 502, headers: conversationId ? { 'X-Conversation': conversationId } : {} })
+    return NextResponse.json({ error: 'The assistant is busy. Try again in a moment.' }, { status: 502 })
   }
 
   // MiniMax sends server-sent events; pass on just the answer text. The last few characters
@@ -157,26 +140,13 @@ export async function POST(req: NextRequest) {
       const answered = !full.includes(NOT_COVERED)
       await admin.rpc('assistant_log_question', { p_question: question, p_answer: full.replace(NOT_COVERED, '').trim(), p_answered: answered, p_user_id: user?.id ?? null })
         .then(() => undefined, () => undefined)
-      if (conversationId) {
-        await (admin as unknown as SupabaseClient).rpc('chat_ai_answer', { p_chat: conversationId, p_body: full.replace(NOT_COVERED, '').trim() })
-          .then(({ error }) => { if (error) console.error('[assistant] keeping an answer:', error.message) }, () => undefined)
-      }
     },
   }))
 
-  // Kept: read to the end here too, so the answer is there when someone closed the page before it came
-  let answer: ReadableStream<Uint8Array> = stream
-  if (conversationId) {
-    const [toPerson, toKeep] = stream.tee()
-    answer = toPerson
-    after(async () => { try { const r = toKeep.getReader(); while (!(await r.read()).done); } catch { /* the model stopped halfway */ } })
-  }
-
-  return new Response(answer, {
+  return new Response(stream, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store',
-      ...(conversationId ? { 'X-Conversation': conversationId } : {}),
       ...(remaining != null ? { 'X-Assistant-Remaining': String(remaining) } : {}),
     },
   })

@@ -1,13 +1,52 @@
 # Portal assistant
 
-"Ask <community>" chat on every portal page (`AssistantChat.tsx`, mounted in `AppShell`). It answers
+One assistant in the whole portal (decision #185): it answers, and it does what someone asks, step by step until it is
+done, with exactly what that person may see and do. Claude (`claude-opus-5-6`) works with the central tools
+(`public.hub_call`, `modules/whatsapp/team/hub.ts`) and the portal's own buttons.
+
+## The window
+
+| Piece | What |
+|---|---|
+| `store.ts` | The conversation, outside React: it goes on while the window changes shape, is closed, or another page opens. One request after another as long as the server says `more`. How it is shown is kept in the browser. |
+| `Assistant.tsx` | Where it stands: floating on the right, beside the page (a third column of the shell, its width by dragging, the menu slim), or full screen. On a phone always the whole screen. Also `AssistantButton`, in the top bar. ⌘J / Ctrl+J opens it. |
+| `app/assistant/page.tsx`, `OwnPage.tsx` | Its own page, `/assistant`, with `?chat=<id>`. `/chat?ask` leads there. |
+| `Panel.tsx`, `Formatted.tsx` | What is in it, the same in every shape: earlier conversations, what it does as it happens, one card for everything that waits for a yes, Undo. Its light markdown is drawn as React elements, never as HTML. |
+
+Any page can hand it something: `ASK_EVENT` with a question, or `instructAgent(text, ctx)` (both in `core/lib/agent-context.ts`).
+What is on screen goes with every message: the address, the title, and what pages set with `setAgentContext()`.
+
+## The work
+
+| Piece | What |
+|---|---|
+| `app/api/assistant/turn/route.ts` | One part of the work, told line by line as `TurnEvent`s. A part ends before the server's limit of outside calls, with `more`. |
+| `lib/agent.ts` | The instructions, the tools and the loop. Has no connections of its own, so `agent.test.ts` runs it with a made-up model. |
+| `lib/agent-server.ts` | Claude, the central tools and the buttons for the person signed in. |
+| `lib/buttons.ts` | The portal's buttons it may press (existing API routes, called with the person's own cookie), and what always waits for a yes. |
+| `instance/migrations/20270528900000_protopia_assistant.sql` | What is kept (`chat_ai`, `chat_ai_messages`), the tickets, more tables and actions for the central tools. Check: `supabase/tests/assistant-boundary.sql`. |
+
+- **The key** is on the community's website: each request makes a ticket (`assistant_ticket`, 15 minutes, 40 uses) and the
+  website's route `/api/public/assistant/v1/messages` passes it on for that. With an `ANTHROPIC_API_KEY` of its own the portal asks
+  Claude directly.
+- **A yes.** As it comes, big things wait: deletes, money, bookings, messages to people, more than five rows. Each person can
+  choose that only what leaves the community waits; messages to people outside, posts and who may do what always do
+  (`ALWAYS_ASK`). What waits stops nothing else, and after the yes it goes on by itself.
+- **What was done** is told from what the database answers, never from what Claude says. Changes of rows have Undo.
+- **Who:** people who are part of the community (`assistant_begin`). Conversations are only their owner's; admins see a question
+  only when the assistant noted that nothing answers it (Admin › Questions).
+- To let it do more, add a table or action to the central tools (`private.hub_tables`, `private.hub_actions`), or a button to
+  `buttons.ts`.
+
+## Visitors and people who haven't joined
+
+The same window only answers questions, from `app/api/assistant/route.ts`. It answers
 from the community Blueprint's answers and the documents in its library, cites sources
 ("Handbook p. 12", "Blueprint · 1.1 Finding Your Why"), and says when the material doesn't cover a question.
 
 | Piece | What |
 |---|---|
 | `app/api/assistant/route.ts` | POST `{ messages }` → streamed answer (MiniMax-M3.1-Flash, low reasoning). Visitors: 2 questions per IP per 30 days (`X-Assistant-Remaining`), then 401 `needLogin`. Signed in: 200/day. |
-| the same, `{ question, conversation }` | The chat's assistant (`modules/chat/AiRoom.tsx`), signed in only: the conversation is kept in the database, its id is in `X-Conversation`, and the answer is saved even when the person leaves early. |
 | `lib/live.ts` | For people signed in: today's date, the calendar's next days and the published schedule, read with their own session. |
 | `lib/context.ts` | Blueprint answers as text; documents in full when ≤300k characters, else the pages that best match the conversation; the instructions (`assistantPrompt`). |
 | `lib/library.ts`, `DocumentKindPicker.tsx` | The library (`community_documents`): every upload is asked to be **Shareable** (anyone using the assistant) or **Sensitive** (admins and circle leads only). |
@@ -19,9 +58,9 @@ Usage counting: `assistant_count_question()` over `private.assistant_usage`.
 
 **Question log:** every question and answer is saved (`assistant_questions`, admins only); answers the sources don't cover end with a hidden `[[NOT_COVERED]]` marker, stripped from the stream and logged as `answered = false`. Admins triage them in Admin › Questions.
 
-## Ask / Do (v4.26.0)
+## The older planner (v4.26.0)
 
-Signed in (joining members and above), the pop-up has **Ask | Do** tabs. In **Do** a person tells the agent what to
+Still used by the quick change on a task (`m07-ops/TaskQuickEdit.tsx`); the window no longer asks it. A person tells it what to
 change on the board in plain words ("merge the 4 elements project into the 5 senses project"):
 
 1. `POST /api/agent/plan { instruction, history }` → `lib/do-plan.ts` (MiniMax Flash, one call) reads the request
@@ -46,7 +85,7 @@ change on the board in plain words ("merge the 4 elements project into the 5 sen
 
 ### What's on screen, and instructions from other pages (v4.36.0)
 
-The chat is a small floating ✦ dot; signed in, it opens on Do. Each Do request sends `context`: the address, plus
+Each request sends `context`: the address, plus
 what pages and pop-ups set with `setAgentContext()` (`core/lib/agent-context.ts`: a project page its `project_id`,
 the task pop-up its `task_id`). `lib/do-context.ts` turns it into lines for the planner with the same T/P
 references (the project or task open, a meeting and its tasks, the board's circle filter). Any page can hand the

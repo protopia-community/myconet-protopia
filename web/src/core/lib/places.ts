@@ -47,7 +47,7 @@ export const PLACES: Place[] = [
   { name: 'The regular week', href: '/calendar/regular', under: 'Calendar', words: 'every week routine rhythm meals', who: 'all' },
   { name: 'The year', href: '/calendar/year', under: 'Calendar', words: '2027 plan dates residency retreat', who: 'team' },
   { name: 'Coming up', href: '/coming-up', under: 'Calendar', words: 'events next', who: 'all' },
-  { name: 'Ask the assistant', href: '/chat?ask', under: 'Chat', words: 'ai question answers help private chat', who: 'all', module: 'chat', act: true },
+  { name: 'Ask the assistant', href: '/assistant', under: 'Everywhere', words: 'ai claude question answers help do change private chat', who: 'all', act: true },
   { name: 'Bulk list', href: '/shopping?view=bulk', under: 'Shopping', words: 'dry goods stock count pantry storage', who: 'all', module: 'shopping' },
   { name: 'Driver prices', href: '/shopping?view=driver', under: 'Shopping', words: 'taxi trips rides airport bus pick up errands fetch cost how much transport car', who: 'all', module: 'shopping' },
   { name: 'Tracked links', href: '/performance#grw-links', under: 'Performance', words: 'utm campaign marketing tracking clicks source statistics', who: 'team' },

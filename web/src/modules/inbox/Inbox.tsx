@@ -545,8 +545,6 @@ export default function Inbox({ initial, initialEmails, initialBookings, initial
           .inbox:has(.wa-grid[data-open="1"]) .inbox-bar { display: none; }
           .inbox .wa-chat { height: calc(100dvh - var(--topbar-h, 60px) - var(--tabbar-h, 62px) - 24px); min-height: 360px; }
           .inbox .wa-list { height: auto; min-height: 0; border-right: 0; }
-          /* The assistant's button would cover Send */
-          body:has(.wa-grid[data-open="1"]) .assistant-dot { display: none !important; }
         }
         ${SOURCE_TIP_CSS}
       `}</style>

@@ -9,7 +9,7 @@ import type { MenuState } from '@/core/lib/menu-server'
 import BackLayer from '@/core/components/BackLayer'
 import AppFooter from '@/core/components/shell/AppFooter'
 import { ProfileCompletionProvider } from '@/core/contexts/ProfileCompletion'
-import AssistantChat from '@/modules/assistant/AssistantChat'
+import Assistant, { useBeside } from '@/modules/assistant/Assistant'
 import LiveRefresh from '@/core/components/LiveRefresh'
 import { ChatLive } from '@/modules/chat/live'
 import { moduleOn } from '@/core/lib/modules'
@@ -26,7 +26,11 @@ export default function AppShell({ children, role, isLoggedIn = false, menu, nav
 }) {
   const pathname = usePathname()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [navCollapsed, setNavCollapsed] = useState(initialCollapsed)
+  const [navWanted, setNavCollapsed] = useState(initialCollapsed)
+  // The assistant beside the page takes its room from the menu first
+  const beside = useBeside()
+  const [navAnyway, setNavAnyway] = useState(false)
+  const navCollapsed = beside ? !navAnyway : navWanted
 
   useEffect(() => {
     // Moves an older choice (kept only in this browser) to the cookie, once
@@ -50,7 +54,7 @@ export default function AppShell({ children, role, isLoggedIn = false, menu, nav
     return () => window.removeEventListener('keydown', onKey)
   }, [mobileNavOpen])
 
-  const toggleDesktopNav = () =>
+  const toggleDesktopNav = () => beside ? setNavAnyway(o => !o) :
     setNavCollapsed(prev => {
       const next = !prev
       document.cookie = `navCollapsed=${next ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`
@@ -114,11 +118,11 @@ export default function AppShell({ children, role, isLoggedIn = false, menu, nav
           <div style={{ flex: 1 }}>{children}</div>
           <AppFooter />
         </main>
+        <Assistant isLoggedIn={isLoggedIn} />
       </div>
 
       {isLoggedIn && <LiveRefresh />}
       {isLoggedIn && moduleOn('chat') && <ChatLive />}
-      <AssistantChat isLoggedIn={isLoggedIn} />
 
       <TabBarV4 role={role} signedIn={isLoggedIn} menuOpen={mobileNavOpen} onMenu={() => setMobileNavOpen(o => !o)}
         waiting={menu.counts.people + menu.counts.applications + menu.counts.bookings} />

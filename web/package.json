@@ -26,6 +26,7 @@
     "migrations:check": "node scripts/migration-check.mjs --db"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@capacitor/core": "^8.7.2",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",

@@ -610,3 +610,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: part of the posting plan.
 - Files: `web/src/modules/marketing/plan/`, `web/src/modules/brain/OrderClient.tsx`, `core/i18n/dict/es.json`, `instance/migrations/20270529900000_protopia_missed_posts.sql`, `supabase/tests/missed-posts-boundary.sql`.
 - Core later? With the posting plan.
+
+## 2027-01-02: The portal's own assistant (Roux)
+- What: one assistant that answers and does things step by step, with the person's own rights; floating, beside the page, full screen or its own page. The round button, its pop-up and the chat's assistant room are gone.
+- Why only here: it works with Protopia's central tools (`hub_call`) and reaches Claude through Protopia's website.
+- Files: `web/src/modules/assistant/` (`AssistantChat.tsx` gone), `web/src/app/assistant/`, `web/src/app/api/assistant/`, `web/src/modules/chat/` (`AiRoom.tsx` gone, `ChatPage.tsx`, `chat.css`, `lib.ts`), `web/src/app/chat/page.tsx`, `web/src/core/components/shell/` (`AppShell.tsx`, `AppTopBar.tsx`, `TopBarSearch.tsx`, `menu-review.css`), `core/lib/agent-context.ts`, `core/lib/places.ts`, `core/components/native-app.css`, `web/src/app/` (`globals.css`, `v4-mobile.css`), `modules/inbox/Inbox.tsx`, `modules/m20-stays/book.css`, `web/scripts/` (`i18n.mjs`, `i18n-lists.json`), `core/i18n/dict/es.json`, `web/package.json` (`@anthropic-ai/sdk`), `instance/migrations/20270528900000_protopia_assistant.sql`, `supabase/tests/assistant-boundary.sql`.
+- Core later? The window and the loop yes, once the central tools are in core.

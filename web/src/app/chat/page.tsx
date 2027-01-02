@@ -11,11 +11,13 @@ export const dynamic = 'force-dynamic'
 
 /** The community chat. The database decides which topics each person is in (chat_home) and gives nobody any other */
 export default async function Chat({ searchParams }: { searchParams: Promise<{ t?: string; ask?: string }> }) {
-  if (!moduleOn('chat')) notFound()
   const { t, ask } = await searchParams
+  // The assistant had its room here before it got its own page
+  if (ask !== undefined) redirect(ask ? `/assistant?chat=${encodeURIComponent(ask)}` : '/assistant')
+  if (!moduleOn('chat')) notFound()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect(`/auth/login?next=${encodeURIComponent(t ? `/chat?t=${t}` : ask !== undefined ? '/chat?ask' : '/chat')}`)
+  if (!user) redirect(`/auth/login?next=${encodeURIComponent(t ? `/chat?t=${t}` : '/chat')}`)
   const db = supabase as unknown as SupabaseClient
   const { data, error } = await db.rpc('chat_home')
   if (error) return <div className="v4-page"><p role="alert">{chatError(error)}</p></div>
@@ -23,7 +25,7 @@ export default async function Chat({ searchParams }: { searchParams: Promise<{ t
   if (!home.access.length && !home.topics.length) {
     return <div className="v4-page"><EmptyState icon="chat" title="The chat opens when you join" text="Everyone who has joined, or has a stay coming, talks here." action={{ label: 'Start joining', href: '/join' }} /></div>
   }
-  const topic = ask === undefined ? home.topics.find(x => x.slug === t) : undefined
+  const topic = home.topics.find(x => x.slug === t)
   const { data: first } = topic ? await db.rpc('chat_history', { p_topic: topic.id }) : { data: null }
-  return <ChatPage first={home} opened={t ?? null} ask={ask ?? null} messages={(first ?? null) as Message[] | null} />
+  return <ChatPage first={home} opened={t ?? null} messages={(first ?? null) as Message[] | null} />
 }

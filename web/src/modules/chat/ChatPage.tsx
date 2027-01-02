@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Button, Icon, type IconName } from '@/core/components/v4'
@@ -13,7 +14,6 @@ import { keepPushMine, pushState, turnPushOff, turnPushOn, type PushState } from
 import TopicDialog from './TopicDialog'
 import GroupDialog from './GroupDialog'
 import StartDialog from './StartDialog'
-import AiRoom from './AiRoom'
 import GifPicker, { measureGif } from './GifPicker'
 import FileView from './FileView'
 import { clock, MAX_SECONDS } from './files'
@@ -23,25 +23,23 @@ import './chat.css'
 
 /**
  * The community chat: topics on the left, the open topic's messages on the right (one at a time on a phone). Messages arrive
- * live (./live.ts); a topic you've opened stays in memory, so going back to it is instant. First in the list is one's own chat
- * with the assistant (./AiRoom.tsx), at /chat?ask or /chat?ask=<conversation>.
+ * live (./live.ts); a topic you've opened stays in memory, so going back to it is instant. First in the list is the way
+ * to the assistant (modules/assistant), which has its own page.
  */
-export default function ChatPage({ first, opened, ask: firstAsk, messages: firstMessages }: {
-  first: ChatHome; opened: string | null; ask: string | null; messages: Message[] | null
+export default function ChatPage({ first, opened, messages: firstMessages }: {
+  first: ChatHome; opened: string | null; messages: Message[] | null
 }) {
   const home = useHome(first)!
   const live = useLive()
   const [slug, setSlug] = useState(opened)
-  // The assistant's conversation that's open: '' a new one, null when a topic or the list is on screen
-  const [ask, setAsk] = useState(firstAsk)
   // The portal's own ‹ goes to /chat when a chat was the first page opened (a notification): then the list shows
   const at = useSearchParams().toString()
   const [was, setWas] = useState(at)
   if (at !== was) {
     setWas(at)
-    if (!at && !window.matchMedia('(min-width: 961px)').matches) { setSlug(null); setAsk(null) }
+    if (!at && !window.matchMedia('(min-width: 961px)').matches) setSlug(null)
   }
-  const topic = ask === null ? home.topics.find(t => t.slug === slug) ?? null : null
+  const topic = home.topics.find(t => t.slug === slug) ?? null
   const [byTopic, setByTopic] = useState<Record<string, Message[]>>(() => {
     const t = first.topics.find(x => x.slug === opened)
     return t && firstMessages ? { [t.id]: firstMessages } : {}
@@ -84,22 +82,18 @@ export default function ChatPage({ first, opened, ask: firstAsk, messages: first
   }), [id, load])
 
   const open = useCallback((next: string | null) => {
-    setSlug(next); setAsk(null)
+    setSlug(next)
     window.history.pushState({ fromList: !!next }, '', next ? `/chat?t=${next}` : '/chat')
   }, [])
   // Back to the list: the step that led here, or else in its place, so that going back never opens the chat just left
   const toList = useCallback(() => {
     if ((window.history.state as { fromList?: boolean } | null)?.fromList) { window.history.back(); return }
-    setSlug(null); setAsk(null)
+    setSlug(null)
     window.history.replaceState(null, '', '/chat')
-  }, [])
-  const openAsk = useCallback((next: string, replace = false) => {
-    setAsk(next)
-    window.history[replace ? 'replaceState' : 'pushState']({ fromList: !replace || !!(window.history.state as { fromList?: boolean } | null)?.fromList }, '', next ? `/chat?ask=${next}` : '/chat?ask')
   }, [])
   // Back and forward, a notification tapped while the chat is open, and on a computer the first topic opens by itself
   useEffect(() => {
-    const read = () => { const q = new URLSearchParams(window.location.search); setSlug(q.get('t')); setAsk(q.get('ask')) }
+    const read = () => { const q = new URLSearchParams(window.location.search); setSlug(q.get('t')) }
     const tapped = (e: MessageEvent) => { if (typeof e.data?.chat === 'string') open(e.data.chat) }
     window.addEventListener('popstate', read)
     navigator.serviceWorker?.addEventListener('message', tapped)
@@ -107,7 +101,7 @@ export default function ChatPage({ first, opened, ask: firstAsk, messages: first
   }, [open])
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search)
-    if (!wanted.get('t') && !wanted.has('ask') && window.matchMedia('(min-width: 961px)').matches && first.topics[0]) {
+    if (!wanted.get('t') && window.matchMedia('(min-width: 961px)').matches && first.topics[0]) {
       window.history.replaceState(null, '', `/chat?t=${first.topics[0].slug}`)
       setSlug(first.topics[0].slug) // eslint-disable-line react-hooks/set-state-in-effect -- only the browser knows its width
     }
@@ -120,7 +114,7 @@ export default function ChatPage({ first, opened, ask: firstAsk, messages: first
   // Someone from outside has only the groups they were let into
   const community = home.access.length > 0
   return (
-    <div className={`chat${topic || ask !== null ? ' chat--open' : ''}`}>
+    <div className={`chat${topic ? ' chat--open' : ''}`}>
       <aside className="chat-topics" aria-label="Topics">
         <div className="chat-topics__head">
           <b>Chats</b>
@@ -128,11 +122,11 @@ export default function ChatPage({ first, opened, ask: firstAsk, messages: first
           {home.admin && <button type="button" className="chat-ic" onClick={() => setEditing('new')} aria-label="Add a topic" title="Add a topic"><Icon name="plus" size={16} /></button>}
         </div>
         {full && <p className="chat-full" role="status"><Icon name="alert" size={16} /><span><b>{full.title}</b> <span>{full.line}</span></span></p>}
-        {community && <button type="button" className={`chat-topic${ask !== null ? ' on' : ''}`} aria-current={ask !== null ? 'true' : undefined} onClick={() => openAsk('')}>
+        {community && <Link href="/assistant" className="chat-topic">
           <Tile icon="spark" ai />
           <span className="chat-topic__name"><b>Ask {COMMUNITY_NAME}</b></span>
-          <span className="chat-topic__last">Answers from the assistant</span>
-        </button>}
+          <span className="chat-topic__last">The assistant answers and does things</span>
+        </Link>}
         {home.topics.map(t => t.audience !== 'group' && <TopicRow key={t.id} t={t} on={t.id === id} onOpen={() => open(t.slug)} />)}
         <div className="chat-topics__part"><b>Groups and people</b>
           {community && groups.length > 0 && <button type="button" className="chat-ic" onClick={() => setStarting(true)} aria-label="Start a chat" title="Start a chat"><Icon name="plus" size={16} /></button>}</div>
@@ -144,7 +138,7 @@ export default function ChatPage({ first, opened, ask: firstAsk, messages: first
         </button>}
       </aside>
 
-      {ask !== null ? <AiRoom chat={ask} onOpen={openAsk} onBack={toList} /> : topic ? (
+      {topic ? (
         <Room key={topic.id} home={home} topic={topic} messages={byTopic[topic.id]} error={error} onBack={toList}
           put={put} drop={drop} onBlock={block} onEditTopic={() => (topic.audience === 'group' ? setGroup(topic.id) : setEditing(topic))} />
       ) : (

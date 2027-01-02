@@ -2,8 +2,6 @@
 .app-shell-layout.shell-v4 main:has(.chat) { overflow: hidden !important; padding-bottom: 0 !important; }
 .app-shell-layout main:has(.chat) > footer { display: none !important; }
 .app-shell-layout main:has(.chat) > div:has(> .chat) { min-height: 0; display: flex; }
-/* The assistant's dot would sit on the Send button */
-body:has(.chat) .assistant-dot { display: none !important; }
 
 .chat { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 304px minmax(0, 1fr); gap: 12px; padding: 4px 20px 20px; max-width: 1280px; margin: 0 auto; width: 100%; font-size: 15px; color: var(--ink); }
 :where(.chat) button { font: inherit; color: inherit; }
@@ -173,21 +171,6 @@ body:has(.chat) .assistant-dot { display: none !important; }
 .chat-gifs__none input { width: 100%; font-size: 16px; font-weight: 400; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
 
 /* The assistant */
-.chat-msg--ai .chat-msg__col { max-width: min(720px, 100%); }
-.chat-msg--ai .chat-bubble { background: none; padding: 4px 0; line-height: 1.5; }
-.chat-msg--ai .chat-bubble ul { list-style: disc; }
-.chat-msg--ai .chat-bubble p + p { margin-top: 8px !important; }
-.chat-try { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; max-width: 560px; }
-.chat-try button { border: 0; border-radius: 999px; background: var(--bg-2); color: var(--ink); padding: 10px 16px; cursor: pointer; transition: background .15s; }
-.chat-try button:hover { background: var(--action, #d4f0dd); }
-.chat-past > b { font-weight: 600; }
-.chat-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }
-.chat-past li { display: flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 12px; }
-.chat-past li.on { background: var(--bg-2); }
-.chat-past li > span { flex: 1; padding-left: 10px; font-size: 13px; }
-.chat-past li > button:first-child { flex: 1; min-width: 0; display: grid; text-align: left; border: 0; background: none; padding: 6px 10px; cursor: pointer; }
-.chat-past li > button:first-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chat-past li small { font-size: 11px; color: var(--ink-3); }
 
 .chat-loud { position: relative; }
 .chat-notify { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--bg-2); font-size: 13px !important; font-weight: 500 !important; cursor: pointer; }

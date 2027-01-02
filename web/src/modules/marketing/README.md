@@ -37,6 +37,12 @@ approved files, for the team.
 - **When it goes out** Postiz calls `/api/marketing/postiz/webhook` (added by hand in Postiz › Settings › Webhooks). Its notices aren't
   signed and come for every brand in the workspace, so one only makes us ask Postiz, with our key, about a post of ours that still waits
   (`heard`). Postiz doesn't repeat a notice, so the Worker also looks every hour (`/api/marketing/postiz/run`).
+- **What didn't go out** (`plan/lib.ts › stand, causeOf, effects, nextDay, lostOnes`, `plan/Missed.tsx`, instance migration
+  `20270529900000`): a post someone chose is *missed*, a suggestion that passed is a *gap*, and one Postiz never confirmed is *late*.
+  Each says what stood in the way, which program, event or step it was for, how many days are left and the next post for the same. Dates
+  never move. The team moves it (a new yes; an admin gives it with the same tap), says it was posted by hand, or lets it go
+  (`marketing_missed`, through `marketing_plan_missed()`). What passed is suggested again. Over the current week and on `/order`: every
+  missed post of the last two weeks, and gaps only where nothing else is planned for a program, event or step; the rest is one number.
 - **Likes and views** (`readNumbers`, instance migration `20270527900000`): that hourly look also reads the numbers of posts that went
   out, every six hours in the first three days, then daily, after two weeks weekly, for 60 days; ten an hour at most (Postiz takes 30).
   Only the numbers as they stand now are kept (`marketing_post_numbers`), for the team. What a platform doesn't tell is empty, never 0.

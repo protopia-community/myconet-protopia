@@ -168,9 +168,17 @@ export interface Item {
   posts: Post[]
   /** What it is about was moved, called off or is over since it was planned */
   changed: 'moved' | 'gone' | null
+  /** What was decided about it after it didn't go out */
+  missed?: Missed | null
 }
+/** marketing_missed (instance migration 20270529900000), with where a moved one is now */
+export interface Missed { plan_id: string; what: 'moved' | 'by_hand' | 'let_go'; url: string | null; to: { day: string; at: string | null } | null }
+/** The plan went live during 1 January 2027: what it would have suggested before that was never missed */
+export const PLAN_SINCE = '2027-01-02'
 
-export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null })[]; program: Program; results: Result[] }
+export interface Ctx { slots: Slot[]; rows: PlanRow[]; assets: Asset[]; folders: Folder[]; posts: (Post & { plan_id: string | null })[]; program: Program; results: Result[]; missed?: Missed[]
+  /** The community's day and hour, "2027-01-04T08:00": what passed without going out is free to be suggested again */
+  now?: string }
 
 /** What a planned post is about, as it is now, and whether that changed */
 function topicOf(r: PlanRow, p: Program): { topic: Topic | null; changed: Item['changed'] } {
@@ -194,32 +202,36 @@ function topicOf(r: PlanRow, p: Program): { topic: Topic | null; changed: Item['
 export function plan(days: string[], c: Ctx): Item[] {
   const slots = c.slots.filter(s => s.is_on).sort((a, b) => a.sort - b.sort)
   // What goes out around these days counts too, so the next week doesn't repeat this one
-  const told: { day: string; key: string; made: boolean }[] = [], used = new Map<string, string>()
+  const told: { day: string; key: string; made: boolean; lost: boolean }[] = [], used = new Map<string, string>(), lostFiles = new Map<string, string>()
   const key = (t: Pick<Topic, 'kind' | 'id' | 'title'>) => `${t.kind}:${t.id || plain(t.title)}`
+  const lost = new Set(c.rows.filter(r => isLost(r, c)).map(r => r.id))
+  const over = (day: string, at: string) => !!c.now && `${day}T${at}` < c.now
   for (const r of c.rows) if (r.state !== 'skipped') {
-    if (r.topic) told.push({ day: r.day, made: r.slot !== 'auto', key: key({ kind: r.topic_kind ?? 'own', id: r.topic_id ?? '', title: r.topic }) })
-    if (r.asset_id) used.set(r.asset_id, r.day)
+    if (r.topic) told.push({ lost: lost.has(r.id), day: r.day, made: r.slot !== 'auto', key: key({ kind: r.topic_kind ?? 'own', id: r.topic_id ?? '', title: r.topic }) })
+    if (r.asset_id) (lost.has(r.id) ? lostFiles : used).set(r.asset_id, r.day)
   }
   for (const p of c.posts) if (p.state !== 'cancelled' && p.state !== 'error') used.set(p.asset_id, p.post_at.slice(0, 10))
   const likes = learned(c.results)
   // A poster about something and a film of it happening go together, so each kind only looks at its own
-  const near = (k: string, day: string, made: boolean) => Math.min(99, ...told.filter(t => t.key === k && t.made === made).map(t => Math.abs(between(t.day, day))))
+  // What didn't go out only counts for the days that are over too: from now on it still has to be told
+  const near = (k: string, day: string, made: boolean, past: boolean) => Math.min(99, ...told.filter(t => t.key === k && t.made === made && (past || !t.lost)).map(t => Math.abs(between(t.day, day))))
 
   const out: Item[] = []
   for (const day of days) for (const slot of slots) {
     const row = c.rows.find(r => r.day === day && r.slot === slot.id) ?? null
-    const base = { day, slot, row, at: hm(row?.at ?? slot.at), platforms: row?.platforms ?? slot.platforms, posts: row ? c.posts.filter(p => p.plan_id === row.id && p.state !== 'cancelled') : [] }
+    const base = { day, slot, row, at: hm(row?.at ?? slot.at), platforms: row?.platforms ?? slot.platforms, posts: row ? c.posts.filter(p => p.plan_id === row.id && p.state !== 'cancelled') : [], missed: row ? c.missed?.find(m => m.plan_id === row.id) ?? null : null }
     const asset = row?.asset_id ? c.assets.find(a => a.id === row.asset_id) ?? null : null
     if (row && (row.topic || asset || row.state === 'skipped')) {
       out.push({ ...base, ...topicOf(row, c.program), asset, suggested: false })
       continue
     }
-    const all = topics(c.program, day).map(t => ({ t, score: t.score - again(near(key(t), day, slot.id !== 'auto')) }))
+    const past = over(day, base.at), taken = past ? new Map([...used, ...lostFiles]) : used
+    const all = topics(c.program, day).map(t => ({ t, score: t.score - again(near(key(t), day, slot.id !== 'auto', past)) }))
     let topic: Topic | null = null, file: Asset | null = null
     if (slot.id === 'auto') {
       let best = -Infinity
       for (const { t, score } of all) {
-        const found = bestFile(t, c, used, day, likes, base.platforms)
+        const found = bestFile(t, c, taken, day, likes, base.platforms)
         // Something to show now beats something better without a picture, unless that is really pressing
         const s = score + (found ? 25 + (likes.get(found.reason?.toLowerCase() ?? '') ?? 0) : 0)
         if (s > best) { best = s; topic = t; file = found }
@@ -229,11 +241,16 @@ export function plan(days: string[], c: Ctx): Item[] {
       const seen = all.filter(({ t }) => t.from && !QUIET.test(t.title) && t.from <= minus(base.at, 60)).sort((a, b) => b.score - a.score || a.t.title.localeCompare(b.t.title))
       topic = seen[0]?.t ?? null
     }
-    if (topic) told.push({ day, key: key(topic), made: slot.id !== 'auto' })
-    if (file) used.set((file as Asset).id, day)
+    if (topic) told.push({ day, key: key(topic), made: slot.id !== 'auto', lost: past })
+    if (file) (past ? lostFiles : used).set((file as Asset).id, day)
     out.push({ ...base, topic, asset: file, suggested: true, changed: null })
   }
   return out
+}
+/** Its time passed and it didn't go anywhere: what it was about still has to be told */
+function isLost(r: PlanRow, c: Ctx): boolean {
+  if (!c.now || `${r.day}T${hm(r.at ?? c.slots.find(s => s.id === r.slot)?.at ?? '00:00')}` >= c.now) return false
+  return c.missed?.find(m => m.plan_id === r.id)?.what !== 'by_hand' && !c.posts.some(p => p.plan_id === r.id && p.state !== 'cancelled' && p.state !== 'error')
 }
 /** The same again counts against it: that day most, then the days around it, then the week */
 const again = (days: number) => days === 0 ? 200 : days <= 2 ? 100 : days <= 6 ? 30 : 0
@@ -261,21 +278,26 @@ export const goesTo = (i: Pick<Item, 'platforms' | 'asset'>) => i.asset ? i.plat
 
 // ── Where each one stands ────────────────────────────────────────────────────
 
-export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed'
+export type Stand = 'posted' | 'problem' | 'scheduled' | 'changed' | 'yes' | 'ask' | 'people' | 'words' | 'file' | 'skipped' | 'missed' | 'gap' | 'late' | 'moved' | 'let_go' | 'before'
 export const STAND: Record<Stand, { label: string; tone: 'neutral' | 'good' | 'attention' | 'bad' }> = {
   posted: { label: 'Posted', tone: 'neutral' }, problem: { label: 'Didn’t go', tone: 'bad' }, scheduled: { label: 'Scheduled', tone: 'good' },
   changed: { label: 'The plan changed', tone: 'bad' }, yes: { label: 'Approved', tone: 'good' }, ask: { label: 'Needs a yes', tone: 'attention' },
   people: { label: 'Ask who’s in it', tone: 'attention' }, words: { label: 'Needs words', tone: 'attention' }, file: { label: 'Still to make', tone: 'neutral' },
-  skipped: { label: 'No post', tone: 'neutral' }, missed: { label: 'Didn’t go out', tone: 'neutral' },
+  skipped: { label: 'No post', tone: 'neutral' }, missed: { label: 'Didn’t go out', tone: 'bad' },
+  gap: { label: 'Not chosen in time', tone: 'neutral' }, late: { label: 'Not sure it went', tone: 'attention' }, moved: { label: 'Moved', tone: 'neutral' }, let_go: { label: 'Let go', tone: 'neutral' },
+  before: { label: 'Before the plan', tone: 'neutral' },
 }
 
 /** `now`: the community's day and hour, "2027-01-04T08:00" */
 export function stand(i: Item, now: string): Stand {
+  if (i.missed) return i.missed.what === 'by_hand' ? 'posted' : i.missed.what
   if (i.posts.some(p => p.state === 'error')) return 'problem'
   if (i.posts.length && i.posts.every(p => p.state === 'published')) return 'posted'
+  // Postiz says so within minutes. An hour later something is wrong there, or with the channel
+  if (i.posts.length && minutes(now) - minutes(`${i.day}T${i.at}`) > 60) return 'late'
   if (i.posts.length) return i.changed ? 'changed' : 'scheduled'
   if (i.row?.state === 'skipped') return 'skipped'
-  if (`${i.day}T${i.at}` < now) return 'missed'
+  if (`${i.day}T${i.at}` < now) return !i.suggested ? 'missed' : i.day < PLAN_SINCE ? 'before' : 'gap'
   if (i.changed && i.row) return 'changed'
   if (!i.asset) return 'file'
   if (!goesTo(i).length) return 'file'
@@ -283,6 +305,9 @@ export function stand(i: Item, now: string): Stand {
   if (i.slot.id !== 'auto' && !i.row?.people_ok) return 'people'
   return i.row?.state === 'yes' ? 'yes' : 'ask'
 }
+const minutes = (t: string) => Date.parse(`${t}:00Z`) / 60_000
+/** Didn't go out, and nobody decided yet what to do about it */
+export const isOpen = (s: Stand) => s === 'missed' || s === 'problem' || s === 'gap' || s === 'late'
 /** Ready: nobody has to do anything any more */
 export const isReady = (s: Stand) => s === 'posted' || s === 'scheduled' || s === 'yes'
 
@@ -297,6 +322,99 @@ export const topicFields = (t: Topic) => ({ topic_kind: t.kind, topic_id: t.id, 
 export function helps(i: Item, steps: PlanStep[]): PlanStep | null {
   const live = steps.filter(s => s.post_reason && ['now', 'next', 'running'].includes(s.state))
   return live.find(s => i.topic?.kind === 'step' && i.topic.id === s.id) ?? live.find(s => i.asset?.reason?.toLowerCase() === s.post_reason!.toLowerCase()) ?? null
+}
+
+// ── What didn't go out ───────────────────────────────────────────────────────
+
+export type Cause = 'refused' | 'late' | 'changed' | 'file' | 'words' | 'people' | 'yes' | 'channels' | 'schedule' | 'chosen'
+/** What stood in the way: the first thing that was still missing when its time came */
+export function causeOf(i: Item, at: Stand, postiz: boolean): Cause {
+  if (at === 'problem') return 'refused'
+  if (at === 'late') return 'late'
+  if (at === 'gap') return 'chosen'
+  if (i.changed) return 'changed'
+  if (!i.asset || !goesTo(i).length) return 'file'
+  if (!i.asset.caption?.trim()) return 'words'
+  if (i.slot.id !== 'auto' && !i.row?.people_ok) return 'people'
+  return i.row?.state !== 'yes' ? 'yes' : postiz ? 'schedule' : 'channels'
+}
+
+/** What it was for. `left`: days until that; `on`: it has begun; `over`: too late to tell anyone; `next`: the next post planned for the same */
+export interface Effect { kind: 'event' | 'year' | 'step'; title: string; left: number; on: boolean; over: boolean; next: { day: string; at: string } | null }
+
+/** The day a topic is about, also when it's too long ago to be read here: that was kept with the plan */
+function dates(t: Topic, p: Program): { from: string; to: string } | null {
+  if (t.kind !== 'event' && t.kind !== 'year') return null
+  const e = t.kind === 'event' ? p.events.find(x => x.id === t.id) : undefined, y = t.kind === 'year' ? p.years.find(x => x.id === t.id) : undefined
+  if (e) return { from: e.day, to: e.day }
+  if (y) return { from: y.starts_on, to: y.ends_on }
+  const [a, b] = t.mark.split('|')
+  return /^\d{4}-\d\d-\d\d$/.test(a) ? { from: a, to: t.kind === 'year' && b ? b : a } : null
+}
+
+/**
+ * What a post that didn't go out means for the rest: the event or program it was about and the step of the order of events it
+ * helps, each with the days left and the next post for the same. It never moves a date: what's planned goes on without it
+ */
+export function effects(i: Item, c: Ctx, now: string): Effect[] {
+  const today = now.slice(0, 10), out: Effect[] = []
+  const ahead = c.rows.filter(r => r.id !== i.row?.id && r.state !== 'skipped' && `${r.day}T${hm(r.at ?? c.slots.find(s => s.id === r.slot)?.at ?? '00:00')}` >= now)
+    .map(r => ({ r, day: r.day, at: hm(r.at ?? c.slots.find(s => s.id === r.slot)?.at ?? '00:00') })).sort((a, b) => `${a.day}${a.at}`.localeCompare(`${b.day}${b.at}`))
+  const nextOf = (is: (r: PlanRow) => boolean) => { const n = ahead.find(x => is(x.r)); return n ? { day: n.day, at: n.at } : null }
+  const t = i.topic, d = t ? dates(t, c.program) : null
+  if (t && d && (t.kind === 'event' || t.kind === 'year')) {
+    const over = d.to < today || i.changed === 'gone'
+    out.push({ kind: t.kind, title: t.title, left: between(today, d.from), on: d.from <= today && !over, over, next: over ? null : nextOf(r => r.topic_kind === t.kind && r.topic_id === t.id && r.day <= d.to) })
+  }
+  const step = helps(i, c.program.steps)
+  if (step) out.push({ kind: 'step', title: step.title, left: 0, on: step.state !== 'next', over: false, next: nextOf(r => (r.topic_kind === 'step' && r.topic_id === step.id) || c.assets.find(a => a.id === r.asset_id)?.reason?.toLowerCase() === step.post_reason!.toLowerCase()) })
+  return out
+}
+/** Something still ahead hangs on it, and no other post tells about that yet */
+export const matters = (es: Effect[]) => es.some(e => !e.over && !e.next)
+
+export interface Lost { item: Item; at: Stand; effects: Effect[] }
+/**
+ * What didn't go out and nobody decided about, most telling first. What someone chose or approved is always there by itself. A
+ * suggestion that passed only when a program, an event or a step has nothing else coming, once for each of those with how many
+ * there were; the rest is a number
+ */
+export function lostOnes(items: Item[], c: Ctx, now: string): { loud: Lost[]; gaps: (Lost & { n: number; about: Effect })[]; rest: number } {
+  const loud: Lost[] = [], gaps = new Map<string, Lost & { n: number; about: Effect }>()
+  let rest = 0
+  for (const item of items) {
+    const at = stand(item, now)
+    if (!isOpen(at)) continue
+    const es = effects(item, c, now)
+    if (at !== 'gap') { loud.push({ item, at, effects: es }); continue }
+    const about = es.find(e => !e.over && !e.next)
+    if (!about) { rest++; continue }
+    const key = `${about.kind}:${about.title}`
+    // The newest one, which has the best chance to still be worth moving
+    gaps.set(key, { item, at, effects: es, about, n: (gaps.get(key)?.n ?? 0) + 1 })
+  }
+  const soon = (es: Effect[]) => Math.min(999, ...es.filter(e => !e.over && !e.next).map(e => e.kind === 'step' ? 400 : Math.max(0, e.left)))
+  return { loud: loud.sort((a, b) => soon(a.effects) - soon(b.effects) || b.item.day.localeCompare(a.item.day)), gaps: [...gaps.values()].sort((a, b) => soon(a.effects) - soon(b.effects)), rest }
+}
+/** The last two weeks: further back nobody makes up for a post any more */
+export const lately = (today: string) => Array.from({ length: 15 }, (_, n) => plus(today, n - 14)).filter(d => d >= PLAN_SINCE)
+
+/** The next day it would still do its work: the same kind of post, a day nobody filled, while what it is about is still ahead. Null: too late */
+export function nextDay(i: Item, c: Ctx, now: string): { day: string; at: string } | null {
+  const today = now.slice(0, 10), t = i.topic, d = t ? dates(t, c.program) : null, at = hm(i.slot.at)
+  if (i.changed === 'gone') return null
+  const session = t?.kind === 'session' ? c.program.sessions.find(s => s.id === t.id) : undefined
+  const free: string[] = []
+  for (let n = 0; n <= 21; n++) {
+    const day = plus(today, n), row = c.rows.find(r => r.day === day && r.slot === i.slot.id)
+    if (day === i.day || `${day}T${at}` <= now || (row && (row.topic || row.asset_id || row.state !== 'open'))) continue
+    // The day itself still counts, as long as it goes out before it begins
+    if (d && (day > d.to || (t!.kind === 'event' && day === d.from && at >= (c.program.events.find(e => e.id === t!.id)?.at ?? '24:00')))) break
+    if ((session || t?.kind === 'event') && closed(c.program, day)) continue
+    free.push(day)
+  }
+  const day = (session && free.find(x => runs(session, x))) ?? free[0]
+  return day ? { day, at } : null
 }
 
 // ── What came of it ──────────────────────────────────────────────────────────

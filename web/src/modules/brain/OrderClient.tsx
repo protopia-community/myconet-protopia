@@ -15,7 +15,7 @@ import WhoFilter, { useWho, WhoHas, WhoStep } from './WhoFilter'
 import { isOn, missions, offered, seen, type Filter, type LeadOf, type Work, type World } from './who'
 import { Decided } from './SessionClient'
 import type { Chosen, Session } from './session'
-import type { OrderPost } from '@/modules/marketing/plan/order'
+import type { OrderLost, OrderPost } from '@/modules/marketing/plan/order'
 import { PLATFORM_NAMES, STAND } from '@/modules/marketing/plan/lib'
 import './brain.css'
 
@@ -27,7 +27,7 @@ export default function OrderClient({ me, admin, today, world, open, first, proj
   me: string; admin: boolean; today: string; world: World; open: Record<string, Work[]>; first: Filter; projects: { id: string; title: string; lead_user_id: string | null }[]; steps: PathStep[]; work: Record<string, StepWork>; dates: Dated[]
   measures: Measure[]; signals: Signal[]; answered: Signal[]; sessions: Session[]; chosen: Chosen[]
   /** What goes out in the next days; null while there is no posting plan */
-  posts: { list: OrderPost[]; ready: number; of: number } | null
+  posts: { list: OrderPost[]; lost: OrderLost[]; ready: number; of: number } | null
 }) {
   const { busy, error, run } = useRun()
   const who = useWho(first, today, world.day)
@@ -124,6 +124,7 @@ export default function OrderClient({ me, admin, today, world, open, first, proj
             <section>
               <div className="brn-head"><h2>What we post</h2><Link className="brn-link" href="/marketing/plan" prefetch={false}>{posts.ready} of {posts.of} ready this week</Link></div>
               <div className="v4-card brn-numbers brn-dates">
+                {posts.lost.map(p => <Link key={`lost ${p.key}`} href="/marketing/plan" prefetch={false}><span>{p.title}<small>{p.stand === 'gap' ? <>{plural(p.n, 'post')} not chosen in time</> : fmtDate(p.day, 'weekday')}{p.about && <>. No other post for it is planned.</>}</small></span><Result tone={STAND[p.stand].tone} icon={null}>{STAND[p.stand].label}</Result></Link>)}
                 {posts.list.map(p => <Link key={p.key} href={`/marketing/plan?week=${p.day}`} prefetch={false}><span>{p.title ?? p.slot}<small>{fmtDate(p.day, 'weekday')}, {p.at} · {p.places.map(x => PLATFORM_NAMES[x]).join(', ')}</small>{p.step && <small>Helps: {p.step}</small>}</span><Result tone={STAND[p.stand].tone} icon={null}>{STAND[p.stand].label}</Result></Link>)}
               </div>
             </section>

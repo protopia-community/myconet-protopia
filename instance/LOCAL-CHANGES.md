@@ -572,3 +572,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: part of the posting schedule.
 - Files: `web/src/app/api/marketing/postiz/run/route.ts`, `web/src/modules/marketing/` (`postiz.ts`, `postiz-server.ts`, `plan/`), `web/worker.ts`, `core/i18n/dict/es.json`, `instance/migrations/20270527900000_protopia_post_numbers.sql`, `supabase/tests/post-numbers-boundary.sql`.
 - Core later? With the posting schedule.
+
+## 2027-01-02: What to do about posts that didn't go out (Roux)
+- What: the posting plan and the order of events say why a post was missed and what it was for, and the team moves it, marks it as posted by hand or lets it go.
+- Why only here: part of the posting plan.
+- Files: `web/src/modules/marketing/plan/`, `web/src/modules/brain/OrderClient.tsx`, `core/i18n/dict/es.json`, `instance/migrations/20270529900000_protopia_missed_posts.sql`, `supabase/tests/missed-posts-boundary.sql`.
+- Core later? With the posting plan.

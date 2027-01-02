@@ -34,6 +34,9 @@ approved files, for the team.
 - **While it waits** the words, the approval and the file stay as they are (`private.marketing_asset_keep_schedule`).
 - **Coming back** (`check`): Postiz is asked when someone opens the page and a post's time has come, or an hour went by. Moved
   there, posted (with its link), refused or taken off: it shows here, and the file becomes Posted, where and when.
+- **When it goes out** Postiz calls `/api/marketing/postiz/webhook` (added by hand in Postiz › Settings › Webhooks). Its notices aren't
+  signed and come for every brand in the workspace, so one only makes us ask Postiz, with our key, about a post of ours that still waits
+  (`heard`). Postiz doesn't repeat a notice, so the Worker also looks every hour (`/api/marketing/postiz/run`).
 - A poll or question sticker on a story can't be sent through Postiz; it is added in Instagram itself.
 
 ## Posting plan

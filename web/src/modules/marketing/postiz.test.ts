@@ -1,7 +1,7 @@
 // Run: cd web && npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { channelsOf, dueCheck, nextPost, readPost, settingsFor, whyNot, wordsFor, type Post } from './postiz.ts'
+import { channelsOf, dueCheck, nextPost, noticed, readPost, settingsFor, whyNot, wordsFor, type Post } from './postiz.ts'
 
 const png = { ending: 'png', bytes: 1000, caption: 'Hello' }
 const post = (over: Partial<Post> = {}): Post => ({ id: '1', asset_id: 'a', channel_id: 'c', channel_name: 'Ours', platform: 'instagram', post_at: '2027-01-06T14:00:00.000Z', state: 'scheduled', error: null, url: null, checked_at: '2027-01-06T13:30:00.000Z', ...over })
@@ -63,4 +63,11 @@ test('Postiz is asked when its time has come, or once an hour', () => {
 test('the next post of a file', () => {
   assert.equal(nextPost([post({ id: '2', post_at: '2027-01-08T14:00:00.000Z' }), post(), post({ id: '3', state: 'error', post_at: '2027-01-01T14:00:00.000Z' })], 'a')?.id, '1')
   assert.equal(nextPost([], 'a'), null)
+})
+test('a notice from Postiz only gives the numbers of its posts', () => {
+  assert.deepEqual(noticed([{ id: 'cm1', state: 'PUBLISHED' }, { id: 'cm1' }, { id: 'cm2' }]), ['cm1', 'cm2'])
+  assert.deepEqual(noticed({ id: 'cm1' }), ['cm1'])
+  assert.deepEqual(noticed([null, 'x', {}, { id: 5 }, { id: 'a,b' }, { id: 'a)b' }, { id: '' }]), [])
+  assert.deepEqual(noticed(null), [])
+  assert.equal(noticed(Array.from({ length: 50 }, (_, n) => ({ id: `p${n}` }))).length, 20)
 })

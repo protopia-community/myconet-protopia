@@ -560,3 +560,9 @@ _No local changes yet: as of 2026-11-16 everything outside `instance/` matches c
 - Why only here: the list is on Protopia's Money page.
 - Files: `web/src/modules/m20-stays/wise/`, `web/src/modules/m20-stays/lib/` (`incoming.ts`, `names.ts`, `messages.ts`, `types.ts`), `web/src/modules/m20-stays/admin/` (`StayPage.tsx`, `StaysAdminPage.tsx`, `UnmatchedMoney.tsx`, `admin-server.ts`), `web/src/modules/money/` (`WhoPaid.tsx`, `who.ts`, `MoneyPage.tsx`, `money.css`), `web/src/app/money/page.tsx`, `web/src/app/api/money/wise/`, `web/src/app/api/stays/` (`daily/route.ts`, `admin/[id]/check/route.ts`, `admin/incoming/` gone), `web/worker.ts`, `core/types/supabase.ts`, `core/i18n/dict/es.json`, `instance/migrations/20270526900000_protopia_wise.sql`, `supabase/tests/wise-boundary.sql`.
 - Core later? Yes, with the stays: the connection and the matching aren't Protopia's own.
+
+## 2027-01-02: The portal hears when a post has gone out (Roux)
+- What: Postiz calls the portal when a post is published, the portal asks Postiz what happened and shows it; every hour it looks by itself.
+- Why only here: part of the posting schedule.
+- Files: `web/src/app/api/marketing/postiz/` (`webhook`, `run`), `web/src/modules/marketing/` (`postiz.ts`, `postiz-server.ts`), `web/worker.ts`.
+- Core later? With the posting schedule.

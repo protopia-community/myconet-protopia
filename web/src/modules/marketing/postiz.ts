@@ -103,6 +103,12 @@ export function readPost(list: RawPost[], id: string): Told | null {
   }
 }
 
+/** The posts a notice from Postiz names: a list of posts, or one. Only their numbers are taken, nothing else in it is believed */
+export function noticed(raw: unknown): string[] {
+  const ids = (Array.isArray(raw) ? raw : [raw]).map(p => (p as { id?: unknown } | null)?.id)
+  return [...new Set(ids.filter((id): id is string => typeof id === 'string' && /^[\w-]{1,64}$/.test(id)))].slice(0, 20)
+}
+
 /** Worth asking Postiz again: its time has come, or an hour went by. Never more than every two minutes */
 export function dueCheck(posts: Post[], now: number): boolean {
   return posts.some(p => waits(p) && now - Date.parse(p.checked_at) > (Date.parse(p.post_at) <= now || p.state === 'sending' ? 2 : 60) * 60_000)

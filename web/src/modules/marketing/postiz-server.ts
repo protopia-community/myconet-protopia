@@ -131,6 +131,14 @@ export async function cancel(id: string) {
   await db.from('marketing_posts').update({ state: 'cancelled', error: null, checked_at: new Date().toISOString() }).eq('id', id)
 }
 
+/** Postiz says something happened to these posts: when one is ours and still waits, we ask it what. How many were */
+export async function heard(ids: string[]): Promise<number> {
+  const { data, error } = await createServiceClient().from('marketing_posts').select('id').in('postiz_id', ids).in('state', ['scheduled', 'held'])
+  if (error) throw new Error(error.message)
+  if (data.length) await check()
+  return data.length
+}
+
 /** Asks Postiz what became of everything that waits, and writes it down: moved, posted (where and when), refused, taken off */
 export async function check() {
   const db = createServiceClient()

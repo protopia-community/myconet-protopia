@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Asset, Folder } from '../assets.ts'
 import type { Post } from '../postiz.ts'
-import { closed, dayProgram, fit, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, weekOf, yesTo, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
+import { causeOf, closed, dayProgram, effects, fit, lately, lostOnes, matters, nextDay, goesTo, helps, learned, markOf, mondayOf, plan, special, stand, sums, topics, weekday, weekOf, yesTo, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanYear, type Program, type Result, type Slot } from './lib.ts'
 
 // Monday 4 January 2027
 const MON = '2027-01-04', NOW = '2027-01-04T06:00'
@@ -134,4 +134,70 @@ test('what people act on comes sooner, once there are three posts to go by', () 
   assert.ok(l.get('launch')! > l.get('our look')!); assert.equal(l.has('new'), false); assert.equal(learned([]).size, 0)
   assert.deepEqual(sums([r('A', 1), r('B', 0, 1)], 'reason').map(s => s.key), ['B', 'A'])
   assert.deepEqual(sums([{ ...r('A', 1), views: 10, likes: null }, { ...r('A', 1), views: null }, { ...r('A', 0), views: 5 }], 'reason').map(s => [s.views, s.likes]), [[15, null]])
+})
+
+// ── What didn't go out ──
+const LATER = '2027-01-05T09:00'
+const TUE = '2027-01-05'
+const fair = event('e', 'Seed fair', '2027-01-08')
+const step = (over = {}) => ({ id: 's', title: 'Fill the month', state: 'now', post_reason: 'Launch', ...over })
+test('a post someone chose was missed, a suggestion wasn’t chosen in time, and before the plan nothing was', () => {
+  const was = (c: Ctx, day = MON) => stand(of(c, day).auto, LATER)
+  assert.equal(was(ctx({ rows: [row()], now: LATER })), 'missed')
+  assert.equal(was(ctx({ now: LATER })), 'gap')
+  assert.equal(was(ctx({ now: LATER }), '2027-01-01'), 'before')
+  assert.equal(was(ctx({ rows: [row({ day: '2027-01-01' })], now: LATER }), '2027-01-01'), 'missed')
+  for (const [what, is] of [['moved', 'moved'], ['let_go', 'let_go'], ['by_hand', 'posted']] as const) assert.equal(was(ctx({ rows: [row()], missed: [{ plan_id: 'r', what, url: null, to: null }], now: LATER })), is)
+})
+test('in Postiz and an hour past its time without a word: not sure it went', () => {
+  const c = ctx({ rows: [row()], posts: [{ id: 'p', asset_id: 'a1', channel_id: 'x', channel_name: 'x', platform: 'instagram', post_at: `${MON}T14:00:00Z`, state: 'scheduled', error: null, url: null, checked_at: '', plan_id: 'r' }] })
+  assert.equal(stand(of(c).auto, `${MON}T08:40`), 'scheduled'); assert.equal(stand(of(c).auto, `${MON}T09:30`), 'late')
+})
+test('why: the first thing that was still missing', () => {
+  const why = (r: Partial<PlanRow>, over: Partial<Ctx> = {}, postiz = false) => { const i = of(ctx({ rows: [row(r)], now: LATER, ...over })).auto; return causeOf(i, stand(i, LATER), postiz) }
+  assert.equal(why({}), 'channels'); assert.equal(why({}, {}, true), 'schedule'); assert.equal(why({ state: 'open' }), 'yes')
+  assert.equal(why({ state: 'open', asset_id: null }), 'file'); assert.equal(why({ state: 'open', asset_id: 'a3' }), 'words'); assert.equal(why({ topic_mark: '2|09:00|' }), 'changed')
+  const gap = of(ctx({ now: LATER })).auto; assert.equal(causeOf(gap, stand(gap, LATER), true), 'chosen')
+})
+test('what hangs on it: days left, and whether another post tells about the same', () => {
+  const about = { topic_kind: 'event', topic_id: 'e', topic: 'Seed fair', topic_mark: markOf.event(fair) } as const
+  const c = (rows: PlanRow[], now = LATER) => ctx({ rows, program: program({ events: [fair], steps: [step()] }), assets: [asset('a1', 'fair', { reason: 'Launch' }), asset('a9', 'x', { reason: 'launch' })], now })
+  const at = (x: Ctx, now = LATER) => effects(of(x).auto, x, now)
+  const alone = at(c([row(about)]))
+  assert.deepEqual(alone.map(e => [e.kind, e.left, e.over, e.next]), [['event', 3, false, null], ['step', 0, false, null]]); assert.ok(matters(alone))
+  // Another one for the event helps the event, one with the same reason helps the step
+  const both = at(c([row(about), row({ id: 'r2', day: '2027-01-07', ...about, asset_id: 'a9' })]))
+  assert.deepEqual(both.map(e => e.next?.day), ['2027-01-07', '2027-01-07']); assert.ok(!matters(both))
+  // After it there is nothing to catch up, also when it's too long ago to be read
+  assert.equal(at(c([row(about)]), '2027-01-09T09:00')[0].over, true)
+  assert.equal(effects({ ...of(c([row(about)])).auto }, { ...c([]), program: program() }, '2027-01-12T09:00')[0].over, true)
+  // A standing session is on again next week by itself
+  assert.deepEqual(at(ctx({ rows: [row()], now: LATER })), [])
+})
+test('the next good day: free, in time, and for a session a day it runs', () => {
+  const about = { topic_kind: 'event', topic_id: 'e', topic: 'Seed fair', topic_mark: markOf.event(fair) } as const
+  const next = (rows: PlanRow[], p = program({ events: [fair] }), now = LATER) => { const c = ctx({ rows, program: p, now }); return nextDay(of(c).auto, c, now)?.day ?? null }
+  assert.equal(next([row(about)]), '2027-01-06')
+  assert.equal(next([row(about), row({ id: 'x', day: '2027-01-06' }), row({ id: 'y', day: '2027-01-07', asset_id: null, topic: null, state: 'skipped' })]), '2027-01-08')
+  assert.equal(next([row(about)], program({ events: [fair] }), '2027-01-08T09:00'), null)
+  assert.equal(next([row()]), '2027-01-07')
+  assert.equal(next([row(about)], program({ events: [fair], years: [year('z', 'Retreat', TUE, '2027-01-09', { ours: false, whole: true })] })), null)
+})
+test('what passed is suggested again, and was not there twice before', () => {
+  const c = ctx({ rows: [row()], now: LATER })
+  // Thursday is the next day it happens, and the file is free again
+  assert.equal(of(c, '2027-01-07').auto.topic?.title, 'Natural building'); assert.equal(of(c, '2027-01-07').auto.asset?.id, 'a1')
+  const posted = ctx({ rows: [row()], now: LATER, missed: [{ plan_id: 'r', what: 'by_hand', url: null, to: null }] })
+  assert.notEqual(of(posted, '2027-01-07').auto.asset?.id, 'a1')
+})
+test('what matters comes by itself, the rest is a number', () => {
+  const p = program({ years: [year('y', 'Maker month', '2027-02-01', '2027-02-10')] }), now = '2027-01-08T09:00'
+  const c = ctx({ rows: [row()], program: p, now }), l = lostOnes(plan(lately(now.slice(0, 10)), c), c, now)
+  assert.deepEqual(l.loud.map(x => x.item.day), [MON])
+  assert.deepEqual(l.gaps.map(x => x.about.title), ['Maker month'])
+  assert.ok(l.gaps[0].n >= 1 && l.rest > 5)
+  // Once something is planned for it, the month is looked after
+  const ok = { ...c, rows: [row(), row({ id: 'r2', day: '2027-01-12', topic_kind: 'year', topic_id: 'y', topic: 'Maker month', topic_mark: markOf.year(p.years[0]), asset_id: 'a3' })] }
+  assert.equal(lostOnes(plan(lately(now.slice(0, 10)), ok), ok, now).gaps.length, 0)
+  assert.equal(lately('2027-01-04')[0], '2027-01-02')
 })

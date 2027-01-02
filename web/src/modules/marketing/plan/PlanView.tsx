@@ -12,9 +12,10 @@ import { dueCheck } from '../postiz'
 import { tileIcon, useSigned } from '../files'
 import { reasons } from '../assets'
 import PlanTabs from './PlanTabs'
+import { LostList } from './Missed'
 import PostDialog from './PostDialog'
 import SlotsDialog from './SlotsDialog'
-import { dayProgram, goesTo, helps, isReady, sumOf, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type Result, type Stand, type Why } from './lib'
+import { dayProgram, goesTo, helps, isOpen, isReady, sumOf, PLATFORM_NAMES, plus, STAND, stand, sums, yesTo, type Ctx, type Item, type lostOnes, type Result, type Stand, type Why } from './lib'
 import '../marketing.css'
 import './plan.css'
 
@@ -48,6 +49,9 @@ function together(ctx: Ctx, i: Item) {
   return { views: sum('views'), likes: sum('likes'), comments: sum('comments') }
 }
 
+/** These don't count as posts to get ready */
+const QUIET: Stand[] = ['skipped', 'before', 'moved', 'let_go']
+
 /** One after the other: each is a file to hand over and a post per place */
 async function send(ids: string[]): Promise<string> {
   const wrong = new Set<string>()
@@ -55,7 +59,7 @@ async function send(ids: string[]): Promise<string> {
   return [...wrong].join(' ')
 }
 
-export default function PlanView({ monday, now, items, ctx, people, ...me }: { monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
+export default function PlanView({ monday, now, items, lost, ctx, people, ...me }: { lost: ReturnType<typeof lostOnes> | null; monday: string; now: string; items: Item[]; ctx: Ctx; people: Person[] } & Viewer) {
   const router = useRouter()
   const [open, setOpen] = useState<string | null>(null)
   const [slots, setSlots] = useState(false)
@@ -65,10 +69,10 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
   const keyOf = (i: Item) => `${i.day}/${i.slot.id}`
   const at = new Map(items.map(i => [keyOf(i), stand(i, now)]))
   const is = (i: Item) => at.get(keyOf(i))!
-  const counted = items.filter(i => is(i) !== 'skipped' && is(i) !== 'missed'), ready = counted.filter(i => isReady(is(i)))
+  const counted = items.filter(i => !QUIET.includes(is(i)) && !isOpen(is(i))), ready = counted.filter(i => isReady(is(i)))
   const asks = items.filter(i => is(i) === 'ask'), waiting = items.filter(i => is(i) === 'yes')
   const url = useSigned(items.flatMap(i => i.asset?.small_path ?? []))
-  const chosen = items.find(i => keyOf(i) === open) ?? null
+  const chosen = [...items, ...(lost ? [...lost.loud, ...lost.gaps].map(x => x.item) : [])].find(i => keyOf(i) === open) ?? null
 
   // What became of what waits in Postiz: asked when someone looks, a few times an hour at most
   const due = me.postiz && dueCheck(ctx.posts, Date.now())
@@ -109,7 +113,8 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
         {me.team && me.postiz && waiting.length > 0 && <Button variant="secondary" icon="calendar" disabled={busy} onClick={() => { if (window.confirm([`Put ${plural(waiting.length, 'approved post')} in the schedule?`, ...noted(waiting)].join('\n\n'))) void hand(waiting) }}>{busy ? 'Sending to Postiz…' : `Put ${plural(waiting.length, 'approved post')} in the schedule`}</Button>}
       </div>
       {error && <p className="v4-error-box" role="alert">{error}</p>}
-      {!me.postiz && me.team && <p className="pln-note"><Icon name="info" size={20} /><span>Our channels aren’t connected to the portal yet, so approved posts wait here.</span></p>}
+      {!me.postiz && me.team && <p className="pln-note"><Icon name="info" size={20} /><span>Our channels aren’t connected to the portal yet, so approved posts wait here.{waiting.length > 0 && <> The first one is due on {fmtDate(waiting[0].day, 'weekday')} at {waiting[0].at}, and only goes out by itself once they are.</>}</span></p>}
+      {me.team && lost && <LostList lost={lost} postiz={me.postiz} onOpen={i => setOpen(keyOf(i))} />}
       {me.team && <Serves ctx={ctx} items={items} />}
 
       <ol className="pln-days">
@@ -119,7 +124,8 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
             <li key={day} className={day === today ? 'is-today' : day < today ? 'is-past' : undefined}>
               <div className="pln-day"><h2>{fmtDate(day, 'weekday')}{day === today && <small>Today</small>}</h2>
                 {on.map(o => <span key={o.id}><Icon name={o.kind === 'year' ? 'flag' : 'calendar'} size={16} />{o.at && <>{o.at} </>}{o.title}</span>)}</div>
-              <ul>{items.filter(i => i.day === day).map(i => (
+              {items.some(i => i.day === day) && items.every(i => i.day !== day || is(i) === 'before') && <p className="mkt-hint">The plan hadn’t started yet.</p>}
+              <ul>{items.filter(i => i.day === day && is(i) !== 'before').map(i => (
                 <li key={i.slot.id}><PostTile i={i} at={is(i)} src={url(i.asset?.small_path ?? null)} maker={people.find(p => p.id === i.slot.maker_id)?.name ?? null} step={helps(i, ctx.program.steps)?.title ?? null} liked={me.team && i.posts.length > 0 ? together(ctx, i) : null} onOpen={() => setOpen(keyOf(i))} /></li>
               ))}</ul>
             </li>
@@ -128,7 +134,7 @@ export default function PlanView({ monday, now, items, ctx, people, ...me }: { m
       </ol>
 
       {me.team && <Came ctx={ctx} />}
-      {chosen && <PostDialog key={open} item={chosen} at={is(chosen)} ctx={ctx} people={people} now={now} {...me} saving={busy} failed={error} onYes={() => yes([chosen])} onHand={() => hand([chosen])} onClose={() => { setOpen(null); setError('') }} />}
+      {chosen && <PostDialog key={open} item={chosen} at={stand(chosen, now)} ctx={ctx} people={people} now={now} {...me} saving={busy} failed={error} onYes={() => yes([chosen])} onHand={() => hand([chosen])} onClose={() => { setOpen(null); setError('') }} />}
       {slots && <SlotsDialog slots={ctx.slots} people={people} onClose={() => setSlots(false)} />}
     </div>
   )

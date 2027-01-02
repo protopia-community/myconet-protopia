@@ -85,3 +85,23 @@
   .pln-sums > .pln-sums__top > :not(:first-child) { font-size: 12px; }
   .pln-sums > div > :first-child { grid-column: 1 / -1; }
 }
+
+/* What didn't go out: over the week, and in the post itself */
+.pln-lost { margin-bottom: 12px; padding: 14px 18px 6px; }
+.pln-lost ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.pln-lost li + li { border-top: 1px solid var(--rule-soft); }
+.pln-lost button { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: 100%; min-height: 44px; padding: 10px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pln-lost button:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+.pln-lost button > span:first-child { flex: 1 1 240px; min-width: 0; display: grid; gap: 2px; }
+.pln-lost b { font-size: 15px; font-weight: 600; }
+.pln-lost small { font-size: 13.5px; line-height: 1.45; color: var(--ink-2, #3a3f4a); }
+.pln-lost .mkt-hint { padding-bottom: 8px; }
+.pln-effect b { color: var(--ink); font-weight: 600; }
+.pln-effect b::after { content: ':'; }
+.pln-effect em { font-style: normal; font-weight: 550; color: var(--ink); }
+.pln-miss { display: grid; gap: 6px; margin: 4px 0 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-2, #f6f7fa); font-size: 15px; line-height: 1.5; }
+.pln-miss p { margin: 0; }
+.pln-when { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 6px; }
+.pln-when .v4-field { flex: 1 1 130px; min-width: 0; margin: 0; }
+.pln-when .v4-input { width: 100%; min-width: 0; }
+.pln-when .v4-btn { min-height: 44px; }

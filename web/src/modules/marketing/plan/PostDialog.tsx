@@ -12,8 +12,9 @@ import { posting } from '../PostingPlan'
 import { platformLabel, UNSURE } from '../postiz'
 import { ACCEPT, addFile, addRows, tileIcon, useSigned } from '../files'
 import { api, Liked, WhyLine, type Person, type Viewer } from './PlanView'
+import { Decided, Lost } from './Missed'
 import { Places } from './SlotsDialog'
-import { canPost, fit, goesTo, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
+import { canPost, fit, goesTo, isOpen, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
 
 const FOLDER = 'From people here'
 type Change = Record<string, unknown>
@@ -85,6 +86,8 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
   return (
     <ModalShell title={<>{fmtDate(i.day, 'weekday')}, {i.at} · {i.slot.name}</>} onClose={onClose} maxWidth={640}>
       {at === 'changed' && <p className="v4-error-box" role="alert">{i.changed === 'gone' ? `“${i.topic?.title}” isn’t on any more.` : `“${i.topic?.title}” was moved since this was planned.`} {locked ? 'Take it off the schedule if it no longer fits.' : 'Choose what it’s about again, then say yes once more.'}</p>}
+      {isOpen(at) && <Lost key={`${i.day}/${i.slot.id}`} i={i} at={at} ctx={ctx} now={now} team={team} admin={admin} userId={userId} postiz={postiz} />}
+      {i.missed && <Decided i={i} team={team} />}
       {a && at !== 'skipped' && (
         <div className="mkt-show">{kindOf(a.path) === 'video' ? <video src={src ?? undefined} controls playsInline preload="metadata" /> : src && <img src={src} alt={a.name} />}</div>
       )}

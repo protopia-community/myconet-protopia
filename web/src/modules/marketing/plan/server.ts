@@ -5,7 +5,7 @@ import { COMMUNITY_TZ } from '@/modules/m14-events/lib/calendar'
 import { COLUMNS as SESSION_COLUMNS } from '@/modules/regular/lib'
 import { ASSET_SELECT, FOLDER_SELECT, type Asset, type Folder } from '../assets'
 import { POST_SELECT, type Post } from '../postiz'
-import { PLAN_COLUMNS, plus, SLOT_COLUMNS, type Ctx, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot } from './lib'
+import { PLAN_COLUMNS, plus, SLOT_COLUMNS, type Ctx, type Missed, type PlanEvent, type PlanRow, type PlanSession, type PlanStep, type PlanYear, type Result, type Slot } from './lib'
 
 const parts = new Intl.DateTimeFormat('en-CA', { timeZone: COMMUNITY_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 /** An instant on the community's clock: "2027-01-04T08:00" */
@@ -21,15 +21,17 @@ export function onOurClock(at: string | number | Date): string {
 export async function loadPlan(client: unknown, from: string, to: string, team: boolean, order?: Promise<{ steps: PathStep[] }>): Promise<Ctx | null> {
   const db = client as SupabaseClient
   const none = Promise.resolve({ data: null, error: null })
-  const [slots, rows, assets, folders, posts, events, closing, sessions, years, steps, checks, now, results] = await Promise.all([
+  const clock = onOurClock(Date.now()), today = clock.slice(0, 10)
+  const [slots, rows, assets, folders, posts, events, closing, sessions, years, steps, checks, now, results, missed] = await Promise.all([
     db.from('marketing_slots').select(SLOT_COLUMNS),
-    // A week more on both sides, so nothing is suggested that was just there
-    db.from('marketing_plan').select(PLAN_COLUMNS).gte('day', plus(from, -8)).lte('day', plus(to, 8)),
+    // A week more before it, so nothing is suggested that was just there, and the two weeks of which the page shows what didn't go
+    // out. Everything after it: a post next month about the same counts too
+    db.from('marketing_plan').select(PLAN_COLUMNS).gte('day', [plus(from, -8), plus(today, -15)].sort()[0]).order('day').limit(1000),
     db.from('marketing_assets').select(ASSET_SELECT).order('name').limit(1000),
     db.from('marketing_folders').select(FOLDER_SELECT).limit(500),
     db.from('marketing_posts').select(`${POST_SELECT}, plan_id`).neq('state', 'cancelled').order('post_at', { ascending: false }).limit(1000),
     // Only what anyone may see: a post is for everyone
-    db.from('events').select('id, title, starts_at, ends_at, all_day').eq('is_public', true).neq('kind', 'task').gte('starts_at', `${plus(from, -1)}T00:00:00Z`).lt('starts_at', `${plus(to, 6)}T00:00:00Z`).order('starts_at').limit(1000),
+    db.from('events').select('id, title, starts_at, ends_at, all_day').eq('is_public', true).neq('kind', 'task').gte('starts_at', `${from <= today && today <= to ? plus(today, -15) : plus(from, -1)}T00:00:00Z`).lt('starts_at', `${plus(to, 6)}T00:00:00Z`).order('starts_at').limit(1000),
     db.from('events').select('starts_at, ends_at').eq('closes_stays', true),
     db.from('regular_sessions').select(SESSION_COLUMNS).eq('status', 'regular').eq('is_public', true),
     // whole_place of somebody else's retreat only closes the day; its name is never suggested for a post
@@ -38,6 +40,8 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
     team && !order ? db.from('brain_checks').select(CHECK_COLUMNS) : none,
     team && !order ? db.rpc('brain_now') : none,
     team ? db.rpc('marketing_results') : none,
+    // Not there before its database file is run
+    db.from('marketing_missed').select('plan_id, what, url, to:moved_to(day, at)').order('decided_at', { ascending: false }).limit(1000),
   ])
   if (slots.error || rows.error || !slots.data?.length) return null
   const measures = new Map(((now.data ?? []) as Measure[]).map(m => [m.key, { ...m, value: m.value == null ? null : Number(m.value) }]))
@@ -45,7 +49,7 @@ export async function loadPlan(client: unknown, from: string, to: string, team: 
   const inOrder = order ? (await order).steps : path((steps.data ?? []) as Step[], ((checks.data ?? []) as Check[]).map(c => ({ ...c, target: c.target == null ? null : Number(c.target) })), measures)
   return {
     slots: slots.data as Slot[], rows: rows.data as PlanRow[], assets: (assets.data ?? []) as unknown as Asset[], folders: (folders.data ?? []) as Folder[],
-    posts: (posts.data ?? []) as unknown as (Post & { plan_id: string | null })[], results: (results.data ?? []) as Result[],
+    posts: (posts.data ?? []) as unknown as (Post & { plan_id: string | null })[], results: (results.data ?? []) as Result[], missed: (missed.data ?? []) as unknown as Missed[], now: clock,
     program: {
       events: (events.data ?? []).map((e): PlanEvent => {
         const at = onOurClock(e.starts_at), end = e.ends_at ? onOurClock(e.ends_at) : null

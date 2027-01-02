@@ -74,7 +74,7 @@ event or session, the day it was missed on counts as moved, and it needs a new y
 
 ## Versions on trial
 
-Part of the library (`plan/Trials.tsx`, `plan/trials.ts`; table `marketing_trials`, instance migration `20270534900000`). Two to six finished videos, one a day at the same hour, go to Instagram as **trial reels**: only people who
+Part of the library (`plan/TrialsPanel.tsx`, `plan/trials.ts`; table `marketing_trials`, instance migration `20270534900000`). Two to six finished videos, one a day at the same hour, go to Instagram as **trial reels**: only people who
 don't follow us see them (`postiz.ts › settingsFor`: `is_trial_reel`, graduation `MANUAL`, so nothing is shared with followers by itself). An admin says yes to all of them at once, for their words as they are; other words
 take it back. Nothing goes while automated posting is off, and turning it on hands them over too (`postiz-server.ts › scheduleTrial`).
 

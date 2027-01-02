@@ -5,9 +5,9 @@ import { onePage, plainText, wrap, type Line } from './pdf.ts'
 
 const text = (b: Uint8Array) => Buffer.from(b).toString('latin1')
 test('one page, with accents and quotes, and brackets that stay text', () => {
-  const out = text(onePage([{ k: 'title', text: 'Año (uno) 🎬' }, { k: 'row', label: 'Why', text: '“Yes”' }], 'Films'))
+  const out = text(onePage([{ k: 'title', text: 'Año (uno) \u{1F3AC}' }, { k: 'row', label: 'Why', text: '“Yes”' }], 'Films'))
   assert.ok(out.startsWith('%PDF-1.4') && out.endsWith('%%EOF\n') && out.includes('/Count 1'))
-  assert.ok(out.includes('A\\361o \\(uno\\)') && out.includes('\\223Yes\\224') && !out.includes('🎬'))
+  assert.ok(out.includes('A\\361o \\(uno\\)') && out.includes('\\223Yes\\224') && !out.includes('\u{1F3AC}'))
   // Every object is where the table says
   const at = [...out.matchAll(/^(\d{10}) 00000 n $/gm)].map(m => +m[1])
   at.forEach((n, i) => assert.ok(out.slice(n).startsWith(`${i + 1} 0 obj`)))

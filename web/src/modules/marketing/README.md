@@ -37,6 +37,10 @@ approved files, for the team.
 - **When it goes out** Postiz calls `/api/marketing/postiz/webhook` (added by hand in Postiz › Settings › Webhooks). Its notices aren't
   signed and come for every brand in the workspace, so one only makes us ask Postiz, with our key, about a post of ours that still waits
   (`heard`). Postiz doesn't repeat a notice, so the Worker also looks every hour (`/api/marketing/postiz/run`).
+- **Likes and views** (`readNumbers`, instance migration `20270527900000`): that hourly look also reads the numbers of posts that went
+  out, every six hours in the first three days, then daily, after two weeks weekly, for 60 days; ten an hour at most (Postiz takes 30).
+  Only the numbers as they stand now are kept (`marketing_post_numbers`), for the team. What a platform doesn't tell is empty, never 0.
+  They show on the plan and under "What came of it", and don't count in the suggestions: an opened link and a contact do.
 - A poll or question sticker on a story can't be sent through Postiz; it is added in Instagram itself.
 
 ## Posting plan

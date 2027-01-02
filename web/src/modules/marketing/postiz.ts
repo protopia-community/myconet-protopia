@@ -119,5 +119,33 @@ export function nextPost(posts: Post[], asset: string): Post | null {
   return posts.filter(p => p.asset_id === asset && waits(p)).sort((a, b) => a.post_at.localeCompare(b.post_at))[0] ?? null
 }
 
+/** Likes and views of one post. Null: the platform doesn't tell */
+export interface Numbers { views: number | null; likes: number | null; comments: number | null; shares: number | null }
+// Each platform has its own word for it (Postiz passes them on); the first one it has counts
+const SAYS: Record<keyof Numbers, string[]> = { views: ['views', 'plays', 'impressions'], likes: ['likes', 'reactions'], comments: ['comments', 'replies'], shares: ['shares', 'reposts'] }
+/** Out of Postiz's answer about one post. Nothing we know in it: null, so what we had stays */
+export function numbersOf(raw: unknown): Numbers | null {
+  if (!Array.isArray(raw)) return null
+  const has = new Map<string, number>()
+  for (const m of raw as { label?: unknown; total?: unknown; data?: unknown; aggregation?: unknown }[]) {
+    if (typeof m?.label !== 'string') continue
+    const days = (Array.isArray(m.data) ? m.data : []).map(d => Number((d as { total?: unknown } | null)?.total)).filter(Number.isFinite)
+    const n = m.total != null ? Number(m.total) : !days.length ? NaN : m.aggregation === 'latest' ? days[days.length - 1] : days.reduce((a, b) => a + b, 0)
+    if (Number.isFinite(n) && n >= 0 && n < 2e9) has.set(m.label.trim().toLowerCase(), Math.round(n))
+  }
+  const one = (k: keyof Numbers) => has.get(SAYS[k].find(l => has.has(l)) ?? '') ?? null
+  const all: Numbers = { views: one('views'), likes: one('likes'), comments: one('comments'), shares: one('shares') }
+  return Object.values(all).some(n => n !== null) ? all : null
+}
+const HOUR = 3_600_000
+/** Which posts' numbers to read now, the longest waiting first: often while a post is new, seldom later, never after 60 days.
+ *  Postiz takes 30 such questions an hour, and people look there too: ten at most */
+export function dueNumbers<P extends { post_at: string; read_at: string | null }>(posts: P[], now: number): P[] {
+  return posts.filter(p => {
+    const age = now - Date.parse(p.post_at), since = p.read_at ? now - Date.parse(p.read_at) : Infinity
+    return age >= HOUR && age < 60 * 24 * HOUR && since >= (age < 72 * HOUR ? 6 : age < 14 * 24 * HOUR ? 24 : 168) * HOUR - HOUR / 2
+  }).sort((a, b) => (a.read_at ?? '').localeCompare(b.read_at ?? '') || b.post_at.localeCompare(a.post_at)).slice(0, 10)
+}
+
 /** Sent, but no answer came: nobody knows until they look, so it isn't called failed */
 export const UNSURE = 'It may or may not have reached Postiz. Look at the calendar there before you try again.'

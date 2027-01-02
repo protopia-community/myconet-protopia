@@ -1,7 +1,7 @@
 // Run: cd web && npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { channelsOf, dueCheck, nextPost, noticed, readPost, settingsFor, whyNot, wordsFor, type Post } from './postiz.ts'
+import { channelsOf, dueCheck, dueNumbers, nextPost, noticed, numbersOf, readPost, settingsFor, whyNot, wordsFor, type Post } from './postiz.ts'
 
 const png = { ending: 'png', bytes: 1000, caption: 'Hello' }
 const post = (over: Partial<Post> = {}): Post => ({ id: '1', asset_id: 'a', channel_id: 'c', channel_name: 'Ours', platform: 'instagram', post_at: '2027-01-06T14:00:00.000Z', state: 'scheduled', error: null, url: null, checked_at: '2027-01-06T13:30:00.000Z', ...over })
@@ -70,4 +70,23 @@ test('a notice from Postiz only gives the numbers of its posts', () => {
   assert.deepEqual(noticed([null, 'x', {}, { id: 5 }, { id: 'a,b' }, { id: 'a)b' }, { id: '' }]), [])
   assert.deepEqual(noticed(null), [])
   assert.equal(noticed(Array.from({ length: 50 }, (_, n) => ({ id: `p${n}` }))).length, 20)
+})
+const m = (label: string, ...data: number[]) => ({ label, data: data.map(n => ({ total: String(n), date: '2027-01-06' })), percentageChange: 0 })
+test('likes and views, whatever each platform calls them', () => {
+  assert.deepEqual(numbersOf([{ ...m('Views', 120), total: '120' }, m('Reach', 90), m('Likes', 7), m('Comments', 0), m('Saves', 2)]), { views: 120, likes: 7, comments: 0, shares: null })
+  assert.deepEqual(numbersOf([m('Impressions', 10, 20), m('Reactions', 3), m('Shares', 1)]), { views: 30, likes: 3, comments: null, shares: 1 })
+  assert.deepEqual(numbersOf([{ ...m('Plays', 5, 9), aggregation: 'latest' }]), { views: 9, likes: null, comments: null, shares: null })
+  assert.equal(numbersOf([m('Views', 4), m('Impressions', 9)])!.views, 4)
+})
+test('no answer isn’t 0', () => {
+  for (const x of [[], { missing: true }, null, [m('Views')], [{ label: 'Likes', data: 'x' }], [{ label: 'Views', total: '-3' }], [m('Clicks', 4)]]) assert.equal(numbersOf(x), null)
+})
+test('a new post is looked at often, an old one seldom, ten at most', () => {
+  const now = Date.parse('2027-03-01T12:00:00Z'), ago = (h: number) => new Date(now - h * 3_600_000).toISOString()
+  const p = (post: number, read: number | null) => ({ post_at: ago(post), read_at: read === null ? null : ago(read) })
+  const due = (post: number, read: number | null) => dueNumbers([p(post, read)], now).length === 1
+  assert.deepEqual([due(0.5, null), due(2, null), due(10, 3), due(10, 6), due(100, 6), due(100, 24), due(500, 24), due(500, 168), due(1500, null)], [false, true, false, true, false, true, false, true, false])
+  const many = dueNumbers([...Array.from({ length: 15 }, () => p(200, 30)), p(5, null)], now)
+  assert.equal(many.length, 10)
+  assert.equal(many[0].read_at, null)
 })

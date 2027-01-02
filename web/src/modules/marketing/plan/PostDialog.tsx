@@ -11,7 +11,7 @@ import { finds, kindOf, STATUS_WORDS, type Asset } from '../assets'
 import { posting } from '../PostingPlan'
 import { platformLabel, UNSURE } from '../postiz'
 import { ACCEPT, addFile, addRows, tileIcon, useSigned } from '../files'
-import { api, WhyLine, type Person, type Viewer } from './PlanView'
+import { api, Liked, WhyLine, type Person, type Viewer } from './PlanView'
 import { Places } from './SlotsDialog'
 import { canPost, fit, goesTo, PLATFORM_NAMES, STAND, takes, topicFields, topics, type Ctx, type Item, type Stand, type Topic } from './lib'
 
@@ -98,7 +98,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
       {at !== 'skipped' && !a && i.topic?.from && i.slot.id !== 'auto' && <p className="pln-brief"><b>{i.topic.title}, {i.topic.from}</b>One real moment, as it is. Ten to thirty seconds, or a photo. Ask everyone who can be recognised.</p>}
 
       {i.posts.length > 0 && <div className="mkt-plan"><ul>{i.posts.map(p => (
-        <li key={p.id}><span><b>{platformLabel(p.platform)}</b> {p.channel_name}{p.error && <small>{p.error}</small>}</span>
+        <li key={p.id}><span><b>{platformLabel(p.platform)}</b> {p.channel_name}{p.error && <small>{p.error}</small>}<small className="pln-liked"><Liked r={ctx.results.find(r => r.id === p.id)} /></small></span>
           <Result tone={p.state === 'error' ? (p.error === UNSURE ? 'attention' : 'bad') : p.state === 'published' ? 'neutral' : 'good'} icon={null}>{p.state === 'error' ? (p.error === UNSURE ? 'Not sure' : 'Didn’t go') : p.state === 'published' ? 'Posted' : p.state === 'sending' ? 'On its way' : 'Scheduled'}</Result>
           {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">See it</a>}
           {team && (p.state === 'scheduled' || p.state === 'held') && <Button size="sm" variant="quiet" disabled={working} onClick={() => takeOff(p.id, p.channel_name)}>Take off</Button>}</li>

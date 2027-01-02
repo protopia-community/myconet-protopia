@@ -58,7 +58,7 @@ approved files, for the team.
 
 ## Words for each channel
 
-Instance migration `20270532900000`. `caption` is for everywhere; `words` holds what one channel gets instead, and YouTube's title (`postiz.ts › wordsOn, titleOn`; `plan/Words.tsx`). A channel
+Instance migration `20270532900000`. `caption` is for everywhere; `words` holds what one channel gets instead, and YouTube's title (`postiz.ts › wordsOn, titleOn`; `plan/ChannelWords.tsx`). A channel
 without its own shows the ones for everywhere, LinkedIn without hashtags. Changing any of them takes back a yes, and none change while it waits in the schedule. A file put in at a slot of the plan starts
 with the words written ahead for that video (`marketing_ideas.caption`), or its brief (`plan/lib.ts › firstWords`).
 

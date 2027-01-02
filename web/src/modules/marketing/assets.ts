@@ -18,6 +18,8 @@ export interface Asset {
   words?: Record<string, string>
   /** In the library of finished posts since then (instance migration 20270532900000) */
   ready_at?: string | null
+  /** Nobody can be recognised in it, so nobody has to be asked (instance migration 20270533900000) */
+  nobody?: boolean
   status: AssetStatus
   posted_where: string | null
   posted_on: string | null

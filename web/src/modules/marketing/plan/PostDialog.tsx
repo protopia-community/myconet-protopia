@@ -100,7 +100,7 @@ export default function PostDialog({ item: i, at, ctx, people, now, team, admin,
         {mayAdd && at !== 'skipped' && (team || ctx.assets.some(x => x.ready_at && x.created_by === userId && x.id !== a?.id)) && <Button variant="secondary" icon="image" disabled={working} onClick={() => setPicking(!picking)}>{team ? <>Choose from our assets</> : <>Choose from the library</>}</Button>}
         {mayPlan && at !== 'skipped' && a && !i.suggested && <Button variant="quiet" disabled={working} onClick={() => save({ asset_id: '' })}>Back to the library</Button>}
       </div>
-      {mayAdd && a && at !== 'skipped' && <label className="mkt-check"><input type="checkbox" disabled={working} checked={i.row?.people_ok ?? false} onChange={e => void change({ people_ok: e.target.checked })} /><span>Everyone who can be recognised said yes<small>Tick it too when nobody is in it.</small></span></label>}
+      {mayAdd && a && !a.nobody && at !== 'skipped' && <label className="mkt-check"><input type="checkbox" disabled={working} checked={i.row?.people_ok ?? false} onChange={e => void change({ people_ok: e.target.checked })} /><span>Everyone who can be recognised said yes<small>Tick it too when nobody is in it.</small></span></label>}
       {at === 'ask' && !admin && <p className="mkt-hint">An admin says yes before it goes out.</p>}
       {busy && <p className="mkt-hint" role="status">{busy}</p>}
       {(error || failed) && <p className="v4-error-box" role="alert">{error || failed}</p>}

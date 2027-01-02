@@ -15,6 +15,12 @@ it's moved into core or undone. Core releases and deploys go in `instance/log/` 
 _No local changes yet: as of 2026-11-16 everything outside `instance/` matches core v4.18.1._
 - Instance: `"design": "v4"` in instance/config.jsonc — Sonia's v4 look on for Protopia (Oscar, 2026-11-19).
 
+## 2027-01-02 — The third post of the day fills itself (Claude, for Roux)
+- What: finished footage and designs in which nobody can be recognised are suggested in the third post of the posting plan; a tick on the file says so.
+- Why only here: the posting plan is Protopia's.
+- Files: `web/src/modules/marketing/` (plan, library, file), `instance/migrations/20270533900000_protopia_third_row.sql`, `supabase/tests/library-boundary.sql`
+- Core later? maybe
+
 ## 2027-01-02 — A library of finished posts, and words for each channel (Claude, for Roux)
 - What: finished posts without a day are kept and can be given one, each channel can have its own words, and phone videos are made to fit in the browser.
 - Why only here: part of the posting plan.

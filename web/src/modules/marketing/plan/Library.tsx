@@ -94,6 +94,7 @@ function One({ f, has, gone, ctx, now, team, userId, onPut, onClose }: { f: Fini
       {mine && !gone ? <>
         <label className="v4-field pln-write"><span>Name</span><input key={a.name} className="v4-input" maxLength={120} disabled={busy} defaultValue={a.name} onBlur={e => { const name = e.target.value.trim(); if (name && name !== a.name) void change({ name }) }} /></label>
         <Words asset={a} places={on} again={has && a.status === 'approved'} disabled={busy} />
+        {a.nobody !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.nobody} onChange={e => void change({ nobody: e.target.checked })} /><span>Nobody can be recognised in it<small>A place, a plant, an animal or a drawing. Once it’s finished, the plan suggests it by itself.</small></span></label>}
       </> : a.caption && <p className="mkt-words pln-caption" translate="no">{a.caption}</p>}
       {has ? <p className="mkt-hint">{f.at ? <Link className="pln-link" href={`/marketing/plan?week=${f.at.day}&post=${f.at.day}/${f.at.slot}`} prefetch={false}>Planned for {fmtDate(f.at.day, 'weekday')}</Link> : <>It’s in the schedule.</>}</p>
         : !gone && mine && (cant ? <p className="mkt-hint">{cant}</p> : slot && (

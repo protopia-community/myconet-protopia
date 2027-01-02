@@ -15,7 +15,7 @@ import { downloadAddress, removeFiles, useSigned } from './files'
 /** Today where the person is, as the date field wants it */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
-type Change = Partial<Pick<Asset, 'name' | 'caption' | 'status' | 'posted_where' | 'posted_on' | 'public_link' | 'ready_at' | 'folder_id' | 'reason' | 'uses'>>
+type Change = Partial<Pick<Asset, 'name' | 'caption' | 'status' | 'posted_where' | 'posted_on' | 'public_link' | 'ready_at' | 'nobody' | 'folder_id' | 'reason' | 'uses'>>
 
 /** One file: see it, take it, its words, and what happened to it */
 export default function AssetDialog({ asset: a, folders, posts, postiz, posting, offered, team, mine, onClose }: {
@@ -93,6 +93,7 @@ export default function AssetDialog({ asset: a, folders, posts, postiz, posting,
         </form>
       )}
       {mayEdit && a.status !== 'posted' && a.ready_at !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.ready_at} onChange={e => void keep(e.target.checked)} /><span>Finished: keep it in the library<small>There it can be given a day.</small></span></label>}
+      {mayEdit && a.status !== 'posted' && a.nobody !== undefined && <label className="mkt-check"><input type="checkbox" disabled={busy} checked={!!a.nobody} onChange={e => void save({ nobody: e.target.checked }, 'Saved.')} /><span>Nobody can be recognised in it<small>A place, a plant, an animal or a drawing. Once it’s finished, the plan suggests it by itself.</small></span></label>}
       <PostingPlan asset={a} posts={posts} on={postiz} posting={posting} team={team} />
       {said && <p className="mkt-hint" role="status">{said}</p>}
       {error && <p className="v4-error-box" role="alert">{error}</p>}

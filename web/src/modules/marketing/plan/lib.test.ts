@@ -275,6 +275,16 @@ test('the library: what is finished and has no day, has one, or went out', () =>
   assert.equal(l.planned[0].at?.day, '2027-01-08')
   assert.equal(l.ready.find(f => f.asset.id === 'lost')!.at?.day, '2027-01-02')
 })
+test('the third post takes a finished one nobody is in, once, and what someone chose stays', () => {
+  const on = { ready_at: '2027-01-02T00:00:00Z', nobody: true }
+  const c = ctx({ assets: [asset('pic', 'Sunset', on), asset('cow', 'The cow', { ...on, path: 'u/cow.mp4' }), asset('wait', 'No words', { ...on, caption: null }), asset('who', 'The team', { ready_at: on.ready_at }), asset('not', 'Not finished', { nobody: true })] })
+  const got = plan(weekOf(MON), c).filter(i => i.slot.id === 'people')
+  assert.deepEqual(got.slice(0, 4).map(i => i.asset?.id), ['cow', 'pic', 'wait', undefined])
+  assert.deepEqual([stand(got[0], NOW), stand(got[2], NOW), stand(got[3], NOW)], ['ask', 'words', 'file'])
+  assert.equal(got[3].topic?.kind, 'session')
+  const own = of({ ...c, rows: [row({ slot: 'people', asset_id: 'who', state: 'open' })] }).people
+  assert.equal(own.asset?.id, 'who'); assert.equal(stand(own, NOW), 'people')
+})
 test('free days: from now on, where nothing is chosen, planned to film or called off', () => {
   const film = slots[2], c = ctx({ rows: [row({ slot: 'film', day: '2027-01-05' }), row({ slot: 'film', day: '2027-01-06', topic: null, asset_id: null, state: 'skipped' }), row({ slot: 'auto', day: '2027-01-07' })], ideas: [idea('a', '2027-01-08')] })
   assert.deepEqual(freeDays(c, film, NOW, 6), [MON, '2027-01-07', '2027-01-09'])

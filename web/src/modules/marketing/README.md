@@ -68,9 +68,13 @@ with the words written ahead for that video (`marketing_ideas.caption`), or its 
 the file, and by the database as soon as it's put in the plan. So what was missed, replaced or taken out of a day is kept. `marketing_library_put()` gives one a free day: what it was about goes along, except an
 event or session, the day it was missed on counts as moved, and it needs a new yes.
 
+- **The third post** (`people`, "From our footage"; instance migration `20270533900000`) fills itself: a finished file with `nobody` (nobody can be recognised in it, a tick on the file and in the library) is suggested
+  there, approved and with words first, clips before pictures (`plan/lib.ts › spareFile`). Nobody has to be asked, so an admin's yes is enough; unticking it takes that yes back. Nothing left: a moment from the day, for
+  someone here to make. A file with people in it is never suggested there; someone chooses it and asks them.
+
 ## Posting plan
 
-`/marketing/plan` (`plan/`), instance migration `20270519900000`. Up to three posts a day (`marketing_slots`: our assets, a video, someone here), each with an hour and places the team can change.
+`/marketing/plan` (`plan/`), instance migration `20270519900000`. Up to three posts a day (`marketing_slots`: our assets, a video, finished footage or someone here), each with an hour and places the team can change.
 
 - **What they are about** is worked out on each load (`plan/lib.ts › topics`, `plan`) from public events, standing sessions, our own confirmed programs and the steps of the order of
   events that have a `post_reason`. Nothing of that is stored, so it moves with the program. A retreat of someone else's is never named, and while one has the whole place nobody is invited to come by.

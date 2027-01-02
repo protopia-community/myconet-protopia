@@ -214,7 +214,8 @@ function topicOf(r: PlanRow, p: Program): { topic: Topic | null; changed: Item['
 
 /**
  * The plan for these days: what was chosen, and a suggestion for the rest. The post from our assets gets what is most
- * pressing that day and a file that fits; the two made by people get something that happens that day to film or tell about.
+ * pressing that day and a file that fits. The third takes a finished one from the library nobody has to be asked about. The film,
+ * and the third when there is none, get something that happens that day to film or tell about.
  * Nothing comes back within a week, and no file twice.
  */
 export function plan(days: string[], c: Ctx): Item[] {
@@ -276,6 +277,8 @@ export function plan(days: string[], c: Ctx): Item[] {
         const s = score + (found ? 25 + (likes.get(found.reason?.toLowerCase() ?? '') ?? 0) : 0)
         if (s > best) { best = s; topic = t; file = found }
       }
+    } else if (slot.id === 'people' && !past && (file = spareFile(c, taken, base.platforms))) {
+      // Finished already, so nobody has to make one that day: what the file is about says enough
     } else {
       // Something that has happened by the time it goes out, with an hour to make it ready; a program that hasn't started can't be filmed
       const seen = all.filter(({ t }) => t.from && !QUIET.test(t.title) && t.from <= minus(base.at, 60)).sort((a, b) => b.score - a.score || a.t.title.localeCompare(b.t.title))
@@ -333,6 +336,13 @@ function bestFile(t: Topic & { reason?: string }, c: Ctx, used: Map<string, stri
   return best
 }
 
+/** A finished one nobody has to be asked about: approved first, then with words, clips before pictures, then what waits longest */
+function spareFile(c: Ctx, used: Map<string, string>, platforms: string[]): Asset | null {
+  const score = (a: Asset) => (a.status === 'approved' ? 4 : 0) + (a.caption?.trim() ? 2 : 0) + (endingOf(a.path) === 'mp4' ? 1 : 0)
+  return c.assets.filter(a => a.ready_at && a.nobody && canPost(a) && a.status !== 'posted' && !used.has(a.id) && platforms.some(p => takes(p, a) === null))
+    .sort((a, b) => score(b) - score(a) || a.ready_at!.localeCompare(b.ready_at!) || a.name.localeCompare(b.name))[0] ?? null
+}
+
 /** Why a file can't go to one of the places, or null */
 export const takes = (place: string, a: Pick<Asset, 'path' | 'bytes' | 'caption' | 'words'>) => whyNot(place, { ending: endingOf(a.path), bytes: a.bytes, caption: a.caption, words: a.words }, false)
 /** The places this post really goes to: a picture can't go to YouTube */
@@ -350,6 +360,9 @@ export const STAND: Record<Stand, { label: string; tone: 'neutral' | 'good' | 'a
   before: { label: 'Before the plan', tone: 'neutral' }, off: { label: 'Posting was off', tone: 'neutral' }, unmade: { label: 'Not made', tone: 'neutral' },
 }
 
+/** Someone may be recognised in it, and nobody said yet that they agreed */
+export const asks = (i: Pick<Item, 'slot' | 'row' | 'asset'>) => i.slot.id !== 'auto' && !i.asset?.nobody && !i.row?.people_ok
+
 /** `now`: the community's day and hour, "2027-01-04T08:00" */
 export function stand(i: Item, now: string): Stand {
   if (i.missed) return i.missed.what === 'by_hand' ? 'posted' : i.missed.what
@@ -366,7 +379,7 @@ export function stand(i: Item, now: string): Stand {
   if (!i.asset) return 'file'
   if (!goesTo(i).length) return 'file'
   if (!i.asset.caption?.trim()) return 'words'
-  if (i.slot.id !== 'auto' && !i.row?.people_ok) return 'people'
+  if (asks(i)) return 'people'
   return i.row?.state === 'yes' ? 'yes' : 'ask'
 }
 const minutes = (t: string) => Date.parse(`${t}:00Z`) / 60_000
@@ -431,7 +444,7 @@ export function causeOf(i: Item, at: Stand, postiz: boolean): Cause {
   if (i.changed) return 'changed'
   if (!i.asset || !goesTo(i).length) return 'file'
   if (!i.asset.caption?.trim()) return 'words'
-  if (i.slot.id !== 'auto' && !i.row?.people_ok) return 'people'
+  if (asks(i)) return 'people'
   return i.row?.state !== 'yes' ? 'yes' : postiz ? 'schedule' : 'channels'
 }
 

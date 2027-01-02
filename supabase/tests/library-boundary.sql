@@ -52,6 +52,14 @@ select tests.be('2');
 select tests.ok('another channel''s words ask for a new yes', tests.words('2', '{"tiktok":"Shorter"}') ~ 'Shorter' and tests.row(7)->>'state' = 'open' and tests.asset('2')->>'status' = 'draft', tests.row(7)::text);
 select tests.be('1');
 select tests.ok('approved again', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"film","asset_id":"%s","caption":"Words","people_ok":true}]'')', tests.d(7), tests.a('2'))) !~ 'ERROR');
+-- Nobody in it, nobody to ask (20270533900000)
+select tests.ok('without that the yes waits', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"people","asset_id":"%s","caption":"Words"}]'')', tests.d(3), tests.a('3'))) ~ 'First ask');
+select tests.be('2');
+select tests.ok('someone else can''t say nobody is in it', tests.try(format('update public.marketing_assets set nobody = true where id = %L returning nobody', tests.a('3'))) !~ 'true|^t$' and tests.asset('3')->>'nobody' = 'false');
+select tests.be('1');
+select tests.ok('the team can', tests.try(format('update public.marketing_assets set nobody = true where id = %L returning nobody', tests.a('3'))) ~ 't');
+select tests.ok('then an admin''s yes is enough', tests.try(format('select public.marketing_plan_yes(''[{"day":"%s","slot":"people","asset_id":"%s","caption":"Words"}]'')', tests.d(3), tests.a('3'))) !~ 'ERROR' and tests.row(3, 'people')->>'state' = 'yes');
+select tests.ok('taken back, the yes goes too', tests.try(format('update public.marketing_assets set nobody = false where id = %L returning nobody', tests.a('3'))) !~ 'ERROR' and tests.row(3, 'people')->>'state' = 'open');
 reset role; select tests.be('');
 insert into public.marketing_posts (asset_id, channel_id, channel_name, platform, post_at, state) values (tests.a('2'), 'c', 'c', 'tiktok', now() + interval '7 days', 'scheduled');
 set local role authenticated; select tests.be('1');
